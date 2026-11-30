@@ -1020,9 +1020,9 @@ export default function ClientNutritionSharedSection({
       ? [{ label: i18n.t("auto.ClientNutritionSharedSection.ration_quotidienne", "Ration quotidienne"), totals: rationTotals, meals }]
       : [];
   }, [menuDays, rationByMeal, rationTotals]);
-  // Only VPO is grouped in ration-derived plans; other foods and authored menus keep their names.
+  // Only ration-derived plans use group labels; authored menus keep their food names.
   const journalRationGroupLabels = useMemo(() => journalDays === menuDays ? {} : Object.fromEntries(
-    Object.values(rationByMeal).flat().filter((row) => row.label && String(row.group || "").trim().toUpperCase() === "VPO")
+    Object.values(rationByMeal).flat().filter((row) => row.label && row.group)
       .map((row) => [row.label, translateFoodLabel(row.group)])
   ), [journalDays, menuDays, rationByMeal, i18n.resolvedLanguage, i18n.language]);
   const recipes = latest?.clientShare?.snapshot?.recipes || [];
@@ -1640,7 +1640,7 @@ export default function ClientNutritionSharedSection({
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                   {rationByMeal[mealKey].map((row, idx) => (
                     <Text key={`${mealKey}-${row.label}-${idx}`} fontSize="sm">
-                      • {translateFoodLabel(String(row.group || "").trim().toUpperCase() === "VPO" ? "VPO" : row.label)}{" "}
+                      • {translateFoodLabel(row.group || row.label)}{" "}
                       <Text as="span" fontWeight="600">{new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 2 }).format(row.qty)} {row.unit}</Text>
                     </Text>
                   ))}

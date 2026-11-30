@@ -11,3 +11,7 @@ QA indépendant programs_finish_qa : PASS, comparaison aux deux fichiers /tmp/by
 ## Préférence finale — VPO uniquement
 
 À la demande explicite de l’utilisateur, seule la catégorie VPO remplace le nom précis. Les autres aliments retrouvent leurs noms dans la ration, le journal et le popup (fromage, pain complet, huile, etc.). Filtre du mapping limité à VPO ; calculs et sauvegardes inchangés. ESLint ciblé et tests NutritionDailyLog/JournalEditing passent. Cette préférence remplace la généralisation des groupes décrite plus haut.
+
+## Dernière demande — rétablissement des catégories pour comparaison
+
+L’utilisateur demande de revoir les intitulés de catégories seuls. Rétablissement du mapping de toutes les catégories dans ration, journal et popup, remplaçant la préférence VPO uniquement ci-dessus. Aliments ajoutés personnellement et menus rédigés préservés. ESLint ciblé et tests NutritionDailyLog/JournalEditing réussis.
