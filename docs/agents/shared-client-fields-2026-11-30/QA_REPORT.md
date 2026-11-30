@@ -44,3 +44,9 @@ Le QA a également exécuté une transaction via le SDK Firebase client authenti
 Coût : un listener direct client remplace une lecture ponctuelle dans le bilan ; une lecture bornée de récupération email est faite à l'ouverture des éditeurs et lors d'une confirmation email. Aucun polling ni lecture globale. La sauvegarde personnelle lit les deux documents ciblés pour comparer avant écriture. Les budgets de bundles passent ; pas de mesure terrain des lectures réseau.
 
 Dernière clôture QA : fusion du verrouillage textarea et nettoyage des variables inutilisées vérifiés indépendamment, ESLint ciblé PASS. Build final relancé après ces corrections : PASS.
+
+## Correction du garde de déploiement — 30 novembre, après signalement
+
+Le smoke attendait encore littéralement `const batch = writeBatch(db)` dans ProfilePageClient, alors que le chemin utilisait désormais saveSelfClientProfile/runTransaction. Le garde a été adapté à l'appel effectif et exige l'invalidation du cache avant et après. Il invoque aussi le test comportemental self-profile (deux identités, CAS, liaison, vide/zéro, email récent préservé). Aucune modification applicative ni suppression de protection.
+
+QA indépendant : smoke 53/53 PASS, lint PASS. Root a relancé toutes les suites de précontrôle appelées par deploy.sh : smoke, release-regressions, club, deploy (19 protections), backend-package, footer-i18n et sport-engine — toutes PASS. Aucun lancement de deploy.sh ni déploiement effectué.

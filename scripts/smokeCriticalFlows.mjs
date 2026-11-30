@@ -1158,10 +1158,24 @@ check("client account creation and identity resolution are fail-safe", () => {
     clientResolver.includes("export function invalidateClientSnapshotForUser") &&
       clientResolver.includes("clientResolveCacheEpoch") &&
       clientProfile.includes("invalidateClientSnapshotForUser(user)") &&
-      clientProfile.includes("const batch = writeBatch(db)") &&
+      clientProfile.includes("await saveSelfClientProfile({db,runTransaction,doc,serverTimestamp") &&
       clientProfile.includes('throw new Error("client-profile-not-resolved")'),
     "Profile saves must atomically update both identities and invalidate stale snapshots"
   );
+  const profileSaveStart = clientProfile.indexOf("const updateFirestoreDocs = async");
+  const profileSaveEnd = clientProfile.indexOf("/* ---------- Submit", profileSaveStart);
+  const profileSave = clientProfile.slice(profileSaveStart, profileSaveEnd);
+  const commitAt = profileSave.indexOf("await saveSelfClientProfile(");
+  assert.ok(
+    profileSave.indexOf("invalidateClientSnapshotForUser(user)") < commitAt &&
+      profileSave.lastIndexOf("invalidateClientSnapshotForUser(user)") > commitAt,
+    "Profile cache invalidation must surround the confirmed transaction"
+  );
+  // Exercise the real save helper with isolated dependencies: distinct linked
+  // IDs, both writes, conflicts, clear/zero and preservation of a newer email.
+  execFileSync(process.execPath, [path.join(root, "scripts/testSelfClientProfileWrites.mjs")], {
+    cwd: root, stdio: "pipe",
+  });
   assert.ok(
     clientResolver.includes("export async function resolveClientSnapshotFromIdentifier") &&
       clientView.includes("resolveClientSnapshotFromIdentifier(clientId)") &&
