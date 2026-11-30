@@ -1020,6 +1020,11 @@ export default function ClientNutritionSharedSection({
       ? [{ label: i18n.t("auto.ClientNutritionSharedSection.ration_quotidienne", "Ration quotidienne"), totals: rationTotals, meals }]
       : [];
   }, [menuDays, rationByMeal, rationTotals]);
+  // Only VPO is grouped in ration-derived plans; other foods and authored menus keep their names.
+  const journalRationGroupLabels = useMemo(() => journalDays === menuDays ? {} : Object.fromEntries(
+    Object.values(rationByMeal).flat().filter((row) => row.label && String(row.group || "").trim().toUpperCase() === "VPO")
+      .map((row) => [row.label, translateFoodLabel(row.group)])
+  ), [journalDays, menuDays, rationByMeal, i18n.resolvedLanguage, i18n.language]);
   const recipes = latest?.clientShare?.snapshot?.recipes || [];
   const shoppingList = latest?.clientShare?.snapshot?.shoppingList || [];
   const shoppingListPeriod = firstNonEmpty(
@@ -1293,6 +1298,7 @@ export default function ClientNutritionSharedSection({
           clientId={clientId}
           assessmentId={latest?.id || ""}
           menuDays={journalDays}
+          rationGroupLabels={journalRationGroupLabels}
           fallbackTotals={rationTotals}
           targetKcal={needs?.kcalTarget || rationTotals.kcal}
           rationFoodOptions={manualRationFoodOptions}
@@ -1386,6 +1392,7 @@ export default function ClientNutritionSharedSection({
           clientId={clientId}
           assessmentId={latest?.id || ""}
           menuDays={journalDays}
+          rationGroupLabels={journalRationGroupLabels}
           fallbackTotals={rationTotals}
           targetKcal={needs?.kcalTarget || rationTotals.kcal}
           rationFoodOptions={manualRationFoodOptions}
@@ -1633,7 +1640,7 @@ export default function ClientNutritionSharedSection({
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                   {rationByMeal[mealKey].map((row, idx) => (
                     <Text key={`${mealKey}-${row.label}-${idx}`} fontSize="sm">
-                      • {translateFoodLabel(row.group || row.label)}{" "}
+                      • {translateFoodLabel(String(row.group || "").trim().toUpperCase() === "VPO" ? "VPO" : row.label)}{" "}
                       <Text as="span" fontWeight="600">{new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 2 }).format(row.qty)} {row.unit}</Text>
                     </Text>
                   ))}

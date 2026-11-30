@@ -190,6 +190,7 @@ export default function ClientNutritionDailyJournal({
   fallbackTotals = {},
   targetKcal = 0,
   rationFoodOptions = [],
+  rationGroupLabels = {},
   variant = "full",
   onOpenFull,
   quickMealOpenRequest = 0,
@@ -240,7 +241,9 @@ export default function ClientNutritionDailyJournal({
     setDateKey(nextDate);
   };
   const locale = translationI18n.resolvedLanguage || translationI18n.language || "fr";
-  const foodLabel = (food) => localizedFoodName(food, locale);
+  const foodLabel = (food) => food?.source === "plan" && rationGroupLabels[food.name]
+    ? rationGroupLabels[food.name]
+    : localizedFoodName(food, locale);
   const translatedMealLabel = (mealKey, fallback = "") => {
     const keyByMeal = {
       petit_dej: "breakfast",
