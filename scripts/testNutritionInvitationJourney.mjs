@@ -70,10 +70,17 @@ try {
  assert((await adb.doc(`clients/${clientId}/nutrition_assessments/${result.assessmentId}`).get()).exists);
  assert.equal(inbox.length,1);
  steps.push('Nutrition creation: account, client dossier and assessment created; exactly one invitation captured.');
- const mail=inbox[0];
+ // Sharing while setup is pending must use the BYL completion flow, with a fresh code.
+ const share = () => apiFetch('/clubs/nutrition-share-email', {method:'POST',body:JSON.stringify({clientId,assessmentId:result.assessmentId})});
+ await share(); const firstShare=inbox.at(-1);
+ await share(); const mail=inbox.at(-1);
+ const codeFrom = message => new URL(message.html.match(/href="([^"]*\/activate-account\?[^"]+)"/)[1].replaceAll('&amp;','&')).searchParams.get('oobCode');
+ assert.notEqual(codeFrom(firstShare),codeFrom(mail));
+
  const href=mail.html.match(/href="([^"]*\/activate-account\?[^"]+)"/)[1].replaceAll('&amp;','&');
  const params=new URL(href).searchParams;
  assert.equal(params.get('mode'),'resetPassword');
+ assert.equal(params.get('next'),'/nutrition');
  const oobCode=params.get('oobCode');assert(oobCode);
  const page=readFileSync('src/pages/ActivateAccount.jsx','utf8');
  const effect=page.slice(page.indexOf('    let cancelled = false;'),page.indexOf('\n  }, [isEmailVerification'));
@@ -86,15 +93,20 @@ try {
  steps.push('Captured email link verified; network error is recoverable; reopening preserves the code.');
  const handler=page.slice(page.indexOf('  const finishActivation ='),page.indexOf('  const verifiedDestination ='));
  let destination;let welcomeCalls=0;
- const finishBindings={isRecovery:false,password:'Local-Test-Only-483!',confirmation:'Local-Test-Only-483!',email,auth,oobCode,lang:'fr',copy:{},setMessage:value=>{if(value)throw Error(value);},setStatus:value=>{status=value;},confirmPasswordReset:authSdk.confirmPasswordReset,signInWithEmailAndPassword:authSdk.signInWithEmailAndPassword,apiFetch,getFunctions:()=>null,httpsCallable:()=>async()=>{welcomeCalls++;},navigate:value=>{destination=value;},console};
+ const finishBindings={params,isRecovery:false,password:'Local-Test-Only-483!',confirmation:'Local-Test-Only-483!',email,auth,oobCode,lang:'fr',copy:{},setMessage:value=>{if(value)throw Error(value);},setStatus:value=>{status=value;},confirmPasswordReset:authSdk.confirmPasswordReset,signInWithEmailAndPassword:authSdk.signInWithEmailAndPassword,apiFetch,getFunctions:()=>null,httpsCallable:()=>async()=>{welcomeCalls++;},navigate:value=>{destination=value;},console};
  await new Function(...Object.keys(finishBindings),handler+';return finishActivation;')(...Object.values(finishBindings))({preventDefault(){}});
- assert.equal(destination,'/user-dashboard');assert.equal(welcomeCalls,1);
+ assert.equal(destination,'/nutrition');assert.equal(welcomeCalls,1);
  assert.equal(auth.currentUser.uid,clientId);
  assert.equal((await adb.doc('users/'+clientId).get()).data().passwordSetupRequired,false);
  assert.equal((await adb.doc('clients/'+clientId).get()).data().passwordSetupRequired,false);
  await assert.rejects(authSdk.verifyPasswordResetCode(auth,oobCode));
  status='checking';await check();assert.equal(status,'invalid');
  steps.push('Password set, sign-in successful, server activation completed, client destination reached; consumed link rejected.');
+ await authSdk.signInWithCustomToken(auth,await admin.auth().createCustomToken(coachId));
+ await share();
+ assert(inbox.at(-1).html.includes('/nutrition?lang=fr'));
+ assert(!inbox.at(-1).html.includes('oobCode'));
+ steps.push('Repeated pending invitations use fresh codes; activated clients receive a protected nutrition link without reset.');
  mkdirSync('/tmp/byl-invitation-test',{recursive:true});
  writeFileSync('/tmp/byl-invitation-test/invitation.eml',mail.mime);
 } finally {

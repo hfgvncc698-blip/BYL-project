@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {saveSelfClientProfile,selfClientProfilePatch} from '../src/utils/selfClientProfileWrites.js';
+const baseline={firstName:'Old',lastName:'Name',heightCm:170,weightKg:70,birthDate:'2000-01-01',gender:'Homme',preferredLang:'fr'};
+const changed=selfClientProfilePatch({baseline,current:{...baseline,lastName:'Other'},draft:{...baseline,heightCm:0},dirtyFields:['heightCm']});
+assert.equal(changed.patch.heightCm,0);assert.equal(changed.patch.height,0);assert.equal(changed.profile.lastName,'Other');assert(!('lastName'in changed.patch));
+assert.throws(()=>selfClientProfilePatch({baseline,current:{...baseline,heightCm:180},draft:{...baseline,heightCm:0},dirtyFields:['heightCm']}),e=>e.code==='client-profile-conflict');
+const empty=selfClientProfilePatch({baseline,current:baseline,draft:{...baseline,heightCm:null,birthDate:'',gender:'',preferredLang:''},dirtyFields:['heightCm','birthDate','gender','preferredLang']});
+assert.equal(empty.patch.taille,null);assert.equal(empty.patch.dateNaissance,'');assert.equal(empty.patch.sexe,'');assert.equal(empty.patch['settings.langCode'],'');
+let writes=[];const docs={'clients/client':{...baseline,linkedUserId:'user'},'users/user':{linkedClientId:'client'}};
+const deps={db:{},doc:(_,collection,id)=>`${collection}/${id}`,serverTimestamp:()=>123,uid:'user',clientId:'client',baseline,draft:{...baseline,firstName:'New'},dirtyFields:['firstName'],runTransaction:async(_,callback)=>callback({get:async ref=>({exists:()=>Boolean(docs[ref]),data:()=>docs[ref]}),update:(ref,value)=>writes.push([ref,value])})};
+await saveSelfClientProfile(deps);assert.equal(writes.length,2);assert.equal(writes[0][0],'clients/client');assert.equal(writes[1][0],'users/user');assert.equal(writes[1][1].prenom,'New');assert(!('email'in writes[1][1]));
+writes=[];docs['clients/client'].linkedUserId='foreign';await assert.rejects(saveSelfClientProfile(deps),/client-profile-not-resolved/);assert.equal(writes.length,0);
+const page=readFileSync('src/pages/ProfilePageClient.jsx','utf8');
+assert(page.includes('sharedDirtyFields.current.add(sharedField)'));
+assert(page.includes('sharedBaseline: sharedProfileBaseline.current'));
+assert(page.includes('await apiFetch("/client-profile/email-change-verification"'));
+assert(page.includes('await updateFirestoreDocs(initialEmail)'));
+assert(!page.includes('writeBatch'));
+console.log('PASS self-client profile: same-field CAS, disjoint edits, explicit clearing/zero, linked UID distinct mirror, linkage denial and preserved email verification entry.');
+
+// A stale self-profile form must never roll back a coach's confirmed email change.
+docs['clients/client']={...baseline,linkedUserId:'user',email:'coach-updated@example.invalid'};
+docs['users/user']={linkedClientId:'client',email:'coach-updated@example.invalid'};
+writes=[];
+await saveSelfClientProfile({...deps,baseline:{...baseline,email:'old@example.invalid'},draft:{...baseline,email:'old@example.invalid',heightCm:180},dirtyFields:['heightCm']});
+for(const [ref,value] of writes) assert.equal({...docs[ref],...value}.email,'coach-updated@example.invalid');
+assert(!page.includes('clientExtras = {email:'));
+assert(!page.includes('userExtras:{email:'));
+assert(page.includes('as="fieldset" disabled={isSaving}'));
+console.log('PASS stale form email preserved during a seven-field self-profile save; fields locked while saving.');

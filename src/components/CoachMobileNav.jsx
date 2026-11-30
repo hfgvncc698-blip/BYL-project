@@ -1,3 +1,4 @@
+import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK } from "../styles/mobileDock";
 import PlanInclusionBadge from "./PlanInclusionBadge";
 import React from "react";
 import {
@@ -74,12 +75,12 @@ export default function CoachMobileNav() {
   const nutritionOnly = hasNutritionAccess && !hasSportAccess;
   const sportOnly = hasSportAccess && !hasNutritionAccess;
 
-  const activeBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.14)");
-  const activeHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.20)");
+  const activeBg = useColorModeValue("#0F172A", MOBILE_DOCK_DARK.selected);
+  const activeHoverBg = useColorModeValue("#1E293B", MOBILE_DOCK_DARK.selectedHover);
   const actionGradient = "action";
   const textColor = useColorModeValue("#0F172A", "white");
-  const borderColor = useColorModeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
-  const bg = useColorModeValue("rgba(255,255,255,0.94)", "rgba(8,13,26,0.94)");
+  const borderColor = useColorModeValue("rgba(15,23,42,0.12)", MOBILE_DOCK_DARK.border);
+  const bg = useColorModeValue("rgba(255,255,255,0.94)", MOBILE_DOCK_DARK.surface);
   const ghostHover = useColorModeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.08)");
   const shadow = useColorModeValue(
     "0 18px 44px rgba(15,23,42,0.16)",
@@ -96,7 +97,7 @@ export default function CoachMobileNav() {
     "0 10px 24px rgba(15,23,42,0.08)",
     "0 12px 26px rgba(0,0,0,0.24)"
   );
-  const fabBorder = useColorModeValue("rgba(255,255,255,0.95)", "rgba(147,197,253,0.36)");
+  const fabBorder = useColorModeValue("rgba(255,255,255,0.95)", MOBILE_DOCK_DARK.actionBorder);
   const fabShadow = useColorModeValue(
     "0 16px 32px rgba(37,99,235,0.34)",
     "0 18px 34px rgba(0,0,0,0.48)"
@@ -217,7 +218,7 @@ export default function CoachMobileNav() {
         position="fixed"
         left={{ base: 1, sm: 3 }}
         right={{ base: 1, sm: 3 }}
-        bottom="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
+        bottom={MOBILE_NAV_BOTTOM}
         zIndex={1200}
         bg={bg}
         border="1px solid"

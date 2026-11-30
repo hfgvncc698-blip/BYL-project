@@ -1,3 +1,4 @@
+import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK } from "../styles/mobileDock";
 import React from "react";
 import { Box, Button, Icon, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
@@ -22,11 +23,11 @@ const ROUTE_PRELOADS = {
 export default function ClientMobileNav() {
   const { t } = useTranslation();
   const location = useLocation();
-  const activeBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.14)");
-  const activeHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.20)");
+  const activeBg = useColorModeValue("#0F172A", MOBILE_DOCK_DARK.selected);
+  const activeHoverBg = useColorModeValue("#1E293B", MOBILE_DOCK_DARK.selectedHover);
   const textColor = useColorModeValue("#0F172A", "white");
-  const borderColor = useColorModeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
-  const bg = useColorModeValue("rgba(255,255,255,0.94)", "rgba(8,13,26,0.94)");
+  const borderColor = useColorModeValue("rgba(15,23,42,0.12)", MOBILE_DOCK_DARK.border);
+  const bg = useColorModeValue("rgba(255,255,255,0.94)", MOBILE_DOCK_DARK.surface);
   const ghostHover = useColorModeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.08)");
   const shadow = useColorModeValue(
     "0 18px 44px rgba(15,23,42,0.16)",
@@ -50,7 +51,7 @@ export default function ClientMobileNav() {
       position="fixed"
       left={{ base: 1, sm: 3 }}
       right={{ base: 1, sm: 3 }}
-      bottom="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
+      bottom={MOBILE_NAV_BOTTOM}
       zIndex={1200}
       bg={bg}
       border="1px solid"

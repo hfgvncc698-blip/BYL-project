@@ -1,3 +1,6 @@
+import { canonicalSharedClientFields, overlaySharedClientForm, sharedClientFieldsFromNutritionForm, NUTRITION_SHARED_PATHS } from "../utils/sharedClientFields";
+import { saveSharedClientFields } from "../utils/saveSharedClientFields";
+import { sharedClientMessage } from "../i18n/sharedClientFields";
 import { hydrationReference } from "../utils/nutritionHydration";
 import { useNavigationSave } from "../hooks/useNavigationSave";
 // src/components/NutritionAssessmentEditor.jsx
@@ -40,10 +43,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   doc,
   onSnapshot,
-  setDoc,
-  updateDoc,
+  writeBatch,
   serverTimestamp,
-  getDoc,
   getDocs,
   collection,
   query,
@@ -51,6 +52,7 @@ import {
   limit,
 } from "firebase/firestore";
 import { db } from "../firebaseConfig";
+import { apiFetch } from "../utils/api";
 import { computeBMI, toNumber } from "../utils/nutritionPrefill";
 import { useAuth } from "../AuthContext.jsx";
 import { useNutritionTheme } from "../styles/nutritionTheme";
@@ -444,48 +446,88 @@ export default function NutritionAssessmentEditor() {
 
   const [loading, setLoading] = useState(true);
   const [docData, setDocData] = useState(null);
-  const [form, setForm] = useState(null);
+  const [rawForm, setRawForm] = useState(null);
+  const [profileSource, setProfileSource] = useState(null);
+  const [profileError, setProfileError] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [pendingEmailOperation, setPendingEmailOperation] = useState(null);
+  const [resumeEmailScope, setResumeEmailScope] = useState(null);
+  const sharedDirtyRef = useRef(new Map());
+  const editVersionRef = useRef(0);
+  const savedVersionRef = useRef(0);
+  const measurementVersionRef = useRef(0);
+  const savedMeasurementVersionRef = useRef(0);
+  const rawSavedRef = useRef(null);
+  const pendingSaveRef = useRef(null);
+  const saveAssessmentRef = useRef(null);
+  const scope = `${user?.uid || ""}:${clientId || ""}:${assessmentId || ""}:${canManageNutrition}`;
+  const scopeRef = useRef(scope); scopeRef.current = scope;
+  const profileReady = profileSource?.scope === scope && !profileSource.error;
+  const form = useMemo(() => rawForm ? overlaySharedClientForm(rawForm, profileReady ? profileSource.data : {}, [...sharedDirtyRef.current.keys()]) : null,
+    [rawForm, profileSource, profileReady]);
+
+  useEffect(() => {
+    let active = true;
+    setPendingEmailOperation(null);
+    setResumeEmailScope(null);
+    if (!clientId || !canManageNutrition) return;
+    apiFetch(`/clubs/clients/${encodeURIComponent(clientId)}/email-operation`).then(result => {
+      if (active && result.operation?.status === "pending") setPendingEmailOperation({scope,...result.operation});
+    }).catch(() => { /* An explicit save retries recovery and surfaces server errors. */ });
+    return () => { active = false; };
+  }, [scope, clientId, canManageNutrition]);
 
   const didPrefillRef = useRef(false);
   const lastSavedHashRef = useRef("");
   const hasForm = Boolean(form);
 
   useEffect(() => {
-    if (!clientId || !assessmentId) return;
+    if (!clientId || !assessmentId || !canManageNutrition) return;
+    let active = true;
     setLoading(true);
-    setForm(null);
+    setRawForm(null);
     setDocData(null);
+    sharedDirtyRef.current.clear(); editVersionRef.current = 0; savedVersionRef.current = 0;
+    measurementVersionRef.current = 0; savedMeasurementVersionRef.current = 0;
+    rawSavedRef.current = null; setProfileError("");
     didPrefillRef.current = false;
     lastSavedHashRef.current = "";
     const ref = doc(db, "clients", clientId, "nutrition_assessments", assessmentId);
     const unsub = onSnapshot(
       ref,
       (snap) => {
+        if (!active) return;
         const d = snap.exists() ? snap.data() : null;
         setDocData(d);
-        setForm((prev) => prev || d?.inputs || null);
+        if (!rawSavedRef.current) rawSavedRef.current = d?.inputs || null;
+        setRawForm((prev) => prev || d?.inputs || null);
         setLoading(false);
       },
       () => setLoading(false)
     );
-    return () => unsub();
-  }, [clientId, assessmentId]);
+    return () => { active = false; unsub(); };
+  }, [clientId, assessmentId, user?.uid, canManageNutrition]);
+
+  useEffect(() => {
+    setProfileSource(null);
+    if (!clientId || !canManageNutrition) return;
+    let active = true;
+    const stop = onSnapshot(doc(db, "clients", clientId), snapshot => {
+      if (!active) return;
+      setProfileSource({scope, data:snapshot.exists() ? snapshot.data() : {}, error:!snapshot.exists()});
+    }, () => { if (active) setProfileSource({scope, data:{}, error:true}); });
+    return () => { active = false; stop(); };
+  }, [clientId, canManageNutrition, scope]);
 
   useEffect(() => {
     if (!clientId) return;
-    if (!hasForm) return;
+    if (!hasForm || !profileReady) return;
     if (didPrefillRef.current) return;
     let cancelled = false;
 
     (async () => {
       try {
-        const [usnap, csnap] = await Promise.all([
-          getDoc(doc(db, "users", clientId)).catch(() => null),
-          getDoc(doc(db, "clients", clientId)).catch(() => null),
-        ]);
-        const userDoc = usnap?.exists?.() ? usnap.data() : null;
-        const clientDoc = csnap?.exists?.() ? csnap.data() : null;
-        const u = { ...(userDoc || {}), ...(clientDoc || {}) };
+        const u = profileSource?.data || {};
 
         let latestMeasure = null;
         try {
@@ -498,7 +540,7 @@ export default function NutritionAssessmentEditor() {
         if (cancelled) return;
         // Merge into the latest form, not the form captured before network reads.
         // A value typed while loading must always take precedence over prefill.
-        setForm((currentForm) => {
+        setRawForm((currentForm) => {
           if (!currentForm) return currentForm;
           const next = { ...currentForm };
 
@@ -525,27 +567,12 @@ export default function NutritionAssessmentEditor() {
             if (isEmpty) cur[k] = v;
           };
 
-          patchIfEmpty("prenom", u?.firstName || "");
-          patchIfEmpty("nom", u?.lastName || "");
-          patchIfEmpty("email", u?.email || "");
           patchIfEmpty("telephone", u?.phone || "");
-          patchIfEmpty("sexe", u?.sexe || u?.gender || "");
-          patchIfEmpty("dateNaissance", u?.birthDate || u?.dateNaissance || "");
 
           patchIfEmpty("objectif", u?.objectifs || u?.objectif || "");
           patchIfEmpty("niveauSportif", u?.niveauSportif || u?.sportLevel || "");
           patchIfEmpty("notes", u?.notes || "");
           if (!next?.nap) patchIfEmpty("nap", { label: "Normal", value: 1.4 });
-
-          const poidsRaw = latestMeasure?.poids ?? u?.weightKg ?? u?.poids ?? null;
-          const tailleRaw = latestMeasure?.taille ?? u?.heightCm ?? u?.taille ?? null;
-
-          if (poidsRaw !== null && poidsRaw !== undefined) {
-            patchIfEmpty("poids", { unit: "kg", value: toNumber(poidsRaw) });
-          }
-          if (tailleRaw !== null && tailleRaw !== undefined) {
-            patchIfEmpty("taille", { unit: "cm", value: toNumber(tailleRaw) });
-          }
 
           patchIfEmpty("body.fatMassPct", toNumber(latestMeasure?.fatMass ?? u?.fatMass));
           patchIfEmpty("body.muscleMassKg", toNumber(latestMeasure?.muscleMass ?? u?.muscleMass));
@@ -567,10 +594,21 @@ export default function NutritionAssessmentEditor() {
       }
     })();
     return () => { cancelled = true; };
-  }, [clientId, assessmentId, hasForm]);
+  }, [clientId, assessmentId, hasForm, profileReady, profileSource]);
 
+  const markUserEdit = (path) => {
+    const version = ++editVersionRef.current;
+    const field = NUTRITION_SHARED_PATHS[path.split(".")[0]];
+    if (field) {
+      const existing = sharedDirtyRef.current.get(field);
+      sharedDirtyRef.current.set(field, {version, expected:existing ? existing.expected : canonicalSharedClientFields(profileSource?.data || {})[field]});
+    }
+    if (path === "taille" || path === "poids" || path.startsWith("body.")) measurementVersionRef.current = version;
+    setProfileError("");
+  };
   const setField = (path, value) => {
-    setForm((prev) => {
+    markUserEdit(path);
+    setRawForm((prev) => {
       const next = { ...(prev || {}) };
       const parts = path.split(".");
       let cur = next;
@@ -584,7 +622,7 @@ export default function NutritionAssessmentEditor() {
   };
 
   const onChangeWeightUnit = (nextUnit) => {
-    setForm((prev) => {
+    setRawForm((prev) => {
       const p = { ...(prev || {}) };
       const current = p.poids || { unit: "kg", value: "" };
       const curVal = toNumber(current.value);
@@ -603,7 +641,7 @@ export default function NutritionAssessmentEditor() {
   };
 
   const onChangeHeightUnit = (nextUnit) => {
-    setForm((prev) => {
+    setRawForm((prev) => {
       const p = { ...(prev || {}) };
       const t = p.taille || { unit: "cm", value: "" };
       const curVal = toNumber(t.value);
@@ -622,8 +660,9 @@ export default function NutritionAssessmentEditor() {
   };
 
   const onChangeHeightImperialPart = (part, rawValue) => {
-    setForm((prev) => {
-      const p = { ...(prev || {}) };
+    markUserEdit("taille");
+    setRawForm((prev) => {
+      const p = { ...(prev || {}), taille: form?.taille };
       const current = p.taille || { unit: "ft", value: "" };
       const currentParts = decimalFtToParts(toNumber(current.value));
       const parsed = rawValue === "" ? "" : Math.max(0, toNumber(rawValue));
@@ -733,97 +772,115 @@ export default function NutritionAssessmentEditor() {
   useEffect(() => {}, [pathologiesKey]);
 
   const saveAssessment = useCallback(
-    async ({ silent = false } = {}) => {
-      if (!canManageNutrition || !clientId || !assessmentId || !form) return false;
-
-      const assessmentRef = doc(db, "clients", clientId, "nutrition_assessments", assessmentId);
-      const clientRef = doc(db, "clients", clientId);
-      const measurementRef = doc(db, "clients", clientId, "measurements", `nutrition_${assessmentId}`);
-      const today = new Date().toISOString().split("T")[0];
-      const heightCm = heightToCm(form?.taille);
-      const weightKg = weightToKg(form?.poids);
-
-      const body = form?.body || {};
-      const measurementPayload = {
-        date: today,
-        taille: Number.isFinite(heightCm) ? round1(heightCm) : null,
-        poids: Number.isFinite(weightKg) ? round1(weightKg) : null,
-        bmi: computedBMI || null,
-        fatMass: toNumber(body.fatMassPct),
-        muscleMass: toNumber(body.muscleMassKg),
-        waterMass: toNumber(body.waterMassPct),
-        boneMass: toNumber(body.boneMassKg),
-        metabolicAge: toNumber(body.metabolicAge),
-        visceralFatScore: toNumber(body.visceralFatScore),
-        source: "nutrition_assessment",
-        assessmentId,
-        timestamp: serverTimestamp(),
-      };
-
-      try {
-        await Promise.all([
-          updateDoc(assessmentRef, {
-            inputs: form,
-            validated: isComplete,
-            validatedAt: isComplete ? serverTimestamp() : null,
-            computed: { ...(docData?.computed || {}), imc: computedBMI },
-            "clientShare.noNotify": true,
-            updatedAt: serverTimestamp(),
-          }),
-          setDoc(
-            clientRef,
-            {
-              prenom: form.prenom || "",
-              nom: form.nom || "",
-              email: form.email || "",
-              telephone: form.telephone || "",
-              sexe: form.sexe || "",
-              dateNaissance: form.dateNaissance || "",
-              objectifs: form.objectif || "",
-              niveauSportif: form.niveauSportif || "",
-              notes: form.notes || "",
-              heightCm: measurementPayload.taille,
-              weightKg: measurementPayload.poids,
-              fatMass: measurementPayload.fatMass,
-              muscleMass: measurementPayload.muscleMass,
-              waterMass: measurementPayload.waterMass,
-              boneMass: measurementPayload.boneMass,
-              metabolicAge: measurementPayload.metabolicAge,
-              visceralFatScore: measurementPayload.visceralFatScore,
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          ),
-          setDoc(measurementRef, measurementPayload, { merge: true }),
-        ]);
-
-        if (!silent) {
-          toast({ title: i18n.t("auto.NutritionAssessmentEditor.enregistre", "Enregistré"), status: "success", duration: 1500, isClosable: true });
-        }
-        return true;
-      } catch (e) {
-        if (!silent) {
-          toast({
-            title: i18n.t("contact.toast.error.title", "Erreur"),
-            description: e?.message || "Sauvegarde impossible",
-            status: "error",
-            duration: 4000,
-            isClosable: true,
-          });
-        }
-        throw e;
+    async ({ silent = false, explicitProfileSave = false, navigation = false } = {}) => {
+      if (!canManageNutrition || !clientId || !assessmentId || !rawForm || !profileReady) {
+        throw new Error(i18n.t("common.loading", "Chargement…"));
       }
+      if (pendingSaveRef.current) {
+        await pendingSaveRef.current;
+        return saveAssessmentRef.current({silent, explicitProfileSave, navigation});
+      }
+      const saveScope = scope;
+      const version = editVersionRef.current;
+      const measureVersion = measurementVersionRef.current;
+      const dirty = new Map(sharedDirtyRef.current);
+      if (version === savedVersionRef.current && !dirty.size) return true;
+      const values = sharedClientFieldsFromNutritionForm(form);
+      const baseline = canonicalSharedClientFields(profileSource.data);
+      for (const [field, entry] of dirty) baseline[field] = entry.expected;
+      const draft = Object.fromEntries([...dirty.keys()].map(field => [field, values[field]]));
+      const inputs = {...rawForm};
+      // A pending email is deliberately absent from automatic assessment saves.
+      if (!explicitProfileSave && dirty.has("email")) {
+        if (Object.hasOwn(rawSavedRef.current || {}, "email")) inputs.email = rawSavedRef.current.email;
+        else delete inputs.email;
+      }
+      const ensureScope = () => { if (scopeRef.current !== saveScope) throw new Error("client-context-changed"); };
+      const acknowledge = profile => {
+        if (scopeRef.current !== saveScope) return;
+        const canonical = canonicalSharedClientFields(profile);
+        for (const [field, sent] of dirty) {
+          if (!Object.is(canonical[field], values[field])) continue;
+          const current = sharedDirtyRef.current.get(field);
+          if (!current) continue;
+          if (current.version === sent.version) sharedDirtyRef.current.delete(field);
+          else sharedDirtyRef.current.set(field, {...current, expected:canonical[field]});
+        }
+        setProfileSource(previous => previous?.scope === saveScope ? {...previous, data:{...previous.data,...profile}} : previous);
+      };
+      const run = async () => {
+        setProfileSaving(true);
+        try {
+          ensureScope();
+          await saveSharedClientFields({clientId, baseline, draft, explicitEmail:explicitProfileSave, onProfileSaved:acknowledge});
+          ensureScope();
+          // Reverted edits need no request but are no longer dirty.
+          for (const [field,sent] of dirty) {
+            if (Object.is(values[field],baseline[field]) && sharedDirtyRef.current.get(field)?.version === sent.version) sharedDirtyRef.current.delete(field);
+          }
+          const batch = writeBatch(db);
+          batch.update(doc(db, "clients", clientId, "nutrition_assessments", assessmentId), {
+            inputs,
+            validated:getMissingFields(inputs).length === 0,
+            validatedAt:getMissingFields(inputs).length === 0 ? serverTimestamp() : null,
+            computed:{...(docData?.computed || {}), imc:computeBMI({
+              weight:{value:weightToKg(inputs.poids),unit:"kg"},
+              height:{value:heightToCm(inputs.taille),unit:"cm"},
+            })},
+            "clientShare.noNotify":true,
+            updatedAt:serverTimestamp(),
+          });
+          if (measureVersion > savedMeasurementVersionRef.current) {
+            const heightCm=heightToCm(form?.taille), weightKg=weightToKg(form?.poids), body=form?.body || {};
+            batch.set(doc(db,"clients",clientId,"measurements",`nutrition_${assessmentId}`), {
+              date:new Date().toISOString().split("T")[0],
+              taille:Number.isFinite(heightCm)?round1(heightCm):null,
+              poids:Number.isFinite(weightKg)?round1(weightKg):null,
+              bmi:computedBMI || null,
+              fatMass:toNumber(body.fatMassPct),muscleMass:toNumber(body.muscleMassKg),waterMass:toNumber(body.waterMassPct),
+              boneMass:toNumber(body.boneMassKg),metabolicAge:toNumber(body.metabolicAge),visceralFatScore:toNumber(body.visceralFatScore),
+              source:"nutrition_assessment",assessmentId,timestamp:serverTimestamp(),
+            },{merge:true});
+          }
+          await batch.commit();
+          ensureScope();
+          rawSavedRef.current=inputs;
+          savedVersionRef.current=version;
+          savedMeasurementVersionRef.current=measureVersion;
+          setProfileError("");
+          if (navigation && sharedDirtyRef.current.has("email")) {
+            throw Object.assign(new Error(sharedClientMessage(i18n.language,"explicitEmail")),{code:"pending-email"});
+          }
+          if (!silent) toast({title:i18n.t("auto.NutritionAssessmentEditor.enregistre","Enregistré"),status:"success",duration:1500,isClosable:true});
+          return true;
+        } catch (error) {
+          if (scopeRef.current === saveScope) {
+            const code=error?.data?.error || error?.code || error?.message;
+            const message=code==="client-profile-conflict" ? sharedClientMessage(i18n.language,"conflict")
+              : code?.includes?.("email") ? sharedClientMessage(i18n.language,"pendingEmail") : error.message;
+            setProfileError(message);
+            if (!silent) toast({title:i18n.t("contact.toast.error.title","Erreur"),description:message,status:"error",duration:4000,isClosable:true});
+          }
+          throw error;
+        } finally { if (scopeRef.current === saveScope) setProfileSaving(false); }
+      };
+      const pending=run(); pendingSaveRef.current=pending;
+      try { return await pending; } finally { if (pendingSaveRef.current===pending) pendingSaveRef.current=null; }
     },
-    [assessmentId, canManageNutrition, clientId, computedBMI, docData?.computed, form, isComplete, toast]
+    [assessmentId,canManageNutrition,clientId,computedBMI,docData?.computed,form,rawForm,isComplete,profileReady,profileSource,scope,toast]
   );
+  saveAssessmentRef.current=saveAssessment;
+  useEffect(() => {
+    if (resumeEmailScope !== scope || !profileReady || !rawForm) return;
+    setResumeEmailScope(null);
+    saveAssessment({explicitProfileSave:true}).then(() => {
+      if (scopeRef.current === scope) setPendingEmailOperation(null);
+    }).catch(() => {});
+  }, [resumeEmailScope,scope,profileReady,rawForm,saveAssessment]);
 
   useEffect(() => {
-    if (!canManageNutrition || !form || loading) return undefined;
+    if (!canManageNutrition || !form || loading || !profileReady || editVersionRef.current === savedVersionRef.current) return undefined;
     const hash = JSON.stringify({ form, computedBMI, isComplete });
-    if (!lastSavedHashRef.current) {
-      lastSavedHashRef.current = hash;
-      return undefined;
-    }
     if (lastSavedHashRef.current === hash) return undefined;
 
     const timer = window.setTimeout(async () => {
@@ -836,14 +893,28 @@ export default function NutritionAssessmentEditor() {
     }, 1800);
 
     return () => window.clearTimeout(timer);
-  }, [canManageNutrition, computedBMI, form, isComplete, loading, saveAssessment]);
+  }, [canManageNutrition, computedBMI, form, isComplete, loading, profileReady, saveAssessment]);
 
-  useNavigationSave(() => saveAssessment({ silent: true }), canManageNutrition && !!form && !loading);
+  useNavigationSave(() => saveAssessment({ silent: true, navigation: true }), canManageNutrition && !!form && !loading);
 
+  const discardSharedEdits = () => {
+    const fields = new Set(sharedDirtyRef.current.keys());
+    sharedDirtyRef.current.clear();
+    setRawForm(previous => {
+      const next = {...previous};
+      for (const [path,field] of Object.entries(NUTRITION_SHARED_PATHS)) {
+        if (!fields.has(field)) continue;
+        if (Object.hasOwn(rawSavedRef.current || {},path)) next[path]=rawSavedRef.current[path];
+        else delete next[path];
+      }
+      return next;
+    });
+    setProfileError("");
+  };
   const onSaveAndNext = async () => {
     if (!canManageNutrition) return;
     try {
-      await saveAssessment({ silent: true });
+      await saveAssessment({ silent: true, explicitProfileSave: true });
       navigate(`/clients/${clientId}/nutrition/${assessmentId}/food-survey`);
     } catch (e) {
       toast({
@@ -971,6 +1042,18 @@ export default function NutritionAssessmentEditor() {
           onBack={() => navigate(-1)}
         />
 
+        {pendingEmailOperation?.scope === scope && <Box role="status" borderWidth="1px" borderRadius="md" p={3}>
+          <Text>{sharedClientMessage(i18n.language,"pendingEmail")} {pendingEmailOperation.email}</Text>
+          <Button variant="secondary" isDisabled={!profileReady || profileSaving} onClick={() => {
+            setField("email",pendingEmailOperation.email);
+            sharedDirtyRef.current.set("email",{version:editVersionRef.current,expected:pendingEmailOperation.expectedEmail});
+            setResumeEmailScope(scope);
+          }}>{i18n.t("common.save","Enregistrer")}</Button>
+        </Box>}
+        {(profileError || sharedDirtyRef.current.has("email") || profileSource?.error) && <Box role={profileError || profileSource?.error ? "alert" : "status"} borderWidth="1px" borderRadius="md" p={3}>
+          <Text>{profileError || (profileSource?.error ? i18n.t("common.error","Erreur") : sharedClientMessage(i18n.language,"explicitEmail"))}</Text>
+          {profileError && <Button variant="ghost" onClick={discardSharedEdits} isDisabled={profileSaving}>{i18n.t("common.cancel","Annuler")}</Button>}
+        </Box>}
         <Box {...sectionCardProps} overflow="hidden" bg={heroBg} borderRadius="22px">
           <Box display="grid" gridTemplateColumns={{ base: "1fr", lg: "minmax(0, 1fr) 320px" }}>
             <Box px={{ base: 4, md: 6 }} py={{ base: 4, md: 6 }}>
@@ -1182,15 +1265,15 @@ export default function NutritionAssessmentEditor() {
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
             <FormControl>
               <FormLabel>{i18n.t("clientCreation.firstName", "Prénom")}</FormLabel>
-              <Input value={form.prenom || ""} onChange={(e) => setField("prenom", e.target.value)} bg={subtleBg} />
+              <Input isDisabled={!profileReady} value={form.prenom || ""} onChange={(e) => setField("prenom", e.target.value)} bg={subtleBg} />
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("contact.fields.name.label", "Nom")}</FormLabel>
-              <Input value={form.nom || ""} onChange={(e) => setField("nom", e.target.value)} bg={subtleBg} />
+              <Input isDisabled={!profileReady} value={form.nom || ""} onChange={(e) => setField("nom", e.target.value)} bg={subtleBg} />
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("clientCreation.gender", "Sexe")}</FormLabel>
-              <Select value={form.sexe || ""} onChange={(e) => setField("sexe", e.target.value)} bg={subtleBg}>
+              <Select isDisabled={!profileReady} value={form.sexe || ""} onChange={(e) => setField("sexe", e.target.value)} bg={subtleBg}>
                 <option value="">—</option>
                 <option value="Homme">{i18n.t("clientCreation.genderMale", "Homme")}</option>
                 <option value="Femme">{i18n.t("clientCreation.genderFemale", "Femme")}</option>
@@ -1198,7 +1281,7 @@ export default function NutritionAssessmentEditor() {
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("clientCreation.birthDate", "Date de naissance")}</FormLabel>
-              <Input type="date" value={form.dateNaissance || ""} onChange={(e) => setField("dateNaissance", e.target.value)} bg={subtleBg} />
+              <Input isDisabled={!profileReady} type="date" value={form.dateNaissance || ""} onChange={(e) => setField("dateNaissance", e.target.value)} bg={subtleBg} />
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("clientCreation.phone", "Téléphone")}</FormLabel>
@@ -1206,7 +1289,15 @@ export default function NutritionAssessmentEditor() {
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("clientCreation.email", "Email")}</FormLabel>
-              <Input value={form.email || ""} onChange={(e) => setField("email", e.target.value)} bg={subtleBg} />
+              <Input isDisabled={!profileReady} value={form.email || ""} onChange={(e) => setField("email", e.target.value)} bg={subtleBg} />
+            </FormControl>
+            <FormControl>
+              <FormLabel>{i18n.t("clientCreation.language", "Langue")}</FormLabel>
+              <Select isDisabled={!profileReady} value={form.langue || ""} onChange={event => setField("langue",event.target.value)} bg={subtleBg}>
+                <option value="">—</option>
+                {!["fr","en","de","it","es","ru","ar",""].includes(form.langue || "") && <option value={form.langue}>{form.langue}</option>}
+                {["fr","en","de","it","es","ru","ar"].map(language => <option key={language} value={language}>{i18n.t(`clientCreation.languages.${language}`,language)}</option>)}
+              </Select>
             </FormControl>
             <FormControl>
               <FormLabel>{i18n.t("nutritionCoach.table.objective", "Objectif")}</FormLabel>
@@ -1303,7 +1394,7 @@ export default function NutritionAssessmentEditor() {
           </HStack>
 
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-            <FormControl>
+            <FormControl isDisabled={!profileReady}>
               <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.taille", "Taille")}</FormLabel>
               <HStack>
                 {heightUnit === "ft" ? (
@@ -1341,7 +1432,7 @@ export default function NutritionAssessmentEditor() {
               <Text fontSize="sm" color={mutedText} mt={1}>{i18n.t("auto.NutritionAssessmentEditor.conversion_auto_cm_ft", "Conversion auto cm ↔ ft/in.")}</Text>
             </FormControl>
 
-            <FormControl>
+            <FormControl isDisabled={!profileReady}>
               <FormLabel>{i18n.t("programBuilder.units.weight", "Poids")}</FormLabel>
               <HStack>
                 <Input
@@ -1802,6 +1893,8 @@ export default function NutritionAssessmentEditor() {
               <Button
                 colorScheme="blue"
                 onClick={onSaveAndNext}
+                isLoading={profileSaving}
+                isDisabled={!profileReady}
               >
                 {i18n.t("auto.NutritionAssessmentEditor.etape_suivante", "Étape suivante")}
               </Button>

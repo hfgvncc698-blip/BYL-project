@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readClientProfile, readBodyMeasurement, profileText, profileDateInput, clientProfileEditAliases, nutritionBodyReadings, scopedNutritionBodyReadings } from '../src/utils/clientProfileRead.js';
+
+const legacy = Object.freeze({dateNaissance:'1990-04-03',taille:'178,5',poids:'72,4',objectifs:Object.freeze(['Santé','Endurance']),niveauSportif:'Confirmé',settings:Object.freeze({defaultLanguage:'Deutsch'})});
+assert.deepEqual(readClientProfile(legacy), {birthDate:'1990-04-03',heightCm:178.5,weightKg:72.4,goal:legacy.objectifs,level:'Confirmé',language:'de'});
+assert.equal(profileText(legacy.objectifs), 'Santé · Endurance');
+assert.equal(readClientProfile({heightCm:180,taille:170,goal:'current',objectifs:'legacy',preferredLang:'en-GB'}).goal,'current');
+assert.equal(readClientProfile({heightCm:0,taille:170}).heightCm,0);
+assert.equal(readClientProfile({heightCm:'',taille:'170'}).heightCm,170);
+assert.equal(readClientProfile({settings:{langCode:'ar',defaultLanguage:'Français'}}).language,'ar');
+assert.equal(readClientProfile({langue:'Русский'}).language,'ru');
+assert.equal(readClientProfile({langue:'custom'}).language,'custom');
+assert.equal(profileDateInput({seconds:946684800}), '2000-01-01');
+assert.equal(profileDateInput('2001-02-03'), '2001-02-03');
+assert.deepEqual(clientProfileEditAliases({notes:'Only a note'}), {});
+assert.deepEqual(clientProfileEditAliases({taille:'181,2',poids:'',objectifs:'Endurance'}), {taille:181.2,heightCm:181.2,poids:null,weightKg:null,objectifs:'Endurance',objectif:'Endurance',goal:'Endurance'});
+const body = readBodyMeasurement({heightCm:180,weightKg:80,fatMass:0,muscleMass:'35,4'});
+assert.equal(body.taille,180);assert.equal(body.poids,80);assert.equal(body.fatMass,0);assert.equal(body.muscleMass,35.4);
+assert.equal(readBodyMeasurement({}).fatMass,null);
+
+const assessment = Object.freeze({id:'synthetic',updatedAt:'2026-11-30',inputs:Object.freeze({taille:Object.freeze({value:6,unit:'ft'}),poids:Object.freeze({value:220.462262185,unit:'lbs'}),body:Object.freeze({fatMassPct:0,muscleMassKg:40})})});
+const rows=nutritionBodyReadings([assessment]);
+assert.ok(Math.abs(rows[0].taille-182.88)<1e-8);assert.ok(Math.abs(rows[0].poids-100)<1e-8);
+assert.equal(rows[0].muscleMass,40);assert.equal(rows[0].fatMass,0);
+assert.deepEqual(nutritionBodyReadings([{inputs:assessment.inputs}]), [], 'No invented assessment date');
+const summary={clientId:'A',actorId:'coach-A',bodyReadings:rows};
+assert.equal(scopedNutritionBodyReadings(summary,'A','coach-A',true),rows);
+assert.deepEqual(scopedNutritionBodyReadings(summary,'B','coach-A',true),[], 'Late A result must not populate B');
+assert.deepEqual(scopedNutritionBodyReadings(summary,'A','coach-B',true),[], 'Another identity cannot reuse readings');
+assert.deepEqual(scopedNutritionBodyReadings(summary,'A','coach-A',false),[], 'Revocation hides fallback');
+assert.deepEqual(scopedNutritionBodyReadings(summary,'A',undefined,true),[]);
+console.log('PASS client profile aliases, explicit-edit projection, body units/zero and scoped nutrition fallback.');

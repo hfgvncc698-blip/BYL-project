@@ -1,3 +1,8 @@
+import { clientDisplayName } from "../utils/clientIdentityDisplay";
+import { saveSharedClientFields, loadPendingSharedEmail } from "../utils/saveSharedClientFields";
+import { canonicalSharedClientFields } from "../utils/sharedClientFields";
+import { sharedClientMessage } from "../i18n/sharedClientFields";
+import { readClientProfile, profileText, profileDateInput } from "../utils/clientProfileRead";
 const ClubReferents = lazy(() => import("./dashboard/ClubReferents"));
 // src/pages/Clients.jsx
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, useCallback, useRef } from "react";
@@ -74,7 +79,6 @@ import { confirmOperation } from "../utils/confirmedOperation";
 import { createProgramAssignmentOperation } from "../utils/programWriteOperations";
 import AssignmentPlacement from './client/AssignmentPlacement';
 import { AppMetricValue, AppSectionHeader, AppSurface } from "./ui/AppPrimitives.jsx";
-import { apiFetch } from "../utils/api";
 import { notify } from "../utils/notify";
 import { useAppTheme } from "../styles/appTheme";
 import { hasPlanModule } from "../utils/proPlanAccess";
@@ -254,15 +258,7 @@ const prettyProgramNameBase = (p) => {
 };
 
 /* ------------------- Helpers dates pour l'Input type=date ------------------- */
-function toDateInputValue(anyTs) {
-  if (!anyTs) return "";
-  const d = anyTs?.toDate?.() ?? (typeof anyTs === "number" ? new Date(anyTs) : new Date(anyTs));
-  if (Number.isNaN(d.getTime())) return "";
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
+
 
 /* ------------------- Constantes Selects ------------------- */
 const GOALS = [
@@ -497,7 +493,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
       const roots=await source.roots.read('clients');
       if(!load.current())return;
       const list=roots.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>
-        `${a.prenom??''} ${a.nom??''}`.localeCompare(`${b.prenom??''} ${b.nom??''}`));
+        clientDisplayName(a).localeCompare(clientDisplayName(b)));
       const ids=new Set(list.map(c=>c.id));
       const cached=readPageDataCacheEntry(clientsPageCacheKey) || (canUseDashboardOverview && readPageDataCacheEntry(clientsOverviewCacheKey));
       if(cached && !cached.data.partial && cached.data.clients.every(c=>ids.has(c.id))){
@@ -707,66 +703,68 @@ const ClientsView = ({scope,user,isAdmin}) => {
   const [cf_lang, setCfLang] = useState("fr");
   const [isSavingClient, setIsSavingClient] = useState(false);
 
+  const sharedBaseline = useRef({});
+  const recoverySequence = useRef(0);
+  const [emailRecovery, setEmailRecovery] = useState(false);
+  const recoveryScope = `${scope}:${user?.uid || ''}:${user?.role || ''}:${user?.clubId || ''}`;
+  const recoveryScopeRef = useRef(recoveryScope); recoveryScopeRef.current = recoveryScope;
+  useEffect(() => { if (!isClientModalOpen) recoverySequence.current += 1; }, [isClientModalOpen]);
+  useEffect(() => () => { recoverySequence.current += 1; }, [recoveryScope]);
   const openClientForm = (clientOrNull) => {
+    sharedBaseline.current = canonicalSharedClientFields(clientOrNull || {});
+    const sequence = ++recoverySequence.current;
+    setEmailRecovery(false);
+    if (clientOrNull?.id) void loadPendingSharedEmail(clientOrNull.id).then(operation => {
+      if (sequence !== recoverySequence.current || recoveryScopeRef.current !== recoveryScope || !operation) return;
+      sharedBaseline.current = {...sharedBaseline.current, email:operation.expectedEmail};
+      setCfEmail(current => current === canonicalSharedClientFields(clientOrNull).email ? operation.email : current);
+      setEmailRecovery(true);
+    }).catch(() => {});
     setEditClient(clientOrNull);
     if (clientOrNull) {
-      setCfFirst(clientOrNull.prenom ?? clientOrNull.firstName ?? "");
-      setCfLast(clientOrNull.nom ?? clientOrNull.lastName ?? "");
+      setCfFirst(sharedBaseline.current.firstName);
+      setCfLast(sharedBaseline.current.lastName);
       setCfEmail(clientOrNull.email ?? "");
       setCfPhone(clientOrNull.phone ?? clientOrNull.telephone ?? "");
-      setCfBirth(toDateInputValue(clientOrNull.birthDate || clientOrNull.dateNaissance));
-      setCfGoal(clientOrNull.goal || clientOrNull.objectif || "weight_loss");
-      setCfLevel(clientOrNull.level || clientOrNull.niveau || "beginner");
-      setCfHeight(clientOrNull.heightCm ?? "");
-      setCfWeight(clientOrNull.weightKg ?? "");
-      setCfLang(clientOrNull.preferredLang || clientOrNull.settings?.defaultLanguage || "fr");
+      const profile = readClientProfile(clientOrNull);
+      setCfBirth(profileDateInput(profile.birthDate));
+      setCfGoal(profileText(profile.goal));
+      setCfLevel(profileText(profile.level));
+      setCfHeight(profile.heightCm ?? "");
+      setCfWeight(profile.weightKg ?? "");
+      setCfLang(sharedBaseline.current.preferredLang);
     }
     setIsClientModalOpen(true);
   };
 
   const saveClient = async ({ forceEmail = false } = {}) => {
     if (!editClient?.id || isSavingClient) return;
-    const previousEmail = String(editClient.email || editClient.emailLower || "").trim().toLowerCase();
-    const nextEmail = cf_email.trim().toLowerCase();
-    const payload = {
-      prenom: cf_first.trim(),
-      firstName: cf_first.trim(),
-      nom: cf_last.trim(),
-      lastName: cf_last.trim(),
-      email: nextEmail,
-      phone: cf_phone.trim() || "",
-      telephone: cf_phone.trim() || "",
-      birthDate: cf_birth,
-      dateNaissance: cf_birth,
-      objectif: cf_goal,
-      goal: cf_goal,
-      niveau: cf_level,
-      level: cf_level,
-      heightCm: cf_height ? Number(cf_height) : null,
-      weightKg: cf_weight ? Number(cf_weight) : null,
-      preferredLang: cf_lang,
-      settings: { defaultLanguage: cf_lang },
-      sendActivationEmail: forceEmail,
+    const draft = { firstName: cf_first, lastName: cf_last, email: cf_email,
+      birthDate: cf_birth, heightCm: cf_height, weightKg: cf_weight,
+      preferredLang: cf_lang };
+    const extraPatch = {
+      ...(cf_phone !== (editClient.phone ?? editClient.telephone ?? '') ? { telephone: cf_phone.trim(), phone: cf_phone.trim() } : {}),
+      ...(cf_goal !== profileText(readClientProfile(editClient).goal) ? { objectifs: cf_goal, objectif: cf_goal, goal: cf_goal } : {}),
+      ...(cf_level !== profileText(readClientProfile(editClient).level) ? { niveauSportif: cf_level, niveau: cf_level, level: cf_level } : {}),
     };
 
     try {
       setIsSavingClient(true);
-      const result = await apiFetch(`/clubs/clients/${encodeURIComponent(editClient.id)}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
+      const result = await saveSharedClientFields({ clientId: editClient.id,
+        baseline: sharedBaseline.current, draft, extraPatch, explicitEmail: true, forceEmail,
+        onProfileSaved: profile => { sharedBaseline.current = profile; },
       });
 
       setIsClientModalOpen(false);
       setEditClient(null);
 
-      const changedEmail = nextEmail && nextEmail !== previousEmail;
       if (result.emailSent) {
         notify(toast, "clientInviteSent", {
           title: t("clientsList.edit.emailSentTitle", "Client mis à jour"),
           description: t("clientsList.edit.emailSentDesc", "Les informations sont enregistrées et l’e-mail d’accès vient d’être envoyé."),
           duration: 5200,
         });
-      } else if (changedEmail || result.emailAttempted || result.emailDelivery === "activation-link-generated") {
+      } else if (result.emailAttempted || result.emailDelivery === "activation-link-generated") {
         notify(toast, "saveSuccess", {
           status: "warning",
           title: t("clientsList.edit.savedNoEmailTitle", "Client mis à jour"),
@@ -802,6 +800,8 @@ const ClientsView = ({scope,user,isAdmin}) => {
           : t("clientsList.edit.errorTitle", "Client non enregistré"),
         description: duplicateEmail
           ? t("clientsList.edit.emailConflictDesc", "Cette adresse est déjà liée à un autre compte. Utilisez une autre adresse ou vérifiez le profil existant.")
+          : errorCode === "client-profile-conflict" ? sharedClientMessage(i18n.language, "conflict")
+          : errorCode === "client-email-update-pending" ? sharedClientMessage(i18n.language, "pendingEmail")
           : t("clientsList.edit.errorDesc", "Impossible d’enregistrer ce client pour le moment."),
       });
     } finally {
@@ -1117,7 +1117,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                             color={headColor}
                             fontWeight="600"
                           >
-                            {c.prenom} {c.nom}
+                            {clientDisplayName(c)}
                           </ChakraLink>
                           <Text fontSize="sm" color={muted}>
                             {c.email || c.phone || t("clientsList.noContact", "Aucun contact renseigné")}
@@ -1257,7 +1257,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                             onFocus={() => !c.__tourDemo && warmClientRoute(c.id)}
                             color={headColor}
                           >
-                            {c.prenom} {c.nom}
+                            {clientDisplayName(c)}
                           </ChakraLink>
                         </Text>
                         <Text mt={1} fontSize="sm" color={muted} overflowWrap="anywhere">
@@ -1467,33 +1467,35 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 <Stack spacing={4} direction={{ base: "column", md: "row" }}>
                   <FormControl>
                     <FormLabel>{t("clientCreation.firstName", "Prénom")}</FormLabel>
-                    <Input value={cf_first} onChange={(e) => setCfFirst(e.target.value)} />
+                    <Input isDisabled={isSavingClient} value={cf_first} onChange={(e) => setCfFirst(e.target.value)} />
                   </FormControl>
                   <FormControl>
                     <FormLabel>{t("clientCreation.lastName", "Nom")}</FormLabel>
-                    <Input value={cf_last} onChange={(e) => setCfLast(e.target.value)} />
+                    <Input isDisabled={isSavingClient} value={cf_last} onChange={(e) => setCfLast(e.target.value)} />
                   </FormControl>
                 </Stack>
 
                 <Stack spacing={4} direction={{ base: "column", md: "row" }}>
                   <FormControl>
                     <FormLabel>{t("clientCreation.email", "Email")}</FormLabel>
-                    <Input type="email" value={cf_email} onChange={(e) => setCfEmail(e.target.value)} />
+                    <Input isDisabled={isSavingClient} type="email" value={cf_email} onChange={(e) => setCfEmail(e.target.value)} />
+                  {emailRecovery && <Text role="status" fontSize="sm">{sharedClientMessage(i18n.language, "pendingEmail")}</Text>}
                   </FormControl>
                   <FormControl>
                     <FormLabel>{t("clientCreation.phoneOptional", "Téléphone (optionnel)")}</FormLabel>
-                    <Input value={cf_phone} onChange={(e) => setCfPhone(e.target.value)} />
+                    <Input isDisabled={isSavingClient} value={cf_phone} onChange={(e) => setCfPhone(e.target.value)} />
                   </FormControl>
                 </Stack>
 
                 <Stack spacing={4} direction={{ base: "column", md: "row" }}>
                   <FormControl>
                     <FormLabel>{t("clientCreation.birthDate", "Date de naissance")}</FormLabel>
-                    <Input type="date" value={cf_birth} onChange={(e) => setCfBirth(e.target.value)} />
+                    <Input isDisabled={isSavingClient} type="date" value={cf_birth} onChange={(e) => setCfBirth(e.target.value)} />
                   </FormControl>
                   <FormControl>
                     <FormLabel>{t("clientCreation.language", "Langue préférée")}</FormLabel>
-                    <Select value={cf_lang} onChange={(e) => setCfLang(e.target.value)}>
+                    <Select isDisabled={isSavingClient} value={cf_lang} onChange={(e) => setCfLang(e.target.value)}>
+                      {!LANGS.some(l => l.value === cf_lang) && <option value={cf_lang}>{cf_lang}</option>}
                       {LANGS.map((l) => (
                         <option key={l.value} value={l.value}>
                           {l.label}
@@ -1506,7 +1508,8 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 <Stack spacing={4} direction={{ base: "column", md: "row" }}>
                   <FormControl>
                     <FormLabel>{nutritionMode ? t("clientsList.fields.activityProfile", "Profil d'activité") : t("clientCreation.level", "Niveau")}</FormLabel>
-                    <Select value={cf_level} onChange={(e) => setCfLevel(e.target.value)}>
+                    <Select isDisabled={isSavingClient} value={cf_level} onChange={(e) => setCfLevel(e.target.value)}>
+                      {!levelOptions.some(opt => opt.value === cf_level) && <option value={cf_level}>{cf_level || "—"}</option>}
                       {levelOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -1516,7 +1519,8 @@ const ClientsView = ({scope,user,isAdmin}) => {
                   </FormControl>
                   <FormControl>
                     <FormLabel>{nutritionMode ? t("clientsList.fields.nutritionGoal", "Objectif nutrition") : t("clientCreation.objective", "Objectif")}</FormLabel>
-                    <Select value={cf_goal} onChange={(e) => setCfGoal(e.target.value)}>
+                    <Select isDisabled={isSavingClient} value={cf_goal} onChange={(e) => setCfGoal(e.target.value)}>
+                      {!goalOptions.some(opt => opt.value === cf_goal) && <option value={cf_goal}>{cf_goal || "—"}</option>}
                       {goalOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -1530,6 +1534,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                   <FormControl>
                     <FormLabel>{t("clientCreation.height", "Taille (cm)")}</FormLabel>
                     <Input
+                    isDisabled={isSavingClient}
                       type="number"
                       min="0"
                       step="1"
@@ -1540,6 +1545,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                   <FormControl>
                     <FormLabel>{t("clientCreation.weight", "Poids (kg)")}</FormLabel>
                     <Input
+                    isDisabled={isSavingClient}
                       type="number"
                       min="0"
                       step="0.1"

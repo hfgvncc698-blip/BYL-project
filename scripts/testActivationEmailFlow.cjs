@@ -8,7 +8,7 @@ async function scenario(isRecovery, failActivation = false) {
   const calls = [];
   const context = {
     isRecovery, password: 'sample-password', confirmation: 'sample-password', email: 'example@example.invalid',
-    auth: {}, oobCode: 'fake-code', lang: 'fr', copy: {},
+    params: new URLSearchParams(), auth: {}, oobCode: 'fake-code', lang: 'fr', copy: {},
     setMessage() {}, setStatus: status => calls.push(status),
     confirmPasswordReset: async () => calls.push('save-password'),
     signInWithEmailAndPassword: async () => { calls.push('sign-in'); return { user: { email: 'example@example.invalid' } }; },

@@ -458,7 +458,7 @@ async function activationSenderName(uid) {
   return fullName(data, data.clubName || data.email || "");
 }
 
-async function generateClientActivationLink(email, lang = "fr") {
+async function generateClientActivationLink(email, lang = "fr", next = "") {
   const locale = langCodeFromAny(lang);
   const firebaseLink = await admin.auth().generatePasswordResetLink(email, {
     url: activationContinueUrl(),
@@ -467,14 +467,19 @@ async function generateClientActivationLink(email, lang = "fr") {
   try {
     const actionUrl = new URL(firebaseLink);
     const oobCode = actionUrl.searchParams.get("oobCode");
-    if (!oobCode) return firebaseLink;
+    if (!oobCode) {
+      if (next === "/nutrition") throw new Error("activation-code-missing");
+      return firebaseLink;
+    }
     const params = new URLSearchParams({
       mode: "resetPassword",
       oobCode,
       lang: locale,
     });
+    if (next === "/nutrition") params.set("next", "/nutrition");
     return `${publicFrontendBaseUrl()}/activate-account?${params.toString()}`;
-  } catch {
+  } catch (error) {
+    if (next === "/nutrition") throw error;
     return firebaseLink;
   }
 }
@@ -2076,8 +2081,70 @@ async function getCandidateClientRefsForRequester(requester, auth) {
   return [...refs.values()];
 }
 
+// PATCH aliases: the first (canonical) present property wins, including 0/null/"".
+function clientOptionalProfilePatch(body = {}) {
+  const patch = {};
+  const groups = [
+    [["phone", "telephone"], value => cleanText(value, 40)],
+    [["birthDate", "dateNaissance"], value => cleanText(value, 40)],
+    [["goal", "objectif", "objectifs"], value => cleanText(value, 120)],
+    [["level", "niveau", "niveauSportif", "sportLevel"], value => cleanText(value, 80)],
+    [["heightCm", "taille", "height"], value => value == null || value === "" ? null : Number(value)],
+    [["weightKg", "poids", "weight"], value => value == null || value === "" ? null : Number(value)],
+  ];
+  for (const [aliases, convert] of groups) {
+    const present = aliases.find(key => Object.prototype.hasOwnProperty.call(body, key));
+    if (!present) continue;
+    let value = convert(body[present]);
+    if (typeof value === "number" && !Number.isFinite(value)) value = null;
+    for (const key of aliases) patch[key] = value;
+    if (aliases[0] === "birthDate") {
+      patch.birthDate = timestampFromDateInput(value);
+      patch.dateNaissance = value || null;
+    }
+  }
+  return patch;
+}
+
+async function sharedClientWriter(req) {
+  const { canonicalSharedClientFields } = await import('../utils/sharedClientFields.mjs');
+  const { createSharedClientProfileWrites } = require('../utils/sharedClientProfileWrites');
+  return createSharedClientProfileWrites({
+    db, auth: admin.auth(), canonical: canonicalSharedClientFields,
+    timestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    beforeAuthUpdate: uid => revocation.advanceCutoff(db,uid),
+    authorize: (requester, client) => {
+      const uid = req.auth.uid;
+      const allowed = isClientManagerRequester(req,requester) && (isAdminRequester(req,requester) ||
+        client.createdBy === uid || client.coachId === uid || client.ownerId === uid ||
+        (Array.isArray(client.coachIds) && client.coachIds.includes(uid)) ||
+        (requester.clubId && belongsToClub(client,requester.clubId)));
+      if (!allowed) throw Object.assign(new Error('client-update-forbidden'),{status:403,code:'client-update-forbidden'});
+    },
+  });
+}
+function sharedClientWriteError(res,error) {
+  return res.status(error.status || 503).json({error:error.code || 'client-profile-update-unavailable',
+    ...(error.fields ? {fields:error.fields} : {}),
+    ...(error.emailOperationId ? {emailOperationId:error.emailOperationId,retryable:true} : {})});
+}
+router.get('/clients/:clientId/email-operation', requireFirebaseAuth, async (req,res) => {
+  try {
+    const writer = await sharedClientWriter(req);
+    return res.json(await writer.pendingEmail({actorId:req.auth.uid,clientId:cleanText(req.params.clientId,180)}));
+  } catch(error) { return sharedClientWriteError(res,error); }
+});
+
 router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
   try {
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, 'expectedFields')) {
+      try {
+        const writer = await sharedClientWriter(req);
+        const action = Object.prototype.hasOwnProperty.call(req.body || {}, 'email') ? writer.patchEmail : writer.patchProfile;
+        return res.json(await action({actorId:req.auth.uid,clientId:cleanText(req.params.clientId,180),body:req.body}));
+      } catch(error) { return sharedClientWriteError(res,error); }
+    }
+
     const requester = await getRequester(req.auth?.uid);
     if (!requester) return res.status(404).json({ error: "user-not-found" });
     if (!assertClientManager(req, res, requester)) return;
@@ -2104,25 +2171,24 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
       return res.status(403).json({ error: "client-update-forbidden" });
     }
 
-    const firstName = cleanText(req.body?.firstName || req.body?.prenom, 80);
-    const lastName = cleanText(req.body?.lastName || req.body?.nom, 80);
-    const email = normalizeEmail(req.body?.email);
+    const body = req.body || {};
+    const present = keys => keys.some(key => Object.prototype.hasOwnProperty.call(body, key));
+    const chosen = (keys, fallback) => {
+      const key = keys.find(key => Object.prototype.hasOwnProperty.call(body, key));
+      return key === undefined ? fallback : body[key];
+    };
+    const firstName = cleanText(chosen(["firstName", "prenom"], existingClient.firstName ?? existingClient.prenom), 80);
+    const lastName = cleanText(chosen(["lastName", "nom"], existingClient.lastName ?? existingClient.nom), 80);
     const previousEmail = normalizeEmail(existingClient.emailLower || existingClient.email);
+    const email = normalizeEmail(chosen(["email"], previousEmail));
     const emailChanged = email !== previousEmail;
-    const langCode = langCodeFromAny(req.body?.preferredLang || req.body?.langue || existingClient.langue || "fr");
-    const previousLangCode = langCodeFromAny(
-      existingClient.preferredLang ||
-        existingClient.settings?.defaultLanguage ||
-        existingClient.settings?.langCode ||
-        existingClient.langue ||
-        "fr"
-    );
+    const previousLangCode = langCodeFromAny(existingClient.preferredLang || existingClient.settings?.defaultLanguage || existingClient.settings?.langCode || existingClient.langue || "fr");
+    const langCode = langCodeFromAny(chosen(["preferredLang", "langue"], previousLangCode));
     const languageChanged = langCode !== previousLangCode;
-    const phone = cleanText(req.body?.phone || req.body?.telephone, 40);
-    const birthDateInput = cleanText(req.body?.birthDate || req.body?.dateNaissance, 40);
+    const identityRequested = present(["firstName", "prenom", "lastName", "nom", "email", "preferredLang", "langue"]) || body.sendActivationEmail === true;
     const now = admin.firestore.FieldValue.serverTimestamp();
 
-    if (email) {
+    if (email && identityRequested) {
       const sameEmailSnap = await db.collection("clients").where("emailLower", "==", email).limit(5).get().catch(() => null);
       const identity = existingClient.accountUid || existingClient.authUid || existingClient.linkedUserId || existingClient.uid;
       const duplicate = sameEmailSnap?.docs?.find((docSnap) => docSnap.id !== clientId && (!identity || ![docSnap.data().accountUid, docSnap.data().authUid, docSnap.data().linkedUserId, docSnap.data().uid].includes(identity)));
@@ -2137,16 +2203,7 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
       displayName: [firstName, lastName].filter(Boolean).join(" ").trim(),
       email,
       emailLower: email,
-      phone,
-      telephone: phone,
-      birthDate: timestampFromDateInput(birthDateInput),
-      dateNaissance: birthDateInput || null,
-      objectif: cleanText(req.body?.objectif || req.body?.goal, 120),
-      goal: cleanText(req.body?.goal || req.body?.objectif, 120),
-      niveau: cleanText(req.body?.niveau || req.body?.level, 80),
-      level: cleanText(req.body?.level || req.body?.niveau, 80),
-      heightCm: req.body?.heightCm === "" || req.body?.heightCm == null ? null : Number(req.body.heightCm),
-      weightKg: req.body?.weightKg === "" || req.body?.weightKg == null ? null : Number(req.body.weightKg),
+      ...clientOptionalProfilePatch(req.body),
       preferredLang: langCode,
       langue: langCode,
       updatedAt: now,
@@ -2157,8 +2214,14 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
       },
     };
 
-    if (!Number.isFinite(clientPayload.heightCm)) clientPayload.heightCm = null;
-    if (!Number.isFinite(clientPayload.weightKg)) clientPayload.weightKg = null;
+
+    if (!present(["firstName", "prenom"])) { delete clientPayload.firstName; delete clientPayload.prenom; }
+    if (!present(["lastName", "nom"])) { delete clientPayload.lastName; delete clientPayload.nom; }
+    if (!present(["firstName", "prenom", "lastName", "nom"])) delete clientPayload.displayName;
+    if (!present(["email"])) { delete clientPayload.email; delete clientPayload.emailLower; }
+    if (!present(["preferredLang", "langue"])) {
+      delete clientPayload.preferredLang; delete clientPayload.langue; delete clientPayload.settings;
+    }
 
     let authUser = null;
     let createdAuth = false;
@@ -2169,7 +2232,7 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
       180
     );
 
-    if (linkedAuthUid) {
+    if (linkedAuthUid && identityRequested) {
       try {
         authUser = await admin.auth().getUser(linkedAuthUid);
       } catch (error) {
@@ -2178,7 +2241,7 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
       }
     }
 
-    if (email) {
+    if (email && identityRequested) {
       let emailAuthUser = null;
       try {
         emailAuthUser = await admin.auth().getUserByEmail(email);
@@ -2244,7 +2307,7 @@ router.patch("/clients/:clientId", requireFirebaseAuth, async (req, res) => {
     }
 
     const writes = [clientRef.set(clientPayload, { merge: true })];
-    if (linkedAuthUid) {
+    if (linkedAuthUid && identityRequested) {
       writes.push(
         db.collection("users").doc(linkedAuthUid).set(
           {
@@ -3240,15 +3303,11 @@ router.post("/nutrition-share-email", requireFirebaseAuth, async (req, res) => {
       const userProfile = await findUserProfileByEmail(email);
       requiresPasswordSetup = userProfile?.passwordSetupRequired === true;
       if (requiresPasswordSetup) {
-        link = await admin.auth().generatePasswordResetLink(email, {
-          url: nutritionUrl,
-          handleCodeInApp: false,
-        });
+        link = await generateClientActivationLink(email, lang, "/nutrition");
       }
     } catch (linkError) {
-      console.warn("[clubs] nutrition password setup link fallback:", linkError?.message || linkError);
-      link = nutritionUrl;
-      requiresPasswordSetup = false;
+      console.warn("[clubs] nutrition password setup link unavailable:", linkError?.code || "unknown");
+      return res.status(503).json({ error: "nutrition-access-link-unavailable" });
     }
     const copy = nutritionShareEmailCopy(lang, { clientName, coachName, link, requiresPasswordSetup });
 

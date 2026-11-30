@@ -1,3 +1,4 @@
+import { clientDisplayName, projectCalendarClientNames } from "../utils/clientIdentityDisplay";
 import { useAppTheme } from "../styles/appTheme";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
 import { localSessionStorage } from "../utils/privateStorage.js";
@@ -16,7 +17,7 @@ import { clubText } from "../i18n/clubText";
 import CoachClubEventWrapper from "./dashboard/CoachClubEventWrapper";
 import { isPendingCoachEvent, isScheduledCoachEvent, upcomingCoachSessions } from "../utils/coachUpcomingSessions.mjs";
 import CalendarValidationMark, { useCalendarClock } from "./calendar/CalendarValidationMark";
-import { coachEventAppearance, coachEventDisplayState, coachEventFormStatus, coachEventColors, calendarEventValidated } from "../utils/calendarEventAppearance.mjs";
+import { coachEventAppearance, coachEventDisplayState, coachEventFormStatus, coachEventColors } from "../utils/calendarEventAppearance.mjs";
 import ClubLogo from "./dashboard/ClubLogo";
 // src/components/CoachDashboard.jsx
 import {currentCoachProgram} from '../utils/currentCoachProgram';
@@ -1183,11 +1184,7 @@ normalizeNameForCompare(objectifFallback)) return true;
 normalizeNameForCompare(objectifUIKey)) return true;
    return false;
 };
-const getClientFullName = (c) => {
-   const n = `${c?.prenom || ""}${c?.nom ? " " + c.nom : ""}
-`.trim();
-   return n || "";
-};
+const getClientFullName = clientDisplayName;
 const getCompletedDate = (s) => {
   if (!isSessionValidatedRecord(s)) return null;
 
@@ -1626,7 +1623,7 @@ const getClientLanguage = (client = {}) => {
   return "fr";
 };
 const buildBirthdayMessage = (client = {}, coachName = "") => {
-  const firstName = client.prenom || client.firstName || getClientFullName(client) || "";
+  const firstName = Object.prototype.hasOwnProperty.call(client, "firstName") ? (client.firstName || "") : client.prenom || getClientFullName(client) || "";
   const signature = coachName ? `\n\n${coachName}` : "";
   const messages = {
     en: `Hi ${firstName},\n\nHappy birthday! I hope you have a great day. Keep taking care of yourself and enjoy it fully.${signature}`,
@@ -3741,6 +3738,8 @@ progsWithSessions, _lastInteractionMs, _latestAssignMs: latestAssignMs, _lastCli
              clientId: client.id,
              prenom: client.prenom || "",
              nom: client.nom || "",
+              ...(Object.prototype.hasOwnProperty.call(client, "firstName") ? { firstName: client.firstName } : {}),
+              ...(Object.prototype.hasOwnProperty.call(client, "lastName") ? { lastName: client.lastName } : {}),
              assignedProgramId: programme.id,
              isAuto: isAutoProgramme(programme),
              fallbackName: prettyAssignedProgramName(programme),
@@ -3789,6 +3788,8 @@ progsWithSessions, _lastInteractionMs, _latestAssignMs: latestAssignMs, _lastCli
               clientId: c.id,
               prenom: c.prenom || "",
               nom: c.nom || "",
+              ...(Object.prototype.hasOwnProperty.call(c, "firstName") ? { firstName: c.firstName } : {}),
+              ...(Object.prototype.hasOwnProperty.call(c, "lastName") ? { lastName: c.lastName } : {}),
               assignedProgramId: p.id,
               isAuto: isAutoProgramme(p),
               fallbackName: prettyAssignedProgramName(p),
@@ -5461,7 +5462,7 @@ navigator.clipboard.writeText(calendarSubscriptionUrl);
      const arr = assignedClientsMap[selectedAssignedBaseProgramId]
 || [];
      return [...arr].sort((a, b) =>
-        `${a.prenom} ${a.nom}`.trim().localeCompare(`${b.prenom} ${b.nom}`.trim(), "fr", {
+        getClientFullName(a).localeCompare(getClientFullName(b), "fr", {
            sensitivity: "base",
         })
      );
@@ -5480,10 +5481,11 @@ navigator.clipboard.writeText(calendarSubscriptionUrl);
         })
       );
   }, [clients, selectedAssignedClients]);
-  const calendarSessions = useMemo(() => hasNutritionCalendarAccess && nutritionRows.length > 0
-    ? nutritionCalendarHistory(sessions, nutritionRows, clients, effectiveCoachUid,
-        name => t("nutritionCalendar.assessmentFor", { name }))
-    : sessions, [sessions, nutritionRows, clients, effectiveCoachUid, hasNutritionCalendarAccess, t]);
+  const calendarSessions = useMemo(() => projectCalendarClientNames(
+    hasNutritionCalendarAccess && nutritionRows.length > 0
+      ? nutritionCalendarHistory(sessions, nutritionRows, clients, effectiveCoachUid,
+          name => t("nutritionCalendar.assessmentFor", { name }))
+      : sessions, clients, name => t("nutritionCalendar.assessmentFor", { name })), [sessions, nutritionRows, clients, effectiveCoachUid, hasNutritionCalendarAccess, t]);
   const todayOverview = useMemo(() => {
      const isLoadingInitialDashboard =
        loadingData &&
@@ -5640,11 +5642,12 @@ to);
             .filter(Boolean)
             .join(" ")
             .trim();
-          const clientName = [client?.prenom, client?.nom].filter(Boolean).join(" ").trim();
+          const clientName = getClientFullName(client);
+          const hasClientIdentity = client && ["firstName", "lastName", "prenom", "nom"].some(key => Object.prototype.hasOwnProperty.call(client, key));
           return {
             clientId,
             assessmentId: entry?.row?.id || "",
-            name: clientName || profileName || t("dashboard.client", "Patient"),
+            name: clientName || (!hasClientIdentity && profileName) || t("dashboard.client", "Patient"),
             objective:
               entry?.row?.inputs?.objectif ||
               entry?.row?.inputs?.objective ||
@@ -5765,7 +5768,7 @@ to);
     [activeBlue, modeValue, nutritionActivityByClient, t, warningOrange]
   );
 
-  const allUpcomingSessions = useMemo(() => upcomingCoachSessions(sessions, now), [sessions, now]);
+  const allUpcomingSessions = useMemo(() => projectCalendarClientNames(upcomingCoachSessions(sessions, now), clients, name => t("nutritionCalendar.assessmentFor", { name })), [sessions, now, clients, t]);
 
   const nextUpcomingSessions = useMemo(() => {
     return allUpcomingSessions.slice(0, 3);
@@ -5781,7 +5784,7 @@ to);
     const client = clients.find((item) => item.id === habit.clientId);
     return {
       ...habit,
-      clientName: habit.clientName || getClientFullName(client) || t("dashboard.client", "Client"),
+      clientName: (client ? getClientFullName(client) : habit.clientName) || t("dashboard.client", "Client"),
       matchingEvent: matchingEvent || null,
     };
   }, [clients, now, sessions, t]);
@@ -5926,7 +5929,7 @@ to);
       const next = new Date(day);
       next.setDate(day.getDate() + 1);
 
-      const daySessions = sessions.filter((session) => {
+      const daySessions = calendarSessions.filter((session) => {
         if (!session?.start) return false;
         const date = session.start instanceof Date ? session.start : new Date(session.start);
         return date >= day && date < next;
@@ -5935,11 +5938,11 @@ to);
       return {
         key: formatLocalDateKey(day),
         date: day,
-        planned: daySessions.filter((session) => session.status !== "validée" && session.status !== "manquée" && session._kind !== "completed").length,
-        done: daySessions.filter((session) => session.status === "validée" || session._kind === "completed").length,
+        planned: daySessions.filter((session) => ["upcoming", "review", "pending"].includes(coachEventDisplayState(session))).length,
+        done: daySessions.filter((session) => coachEventDisplayState(session) === "validated").length,
       };
     });
-  }, [mobileCalendarWeekOffset, sessions]);
+  }, [mobileCalendarWeekOffset, calendarSessions]);
 
   useEffect(() => {
     if (!mobileCalendarDays.length) return;
@@ -5960,10 +5963,10 @@ to);
     if (!selectedDate) return [];
     const end = new Date(selectedDate);
     end.setDate(selectedDate.getDate() + 1);
-    return sessions
+    return calendarSessions
       .filter((session) => session?.start instanceof Date && session.start >= selectedDate && session.start < end)
       .sort((a, b) => a.start - b.start);
-  }, [mobileCalendarSelectedDay, sessions]);
+  }, [mobileCalendarSelectedDay, calendarSessions]);
 
   const mobileCalendarVisibleDaySessions = useMemo(
     () => mobileCalendarDayExpanded ? mobileCalendarDaySessions : mobileCalendarDaySessions.slice(0, 4),
@@ -7421,7 +7424,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
   const renderTodayQuickCard = ({ detailed = false, layout, ...props } = {}) => {
     const birthdaySummary = birthdaysToday.length > 0
       ? `${t("dashboard.banner.birthdays_label", "Anniversaires du jour")} : ${birthdaysToday
-          .map((client) => client.prenom || client.nom)
+          .map((client) => getClientFullName(client))
           .filter(Boolean)
           .join(", ")}`
       : t("dashboard.banner.no_birthdays_today", "Aucun anniversaire aujourd’hui");
@@ -9340,7 +9343,7 @@ activeSportMs > 0 &&
                             prefetchedProgrammes: programmesForCard,
                             prefetchedNutritionAssessments: nutritionAssessmentsForCard,
                           }}
-                          label={`${t("nav.profile", "Profil")} — ${`${c.prenom || ""} ${c.nom || ""}`.trim()}`}
+                          label={`${t("nav.profile", "Profil")} — ${getClientFullName(c)}`}
                           position="absolute"
                           top={3.5}
                           right={3.5}
@@ -9373,7 +9376,7 @@ activeSportMs > 0 &&
                                 flexShrink={0}
                                 boxShadow={modeValue("0 14px 24px rgba(15,23,42,0.12)", "0 14px 24px rgba(0,0,0,0.28)")}
                               >
-                                {`${c?.prenom?.[0] || ""}${c?.nom?.[0] || ""}`.toUpperCase() || "C"}
+                                {getClientFullName(c).split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "C"}
                               </Flex>
 
                               <Box
@@ -9396,9 +9399,9 @@ activeSportMs > 0 &&
                                    fontSize="md"
                                    noOfLines={1}
                                    pr={{ base: 7, md: 0 }}
-                                   title={`${c.prenom || ""} ${c.nom || ""}`.trim()}
+                                   title={getClientFullName(c)}
                                  >
-                                   {c.prenom} {c.nom}
+                                   {getClientFullName(c)}
                                  </ChakraLink>
                                  {isNutritionOnlyPatient ? (
                                    <>
@@ -10226,32 +10229,16 @@ alignItems="stretch">
 
                 <VStack align="stretch" spacing={2.5}>
 	                  {mobileCalendarVisibleDaySessions.map((event) => {
-                    const status = String(event.status || "").trim().toLowerCase();
-                    const endMs = getEventEndMs(event);
-                    const isDone = calendarEventValidated(event);
-                    const isMissed =
-                      status === "manquée" ||
-                      status === "manquee" ||
-                      status === "missed" ||
-                      status === "cancelled" ||
-                      status === "canceled";
-	                    const isPastUnvalidated = !isDone && !isMissed && endMs > 0 && endMs <= Date.now();
-	                    const rating = normRating(event.difficultyRating);
-	                    const eventTone = getCalendarEventColor(event);
-	                    const displayState = coachEventDisplayState(event);
-                    const statusMeta = displayState === 'pending'
-                          ? { label: t('status.cancellation_pending'), colorScheme: 'orange', tone: eventTone }
-                          : displayState === 'missed'
-                          ? { label: t('status.missed'), colorScheme: 'red', tone: eventTone }
-                          : displayState === 'cancelled' 
-                          ? { label: t("common.cancelled", "Annulée"), colorScheme: "gray", tone: eventTone }
-                          : isDone
-	                      ? { label: t("status.validated", "Validée"), colorScheme: rating ? ratingColorScheme(rating) : "green", tone: eventTone }
-	                      : isMissed
-	                        ? { label: t("status.missed", "Manquée"), colorScheme: "red", tone: dangerRed }
-	                        : isPastUnvalidated
-	                          ? { label: t("status.to_validate", "À valider"), colorScheme: "gray", tone: eventTone }
-	                          : { label: t("status.upcoming", "À venir"), colorScheme: "blue", tone: eventTone };
+                    const displayState = coachEventDisplayState(event);
+                    const isDone = displayState === "validated";
+                    const rating = normRating(event.difficultyRating);
+                    const eventTone = getCalendarEventColor(event);
+                    const statusMeta = {
+                      label: t(({ cancelled: "common.cancelled", missed: "status.missed", pending: "status.cancellation_pending", review: "status.to_validate", validated: "status.validated", upcoming: "status.upcoming" })[displayState]),
+                      colorScheme: displayState === "validated" && rating ? ratingColorScheme(rating)
+                        : ({ cancelled: "gray", missed: "red", pending: "orange", review: "orange", validated: "green", upcoming: "blue" })[displayState],
+                      tone: eventTone,
+                    };
                     const noteLabel = rating
                       ? t("dashboard.calendar_rated", "Notée {{rating}}/5", { rating })
                       : isDone
@@ -11217,7 +11204,7 @@ modeValue("rgba(15,23,42,0.03)", "rgba(255,255,255,0.04)")
                          color={activeBlue}
                          onClick={assignedToModal.onClose}
                        >
-                         {(c.prenom + " " + c.nom).trim() ||
+                         {getClientFullName(c) ||
 t("dashboard.client", "Client")}
                        </ChakraLink>
                        <Button

@@ -532,7 +532,9 @@ export default function ActivateAccount() {
           ? "/club-dashboard"
           : activation.role === "coach"
             ? "/coach-dashboard"
-            : "/user-dashboard";
+            : params.get("next") === "/nutrition"
+              ? "/nutrition"
+              : "/user-dashboard";
       navigate(destination, { replace: true });
     } catch (error) {
       console.error("[activation] failed:", error);

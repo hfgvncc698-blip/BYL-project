@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { canonicalSharedClientFields, sharedClientFieldPatch, sharedClientFieldPresent } from '../backend/utils/sharedClientFields.mjs';
+import { overlaySharedClientForm, sharedClientFieldsFromNutritionForm, sharedClientPatchFromForm } from '../src/utils/sharedClientFields.js';
+
+const profile=Object.freeze({firstName:'New',prenom:'Old',lastName:'Current',email:' Person@EXAMPLE.INVALID ',birthDate:{seconds:946684800},gender:'female',preferredLang:'de-DE',heightCm:180,weightKg:75});
+const canonical=canonicalSharedClientFields(profile);
+assert.deepEqual(canonical,{firstName:'New',lastName:'Current',email:'person@example.invalid',birthDate:'2000-01-01',gender:'Femme',preferredLang:'de',heightCm:180,weightKg:75});
+assert.equal(canonicalSharedClientFields({firstName:'',prenom:'Legacy'}).firstName,'');
+assert.equal(canonicalSharedClientFields({heightCm:null,taille:180}).heightCm,null);
+assert.equal(canonicalSharedClientFields({poids:'0'}).weightKg,0);
+assert.equal(sharedClientFieldPresent({},'weightKg'),false);
+assert.equal(sharedClientFieldPresent({weightKg:null},'weightKg'),true);
+assert.deepEqual(sharedClientFieldPatch(canonical,{heightCm:180,email:'PERSON@example.invalid'}),{patch:{},expectedFields:{}});
+assert.deepEqual(sharedClientFieldPatch(canonical,{heightCm:181}),{patch:{heightCm:181},expectedFields:{heightCm:180}});
+
+const raw=Object.freeze({prenom:'Historical',nom:'Record',email:'old@example.invalid',dateNaissance:'1995-02-02',sexe:'Homme',langue:'fr',taille:Object.freeze({unit:'ft',value:5}),poids:Object.freeze({unit:'lbs',value:150}),notes:'Historical notes',body:Object.freeze({fatMassPct:20})});
+const overlaid=overlaySharedClientForm(raw,profile);
+assert.equal(overlaid.prenom,'New');assert.equal(overlaid.email,'person@example.invalid');
+assert.ok(Math.abs(overlaid.taille.value*30.48-180)<1e-8);
+assert.ok(Math.abs(overlaid.poids.value*0.45359237-75)<1e-8);
+assert.equal(raw.prenom,'Historical');assert.equal(raw.poids.value,150);
+assert.equal(overlaid.notes,'Historical notes');assert.equal(overlaid.body,raw.body);
+assert.equal(overlaySharedClientForm(raw,{email:''}).email,'');
+assert.equal(overlaySharedClientForm(raw,{}).email,'old@example.invalid');
+assert.equal(overlaySharedClientForm({...raw,prenom:'User typing'},profile,['firstName']).prenom,'User typing');
+assert.deepEqual(sharedClientPatchFromForm(overlaid,canonical,[]),{patch:{},expectedFields:{}});
+assert.deepEqual(sharedClientPatchFromForm({...overlaid,prenom:'Edited'},canonical,['firstName']),{patch:{firstName:'Edited'},expectedFields:{firstName:'New'}});
+const formCanonical=sharedClientFieldsFromNutritionForm(overlaid);
+assert.ok(Math.abs(formCanonical.weightKg-75)<1e-8);assert.ok(Math.abs(formCanonical.heightCm-180)<1e-8);
+assert.deepEqual(sharedClientPatchFromForm({...overlaid,poids:{unit:'kg',value:''}},canonical,['weightKg']),{patch:{weightKg:null},expectedFields:{weightKg:75}});
+assert.deepEqual(sharedClientFieldPatch(canonical,{firstName:'New',unknown:'ignored'}),{patch:{},expectedFields:{}});
+console.log('PASS shared client canonical fields, own-empty semantics, historical overlay, explicit dirty patches and unit conversions.');

@@ -1,3 +1,8 @@
+import { clientDisplayName } from "../utils/clientIdentityDisplay";
+import { saveSharedClientFields, loadPendingSharedEmail } from "../utils/saveSharedClientFields";
+import { canonicalSharedClientFields } from "../utils/sharedClientFields";
+import { sharedClientMessage } from "../i18n/sharedClientFields";
+import { readClientProfile, profileText, profileLanguage, profileDateInput, profileDateLabel, scopedNutritionBodyReadings } from "../utils/clientProfileRead";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { compareMeasurements } from "../utils/measurementOrder";
 import ClientOfferOverview from './offers/ClientOfferOverview';
@@ -75,7 +80,6 @@ import { AppSurface, AppSectionHeader } from "./ui/AppPrimitives";
 import { notify } from "../utils/notify";
 import { useAppTheme } from "../styles/appTheme";
 import { useAuth } from "../AuthContext";
-import { apiFetch } from "../utils/api";
 import useInternalClientNote from "../hooks/useInternalClientNote";
 import {
   formatProgramWeekProgress,
@@ -112,17 +116,6 @@ const todayLocalDate = () => {
   const now = new Date();
   const pad = (value) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
-
-const langCodeFromAny = (value) => {
-  const l = String(value || "").trim().toLowerCase();
-  if (l.startsWith("en") || l.includes("english") || l.includes("anglais")) return "en";
-  if (l.startsWith("de") || l.includes("deutsch") || l.includes("allemand")) return "de";
-  if (l.startsWith("it") || l.includes("italiano")) return "it";
-  if (l.startsWith("es") || l.includes("español") || l.includes("espanol") || l.includes("espagnol")) return "es";
-  if (l.startsWith("ru") || l.includes("русский")) return "ru";
-  if (l.includes("arab") || l.includes("العربية") || l === "ar") return "ar";
-  return "fr";
 };
 
 /* ---------------- utils dates ---------------- */
@@ -640,6 +633,7 @@ function GlobalClientView({ onBack } = {}) {
 
   const initialCachedClientView = clientViewMemoryCache.get(clientId) || {};
   const [client, setClient] = useState(() => location.state?.prefetchedClient || initialCachedClientView.client || null);
+  const profileFields = readClientProfile(client || {});
   const programsOnly = client?.sportFollowView === 'programs';
   const [programmes, setProgrammes] = useState(() =>
     normalizePrefetchedProgrammes(
@@ -1067,47 +1061,42 @@ function GlobalClientView({ onBack } = {}) {
     }
   };
 
+  const sharedBaseline = useRef({});
+  const recoverySequence = useRef(0);
+  const [emailRecovery, setEmailRecovery] = useState(false);
+  const recoveryScope = `${user?.uid || ''}:${user?.role || ''}:${user?.clubId || ''}:${clientId}:${hasCoachAccess}:${isAdmin}`;
+  const recoveryScopeRef = useRef(recoveryScope); recoveryScopeRef.current = recoveryScope;
+  useEffect(() => { if (!editClient.isOpen) recoverySequence.current += 1; }, [editClient.isOpen]);
+  useEffect(() => () => { recoverySequence.current += 1; }, [recoveryScope]);
+  const [editSnapshot, setEditSnapshot] = useState({});
+  const editProfile = readClientProfile(editSnapshot);
+  const openClientEditor = () => {
+    sharedBaseline.current = canonicalSharedClientFields(client || {});
+    const sequence = ++recoverySequence.current;
+    setEmailRecovery(false);
+    void loadPendingSharedEmail(clientId).then(operation => {
+      if (sequence !== recoverySequence.current || recoveryScopeRef.current !== recoveryScope || !operation) return;
+      sharedBaseline.current = {...sharedBaseline.current, email:operation.expectedEmail};
+      setEditData(previous => Object.hasOwn(previous, 'email') ? previous : {...previous, email:operation.email});
+      setEmailRecovery(true);
+    }).catch(() => {});
+    setEditSnapshot(client || {});
+    setEditData({});
+    editClient.onOpen();
+  };
+
   const handleEdit = async ({ forceEmail = false } = {}) => {
     if (isSavingClient) return;
     try {
-      const oldEmail = normalizeEmail(client?.email);
-      const newEmail = normalizeEmail(editData.email ?? client?.email);
-      const firstName = String(editData.prenom ?? client?.prenom ?? client?.firstName ?? "").trim();
-      const lastName = String(editData.nom ?? client?.nom ?? client?.lastName ?? "").trim();
-      const langRaw =
-        editData.langue ??
-        editData.settings?.defaultLanguage ??
-        client?.preferredLang ??
-        client?.settings?.langCode ??
-        client?.settings?.defaultLanguage ??
-        client?.langue ??
-        "fr";
-      const langCode = langCodeFromAny(langRaw);
-      const emailChanged = !!newEmail && newEmail !== oldEmail;
-
-      const payload = {
-        ...Object.fromEntries(Object.entries(editData).filter(([key]) => key !== 'internalNote' && key !== 'notes')),
-        prenom: firstName,
-        firstName,
-        nom: lastName,
-        lastName,
-        email: newEmail,
-        emailLower: newEmail,
-        preferredLang: langCode,
-        langue: langCode,
-        settings: {
-          ...(client?.settings || {}),
-          ...(editData.settings || {}),
-          defaultLanguage: langCode,
-          langCode,
-        },
-        sendActivationEmail: forceEmail,
-      };
-
+      const newEmail = normalizeEmail(editData.email ?? sharedBaseline.current.email);
+      const aliases = { prenom:'firstName', nom:'lastName', email:'email', dateNaissance:'birthDate',
+        sexe:'gender', langue:'preferredLang', taille:'heightCm', poids:'weightKg' };
+      const draft = Object.fromEntries(Object.entries(editData).filter(([key]) => aliases[key]).map(([key,value]) => [aliases[key],value]));
+      const extraPatch = Object.fromEntries(Object.entries(editData).filter(([key]) => !aliases[key] && !['internalNote','notes','settings'].includes(key)));
       setIsSavingClient(true);
-      const result = await apiFetch(`/clubs/clients/${encodeURIComponent(clientId)}`, {
-        method: "PATCH",
-        body: JSON.stringify(payload),
+      const result = await saveSharedClientFields({ clientId, baseline: sharedBaseline.current,
+        draft, extraPatch, explicitEmail: true, forceEmail,
+        onProfileSaved: profile => { sharedBaseline.current = profile; },
       });
 
       if (editData.internalNote !== undefined) await internalNote.save(editData.internalNote);
@@ -1122,7 +1111,7 @@ function GlobalClientView({ onBack } = {}) {
             defaultValue: `Une invitation d’activation a été envoyée à ${newEmail} pour créer son mot de passe.`,
           }),
         });
-      } else if (emailChanged || result.emailAttempted || result.emailDelivery === "activation-link-generated") {
+      } else if (result.emailAttempted || result.emailDelivery === "activation-link-generated") {
         notify(toast, "saveSuccess", {
           status: "warning",
           title: t("profile.actions.saved", "Modifications enregistrées"),
@@ -1147,6 +1136,8 @@ function GlobalClientView({ onBack } = {}) {
       console.error(e);
       notify(toast, "saveError", {
         title: t("errors.saveFailed", "Échec de l’enregistrement"),
+        description: e?.data?.error === "client-profile-conflict" ? sharedClientMessage(i18n.language, "conflict")
+          : e?.data?.error === "client-email-update-pending" ? sharedClientMessage(i18n.language, "pendingEmail") : undefined,
       });
     } finally {
       setIsSavingClient(false);
@@ -1266,7 +1257,7 @@ function GlobalClientView({ onBack } = {}) {
       // important : réécrire le champ interne id avec le NOUVEL ID
 
       // 2) créer la nouvelle assignation client qui pointe vers CE nouveau programme
-      const fullName = `${client?.prenom || ""} ${client?.nom || ""}`.trim() || null;
+      const fullName = clientDisplayName(client) || null;
 
       const assignedPayload = buildAssignedProgramFromBase({
         baseId: newBaseId,
@@ -1382,7 +1373,7 @@ function GlobalClientView({ onBack } = {}) {
         baseName ||
         t("myPrograms.untitled", "Programme");
 
-      const fullName = `${client?.prenom || ""} ${client?.nom || ""}`.trim() || null;
+      const fullName = clientDisplayName(client) || null;
 
       const baseSessions = Array.isArray(base?.sessions)
         ? base.sessions
@@ -1560,8 +1551,8 @@ function GlobalClientView({ onBack } = {}) {
           <AppSectionHeader
             flex="1" minW={0}
             headingAs="h1"
-            title={`${client?.prenom || ""} ${client?.nom || ""}`.trim()}
-            action={<Button size="sm" variant="outline" borderRadius="full" onClick={editClient.onOpen}>{t("clientView.editClient", "Modifier client")}</Button>}
+            title={clientDisplayName(client)}
+            action={<Button size="sm" variant="outline" borderRadius="full" onClick={openClientEditor}>{t("clientView.editClient", "Modifier client")}</Button>}
           />
         </Flex>
       </AppSurface>
@@ -1572,9 +1563,9 @@ function GlobalClientView({ onBack } = {}) {
           {[
             [t("profile.labels.email", "Email"), client?.email || "—"],
             [t("profile.labels.phone", "Téléphone"), client?.telephone || "—"],
-            [t("clientCreation.birthDate", "Date de naissance"), client?.dateNaissance || "—"],
-            [t("clientCreation.level", "Niveau"), client?.niveauSportif || "—"],
-            ...(client?.objectifs ? [[t("autoQ.goal", "Objectif"), client.objectifs]] : []),
+            [t("clientCreation.birthDate", "Date de naissance"), profileDateLabel(profileFields.birthDate, i18n.resolvedLanguage || i18n.language) || "—"],
+            [t("clientCreation.level", "Niveau"), profileText(profileFields.level) || "—"],
+            ...(profileFields.goal ? [[t("autoQ.goal", "Objectif"), profileText(profileFields.goal)]] : []),
             ...(client?.sexe ? [[t("clientCreation.gender", "Sexe"), client.sexe]] : []),
           ].map(([label, value]) => (
             <Box key={label} minW={0}>
@@ -2156,6 +2147,7 @@ function GlobalClientView({ onBack } = {}) {
               key={clientId}
               measures={measures}
               profile={client}
+              fallbackReadings={scopedNutritionBodyReadings(nutritionSummary, clientId, user?.uid, canManageNutrition)}
               heightUnit={heightUnit}
               weightUnit={weightUnit}
               subtlePanelBg={subtlePanelBg}
@@ -2491,7 +2483,8 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("profile.labels.firstName", "Prénom")}</FormLabel>
                 <Input
-                  value={editData.prenom ?? client?.prenom ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.prenom ?? editSnapshot.prenom ?? editSnapshot.firstName ?? ""}
                   onChange={(e) => setEditData((p) => ({ ...p, prenom: e.target.value }))}
                 />
               </FormControl>
@@ -2499,7 +2492,8 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("profile.labels.lastName", "Nom")}</FormLabel>
                 <Input
-                  value={editData.nom ?? client?.nom ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.nom ?? editSnapshot.nom ?? editSnapshot.lastName ?? ""}
                   onChange={(e) => setEditData((p) => ({ ...p, nom: e.target.value }))}
                 />
               </FormControl>
@@ -2507,17 +2501,20 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("profile.labels.email", "Email")}</FormLabel>
                 <Input
+                  isDisabled={isSavingClient}
                   type="email"
-                  value={editData.email ?? client?.email ?? ""}
+                  value={editData.email ?? editSnapshot.email ?? ""}
                   onChange={(e) => setEditData((p) => ({ ...p, email: e.target.value }))}
                 />
+              {emailRecovery && <Text role="status" fontSize="sm">{sharedClientMessage(i18n.language, "pendingEmail")}</Text>}
               </FormControl>
 
               <FormControl>
                 <FormLabel>{t("clientCreation.birthDate", "Date de naissance")}</FormLabel>
                 <Input
+                  isDisabled={isSavingClient}
                   type="date"
-                  value={editData.dateNaissance ?? client?.dateNaissance ?? ""}
+                  value={editData.dateNaissance ?? profileDateInput(editProfile.birthDate)}
                   onChange={(e) =>
                     setEditData((p) => ({ ...p, dateNaissance: e.target.value }))
                   }
@@ -2527,7 +2524,8 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("profile.labels.phone", "Téléphone")}</FormLabel>
                 <Input
-                  value={editData.telephone ?? client?.telephone ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.telephone ?? editSnapshot.telephone ?? ""}
                   onChange={(e) => setEditData((p) => ({ ...p, telephone: e.target.value }))}
                 />
               </FormControl>
@@ -2535,11 +2533,13 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("clientCreation.level", "Niveau")}</FormLabel>
                 <Select
-                  value={editData.niveauSportif ?? client?.niveauSportif ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.niveauSportif ?? profileText(editProfile.level)}
                   onChange={(e) =>
                     setEditData((p) => ({ ...p, niveauSportif: e.target.value }))
                   }
                 >
+                  {!levelOptions.some(o => o.value === (editData.niveauSportif ?? profileText(editProfile.level))) && <option value={editData.niveauSportif ?? profileText(editProfile.level)}>{(editData.niveauSportif ?? profileText(editProfile.level)) || "—"}</option>}
                   {levelOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -2551,7 +2551,8 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("clientCreation.gender", "Sexe")}</FormLabel>
                 <Select
-                  value={editData.sexe ?? client?.sexe ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.sexe ?? editSnapshot.gender ?? editSnapshot.sexe ?? ""}
                   onChange={(e) => setEditData((p) => ({ ...p, sexe: e.target.value }))}
                 >
                   <option value="">{t("clientCreation.gender", "Sexe")}</option>
@@ -2563,9 +2564,11 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("autoQ.goal", "Objectif")}</FormLabel>
                 <Select
-                  value={editData.objectifs ?? client?.objectifs ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.objectifs ?? profileText(editProfile.goal)}
                   onChange={(e) => setEditData((p) => ({ ...p, objectifs: e.target.value }))}
                 >
+                  {!objectiveOptions.some(o => o.value === (editData.objectifs ?? profileText(editProfile.goal))) && <option value={editData.objectifs ?? profileText(editProfile.goal)}>{(editData.objectifs ?? profileText(editProfile.goal)) || "—"}</option>}
                   {objectiveOptions.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -2577,11 +2580,13 @@ function GlobalClientView({ onBack } = {}) {
               <FormControl>
                 <FormLabel>{t("clientCreation.language", "Langue")}</FormLabel>
                 <Select
-                  value={editData.langue ?? client?.langue ?? ""}
+                  isDisabled={isSavingClient}
+                  value={editData.langue ?? editProfile.language}
                   onChange={(e) => setEditData((p) => ({ ...p, langue: e.target.value }))}
                 >
+                  {!languageOptions.some(o => profileLanguage(o.value) === (editData.langue ?? editProfile.language)) && <option value={editData.langue ?? editProfile.language}>{editData.langue ?? editProfile.language}</option>}
                   {languageOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
+                    <option key={o.value} value={profileLanguage(o.value)}>
                       {o.label}
                     </option>
                   ))}
@@ -2595,7 +2600,7 @@ function GlobalClientView({ onBack } = {}) {
                   rows={4}
                   value={editData.internalNote ?? internalNote.text}
                   maxLength={8000}
-                  isDisabled={internalNote.loading || internalNote.error}
+                  isDisabled={isSavingClient || internalNote.loading || internalNote.error}
                   onChange={(e) => setEditData((p) => ({ ...p, internalNote: e.target.value }))}
                 />
                 <Text fontSize="sm" mt={2}>{t(internalNote.error ? "clientView.internalNotes.loadError" : "clientView.internalNotes.privacy")}</Text>
@@ -2607,6 +2612,7 @@ function GlobalClientView({ onBack } = {}) {
                 <HStack justify="space-between">
                   <FormLabel mb={0}>{heightLabel}</FormLabel>
                   <Select
+                  isDisabled={isSavingClient}
                     size="sm"
                     w="100px"
                     value={heightUnit}
@@ -2619,18 +2625,20 @@ function GlobalClientView({ onBack } = {}) {
 
                 {heightUnit === "cm" ? (
                   <Input
+                  isDisabled={isSavingClient}
                     type="number"
-                    value={editData.taille ?? client?.taille ?? ""}
+                    value={editData.taille ?? editProfile.heightCm ?? ""}
                     onChange={(e) => setEditData((p) => ({ ...p, taille: e.target.value }))}
                   />
                 ) : (
                   <HStack>
                     {(() => {
-                      const baseCm = editData.taille ?? client?.taille ?? "";
+                      const baseCm = editData.taille ?? editProfile.heightCm ?? "";
                       const { ft, inch } = cmToFtIn(baseCm);
                       return (
                         <>
                           <Input
+                  isDisabled={isSavingClient}
                             type="number"
                             placeholder={t("auto.ClientView.ft", "ft")}
                             value={ft === "" ? "" : ft}
@@ -2642,6 +2650,7 @@ function GlobalClientView({ onBack } = {}) {
                             }
                           />
                           <Input
+                  isDisabled={isSavingClient}
                             type="number"
                             placeholder={t("auto.ClientView.in", "in")}
                             value={inch === "" ? "" : inch}
@@ -2663,6 +2672,7 @@ function GlobalClientView({ onBack } = {}) {
                 <HStack justify="space-between">
                   <FormLabel mb={0}>{weightLabel}</FormLabel>
                   <Select
+                  isDisabled={isSavingClient}
                     size="sm"
                     w="100px"
                     value={weightUnit}
@@ -2675,17 +2685,19 @@ function GlobalClientView({ onBack } = {}) {
 
                 {weightUnit === "kg" ? (
                   <Input
+                  isDisabled={isSavingClient}
                     type="number"
-                    value={editData.poids ?? client?.poids ?? ""}
+                    value={editData.poids ?? editProfile.weightKg ?? ""}
                     onChange={(e) => setEditData((p) => ({ ...p, poids: e.target.value }))}
                   />
                 ) : (
                   <Input
+                  isDisabled={isSavingClient}
                     type="number"
                     value={
-                      (editData.poids ?? client?.poids ?? "") === ""
+                      (editData.poids ?? editProfile.weightKg ?? "") === ""
                         ? ""
-                        : kgToLbs(editData.poids ?? client?.poids)
+                        : kgToLbs(editData.poids ?? editProfile.weightKg)
                     }
                     onChange={(e) =>
                       setEditData((p) => ({ ...p, poids: lbsToKg(e.target.value) }))
@@ -2699,7 +2711,7 @@ function GlobalClientView({ onBack } = {}) {
             <Button
               variant="outline"
               onClick={() => handleEdit({ forceEmail: true })}
-              isDisabled={isSavingClient || !normalizeEmail(editData.email ?? client?.email)}
+              isDisabled={isSavingClient || !normalizeEmail(editData.email ?? editSnapshot.email)}
               isLoading={isSavingClient}
             >
               {t("clientsList.edit.resendAccessEmail", "Renvoyer l’e-mail d’accès")}

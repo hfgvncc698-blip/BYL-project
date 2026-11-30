@@ -1,3 +1,4 @@
+import { nutritionBodyReadings } from "../utils/clientProfileRead";
  
 // src/components/ClientNutritionSection.jsx
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -130,6 +131,7 @@ export default function ClientNutritionSection({
   const [assessments, setAssessments] = useState(() =>
     hasPrefetchedAssessments ? prefetchedAssessments : cachedAssessments || []
   );
+  const [confirmedBodySource, setConfirmedBodySource] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deletingId, setDeletingId] = useState("");
   const cancelDeleteRef = useRef(null);
@@ -137,11 +139,16 @@ export default function ClientNutritionSection({
   const [creating, setCreating] = useState(false);
   const [confirmationPending, setConfirmationPending] = useState(false);
   useEffect(() => {
-    if (!loading) onAssessmentCount?.({ clientId, count: assessments.length });
-  }, [clientId, assessments.length, loading, onAssessmentCount]);
+    if (!loading) onAssessmentCount?.({ clientId, actorId: user?.uid, count: assessments.length,
+      bodyReadings: canManageNutrition && confirmedBodySource?.clientId === clientId && confirmedBodySource?.actorId === user?.uid
+        ? confirmedBodySource.readings : [],
+    });
+  }, [clientId, assessments.length, loading, onAssessmentCount, confirmedBodySource, canManageNutrition, user?.uid]);
 
   useEffect(() => {
     if (!clientId) return;
+    let active = true;
+    setConfirmedBodySource(null);
     const warmAssessments = Array.isArray(prefetchedAssessments)
       ? prefetchedAssessments
       : nutritionAssessmentMemoryCache.get(clientId);
@@ -158,18 +165,21 @@ export default function ClientNutritionSection({
     const unsub = onSnapshot(
       q,
       (snap) => {
+        if (!active) return;
         const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setConfirmedBodySource({ clientId, actorId: user?.uid, readings: nutritionBodyReadings(rows) });
         setAssessments(rows);
         nutritionAssessmentMemoryCache.set(clientId, rows);
         setLoading(false);
       },
-      () => setLoading(false)
+      () => { if (active) { setConfirmedBodySource(null); setLoading(false); } }
     );
     return () => {
+      active = false;
       window.clearTimeout(loadingFallback);
       unsub();
     };
-  }, [clientId, prefetchedAssessments]);
+  }, [clientId, prefetchedAssessments, user?.uid]);
 
   const canUse = !requiresNutritionAccess || canManageNutrition;
   const sharedCount = useMemo(() => assessments.filter((a) => hasSharedSections(a)).length, [assessments]);

@@ -1,3 +1,4 @@
+import { clientDisplayName } from "./clientIdentityDisplay.js";
 import { matchingNutritionAppointment } from './nutritionAssessmentCalendar.js';
 const date = value => value?.toDate?.() || (value?.seconds ? new Date(value.seconds * 1000) : new Date(value));
 
@@ -23,7 +24,7 @@ export function nutritionCalendarHistory(sessions, rows, clients, coachId, title
         {clientId:row.clientId,coachId,at});
       if (match) index = result.findIndex(event => event.id === match.id);
     }
-    const name = [client.prenom || client.firstName, client.nom || client.lastName].filter(Boolean).join(' ') || client.fullName || client.name || row.clientId;
+    const name = clientDisplayName(client);
     const title = titleFor(name);
     const source = index >= 0 ? result[index] : {
       id:`nutrition_history__${row.clientId}__${row.id}`, start:at, end:new Date(at.getTime()+30*60000),

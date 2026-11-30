@@ -1,3 +1,4 @@
+import { MOBILE_MESSAGING_BOTTOM, MOBILE_MESSAGING_MAX_HEIGHT, MOBILE_DOCK_DARK } from "../../styles/mobileDock";
 import { localSessionStorage } from "../../utils/privateStorage.js";
 import { useMessagingIdentity } from './messagingFeed';
 import PlanInclusionBadge from "../../components/PlanInclusionBadge";
@@ -66,6 +67,12 @@ function MessagingBubble({notificationsOnly=false}) {
   const panelRef = useRef(null);
   const launcherRef = useRef(null);
   const previousActivityByContactRef = useRef(new Map());
+  const launcherBg = useColorModeValue("action", MOBILE_DOCK_DARK.messaging);
+  const launcherInk = useColorModeValue("white", MOBILE_DOCK_DARK.messagingInk);
+  const launcherStates = useColorModeValue({}, {
+    _hover: { bg: MOBILE_DOCK_DARK.messagingHover },
+    _active: { bg: MOBILE_DOCK_DARK.messagingPressed },
+  });
   const panelBg = useColorModeValue("rgba(255,255,255,0.98)", "rgba(10,15,28,0.98)");
   const shadow = useColorModeValue("0 22px 70px rgba(15,23,42,0.24)", "0 22px 70px rgba(0,0,0,0.52)");
 
@@ -149,10 +156,10 @@ function MessagingBubble({notificationsOnly=false}) {
           zIndex={1400}
           right={{ base: 3, md: 6 }}
           left={{ base: 3, md: "auto" }}
-          bottom={{ base: "92px", md: "82px" }}
+          bottom={{ base: MOBILE_MESSAGING_BOTTOM, md: "82px" }}
           w={{ base: "auto", md: "380px" }}
           h={{ base: "min(66vh, 560px)", md: "560px" }}
-          maxH="calc(100vh - 120px)"
+          maxH={{ base: MOBILE_MESSAGING_MAX_HEIGHT, md: "calc(100vh - 120px)" }}
           direction="column"
           overflow="hidden"
           border="1px solid"
@@ -250,15 +257,16 @@ function MessagingBubble({notificationsOnly=false}) {
         position="fixed"
         zIndex={1350}
         right={{ base: 4, md: 6 }}
-        bottom={{ base: "92px", md: 5 }}
+        bottom={{ base: MOBILE_MESSAGING_BOTTOM, md: 5 }}
       >
         <IconButton
           w="56px"
           h="56px"
           borderRadius="full"
           colorScheme="blue"
-          bg="action"
-          color="white"
+          bg={launcherBg}
+          color={launcherInk}
+          {...launcherStates}
           boxShadow="0 14px 32px rgba(15,23,42,0.20)"
           aria-label={open ? t("common.close") : t("messaging.open")}
           icon={<Icon as={open ? CloseIcon : MdOutlineChat} boxSize="24px" />}

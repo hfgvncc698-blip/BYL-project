@@ -30,7 +30,7 @@ import {
   Flex,
 } from "@chakra-ui/react";
 import { useAuth } from "../AuthContext";
-import { doc, getDoc, updateDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, getDoc, updateDoc, serverTimestamp, runTransaction } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { useTranslation } from "react-i18next";
 
@@ -51,6 +51,9 @@ import {
   resolveClientSnapshotForUser,
 } from "../utils/clientResolver";
 import { apiFetch } from "../utils/api";
+import { canonicalSharedClientFields, sharedClientFieldPresent } from "../utils/sharedClientFields";
+import { saveSelfClientProfile } from "../utils/selfClientProfileWrites";
+import { sharedClientMessage } from "../i18n/sharedClientFields";
 
 /* ---- conversions identiques à ClientCreation.jsx ---- */
 const KG_PER_LB = 0.45359237;
@@ -208,12 +211,18 @@ export default function ProfilePageClient() {
 
   const [initialEmail, setInitialEmail] = useState("");
   const [profileDraft, setProfileDraft] = useSessionDraft(user?.uid ? `profile:${user.uid}` : null, null);
+  const sharedProfileBaseline = useRef({});
+  const sharedDirtyFields = useRef(new Set());
   const restoredDraftRef = useRef(false);
   const draftTouchedRef = useRef(false);
   useEffect(() => {
     if (isLoading || restoredDraftRef.current) return;
     restoredDraftRef.current = true;
     if (!profileDraft) return;
+    if (profileDraft.sharedBaseline && Array.isArray(profileDraft.sharedDirtyFields)) {
+      sharedProfileBaseline.current = profileDraft.sharedBaseline;
+      sharedDirtyFields.current = new Set(profileDraft.sharedDirtyFields.filter(field => field !== 'email'));
+    }
     setForm(profileDraft.form);
     setHeightUnit(profileDraft.heightUnit); setWeightUnit(profileDraft.weightUnit);
     setHeightCm(profileDraft.heightCm); setHeightFt(profileDraft.heightFt); setHeightIn(profileDraft.heightIn);
@@ -221,7 +230,7 @@ export default function ProfilePageClient() {
   }, [isLoading, profileDraft]);
   useEffect(() => {
     if (isLoading || !draftTouchedRef.current) return;
-    setProfileDraft({ form, heightUnit, weightUnit, heightCm, heightFt, heightIn, langCode });
+    setProfileDraft({ form, heightUnit, weightUnit, heightCm, heightFt, heightIn, langCode, sharedBaseline: sharedProfileBaseline.current, sharedDirtyFields: [...sharedDirtyFields.current] });
   }, [form, heightUnit, weightUnit, heightCm, heightFt, heightIn, langCode, isLoading, setProfileDraft]);
 
   const pageBg = useColorModeValue("#F5F7FB", "#070B14");
@@ -313,6 +322,9 @@ export default function ProfilePageClient() {
 
         if (clientSnap?.exists()) {
           const c = clientSnap.data();
+          const shared = canonicalSharedClientFields(c);
+          sharedProfileBaseline.current = shared;
+          sharedDirtyFields.current.clear();
 
           // unités (défaut cm/kg)
           const units = c?.settings?.units || { height: "cm", weight: "kg" };
@@ -320,7 +332,7 @@ export default function ProfilePageClient() {
           setWeightUnit(units.weight === "lbs" ? "lbs" : "kg");
 
           // taille
-          const cm = c.heightCm ?? (c.taille ?? null);
+          const cm = shared.heightCm;
           if (cm != null) {
             if (units.height === "cm") setHeightCm(String(cm));
             else {
@@ -333,7 +345,7 @@ export default function ProfilePageClient() {
           }
 
           // poids (affiché selon unité)
-          const kg = c.weightKg ?? (c.poids != null ? toNumber(c.poids) : null);
+          const kg = shared.weightKg;
           let poidsAffiche = "";
           if (kg != null) {
             poidsAffiche =
@@ -343,20 +355,20 @@ export default function ProfilePageClient() {
           }
 
           // langue (accepte code, label, ou settings.langCode)
-          setLangCode(codeFromAny(i18n.language));
+          setLangCode(shared.preferredLang || codeFromAny(i18n.language));
 
           setForm((prev) => ({
             ...prev,
-            dateNaissance: c.dateNaissance || "",
-            sexe: c.sexe || "",
+            dateNaissance: shared.birthDate,
+            sexe: shared.gender,
             poids: poidsAffiche,
             niveauSportif: c.niveauSportif || prev.niveauSportif,
             objectifs: c.objectifs || prev.objectifs,
             notes: c.notes || "",
             email: prev.email || c.email || "",
             phone: prev.phone || c.telephone || "",
-            firstName: prev.firstName || c.prenom || "",
-            lastName: prev.lastName || c.nom || "",
+            firstName: sharedClientFieldPresent(c, "firstName") ? shared.firstName : prev.firstName,
+            lastName: sharedClientFieldPresent(c, "lastName") ? shared.lastName : prev.lastName,
           }));
         } else {
           const next = codeFromAny(i18n.language);
@@ -382,6 +394,8 @@ export default function ProfilePageClient() {
   /* ---------- Handlers champs ---------- */
   const onField = (e) => {
     const { name, value } = e.target;
+    const sharedField = {firstName:'firstName',lastName:'lastName',dateNaissance:'birthDate',sexe:'gender',poids:'weightKg'}[name];
+    if (sharedField) sharedDirtyFields.current.add(sharedField);
     setForm((p) => ({ ...p, [name]: value }));
   };
 
@@ -419,6 +433,7 @@ export default function ProfilePageClient() {
   };
 
   const onLanguageChange = (e) => {
+    sharedDirtyFields.current.add('preferredLang');
     const next = codeFromAny(e.target.value);
     setLangCode(next);
     applyLanguage(next);
@@ -435,7 +450,7 @@ export default function ProfilePageClient() {
       const ft = toNumber(heightFt) ?? 0;
       const inch = toNumber(heightIn) ?? 0;
       const totalIn = ft * IN_PER_FT + inch;
-      heightCmOut = Math.round(totalIn * CM_PER_IN);
+      heightCmOut = heightFt === "" && heightIn === "" ? null : Math.round(totalIn * CM_PER_IN);
     }
     // weight -> kg
     const w = toNumber(form.poids);
@@ -474,8 +489,6 @@ export default function ProfilePageClient() {
   /* ---------- Mise à jour Firestore (users + clients) ---------- */
   const updateFirestoreDocs = async (emailOverride) => {
     const emailToUse = (emailOverride ?? form.email ?? "").trim();
-    const usersRef = doc(db, "users", user.uid);
-    const langLabel = labelFromCode(langCode);
 
     let resolvedClientId = clientDocId;
     if (!resolvedClientId) {
@@ -491,25 +504,16 @@ export default function ProfilePageClient() {
       throw new Error("client-profile-not-resolved");
     }
 
-    const batch = writeBatch(db);
-    batch.update(usersRef, {
-      firstName: form.firstName?.trim(),
-      lastName: form.lastName?.trim(),
-      email: emailToUse,
-      telephone: (form.phone || "").trim(),
-      defaultLanguage: langLabel,
-      updatedAt: serverTimestamp(),
-    });
-    batch.update(
-      doc(db, "clients", resolvedClientId),
-      buildComputedClientPayload(emailToUse)
-    );
-
-    // Le listener users/{uid} peut se déclencher dès le commit. Le cache doit
-    // donc être vidé avant, puis à nouveau après pour bloquer toute ancienne
-    // résolution encore en vol.
+    const computed = buildComputedClientPayload(emailToUse);
+    const draft = canonicalSharedClientFields({...computed, preferredLang:langCode});
+    const clientExtras = {telephone:computed.telephone,niveauSportif:computed.niveauSportif,
+      objectifs:computed.objectifs,notes:computed.notes,'settings.units':computed.settings.units};
     invalidateClientSnapshotForUser(user);
-    await batch.commit();
+    const savedProfile = await saveSelfClientProfile({db,runTransaction,doc,serverTimestamp,uid:user.uid,clientId:resolvedClientId,
+      baseline:sharedProfileBaseline.current,draft,dirtyFields:[...sharedDirtyFields.current],clientExtras,
+      userExtras:{telephone:computed.telephone}});
+    sharedProfileBaseline.current = savedProfile;
+    sharedDirtyFields.current.clear();
     invalidateClientSnapshotForUser(user);
   };
 
@@ -562,6 +566,7 @@ export default function ProfilePageClient() {
     } catch (error) {
       console.error("[PROFILE] handleSubmit error", error);
       let msg =
+        (error?.code === "client-profile-conflict" ? sharedClientMessage(i18n.language, "conflict") : null) ||
         error?.message ||
         t("profile.toasts.update_error_desc", "Veuillez réessayer.");
 
@@ -874,7 +879,7 @@ export default function ProfilePageClient() {
                   inputMode="decimal"
                   step="1"
                   value={heightCm}
-                  onChange={(e) => setHeightCm(e.target.value)}
+                  onChange={(e) => { sharedDirtyFields.current.add('heightCm'); setHeightCm(e.target.value); }}
                 />
                 <Select
                   w="28"
@@ -893,7 +898,7 @@ export default function ProfilePageClient() {
                   inputMode="numeric"
                   step="1"
                   value={heightFt}
-                  onChange={(e) => setHeightFt(e.target.value)}
+                  onChange={(e) => { sharedDirtyFields.current.add('heightCm'); setHeightFt(e.target.value); }}
                 />
                 <Input
                   placeholder={t("auto.ProfilePageClient.in", "in")}
@@ -901,7 +906,7 @@ export default function ProfilePageClient() {
                   inputMode="numeric"
                   step="1"
                   value={heightIn}
-                  onChange={(e) => setHeightIn(e.target.value)}
+                  onChange={(e) => { sharedDirtyFields.current.add('heightCm'); setHeightIn(e.target.value); }}
                 />
                 <Select
                   w="28"

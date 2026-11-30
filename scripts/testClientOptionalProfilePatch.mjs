@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const source = readFileSync('backend/routes/clubs.js', 'utf8');
+const start = source.indexOf('function clientOptionalProfilePatch(');
+const end = source.indexOf('\nasync function sharedClientWriter', start);
+const context = { cleanText: (v, max) => String(v ?? '').trim().slice(0, max), timestampFromDateInput: v => v ? `date:${v}` : null };
+vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+const patch = body => JSON.parse(JSON.stringify(context.clientOptionalProfilePatch(body)));
+assert.deepEqual(patch({notes:'private'}), {});
+assert.deepEqual(patch({heightCm:0,weightKg:0}), {heightCm:0,taille:0,height:0,weightKg:0,poids:0,weight:0});
+assert.deepEqual(patch({goal:null,phone:'',birthDate:''}), {goal:'',objectif:'',objectifs:'',phone:'',telephone:'',birthDate:null,dateNaissance:null});
+assert.deepEqual(patch({objectif:'A',niveau:'B',taille:170,poids:70}), {goal:'A',objectif:'A',objectifs:'A',level:'B',niveau:'B',niveauSportif:'B',sportLevel:'B',heightCm:170,taille:170,height:170,weightKg:70,poids:70,weight:70});
+assert.deepEqual(patch({goal:'',objectif:'legacy',heightCm:0,taille:170}), {goal:'',objectif:'',objectifs:'',heightCm:0,taille:0,height:0});
+assert.deepEqual(patch(Object.create({goal:'inherited'})), {});
+const routeStart = source.indexOf('router.patch("/clients/:clientId"', end);
+const route = source.slice(routeStart, source.indexOf('\nrouter.',routeStart+2));
+assert(route.includes('...clientOptionalProfilePatch(req.body)'));
+assert(!route.includes('if (!Number.isFinite(clientPayload.heightCm))'));
+console.log('PASS client optional PATCH: omitted fields, aliases, canonical precedence, explicit clearing and zero retained.');
+
+assert.deepEqual(patch({objectifs:'legacy',niveauSportif:'debutant'}), {goal:'legacy',objectif:'legacy',objectifs:'legacy',level:'debutant',niveau:'debutant',niveauSportif:'debutant',sportLevel:'debutant'});
