@@ -40,7 +40,7 @@ export default function ClientMeasurementCharts({measures=[],profile={},heightUn
         const latest=[...ordered].reverse().map(entry=>value(entry,field)).find(v=>v!=null)??value(profile||{},field);
         return <Flex key={field} bg={subtlePanelBg} borderWidth="1px" borderColor={panelBorder} borderRadius="20px" p={4} gap={3} align="center" justify="space-between" dir="ltr">
           <Box minW={0} flex="1"><Text fontSize="sm" dir={i18n.dir()} textAlign="left">{label(key,field)}</Text></Box>
-          <Text fontSize={{base:'2xl',md:'3xl'}} fontWeight="800" flexShrink={0} textAlign="right">{latest==null?'—':field==='taille' && heightUnit!=='cm'?formatFeetInches(latest):nf.format(latest)}</Text>
+          <Text fontSize={{base:'2xl',md:'3xl'}} fontWeight="600" flexShrink={0} textAlign="right">{latest==null?'—':field==='taille' && heightUnit!=='cm'?formatFeetInches(latest):nf.format(latest)}</Text>
         </Flex>;
       })}
     </SimpleGrid>

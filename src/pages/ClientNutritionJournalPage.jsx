@@ -1,6 +1,6 @@
 import { apiFetch } from "../utils/api";
 import { useEffect, useMemo, useState } from "react";
-import { Box, Button, Flex, Heading, Text, useColorModeValue } from "@chakra-ui/react";
+import { Box, Button, Flex, Heading, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
@@ -9,6 +9,7 @@ import AppLoading from "../components/ui/AppLoading.jsx";
 import { AppSectionHeader, AppSurface } from "../components/ui/AppPrimitives";
 import PageBackButton from "../components/ui/PageBackButton";
 import { resolveClientSnapshotForUser } from "../utils/clientResolver";
+import { useAppTheme } from "../styles/appTheme";
 import { useNutritionTheme } from "../styles/nutritionTheme";
 
 export default function ClientNutritionJournalPage() {
@@ -21,7 +22,7 @@ export default function ClientNutritionJournalPage() {
   } : null, [user?.uid, user?.email, user?.linkedClientId, user?.role]);
   const location = useLocation();
   const theme = useNutritionTheme();
-  const pageBg = useColorModeValue("#F5F8FF", "#070B14");
+  const pageBg = useAppTheme().pageBg;
   const [clientId, setClientId] = useState(null);
   const [clientIds, setClientIds] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -76,14 +76,14 @@ function ProfessionalMessagingPage() {
       py={{ base: selectedContact ? 0 : 4, md: 6 }}
       pb={{ base: selectedContact ? 0 : 28, md: 6 }}
     >
-      <Box maxW="7xl" mx="auto">
+      <Box maxW="1180px" mx="auto">
         <AppSurface display={{ base: selectedContact ? "none" : "block", md: "block" }} p={{ base: 4, md: 5 }} mb={4}>
           <HStack align="flex-start" spacing={3}>
             <PageBackButton fallbackTo={isClient ? "/user-dashboard" : "/coach-dashboard"} />
-            <Box>
-              <Heading size="lg">{t("messaging.title")}</Heading>
+            <Box minW={0}>
+              <Heading as="h1" fontSize={{ base: "xl", md: "2xl" }} overflowWrap="anywhere">{t("messaging.title")}</Heading>
               {user?.role !== "client" && <PlanInclusionBadge included={canUseIntegratedMessaging(user)} />}
-              <Text mt={1} color={theme.mutedText}>
+              <Text mt={1} fontSize="sm" color={theme.mutedText}>
                 {isClient
                   ? t("messagingRole.clientSubtitle", "Échange simplement avec les professionnels qui t’accompagnent.")
                   : t("messagingRole.professionalSubtitle", "Échange simplement avec tes clients et tes patients.")}
@@ -93,7 +93,7 @@ function ProfessionalMessagingPage() {
         </AppSurface>
 
         {packRequest && <Box mb={4} p={4} borderWidth="1px" borderRadius="xl" bg={theme.surfaceBgStrong}>
-          <Text fontWeight="700">{clubText('Demande de pack · {{name}}',{name:packRequest.name})}</Text>
+          <Text fontWeight="600">{clubText('Demande de pack · {{name}}',{name:packRequest.name})}</Text>
           <Text fontSize="sm">{clubText("Choisissez le club ou le professionnel à contacter. Le message sera préparé pour relecture avant envoi.")}</Text>
         </Box>}
         <AppSurface
@@ -107,7 +107,7 @@ function ProfessionalMessagingPage() {
           >
             <Box
               display={{ base: selectedContact ? "none" : "block", md: "block" }}
-              w={{ base: "full", md: "340px" }}
+              w={{ base: "full", md: "280px", lg: "320px" }}
               flexShrink={0}
               borderRight={{ base: "none", md: "1px solid" }}
               borderColor={theme.borderColor}
@@ -117,14 +117,18 @@ function ProfessionalMessagingPage() {
               {(
                 <HStack mb={3} spacing={2}>
                   <InputGroup flex="1" minW={0}>
-                    <InputLeftElement pointerEvents="none"><SearchIcon color={theme.mutedText} /></InputLeftElement>
-                    <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("clubMessaging.search")} borderRadius="full" />
+                    <InputLeftElement pointerEvents="none" h="44px"><SearchIcon color={theme.mutedText} /></InputLeftElement>
+                    <Input minH="44px" aria-label={t("clubMessaging.search")} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("clubMessaging.search")} borderRadius="full" />
                   </InputGroup>
                   <IconButton
                     flexShrink={0}
+                    minW="44px" minH="44px"
                     borderRadius="full"
                     variant={directoryOpen ? "solid" : "outline"}
-                    colorScheme={directoryOpen ? "blue" : undefined}
+                    bg={directoryOpen ? "action" : undefined}
+                    color={directoryOpen ? "white" : undefined}
+                    _hover={directoryOpen ? { bg: "actionHover" } : undefined}
+                    aria-pressed={directoryOpen}
                     aria-label={t("messaging.startConversation")}
                     title={t("messaging.startConversation")}
                     icon={<AddIcon boxSize="12px" />}
@@ -133,7 +137,7 @@ function ProfessionalMessagingPage() {
                 </HStack>
               )}
               {(clubError || proError) && <Text role="alert" fontSize="sm">{t("clubMessaging.error")}</Text>}
-              {loading ? <Flex py={10} justify="center"><Spinner size="sm" /></Flex> : (
+              {loading ? <Flex role="status" aria-label={t("common.loading", "Chargement...")} py={10} justify="center"><Spinner size="sm" /></Flex> : (
                 <MessagingContactList
                   contacts={filteredContacts}
                   initialVisibleCount={50}

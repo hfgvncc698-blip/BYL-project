@@ -1,0 +1,3 @@
+Tour1 designerpropose4champs2x2, objectifselect etactionreprise. Architecteauditecontrat : tempoglobalstringcompatible, pontssetsmanquants ; moteurcalcul globalcomposémaispasséries.
+Tour2 QA/dev concordent : préserverlegacy, pasNumber(pattern), traductions7langues, erreursconflitsvisibles, hookdraftinchangé. ArchitecterecommandeobjectifUI+programmeGoal synchronessurchangementseul.
+Décisionv1 acceptée souscesconditions. Rootdéveloppe etQAcontrôleindépendamment.

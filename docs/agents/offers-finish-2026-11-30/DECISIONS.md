@@ -1,0 +1,1 @@
+D1 ACCORD explicite designer/root/QA : max1180/header44wrap/cards1/2md/3xl/categorybadge/prixfréquencewrap ; conserverprix36 ; panelsclients/paymentsAppSurface sanssxdescendant ; contrôleslocaux44 etAnnulergris. Aucuncomportementmétierfinancier modifié.

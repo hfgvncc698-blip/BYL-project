@@ -1,0 +1,113 @@
+{
+  "ids": [
+    "step_up_poulie",
+    "step_up_poulie_prise_meme_cote",
+    "step_up_poulie_prise_cote_oppose",
+    "step_up_poulie_lateral"
+  ],
+  "hashes": [
+    "bc6295477363ca5c14dc65b451fb9d9615087d0bd63d663a021b0758e632228f",
+    "242e7c5b60fd2560072742c6200741799d94ef46e4e83f5fe8a2a8a053b89e3e",
+    "34e0de594e409e72c28a2908cc7742d7a8da15ba5eebb39377c400bd2effa05e",
+    "498c0485baff4f9a62f08c9feef1b449d529b243fbf92bfdc5b76cdbcb398828"
+  ],
+  "payloadHash": "ec33bfe35ebdacefa0b00f7503a7f280e3ad298a904407b687b11924867f47d2",
+  "patch": {
+    "tendons_sollicites": [
+      "Ligament croisé antérieur du genou (stabilisation passive)",
+      "Ligament croisé postérieur du genou (stabilisation passive)",
+      "Ligament collatéral tibial du genou (stabilisation passive)",
+      "Ligament collatéral fibulaire du genou (stabilisation passive)"
+    ],
+    "translations.fr.tendons_sollicites": [
+      "Ligament croisé antérieur du genou (stabilisation passive)",
+      "Ligament croisé postérieur du genou (stabilisation passive)",
+      "Ligament collatéral tibial du genou (stabilisation passive)",
+      "Ligament collatéral fibulaire du genou (stabilisation passive)"
+    ],
+    "translations.en.tendons_sollicites": [
+      "Anterior cruciate ligament of the knee (passive stability)",
+      "Posterior cruciate ligament of the knee (passive stability)",
+      "Tibial collateral ligament of the knee (passive stability)",
+      "Fibular collateral ligament of the knee (passive stability)"
+    ],
+    "translations.es.tendons_sollicites": [
+      "Ligamento cruzado anterior de la rodilla (estabilidad pasiva)",
+      "Ligamento cruzado posterior de la rodilla (estabilidad pasiva)",
+      "Ligamento colateral tibial de la rodilla (estabilidad pasiva)",
+      "Ligamento colateral fibular de la rodilla (estabilidad pasiva)"
+    ],
+    "translations.it.tendons_sollicites": [
+      "Legamento crociato anteriore del ginocchio (stabilità passiva)",
+      "Legamento crociato posteriore del ginocchio (stabilità passiva)",
+      "Legamento collaterale tibiale del ginocchio (stabilità passiva)",
+      "Legamento collaterale fibulare del ginocchio (stabilità passiva)"
+    ],
+    "translations.de.tendons_sollicites": [
+      "Vorderes Kreuzband des Knies (passive Stabilität)",
+      "Hinteres Kreuzband des Knies (passive Stabilität)",
+      "Tibiales Seitenband des Knies (passive Stabilität)",
+      "Fibulares Seitenband des Knies (passive Stabilität)"
+    ],
+    "translations.ru.tendons_sollicites": [
+      "Передняя крестообразная связка колена (пассивная стабилизация)",
+      "Задняя крестообразная связка колена (пассивная стабилизация)",
+      "Большеберцовая коллатеральная связка колена (пассивная стабилизация)",
+      "Малоберцовая коллатеральная связка колена (пассивная стабилизация)"
+    ],
+    "translations.ar.tendons_sollicites": [
+      "الرباط الصليبي الأمامي للركبة (الثبات السلبي)",
+      "الرباط الصليبي الخلفي للركبة (الثبات السلبي)",
+      "الرباط الجانبي الظنبوبي للركبة (الثبات السلبي)",
+      "الرباط الجانبي الشظوي للركبة (الثبات السلبي)"
+    ],
+    "tendons_solicites": [
+      "Ligament croisé antérieur du genou (stabilisation passive)",
+      "Ligament croisé postérieur du genou (stabilisation passive)",
+      "Ligament collatéral tibial du genou (stabilisation passive)",
+      "Ligament collatéral fibulaire du genou (stabilisation passive)"
+    ],
+    "translations.fr.tendons_solicites": [
+      "Ligament croisé antérieur du genou (stabilisation passive)",
+      "Ligament croisé postérieur du genou (stabilisation passive)",
+      "Ligament collatéral tibial du genou (stabilisation passive)",
+      "Ligament collatéral fibulaire du genou (stabilisation passive)"
+    ],
+    "translations.en.tendons_solicites": [
+      "Anterior cruciate ligament of the knee (passive stability)",
+      "Posterior cruciate ligament of the knee (passive stability)",
+      "Tibial collateral ligament of the knee (passive stability)",
+      "Fibular collateral ligament of the knee (passive stability)"
+    ],
+    "translations.es.tendons_solicites": [
+      "Ligamento cruzado anterior de la rodilla (estabilidad pasiva)",
+      "Ligamento cruzado posterior de la rodilla (estabilidad pasiva)",
+      "Ligamento colateral tibial de la rodilla (estabilidad pasiva)",
+      "Ligamento colateral fibular de la rodilla (estabilidad pasiva)"
+    ],
+    "translations.it.tendons_solicites": [
+      "Legamento crociato anteriore del ginocchio (stabilità passiva)",
+      "Legamento crociato posteriore del ginocchio (stabilità passiva)",
+      "Legamento collaterale tibiale del ginocchio (stabilità passiva)",
+      "Legamento collaterale fibulare del ginocchio (stabilità passiva)"
+    ],
+    "translations.de.tendons_solicites": [
+      "Vorderes Kreuzband des Knies (passive Stabilität)",
+      "Hinteres Kreuzband des Knies (passive Stabilität)",
+      "Tibiales Seitenband des Knies (passive Stabilität)",
+      "Fibulares Seitenband des Knies (passive Stabilität)"
+    ],
+    "translations.ru.tendons_solicites": [
+      "Передняя крестообразная связка колена (пассивная стабилизация)",
+      "Задняя крестообразная связка колена (пассивная стабилизация)",
+      "Большеберцовая коллатеральная связка колена (пассивная стабилизация)",
+      "Малоберцовая коллатеральная связка колена (пассивная стабилизация)"
+    ],
+    "translations.ar.tendons_solicites": [
+      "الرباط الصليبي الأمامي للركبة (الثبات السلبي)",
+      "الرباط الصليبي الخلفي للركبة (الثبات السلبي)",
+      "الرباط الجانبي الظنبوبي للركبة (الثبات السلبي)",
+      "الرباط الجانبي الشظوي للركبة (الثبات السلبي)"
+    ]
+  }
+}

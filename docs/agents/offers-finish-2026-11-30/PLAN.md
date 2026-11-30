@@ -1,0 +1,1 @@
+Harmonisation visuelle Offres et paiements CoachOffersPage seule. Aucun changement prix/calcul/devise/paiement/policy/contrat/API/store/handlers/permissions. Branche codex/firebase-performance-audit HEAD5719c9c arbre sale. SHA d2a804fdec033f0a0ecbea6dc3ff3d837ceb51ea771e9aba10bf108cc600c1c1. Rootdev ; QAindépendant attentiontransactions. Aucunpushmerge déploiement.

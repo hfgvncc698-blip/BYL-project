@@ -312,7 +312,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
   const { t, i18n } = useTranslation();
 
   const isMobileClientsLayout = useBreakpointValue(
-    { base: true, md: false },
+    { base: true, lg: false },
     { ssr: false }
   ) ?? true;
   const navigate = useNavigate();
@@ -841,7 +841,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
   const theme = useAppTheme();
   const hasSearch = searchQuery.trim().length > 0;
   const bg = theme.pageBg;
-  
+
   const headColor = theme.textColor;
   const borderColor = theme.borderColor;
   const muted = theme.mutedText;
@@ -912,7 +912,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
       <PageLoadingStatus state={pageLoadState} />
       {pageLoadState.debug && !viewStale && !loading && pageLoadState.status==='loading' && clients.length>0 && <Text role="status" fontSize="sm">{t('clientsList.loadingStats','Actualisation des indicateurs…')}</Text>}
       {pageLoadState.debug && viewStale && <Text role="status">{t("dashboard.refresh_failed","Actualisation impossible. Les dernières données enregistrées restent affichées.")}</Text>}
-      <Container maxW="7xl" py={{ base: 4, md: 10 }} px={{ base: 3, md: 6 }}>
+      <Container maxW="1180px" py={{ base: 5, md: 7 }} px={{ base: 4, md: 6 }}>
         {loading && (
           <Progress
             aria-label={t("common.loading", "Chargement...")}
@@ -923,10 +923,11 @@ const ClientsView = ({scope,user,isAdmin}) => {
           />
         )}
         <AppSurface bg={theme.surfaceBg} mb={{ base: 4, md: 6 }} p={{ base: 4, md: 5 }}>
-          <Flex align="flex-start" gap={3}>
+          <Flex align="flex-start" gap={3} minW={0}>
             <PageBackButton fallbackTo={withAdminCoach("/coach-dashboard")} />
             <AppSectionHeader
               flex="1"
+              minW={0}
               title={nutritionMode ? t("clientsList.headingPatients", "Mes patients") : t("clientsList.heading")}
               subtitle={nutritionMode ? t("clientsList.nutritionSubtitle", "Gérez vos patients, leurs coordonnées et leurs suivis nutrition depuis un seul espace.") : t(
                 "clientFollowList.subtitle",
@@ -936,6 +937,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
               action={(
                 <Button
                   data-tour="clients-new-client"
+                  minH="44px" h="auto" py={2} whiteSpace="normal"
                   {...theme.primaryButtonProps}
                   leftIcon={<AddIcon boxSize="14px" />}
                   onClick={
@@ -956,21 +958,21 @@ const ClientsView = ({scope,user,isAdmin}) => {
           </Flex>
         </AppSurface>
 
-        {user?.clubId && <HStack mb={5} spacing={2} role="group">
+        {user?.clubId && <HStack mb={5} spacing={2} role="group" flexWrap="wrap" sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2 } }}>
           <Button variant={clientScope === "mine" ? "solid" : "outline"} onClick={() => setClientScope("mine")}>{nutritionMode ? t("clientsList.headingPatients", "Mes patients") : t("clientsList.heading")}</Button>
           <Button variant={clientScope === "club" ? "solid" : "outline"} onClick={() => setClientScope("club")}>{user?.clubName?.trim() ? clubText(nutritionMode ? 'Annuaire des patients · {{clubName}}' : 'Annuaire des clients · {{clubName}}', { clubName: user.clubName.trim() }) : clubText(nutritionMode ? 'Annuaire des patients du club' : 'Annuaire des clients du club')}</Button>
         </HStack>}
         {user?.clubId && clientScope === "club" ? <Suspense fallback={null}><ClubReferents onAssigned={() => fetchData()} /></Suspense> : <>
         <SimpleGrid
-          columns={{ base: 1, sm: 3 }}
+          columns={{ base: 1, md: 3 }}
           spacing={{ base: 2, md: 4 }}
           mb={6}
         >
           <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
             <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
               <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor} fontWeight="900" lineHeight="1.15" noOfLines={2}>{t("auto.Clients.total", "Total")}</Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" noOfLines={2}>
+                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">{t("auto.Clients.total", "Total")}</Heading>
+                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
                   {nutritionMode ? t("clientsList.stats.patients", "Patients suivis") : t("clientsList.stats.clients", "Clients")}
                 </Text>
               </Stack>
@@ -980,10 +982,10 @@ const ClientsView = ({scope,user,isAdmin}) => {
           <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
             <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
               <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor} fontWeight="900" lineHeight="1.15" noOfLines={2}>
+                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">
                   {nutritionMode ? t("clientsList.stats.recentFollows", "Suivis récents") : t("clientsList.stats.active", "Actifs")}
                 </Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" noOfLines={2}>
+                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
                   {nutritionMode
                     ? t("clientsList.stats.nutritionInteraction", "Interaction nutrition sur {{days}} jours", { days: DAYS_ACTIVE_CUTOFF })
                     : t("clientsList.stats.sportInteraction", "Interaction sur les {{days}} derniers jours", { days: DAYS_ACTIVE_CUTOFF })}
@@ -995,10 +997,10 @@ const ClientsView = ({scope,user,isAdmin}) => {
           <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
             <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
               <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor} fontWeight="900" lineHeight="1.15" noOfLines={2}>
+                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">
                   {nutritionMode ? t("clientsList.stats.filteredPatients", "Patients filtrés") : t("clientsList.stats.shown", "Affichés")}
                 </Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" noOfLines={2}>
+                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
                   {nutritionMode
                     ? t("clientsList.stats.nutritionFilteredHint", "Selon le suivi et la recherche")
                     : t("clientsList.stats.shownHint", "Résultats selon vos filtres et votre recherche")}
@@ -1009,13 +1011,16 @@ const ClientsView = ({scope,user,isAdmin}) => {
           </AppSurface>
         </SimpleGrid>
 
-        <Box id="clients-results" layerStyle="glassCard" p={{ base: 3, md: 6 }} mb={8} scrollMarginTop={{ base: "150px", md: "24px" }}>
-          <Flex gap={3} mb={{ base: 4, md: 5 }} direction={{ base: "column", md: "row" }} align={{ base: "stretch", md: "center" }} justify="space-between">
-            <InputGroup maxW={{ base: "100%", md: "430px" }}>
+        <AppSurface id="clients-results" minW={0} p={{ base: 3, md: 6 }} mb={8} scrollMarginTop={{ base: "150px", md: "24px" }}>
+          <Flex gap={3} mb={{ base: 4, md: 5 }} direction={{ base: "column", xl: "row" }} align={{ base: "stretch", xl: "center" }} justify="space-between">
+            <InputGroup maxW={{ base: "100%", xl: "430px" }}>
               <InputLeftElement pointerEvents="none">
                 <SearchIcon color={theme.mutedText} />
               </InputLeftElement>
               <Input
+                type="search"
+                minH="44px"
+                aria-label={nutritionMode ? t("clientsList.searchPatientPlaceholder", "Rechercher un patient") : t("clientsList.searchPlaceholder", "Rechercher un client")}
                 placeholder={nutritionMode ? t("clientsList.searchPatientPlaceholder", "Rechercher un patient") : t("clientsList.searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1027,11 +1032,12 @@ const ClientsView = ({scope,user,isAdmin}) => {
               />
             </InputGroup>
 
-            <HStack spacing={2} flexWrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
+            <HStack spacing={2} flexWrap="wrap" justify={{ base: "flex-start", xl: "flex-end" }} sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2 } }}>
               <Button
                 data-tour="clients-filters"
                 size="sm"
                 borderRadius="full"
+                aria-pressed={filter === "active"}
                 variant={filter === "active" ? "solid" : "outline"}
                 onClick={() => navigate(buildClientsPath("active"))}
               >
@@ -1040,12 +1046,13 @@ const ClientsView = ({scope,user,isAdmin}) => {
               <Button
                 size="sm"
                 borderRadius="full"
+                aria-pressed={filter === "inactive"}
                 variant={filter === "inactive" ? "solid" : "outline"}
                 onClick={() => navigate(buildClientsPath("inactive"))}
               >
                 {filterLabels.inactive}
               </Button>
-              <Button size="sm" borderRadius="full" variant={!filter ? "solid" : "outline"} onClick={() => navigate(buildClientsPath())}>
+              <Button size="sm" borderRadius="full" aria-pressed={!filter} variant={!filter ? "solid" : "outline"} onClick={() => navigate(buildClientsPath())}>
                 {filterLabels.all}
               </Button>
             </HStack>
@@ -1057,9 +1064,9 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 justify="space-between"
                 color={muted}
                 fontSize="sm"
-                fontWeight="700"
+                fontWeight="600"
               >
-                <Text noOfLines={1}>
+                <Text overflowWrap="anywhere">
                   {filteredClients.length} {nutritionMode ? "patient(s)" : "client(s)"}
                 </Text>
                 <Button size="xs" variant="ghost" borderRadius="full" onClick={() => setSearchQuery("")}>
@@ -1075,7 +1082,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
               variant="simple"
               colorScheme="gray"
               width="100%"
-              sx={{ tableLayout: "fixed", "& th, & td": { px: 2 } }}
+              sx={{ tableLayout: "fixed", "& th, & td": { px: 2, whiteSpace: "normal", overflowWrap: "anywhere" }, "& a, & p, & .chakra-badge": { whiteSpace: "normal", overflowWrap: "anywhere" }, "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-button__icon": { flexShrink: 0 } }}
             >
               <Thead bg={tableHeadBg}>
                 <Tr>
@@ -1108,7 +1115,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                             onPointerEnter={() => !c.__tourDemo && warmClientRoute(c.id)}
                             onFocus={() => !c.__tourDemo && warmClientRoute(c.id)}
                             color={headColor}
-                            fontWeight="800"
+                            fontWeight="600"
                           >
                             {c.prenom} {c.nom}
                           </ChakraLink>
@@ -1126,7 +1133,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                         <Badge px={2.5} py={1} borderRadius="full" bg={statBg} color={headColor}>
                           {rowNutrition ? Number(nutritionAssessmentCountMap[c.id] || 0) : nbProg}
                         </Badge>
-                        <Text fontSize="xs" color={muted}>{rowNutrition ? t("nutritionCoach.stats.assessments", "Bilans") : t("clientsList.table.programs")}</Text>
+                        <Text fontSize="xs" color={muted} sx={{ whiteSpace: "nowrap !important", overflowWrap: "normal !important" }}>{rowNutrition ? t("nutritionCoach.stats.assessments", "Bilans") : t("clientsList.table.programs")}</Text>
                       </Td>
                       )}
 
@@ -1155,7 +1162,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                       <Td>
                         {rowNutrition ? <Text fontSize="sm" color={muted}>{t("clientFollowList.nutritionDetails")}</Text> : (
                         <Box minW={0} w="100%">
-                          <HStack justify="space-between" mb={1}>
+                          <HStack justify="space-between" mb={1} flexWrap="wrap">
                             <Text fontSize="sm" color={muted}>
                               {t("clientsList.progress.sessions", {
                                 done: progStat.completed,
@@ -1176,7 +1183,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                       )}
 
                       <Td isNumeric w={nutritionMode ? "46%" : "25%"}>
-                        <ButtonGroup spacing={1.5} display="inline-flex" whiteSpace="nowrap">
+                        <ButtonGroup spacing={1.5} display="inline-flex" flexWrap="wrap" justifyContent="flex-end" gap={1.5} sx={{ "& > *": { marginInlineStart: "0 !important" } }}>
                           <Button
                             data-tour={c.__tourDemo ? "clients-demo-edit" : undefined}
                             size="sm"
@@ -1198,7 +1205,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                             aria-label={t("clientsList.actions.deleteAria")}
                             icon={<FiTrash2 />}
                             colorScheme="red"
-                            variant="solid"
+                            variant="outline"
                             size="sm"
                             isDisabled={c.__tourDemo}
                             onClick={() => !c.__tourDemo && openDeleteModal(c.id)}
@@ -1238,11 +1245,10 @@ const ClientsView = ({scope,user,isAdmin}) => {
                     borderRadius="22px"
                     p={4}
                     boxShadow="glass"
-                    backdropFilter="blur(14px)"
                   >
-                    <HStack justify="space-between" align="start" spacing={3}>
-                      <Box minW={0}>
-                        <Text fontWeight="900" fontSize="lg" lineHeight="1.2" noOfLines={1}>
+                    <HStack justify="space-between" align="start" spacing={3} flexWrap="wrap">
+                      <Box minW={0} flex="1 1 160px">
+                        <Text fontWeight="600" fontSize="lg" lineHeight="1.2" overflowWrap="anywhere">
                           <ChakraLink
                             as={c.__tourDemo ? "span" : Link}
                             to={clientPath}
@@ -1254,7 +1260,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                             {c.prenom} {c.nom}
                           </ChakraLink>
                         </Text>
-                        <Text mt={1} fontSize="sm" color={muted} noOfLines={1}>
+                        <Text mt={1} fontSize="sm" color={muted} overflowWrap="anywhere">
                           {c.email || c.phone || t("clientsList.noContact", "Aucun contact renseigné")}
                         </Text>
                       </Box>
@@ -1269,28 +1275,28 @@ const ClientsView = ({scope,user,isAdmin}) => {
                       </Badge>
                     </HStack>
 
-                    <SimpleGrid columns={3} spacing={2} mt={3}>
+                    <SimpleGrid columns={2} spacing={2} mt={3} sx={{ "& > *": { minWidth: 0 }, "& p": { overflowWrap: "normal" } }}>
                       <Box bg={theme.surfaceSoft} border="1px solid" borderColor={borderColor} borderRadius="16px" p={2.5}>
-                        <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                        <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="normal">
                           {rowNutrition ? t("nutritionCoach.stats.assessments", "Bilans") : t("auto.CoachMobileNav.programmes", "Programmes")}
                         </Text>
-                        <Text mt={1} fontSize="xl" fontWeight="950" lineHeight="1">
+                        <Text mt={1} fontSize="xl" fontWeight="600" lineHeight="1">
                           {rowNutrition ? nutritionCount : nbProg}
                         </Text>
                       </Box>
                       <Box bg={theme.surfaceSoft} border="1px solid" borderColor={borderColor} borderRadius="16px" p={2.5}>
-                        <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                        <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="normal">
                           {t("clientView.lastShort", "Dern.")}
                         </Text>
-                        <Text mt={1} fontSize="sm" fontWeight="850" lineHeight="1.2" noOfLines={1}>
+                        <Text mt={1} fontSize="sm" fontWeight="600" lineHeight="1.2" overflowWrap="normal">
                           {last ? last.toLocaleDateString() : "—"}
                         </Text>
                       </Box>
                       <Box bg={theme.surfaceSoft} border="1px solid" borderColor={borderColor} borderRadius="16px" p={2.5}>
-                        <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                        <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="normal">
                           {rowNutrition ? t("clientFollowList.status") : t("clientView.percentCompleted", "% terminé")}
                         </Text>
-                        <Text mt={1} fontSize={rowNutrition ? "sm" : "xl"} fontWeight="950" lineHeight="1.3">
+                        <Text mt={1} fontSize={rowNutrition ? "sm" : "xl"} fontWeight="600" lineHeight="1.3">
                           {rowNutrition ? statusText(isActive, true) : `${progStat.percent}%`}
                         </Text>
                       </Box>
@@ -1298,7 +1304,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
 
                     {!rowNutrition && (
                       <Box mt={3}>
-                        <HStack justify="space-between" mb={1}>
+                        <HStack justify="space-between" mb={1} flexWrap="wrap">
                           <Text fontSize="sm" color={muted}>
                             {progStat.completed}/{progStat.total} {t("dashboard.sessions", "Séances")}
                           </Text>
@@ -1310,13 +1316,14 @@ const ClientsView = ({scope,user,isAdmin}) => {
                       </Box>
                     )}
 
-                    <HStack spacing={2} mt={4}>
+                    <SimpleGrid columns={2} spacing={2} mt={4} sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2, minWidth: 0 } }}>
                       <IconButton
                         aria-label={t("clientsList.actions.deleteAria")}
                         icon={<FiTrash2 />}
                         size="sm"
                         borderRadius="full"
                         colorScheme="red"
+                        variant="outline"
                         isDisabled={c.__tourDemo}
                         onClick={() => !c.__tourDemo && openDeleteModal(c.id)}
                       />
@@ -1351,14 +1358,14 @@ const ClientsView = ({scope,user,isAdmin}) => {
                           {t("clientsList.actions.assign")}
                         </Button>
                       )}
-                    </HStack>
+                    </SimpleGrid>
                   </Box>
                 );
               })}
             </VStack>
           </Box>
           )}
-        </Box>
+        </AppSurface>
 
         {pageCount>1 && <HStack justify="center" mb={4}>
           <Button size="sm" isDisabled={!currentPage} onClick={()=>setPage(currentPage-1)} aria-label={t('common.previous','Précédent')}>‹</Button>
@@ -1366,15 +1373,17 @@ const ClientsView = ({scope,user,isAdmin}) => {
           <Button size="sm" isDisabled={currentPage+1===pageCount} onClick={()=>setPage(currentPage+1)} aria-label={t('common.next','Suivant')}>›</Button>
         </HStack>}
         </>}
-        <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} isCentered>
+        <Modal isOpen={isModalOpen} onClose={() => { if (!assigningProgram) setIsModalOpen(false); }} closeOnEsc={!assigningProgram} closeOnOverlayClick={!assigningProgram} isCentered>
           <ModalOverlay />
           <ModalContent>
             <ModalHeader>{t("clientsList.assignModal.title", "Assigner un programme")}</ModalHeader>
-            <ModalCloseButton />
+            <ModalCloseButton isDisabled={assigningProgram} />
             <ModalBody>
               {assignProgramsLoading && <Text role="status" fontSize="sm" mb={2}>{t("common.loading", "Chargement...")}</Text>}
               {assignProgramsError && <Alert status="error" mb={2}><AlertIcon />{t("settings.toasts.update_error", "Erreur de chargement")}</Alert>}
               <Select
+                aria-label={t("clientsList.assignModal.placeholder", "Sélectionnez un programme")}
+                isDisabled={assigningProgram || assignProgramsLoading}
                 placeholder={t("clientsList.assignModal.placeholder", "Sélectionnez un programme")}
                 value={selectedProgramme}
                 onChange={(e) => setSelectedProgramme(e.target.value)}
@@ -1387,11 +1396,11 @@ const ClientsView = ({scope,user,isAdmin}) => {
               </Select>
             <AssignmentPlacement clientId={selectedClient} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={assigningProgram} />
           </ModalBody>
-            <ModalFooter>
+            <ModalFooter gap={2} flexWrap="wrap" sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2, marginRight: 0 } }}>
               <Button mr={3} onClick={handleAssign} isLoading={assigningProgram} isDisabled={!selectedProgramme || assignProgramsLoading || assignProgramsError}>
                 {t("common.confirm", "Confirmer")}
               </Button>
-              <Button variant="ghost" onClick={() => setIsModalOpen(false)}>
+              <Button variant="ghost" isDisabled={assigningProgram} onClick={() => setIsModalOpen(false)}>
                 {t("common.cancel", "Annuler")}
               </Button>
             </ModalFooter>
@@ -1409,11 +1418,11 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 {nutritionMode ? t("clientsList.deleteModal.patientBody", "Êtes-vous sûr de vouloir supprimer ce patient ?") : t("clientsList.deleteModal.body", "Êtes-vous sûr de vouloir supprimer ce client ?")}
               </Alert>
             </ModalBody>
-            <ModalFooter>
+            <ModalFooter gap={2} flexWrap="wrap" sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2, marginRight: 0 } }}>
               <Button colorScheme="red" mr={3} onClick={handleDelete}>
                 {t("common.delete", "Supprimer")}
               </Button>
-              <Button variant="ghost" onClick={() => setIsDeleteOpen(false)}>
+              <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
                 {t("common.cancel", "Annuler")}
               </Button>
             </ModalFooter>
@@ -1442,7 +1451,9 @@ const ClientsView = ({scope,user,isAdmin}) => {
 
         <Modal
           isOpen={isClientModalOpen}
-          onClose={() => setIsClientModalOpen(false)}
+          onClose={() => { if (!isSavingClient) setIsClientModalOpen(false); }}
+          closeOnEsc={!isSavingClient}
+          closeOnOverlayClick={!isSavingClient}
           size={{ base: "full", md: "xl" }}
           isCentered
           scrollBehavior="inside"
@@ -1450,7 +1461,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
           <ModalOverlay />
           <ModalContent>
             <ModalHeader>{nutritionMode ? t("clientsList.editPatient", "Modifier le patient") : t("clientView.editClient", "Modifier le client")}</ModalHeader>
-            <ModalCloseButton />
+            <ModalCloseButton isDisabled={isSavingClient} />
             <ModalBody>
               <Stack spacing={3}>
                 <Stack spacing={4} direction={{ base: "column", md: "row" }}>
@@ -1539,7 +1550,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 </Stack>
               </Stack>
             </ModalBody>
-            <ModalFooter>
+            <ModalFooter gap={2} flexWrap="wrap" sx={{ "& button": { minHeight: "44px", height: "auto", whiteSpace: "normal", py: 2, marginRight: 0 } }}>
               <Button
                 mr={3}
                 variant="outline"
@@ -1549,10 +1560,10 @@ const ClientsView = ({scope,user,isAdmin}) => {
               >
                 {t("clientsList.edit.resendAccessEmail", "Renvoyer l’e-mail d’accès")}
               </Button>
-              <Button mr={3} onClick={() => setIsClientModalOpen(false)} isDisabled={isSavingClient}>
+              <Button variant="outline" mr={3} onClick={() => setIsClientModalOpen(false)} isDisabled={isSavingClient}>
                 {t("common.cancel", "Annuler")}
               </Button>
-              <Button colorScheme="blue" onClick={() => saveClient()} isLoading={isSavingClient}>
+              <Button {...theme.primaryButtonProps} onClick={() => saveClient()} isLoading={isSavingClient}>
                 {t("common.save", "Enregistrer")}
               </Button>
             </ModalFooter>

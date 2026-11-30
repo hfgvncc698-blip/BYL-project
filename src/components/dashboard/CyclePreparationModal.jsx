@@ -24,7 +24,7 @@ export default function CyclePreparationModal({onClose, clients, onPrepare, load
           {(loading || !rows.length) && <Text py={6} textAlign="center">{t(error ? 'cyclePreparation.loadError' : loading ? 'common.loading' : 'cyclePreparation.empty')}</Text>}
           {rows.map(row=><HStack key={row.clientId} spacing={3} borderWidth="1px" borderColor="blackAlpha.100" borderRadius="18px" p={4} flexWrap={{base:'wrap',md:'nowrap'}}>
             <Avatar name={row.name} size="sm" />
-            <Box flex="1" minW="150px"><Text fontWeight="700">{row.name}</Text><Text fontSize="sm" color="gray.500">{row.cycle || t(row.noCycle ? 'cyclePreparation.noCycle' : 'cyclePreparation.cycle')}</Text><Text fontSize="xs" mt={1}>{row.noCycle ? t('cyclePreparation.noCycleDetail') : row.finished ? t('cyclePreparation.finishedDetail') : t('cyclePreparation.endsIn',{count:row.days})}</Text></Box>
+            <Box flex="1" minW="150px"><Text fontWeight="600">{row.name}</Text><Text fontSize="sm" color="gray.500">{row.cycle || t(row.noCycle ? 'cyclePreparation.noCycle' : 'cyclePreparation.cycle')}</Text><Text fontSize="xs" mt={1}>{row.noCycle ? t('cyclePreparation.noCycleDetail') : row.finished ? t('cyclePreparation.finishedDetail') : t('cyclePreparation.endsIn',{count:row.days})}</Text></Box>
             <Badge colorScheme={row.noCycle?'blue':row.finished?'red':'orange'} borderRadius="full" px={2} py={1}>{t(row.noCycle?'cyclePreparation.noCycle':row.finished?'cyclePreparation.finished':'cyclePreparation.soonBadge')}</Badge>
             <Button size="sm" borderRadius="full" variant="outline" colorScheme="blue" onClick={()=>onPrepare(row.clientId)}>{t('cyclePreparation.prepare')}</Button>
           </HStack>)}

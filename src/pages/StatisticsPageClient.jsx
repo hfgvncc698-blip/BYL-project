@@ -13,6 +13,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { useTranslation } from "react-i18next";
+import { useAppTheme } from "../styles/appTheme";
 import AppLoading from "../components/ui/AppLoading";
 import PageBackButton from "../components/ui/PageBackButton";
 import { AppSectionHeader, AppSurface } from "../components/ui/AppPrimitives";
@@ -169,24 +170,25 @@ function StatisticsBody({user,scope}) {
     visceralFatScore: "",
   });
 
-  // UI colors
-  const pageBg = useColorModeValue("#F5F8FF", "#070B14");
-  const cardBg = useColorModeValue("rgba(255,255,255,0.92)", "rgba(11,16,27,0.92)");
-  const subCardBg = useColorModeValue("rgba(255,255,255,0.78)", "rgba(15,21,35,0.82)");
+  // Shared visual roles keep progression and nutrition consistent.
+  const appTheme = useAppTheme();
+  const pageBg = appTheme.pageBg;
+  const cardBg = appTheme.surfaceBgStrong;
+  const subCardBg = appTheme.surfaceSoft;
   const accent = useColorModeValue("#111827", "#E5EEF9");
-  const borderCol = useColorModeValue("rgba(15,23,42,0.10)", "rgba(255,255,255,0.10)");
-  const borderStrong = useColorModeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
-  const textMuted = useColorModeValue("rgba(17,24,39,0.68)", "rgba(255,255,255,0.68)");
-  const subtleText = useColorModeValue("rgba(17,24,39,0.5)", "rgba(255,255,255,0.48)");
+  const borderCol = appTheme.borderColor;
+  const borderStrong = appTheme.borderStrong;
+  const textMuted = appTheme.mutedText;
+  const subtleText = appTheme.subtleText;
   const glassShadow = useColorModeValue(
     "0 20px 50px rgba(15,23,42,0.08)",
     "0 22px 60px rgba(0,0,0,0.34)"
   );
   const activeBlue = "#257CFF";
   const activeMint = "#0EA5E9";
-  const primaryButtonBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.10)");
-  const primaryButtonColor = useColorModeValue("white", "#F8FAFC");
-  const primaryButtonHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.16)");
+  const primaryButtonBg = "action";
+  const primaryButtonColor = "white";
+  const primaryButtonHoverBg = "actionHover";
 
   const nf0 = useMemo(
     () => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 }),
@@ -479,7 +481,7 @@ function StatisticsBody({user,scope}) {
                   flex={{ base: "1", md: "initial" }}
                   fontSize={{ base: "xs", sm: "sm", md: "md" }}
                   whiteSpace="nowrap"
-                  fontWeight="800"
+                  fontWeight="600"
                 >
                   {label("addMeasure", "Ajouter mesure")}
                 </Button>
@@ -499,7 +501,7 @@ function StatisticsBody({user,scope}) {
                 >
                   <Flex align="center" justify="space-between" gap={3} direction="row" dir="ltr" minH="40px">
                     <Text flex="1" minW={0} fontSize="sm" color={textMuted} textAlign="left" dir={i18n.dir()} overflowWrap="anywhere">{fieldLabel(k)}</Text>
-                    <Text flexShrink={0} textAlign="right" fontSize={{ base: "2xl", md: "3xl" }} fontWeight="800" letterSpacing="0" color={accent} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                    <Text flexShrink={0} textAlign="right" fontSize={{ base: "2xl", md: "3xl" }} fontWeight="600" letterSpacing="0" color={accent} sx={{ fontVariantNumeric: 'tabular-nums' }}>
                       {latestDisplay(field)}
                     </Text>
                   </Flex>
@@ -573,7 +575,7 @@ function StatisticsBody({user,scope}) {
                 borderRadius="24px"
                 p={5}
               >
-                <Text fontWeight="700" color={accent}>{t("auto.StatisticsPageClient.pas_encore_assez_d_historique", "Pas encore assez d’historique")}</Text>
+                <Text fontWeight="600" color={accent}>{t("auto.StatisticsPageClient.pas_encore_assez_d_historique", "Pas encore assez d’historique")}</Text>
                 <Text mt={2} color={textMuted}>{t("auto.StatisticsPageClient.ajoute_au_moins_deux_releves_pour_afficher_des_cou", "Ajoute au moins deux relevés pour afficher des courbes d’évolution exploitables.")}</Text>
               </Box>
             )}
@@ -642,7 +644,7 @@ function StatisticsBody({user,scope}) {
               borderRadius="full"
               h="40px"
               px={5}
-              fontWeight="800"
+              fontWeight="600"
             >
               {t("actions.confirm", "Confirmer")}
             </Button>

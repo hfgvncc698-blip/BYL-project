@@ -17,7 +17,7 @@ export default function CoachClubRoster({eventId}) {
   const row=(id,waiting=false)=>{
     const client=data.clients.find(c=>c.id===id);
     return <Box key={id} borderWidth="1px" borderRadius="lg" p={3}>
-      <HStack justify="space-between"><Text fontWeight="bold">{client?.name||clubText('Participant indisponible')}</Text>{waiting&&<Badge>{clubText('Liste d’attente')}</Badge>}</HStack>
+      <HStack justify="space-between"><Text fontWeight="600">{client?.name||clubText('Participant indisponible')}</Text>{waiting&&<Badge>{clubText('Liste d’attente')}</Badge>}</HStack>
       {client?.packs.length ? client.packs.map(p=><Box key={p.id} mt={1}><Text fontSize="sm">{p.name} · {clubText('{{remaining}} / {{total}} séances restantes',{remaining:p.remaining,total:p.quantity})}</Text><Text fontSize="xs">{clubText('{{reserved}} réservées · {{available}} disponibles',{reserved:p.reserved,available:p.available})}</Text></Box>) : <Text fontSize="sm">{clubText('Aucun pack pour ce cours')}</Text>}
     </Box>;
   };

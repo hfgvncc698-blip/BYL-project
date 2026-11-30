@@ -16,7 +16,8 @@ import {
   Alert,
   AlertIcon,
   Select,
-  useColorModeValue,
+  FormControl,
+  FormLabel,
   Checkbox,
   Link,
   Divider,
@@ -27,6 +28,8 @@ import { useTranslation, Trans } from "react-i18next";
 
 import i18n from "../i18n"; // ✅ pour récupérer la langue active
 import { getRegistrationErrorMessage } from "../utils/registrationErrors";
+
+import { useAppTheme } from "../styles/appTheme";
 
 function calcAge(birthDateStr) {
   if (!birthDateStr) return 0;
@@ -62,7 +65,6 @@ const Register = () => {
   const [lastName, setLastName] = useState("");
   const [clubName, setClubName] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [birthDateFocused, setBirthDateFocused] = useState(false);
   const [email, setEmail] = useState("");
   const [confirmEmail, setConfirmEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -88,11 +90,12 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const bgColor = useColorModeValue("white", "gray.800");
-  const textColor = useColorModeValue("black", "white");
-  const inputBg = useColorModeValue("gray.100", "gray.700");
-  const inputPlaceholderColor = useColorModeValue("gray.500", "gray.400");
-  const borderColor = useColorModeValue("gray.300", "gray.600");
+  const theme = useAppTheme();
+  const bgColor = theme.surfaceBgStrong;
+  const textColor = theme.textColor;
+  const inputBg = theme.surfaceSoft;
+  const inputPlaceholderColor = theme.mutedText;
+  const borderColor = theme.borderColor;
 
   const age = useMemo(() => calcAge(birthDate), [birthDate]);
   const isAdult = age >= 18;
@@ -209,18 +212,19 @@ const Register = () => {
 
   return (
     <Box
-      maxW="420px"
+      {...theme.cardProps}
+      w="calc(100% - 2rem)"
+      maxW="480px"
       mx="auto"
-      mt={10}
-      p={6}
+      my={{ base: 6, md: 10 }}
+      p={{ base: 5, md: 8 }}
       bg={bgColor}
       color={textColor}
-      boxShadow="lg"
-      borderRadius="lg"
+      borderRadius="22px"
       borderWidth="1px"
       borderColor={borderColor}
     >
-      <Heading textAlign="center" mb={6}>
+      <Heading as="h1" size="lg" textAlign="center" mb={6}>
         {t("auth.register.title")}
       </Heading>
 
@@ -231,9 +235,14 @@ const Register = () => {
         </Alert>
       )}
 
-      <form onSubmit={handleRegister}>
+      <form onSubmit={handleRegister} aria-busy={authLoading}>
         <VStack spacing={4} align="stretch">
+          <FormControl id="register-firstName">
+            <FormLabel>{t("auth.register.firstName")}</FormLabel>
           <Input
+            autoComplete="given-name"
+              {...theme.inputProps}
+              minH="48px"
             placeholder={t("auth.register.firstName")}
             type="text"
             value={firstName}
@@ -245,7 +254,13 @@ const Register = () => {
             color={textColor}
             _placeholder={{ color: inputPlaceholderColor }}
           />
+          </FormControl>
+          <FormControl id="register-lastName">
+            <FormLabel>{t("auth.register.lastName")}</FormLabel>
           <Input
+            autoComplete="family-name"
+              {...theme.inputProps}
+              minH="48px"
             placeholder={t("auth.register.lastName")}
             type="text"
             value={lastName}
@@ -257,8 +272,15 @@ const Register = () => {
             color={textColor}
             _placeholder={{ color: inputPlaceholderColor }}
           />
+          </FormControl>
           {role === "club" && (
+            <FormControl id="register-club">
+              <FormLabel>{t("auto.Register.nom_du_club_ou_de_la_structure", "Nom du club ou de la structure")}</FormLabel>
             <Input
+              {...theme.inputProps}
+              minH="48px"
+              aria-label={t("auto.Register.nom_du_club_ou_de_la_structure", "Nom du club ou de la structure")}
+              autoComplete="organization"
               placeholder={t("auto.Register.nom_du_club_ou_de_la_structure", "Nom du club ou de la structure")}
               type="text"
               value={clubName}
@@ -270,56 +292,25 @@ const Register = () => {
               color={textColor}
               _placeholder={{ color: inputPlaceholderColor }}
             />
+            </FormControl>
           )}
-          <Box position="relative" w="full">
-            <Input
-              id="register-birth-date"
-              aria-label={t("auth.register.birthDate")}
-              autoComplete="bday"
-              type="date"
-              value={birthDate}
-              onFocus={() => setBirthDateFocused(true)}
-              onBlur={() => setBirthDateFocused(false)}
-              onChange={(e) => {
-                setBirthDate(e.target.value);
-                clearError();
-              }}
-              bg={inputBg}
-              color={textColor}
-              textAlign="left"
-              sx={{
-                "&::-webkit-datetime-edit": {
-                  opacity: !birthDate && !birthDateFocused ? 0 : 1,
-                },
-              }}
-              _placeholder={{ color: inputPlaceholderColor }}
-            />
-            {!birthDate && !birthDateFocused && (
-              <Text
-                as="label"
-                htmlFor="register-birth-date"
-                position="absolute"
-                left="1rem"
-                right="40px"
-                top="50%"
-                transform="translateY(-50%)"
-                bg={inputBg}
-                fontSize="md"
-                color={inputPlaceholderColor}
-                pointerEvents="none"
-                noOfLines={1}
-              >
-                {t("auth.register.birthDate")}
-              </Text>
-            )}
-          </Box>
+          <FormControl id="register-birth-date">
+            <FormLabel>{t("auth.register.birthDate")}</FormLabel>
+            <Input {...theme.inputProps} minH="48px" autoComplete="bday" type="date" value={birthDate}
+              onChange={(e) => { setBirthDate(e.target.value); clearError(); }} />
+          </FormControl>
           {!isAdult && birthDate && (
             <Text fontSize="sm" color="red.400">
               {t("auth.register.ageWarning", { age })}
             </Text>
           )}
 
+          <FormControl id="register-email">
+            <FormLabel>{t("auth.register.email")}</FormLabel>
           <Input
+            autoComplete="email"
+              {...theme.inputProps}
+              minH="48px"
             placeholder={t("auth.register.email")}
             type="email"
             value={email}
@@ -331,7 +322,13 @@ const Register = () => {
             color={textColor}
             _placeholder={{ color: inputPlaceholderColor }}
           />
+          </FormControl>
+          <FormControl id="register-confirmEmail">
+            <FormLabel>{t("auth.register.confirmEmail")}</FormLabel>
           <Input
+            autoComplete="email"
+              {...theme.inputProps}
+              minH="48px"
             placeholder={t("auth.register.confirmEmail")}
             type="email"
             value={confirmEmail}
@@ -343,8 +340,13 @@ const Register = () => {
             color={textColor}
             _placeholder={{ color: inputPlaceholderColor }}
           />
+          </FormControl>
 
+          <FormControl id="register-role">
+            <FormLabel>{t("auth.register.role", "Type de compte")}</FormLabel>
           <Select
+            {...theme.inputProps}
+            minH="48px"
             value={role}
             onChange={(e) => {
               setRole(e.target.value);
@@ -358,14 +360,21 @@ const Register = () => {
             <option value="club">{t("auto.Register.club_structure", "Club / structure")}</option>
             <option value="eleve">{t("auto.Register.eleve", "Élève")}</option>
           </Select>
+          </FormControl>
 
+          <FormControl id="register-password">
+            <FormLabel>{t("auth.register.password")}</FormLabel>
           <InputGroup>
-            <InputLeftElement pointerEvents="none">
-              <LockIcon color="gray.500" />
+            <InputLeftElement pointerEvents="none" h="48px">
+              <LockIcon color={theme.mutedText} />
             </InputLeftElement>
             <Input
+              {...theme.inputProps}
+              minH="48px"
+              autoComplete="new-password"
               placeholder={t("auth.register.password")}
               type={showPassword ? "text" : "password"}
+              pe="48px"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -375,24 +384,33 @@ const Register = () => {
               color={textColor}
               _placeholder={{ color: inputPlaceholderColor }}
             />
-            <InputRightElement>
+            <InputRightElement h="48px" w="48px">
               <IconButton
                 aria-label={t("auth.register.togglePassword")}
                 icon={showPassword ? <ViewOffIcon /> : <ViewIcon />}
                 onClick={() => setShowPassword(!showPassword)}
-                size="sm"
+                minW="44px"
+                minH="44px"
+                type="button"
                 variant="ghost"
               />
             </InputRightElement>
           </InputGroup>
+          </FormControl>
 
+          <FormControl id="register-confirmPassword">
+            <FormLabel>{t("auth.register.confirmPassword")}</FormLabel>
           <InputGroup>
-            <InputLeftElement pointerEvents="none">
-              <LockIcon color="gray.500" />
+            <InputLeftElement pointerEvents="none" h="48px">
+              <LockIcon color={theme.mutedText} />
             </InputLeftElement>
             <Input
+              {...theme.inputProps}
+              minH="48px"
+              autoComplete="new-password"
               placeholder={t("auth.register.confirmPassword")}
               type={showConfirmPassword ? "text" : "password"}
+              pe="48px"
               value={confirmPassword}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
@@ -402,16 +420,19 @@ const Register = () => {
               color={textColor}
               _placeholder={{ color: inputPlaceholderColor }}
             />
-            <InputRightElement>
+            <InputRightElement h="48px" w="48px">
               <IconButton
                 aria-label={t("auth.register.togglePassword")}
                 icon={showConfirmPassword ? <ViewOffIcon /> : <ViewIcon />}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                size="sm"
+                minW="44px"
+                minH="44px"
+                type="button"
                 variant="ghost"
               />
             </InputRightElement>
           </InputGroup>
+          </FormControl>
 
           <VStack align="start" spacing={2}>
             <Checkbox
@@ -435,25 +456,24 @@ const Register = () => {
               <Trans
                 i18nKey="auth.register.acceptTerms"
                 components={{
-                  cgu: <Link as={RouterLink} to="/terms" color="blue.400" />,
-                  cgv: <Link as={RouterLink} to="/sales-policy" color="blue.400" />,
+                  cgu: <Link as={RouterLink} to="/terms" color={theme.accentBlue} />,
+                  cgv: <Link as={RouterLink} to="/sales-policy" color={theme.accentBlue} />,
                 }}
               />
             </Checkbox>
 
-            <Text fontSize="xs" color="gray.500">
+            <Text fontSize="xs" color={theme.mutedText}>
               <Trans
                 i18nKey="auth.register.privacyHint"
-                components={{ privacy: <Link as={RouterLink} to="/privacy" color="blue.400" /> }}
+                components={{ privacy: <Link as={RouterLink} to="/privacy" color={theme.accentBlue} /> }}
               />
             </Text>
           </VStack>
 
           <Button
             w="full"
-            bg="gray.500"
-            color="white"
-            _hover={{ bg: "gray.600" }}
+            {...theme.primaryButtonProps}
+            minH="48px"
             type="submit"
             isDisabled={authLoading}
             isLoading={authLoading}
@@ -469,6 +489,7 @@ const Register = () => {
             bg="white"
             color="black"
             _hover={{ bg: "gray.200" }}
+            type="button"
             onClick={handleGoogleRegister}
             isDisabled={authLoading}
             isLoading={authLoading}
@@ -478,16 +499,16 @@ const Register = () => {
             {t("auth.register.signUpWithGoogle")}
           </Button>
           {!canSubmitIdentity && (
-            <Text fontSize="sm" color="gray.500">
+            <Text fontSize="sm" color={theme.mutedText}>
               {t("auth.register.googleDetailsRequired", "Pour Google aussi, renseigne ton identité et accepte les conditions ci-dessus. L’e-mail et le mot de passe ne sont pas nécessaires.")}
             </Text>
           )}
 
           <Text textAlign="center">
             {t("auth.register.haveAccount")}{" "}
-            <Text as="span" color="blue.400" cursor="pointer" onClick={handleGoToLogin}>
+            <Button type="button" variant="link" minH="44px" color={"actionInk"} onClick={handleGoToLogin}>
               {t("auth.register.goToLogin")}
-            </Text>
+            </Button>
           </Text>
         </VStack>
       </form>

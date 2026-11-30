@@ -785,7 +785,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
           <Box flex={desktopCategoryFlex} pr={{ md: 2, xl: 3 }}>
             <HStack justify="space-between" align="start" spacing={2}>
               <Box minW={0}>
-                <Text fontWeight="700">{translateSheetLabel(food.name)}</Text>
+                <Text fontWeight="600">{translateSheetLabel(food.name)}</Text>
                 <Text fontSize="xs" opacity={0.6}>{i18n.t("auto.RationSpontaneeExcel.unite_par_defaut", "Unité par défaut :")}{food.defaultUnit}
                 </Text>
               </Box>
@@ -859,7 +859,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
       >
         <HStack justify="space-between" align="start">
           <Box minW={0} pr={2}>
-            <Text fontWeight="800" noOfLines={1}>
+            <Text fontWeight="600" noOfLines={1}>
               {food.name}
             </Text>
             <Text fontSize="xs" opacity={0.65} noOfLines={1}>
@@ -888,7 +888,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
           {MEALS.map((m) => (
             <Box key={m.key}>
               <HStack spacing={3}>
-                <Text fontSize="xs" fontWeight="800" opacity={0.7} minW="120px">
+                <Text fontSize="xs" fontWeight="600" opacity={0.7} minW="120px">
                   {translateMealLabel(m)}
                 </Text>
                 <Input
@@ -944,7 +944,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
         {MEALS.map((meal) => (
           <Box key={meal.key} minW={0}>
             <Text fontSize="10px" color={subtleText} overflowWrap="anywhere">{translateMealLabel(meal)}</Text>
-            <Text fontSize="sm" fontWeight="800">{fmt0Plain(totals.perMeal[meal.key].kcal)} kcal</Text>
+            <Text fontSize="sm" fontWeight="600">{fmt0Plain(totals.perMeal[meal.key].kcal)} kcal</Text>
             <Text fontSize="10px">P {fmt0Plain(totals.perMeal[meal.key].prot)} · L {fmt0Plain(totals.perMeal[meal.key].lip)} · G {fmt0Plain(totals.perMeal[meal.key].glu)}</Text>
           </Box>
         ))}
@@ -953,7 +953,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
         <HStack justify="space-between" align="center" gap={3} flexWrap="wrap">
           <HStack spacing={2} flexWrap="wrap">
             <Badge colorScheme="blue" variant="solid" borderRadius="full" px={2.5} py={1}>{i18n.t("auto.RationManualEditor.manuel", "Manuel")}</Badge>
-            <Text fontSize="sm" fontWeight="800" color={subtleText}>
+            <Text fontSize="sm" fontWeight="600" color={subtleText}>
               {fmt0Plain(totals.day.kcal)} / {kcalTarget > 0 ? fmt0Plain(kcalTarget) : "—"} {i18n.t("auto.RationManualEditor.kcal", "kcal")}</Text>
           </HStack>
         </HStack>
@@ -964,19 +964,19 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
           overflowX="visible"
           pb={{ base: 0.5, md: 0 }}
         >
-          <Badge colorScheme={protSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="800" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.prot", "Prot")} {fmt0Plain(totals.day.prot)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.protG) ? ` / ${fmt0Plain(needs.protG.min)}-${fmt0Plain(needs.protG.max)} g` : ""}
+          <Badge colorScheme={protSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="600" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.prot", "Prot")} {fmt0Plain(totals.day.prot)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.protG) ? ` / ${fmt0Plain(needs.protG.min)}-${fmt0Plain(needs.protG.max)} g` : ""}
             {needs?.pctRanges?.protPctMin ? ` • ${round0(dayPct.prot)}% / ${needs.pctRanges.protPctMin}-${needs.pctRanges.protPctMax}%` : ` • ${round0(dayPct.prot)}%`}
           </Badge>
-          <Badge colorScheme={lipSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="800" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.lip", "Lip")} {fmt0Plain(totals.day.lip)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.lipG) ? ` / ${fmt0Plain(needs.lipG.min)}-${fmt0Plain(needs.lipG.max)} g` : ""}
+          <Badge colorScheme={lipSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="600" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.lip", "Lip")} {fmt0Plain(totals.day.lip)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.lipG) ? ` / ${fmt0Plain(needs.lipG.min)}-${fmt0Plain(needs.lipG.max)} g` : ""}
             {needs?.pctRanges?.lipPctMin ? ` • ${round0(dayPct.lip)}% / ${needs.pctRanges.lipPctMin}-${needs.pctRanges.lipPctMax}%` : ` • ${round0(dayPct.lip)}%`}
           </Badge>
-          <Badge colorScheme={gluSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="800" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.glu", "Glu")} {fmt0Plain(totals.day.glu)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.glucG) ? ` / ${fmt0Plain(needs.glucG.min)}-${fmt0Plain(needs.glucG.max)} g` : ""}
+          <Badge colorScheme={gluSchemeDay} variant="subtle" borderRadius="full" px={{ base: 2, md: 3 }} py={1} fontSize={{ base: "11px", md: "xs" }} fontWeight="600" textTransform="none" whiteSpace={{ base: "normal", md: "nowrap" }} maxW="100%">{i18n.t("auto.RationManualEditor.glu", "Glu")} {fmt0Plain(totals.day.glu)} {i18n.t("auto.RationManualEditor.g", "g")}{hasRange(needs?.glucG) ? ` / ${fmt0Plain(needs.glucG.min)}-${fmt0Plain(needs.glucG.max)} g` : ""}
             {needs?.pctRanges?.glucPctMin ? ` • ${round0(dayPct.glu)}% / ${needs.pctRanges.glucPctMin}-${needs.pctRanges.glucPctMax}%` : ` • ${round0(dayPct.glu)}%`}
           </Badge>
-          <Badge display={{ base: "none", md: "inline-flex" }} bg={footerChipBg} color="inherit" borderRadius="full" px={3} py={1} fontWeight="700">
+          <Badge display={{ base: "none", md: "inline-flex" }} bg={footerChipBg} color="inherit" borderRadius="full" px={3} py={1} fontWeight="600">
             {i18n.t("auto.RationManualEditor.micros_count", "Micros {{count}}", { count: selectedMicroList.length })}
           </Badge>
-          <Badge display={{ base: "none", md: "inline-flex" }} colorScheme={kcalSchemeDay} variant="subtle" borderRadius="full" px={3} py={1} fontWeight="700">
+          <Badge display={{ base: "none", md: "inline-flex" }} colorScheme={kcalSchemeDay} variant="subtle" borderRadius="full" px={3} py={1} fontWeight="600">
             {i18n.t("auto.RationManualEditor.energie_delta", "Energie {{value}}", {
               value: kcalTarget > 0
                 ? `${fmt0Plain(totals.day.kcal - kcalTarget)} kcal`
@@ -1012,7 +1012,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
                   : null;
               return (
                 <WrapItem key={mic.key}>
-                  <Badge bg={footerChipBg} color="inherit" borderRadius="full" px={3} py={1} fontWeight="700">
+                  <Badge bg={footerChipBg} color="inherit" borderRadius="full" px={3} py={1} fontWeight="600">
                     {mic.label} {display} {mic.unit}
                     {targetDisplay != null ? ` / ${targetDisplay} ${target?.unit || mic.unit}` : ""}
                   </Badge>
@@ -1053,7 +1053,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
           <Badge colorScheme="blue" variant="solid" borderRadius="full" px={2.5} py={1}>
             {i18n.t("auto.RationManualEditor.manuel", "Manuel")}
           </Badge>
-          <Text fontSize="sm" fontWeight="900" color={subtleText} textAlign="right" noOfLines={1}>
+          <Text fontSize="sm" fontWeight="600" color={subtleText} textAlign="right" noOfLines={1}>
             {fmt0Plain(totals.day.kcal)} / {kcalTarget > 0 ? fmt0Plain(kcalTarget) : "—"} {i18n.t("auto.RationManualEditor.kcal", "kcal")}
           </Text>
         </HStack>
@@ -1081,14 +1081,14 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
           ].map((item) => (
             <Box key={item.label} borderRadius="lg" bg={footerChipBg} px={2} py={1.5} minW={0}>
               <HStack justify="space-between" spacing={1} minW={0}>
-                <Text fontSize="10px" fontWeight="900" opacity={0.65} noOfLines={1}>
+                <Text fontSize="10px" fontWeight="600" opacity={0.65} noOfLines={1}>
                   {item.label}
                 </Text>
                 <Badge colorScheme={item.scheme} variant="subtle" borderRadius="full" px={1.5} py={0.5} fontSize="10px">
                   {round0(item.percent)}%
                 </Badge>
               </HStack>
-              <Text fontSize="12px" fontWeight="900" lineHeight="1.15" noOfLines={1}>
+              <Text fontSize="12px" fontWeight="600" lineHeight="1.15" noOfLines={1}>
                 {fmt0Plain(item.value)} {i18n.t("auto.RationManualEditor.g", "g")}
               </Text>
             </Box>
@@ -1198,11 +1198,11 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
             <Box bg={softBg} borderBottomWidth="1px" borderColor={borderColor} px={4} py={2}>
               <HStack spacing={0} align="center">
                 <Box flex={desktopCategoryFlex}>
-                  <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" opacity={0.7}>{i18n.t("auto.RationManualEditor.categorie", "CATÉGORIE")}</Text>
+                  <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" opacity={0.7}>{i18n.t("auto.RationManualEditor.categorie", "CATÉGORIE")}</Text>
                 </Box>
                 {MEALS.map((m) => (
                   <Box key={m.key} flex="1" minW={0} textAlign="center">
-                    <Text fontSize="xs" fontWeight="800" letterSpacing="0" opacity={0.7} overflowWrap="anywhere">
+                    <Text fontSize="xs" fontWeight="600" letterSpacing="0" opacity={0.7} overflowWrap="anywhere">
                       {translateMealLabel(m)}
                     </Text>
                   </Box>
@@ -1226,7 +1226,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
                         onClick={() => setOpenCats((p) => ({ ...(p || {}), [cat.name]: !p?.[cat.name] }))}
                         isDisabled={blocked}
                       />
-                      <Text fontWeight="900">{translateSheetLabel(cat.name)}</Text>
+                      <Text fontWeight="600">{translateSheetLabel(cat.name)}</Text>
                       <Badge variant="subtle">{cat.items.length}</Badge>
                     </HStack>
                   </Box>
@@ -1252,7 +1252,7 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
         <Box mt={3} w="100%" maxW="100%" minW={0} borderWidth="1px" borderColor={borderColor} borderRadius="lg" overflow="hidden" bg={panelBg}>
           <Box bg={softBg} borderBottomWidth="1px" borderColor={borderColor} px={{ base: 3, md: 4 }} py={2}>
             <HStack justify="space-between" align="center" gap={2} flexWrap="wrap">
-              <Text fontWeight="900">{i18n.t("auto.RationManualEditor.totaux_par_repas", "Totaux par repas")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.RationManualEditor.totaux_par_repas", "Totaux par repas")}</Text>
               <Badge colorScheme={kcalSchemeDay} variant="subtle" whiteSpace="nowrap">{i18n.t("auto.RationManualEditor.jour", "JOUR:")} {fmt0Plain(totals.day.kcal)} KCAL
               </Badge>
             </HStack>
@@ -1265,10 +1265,10 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
                   const t = totals.perMeal[m.key];
                   return (
                     <Box key={m.key} w="100%" maxW="100%" minW={0} borderWidth="1px" borderColor={borderColor} borderRadius="lg" p={3} bg={panelBg}>
-                      <Text fontSize="xs" fontWeight="900" opacity={0.7}>
+                      <Text fontSize="xs" fontWeight="600" opacity={0.7}>
                         {translateMealLabel(m)}
                       </Text>
-                      <Text mt={1} fontWeight="900" lineHeight="1.25">
+                      <Text mt={1} fontWeight="600" lineHeight="1.25">
                         {fmt0Plain(t.kcal)} {i18n.t("auto.RationManualEditor.kcal", "kcal")}</Text>
                       <Text fontSize="sm" opacity={0.85} lineHeight="1.35" overflowWrap="anywhere">
                         {i18n.t("auto.RationManualEditor.prot", "Prot")} {fmt0Plain(t.prot)} {i18n.t("auto.RationManualEditor.g", "g")} •{" "}
@@ -1283,11 +1283,11 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
               <>
                 <HStack spacing={0} py={1}>
                   <Box flex={desktopCategoryFlex}>
-                    <Text fontWeight="900">{i18n.t("auto.RationManualEditor.total_kcal", "TOTAL (kcal)")}</Text>
+                    <Text fontWeight="600">{i18n.t("auto.RationManualEditor.total_kcal", "TOTAL (kcal)")}</Text>
                   </Box>
                   {MEALS.map((m) => (
                     <Box key={m.key} flex="1" minW={0} textAlign="center">
-                      <Text fontWeight="800">{fmt0Plain(totals.perMeal[m.key].kcal)}</Text>
+                      <Text fontWeight="600">{fmt0Plain(totals.perMeal[m.key].kcal)}</Text>
                     </Box>
                   ))}
                 </HStack>
@@ -1296,11 +1296,11 @@ export default function RationManualEditor({ blocked, initialState, onChange, co
 
                 <HStack spacing={0} py={1}>
                   <Box flex={desktopCategoryFlex}>
-                    <Text fontWeight="900">{i18n.t("auto.RationManualEditor.total_g_prot_lip_glu", "TOTAL (g) — Prot / Lip / Glu")}</Text>
+                    <Text fontWeight="600">{i18n.t("auto.RationManualEditor.total_g_prot_lip_glu", "TOTAL (g) — Prot / Lip / Glu")}</Text>
                   </Box>
                   {MEALS.map((m) => (
                     <Box key={m.key} flex="1" minW={0} textAlign="center">
-                      <Text fontWeight="800">
+                      <Text fontWeight="600">
                         {fmt0Plain(totals.perMeal[m.key].prot)} / {fmt0Plain(totals.perMeal[m.key].lip)} /{" "}
                         {fmt0Plain(totals.perMeal[m.key].glu)}
                       </Text>

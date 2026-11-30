@@ -56,7 +56,7 @@ export default function SessionScheduleSuggestionModal({
                     )}
               </Text>
               <Box p={4} borderRadius="18px" border="1px solid" borderColor={theme.borderColor} bg={theme.surfaceBg}>
-                <Text fontWeight="900">{suggestion.nextSessionTitle}</Text>
+                <Text fontWeight="600">{suggestion.nextSessionTitle}</Text>
                 <Text mt={1} color={theme.mutedText}>
                   {suggestion.target.toLocaleDateString(activeLanguage, {
                     weekday: "long",

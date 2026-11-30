@@ -112,13 +112,13 @@ function Auth() {
       <VStack spacing={4}>
         {user ? (
           <>
-            <Text fontSize="xl" fontWeight="bold">{i18n.t("auto.Auth.bienvenue", "Bienvenue,")}{user.email} ! 🎉
+            <Text fontSize="xl" fontWeight="600">{i18n.t("auto.Auth.bienvenue", "Bienvenue,")}{user.email} ! 🎉
             </Text>
             <Button colorScheme="red" onClick={handleSignOut} w="full">{i18n.t("nav.logout", "Se déconnecter")}</Button>
           </>
         ) : (
           <>
-            <Text fontSize="xl" fontWeight="bold">{i18n.t("auto.Auth.connexion_inscription", "Connexion / Inscription")}</Text>
+            <Text fontSize="xl" fontWeight="600">{i18n.t("auto.Auth.connexion_inscription", "Connexion / Inscription")}</Text>
             <Input
               type="email"
               placeholder={i18n.t("clientCreation.email", "Email")}

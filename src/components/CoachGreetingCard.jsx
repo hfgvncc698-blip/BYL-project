@@ -102,7 +102,7 @@ export default function CoachGreetingCard({
                 align="center"
                 justify="center"
                 borderRadius="md"
-                fontWeight="bold"
+                fontWeight="600"
                 bg={initialsBg}
                 color={initialsColor}
                 boxShadow={ring}
@@ -112,7 +112,7 @@ export default function CoachGreetingCard({
             )}
 
             <VStack align="start" spacing={0}>
-              <Text as="h2" fontSize={{ base: "xl", md: "2xl" }} fontWeight="extrabold" lineHeight="1.25">
+              <Text as="h2" fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" lineHeight="1.25">
                 {t("greeting.hello_name", { name })} 👋
               </Text>
               <Text fontSize={{ base: "sm", md: "md" }} color={subtle}>

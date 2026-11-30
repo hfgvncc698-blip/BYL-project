@@ -39,7 +39,7 @@ export default function ClientMemberships({ noticeOnly = false, renderClubConten
       {data.needsChoice && <Text>{clubText("Vous avez accès à plusieurs clubs. Souhaitez-vous conserver tous vos accès ou quitter un club ? Sans réponse, vos adhésions et réservations restent inchangées. Vous pourrez revenir sur ce choix dans vos paramètres.")}</Text>}
       {!clubs.length && <Text>{clubText("Vous n’êtes actuellement inscrit à aucun club.")}</Text>}
       {clubs.map(club => <Box key={club.id}><HStack justify="space-between" flexWrap="wrap" gap={2}>
-        <Box><Text fontWeight="bold">{club.name}</Text>{memberships.some(member=>member.id===club.id)&&<Text fontSize="sm" color={theme.mutedText}>{clubText("Adhésion active")}</Text>}</Box>
+        <Box><Text fontWeight="600">{club.name}</Text>{memberships.some(member=>member.id===club.id)&&<Text fontSize="sm" color={theme.mutedText}>{clubText("Adhésion active")}</Text>}</Box>
         {memberships.some(member=>member.id===club.id)&&<Button variant="outline" size="sm" onClick={() => setLeaving(club)}>{clubText(requests.some(r=>r.clubId===club.id)?'Voir la demande de résiliation':'Quitter ce club')}</Button>}
       </HStack>{renderClubContent&&<Box mt={3}>{renderClubContent(club)}</Box>}</Box>)}
       {requests.filter(r=>!memberships.some(c=>c.id===r.clubId)).map(r=><Box key={r.clubId} borderWidth="1px" borderRadius="lg" p={3}><Badge>{clubText(({pending:'Demande en attente',accepted:'Résiliation acceptée',rejected:'Résiliation refusée',end_of_term:'Départ à la fin de l’abonnement'})[r.status])}</Badge>{r.note&&<Text whiteSpace="pre-wrap">{r.note}</Text>}<Button mt={2} size="sm" onClick={()=>setLeaving({id:r.clubId,name:''})}>{clubText('Voir la demande de résiliation')}</Button></Box>)}

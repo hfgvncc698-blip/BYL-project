@@ -1,0 +1,64 @@
+{
+  "program": "Igak5jxFir61ceS1dKEi",
+  "exists": true,
+  "isActive": true,
+  "createdAt": "2026-09-01T12:56:12.071Z",
+  "duplicatedAt": "2026-09-01T12:56:12.071Z",
+  "referenceCounts": [
+    {
+      "field": "sourceProgrammeId",
+      "errorCode": 9
+    },
+    {
+      "field": "sourceProgramId",
+      "errorCode": 9
+    },
+    {
+      "field": "duplicatedFrom",
+      "errorCode": 9
+    }
+  ],
+  "stripeConfigured": true,
+  "checkoutCounts": {
+    "matched": 0,
+    "open": 0,
+    "paid": 0,
+    "expired": 0,
+    "unpaid": 0,
+    "scanned": 3,
+    "pages": 1,
+    "fullyScanned": true
+  },
+  "referenceScan": {
+    "selectedFields": [
+      "sourceProgrammeId",
+      "sourceProgramId",
+      "duplicatedFrom",
+      "programId",
+      "programmeId",
+      "templateId"
+    ],
+    "scannedDocuments": 218,
+    "referenceCounts": {
+      "sourceProgrammeId": 0,
+      "sourceProgramId": 0,
+      "duplicatedFrom": 0,
+      "programId": 1,
+      "programmeId": 0,
+      "templateId": 0
+    },
+    "referencedDocs": 1,
+    "clientAssignments": 1
+  },
+  "stripeMode": "live",
+  "existingAssignments": [
+    {
+      "independentDocument": true,
+      "sessionCount": 4,
+      "hasEmbeddedExerciseContent": true,
+      "source": "duplicate",
+      "origine": "coach-assign",
+      "status": "active"
+    }
+  ]
+}

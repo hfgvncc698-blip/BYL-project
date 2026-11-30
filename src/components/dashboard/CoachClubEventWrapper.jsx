@@ -36,12 +36,12 @@ export default function CoachClubEventWrapper({event,children,onSelect,clubId}) 
    actionLabel={clubText('Voir les détails et modifier')}
    details={<Stack spacing={1}>
      {displayState === 'cancelled' && <Box mb={2}>
-       {event.excuseDecision && <Text fontSize="sm" fontWeight="bold">{t(`status.cancellation_${cancellation?.decision || event.excuseDecision}`)}</Text>}
+       {event.excuseDecision && <Text fontSize="sm" fontWeight="600">{t(`status.cancellation_${cancellation?.decision || event.excuseDecision}`)}</Text>}
        <Text fontSize="sm" whiteSpace="pre-wrap">{t('status.cancellation_reason')}: {cancellation?.reason || event.cancellationReason || t('status.reason_unavailable')}</Text>
        {(cancellation?.reviewNote || event.excuseReviewNote) && <Text fontSize="sm" whiteSpace="pre-wrap">{t('status.review_reason')}: {cancellation?.reviewNote || event.excuseReviewNote}</Text>}
      </Box>}
-     <Text fontSize="sm" fontWeight="bold">{clubText(coachEventCategory(event)==='nutrition'?'Nutrition':coachEventCategory(event)==='internal'?'Interne':'Coaching individuel')}</Text>
-     {event._clientName && <Text fontWeight="bold">{event._clientName}</Text>}
+     <Text fontSize="sm" fontWeight="600">{clubText(coachEventCategory(event)==='nutrition'?'Nutrition':coachEventCategory(event)==='internal'?'Interne':'Coaching individuel')}</Text>
+     {event._clientName && <Text fontWeight="600">{event._clientName}</Text>}
      {event._programmeName && <Text fontSize="sm">{event._programmeName}</Text>}
      {event._sessionTitle && <Text fontSize="sm">{event._sessionTitle}</Text>}
      {(event._note || event.notes || event.description) && <Text fontSize="sm" whiteSpace="pre-wrap">{event._note || event.notes || event.description}</Text>}

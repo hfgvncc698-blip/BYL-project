@@ -1,4 +1,6 @@
+import { actionPalette } from "./styles/actionPalette";
 // src/theme.js
+import { appFontWeights, appTextStyles } from "./styles/typography";
 import { extendTheme } from "@chakra-ui/react";
 import { alertAnatomy } from "@chakra-ui/anatomy";
 import { createMultiStyleConfigHelpers } from "@chakra-ui/styled-system";
@@ -41,7 +43,7 @@ const alertVariantToast = definePartsStyle((props) => {
       },
     },
     title: {
-      fontWeight: "900",
+      fontWeight: "title",
       letterSpacing: "-0.01em",
       lineHeight: "1.2",
       color: mode("#111827", "#F8FAFC")(props),
@@ -83,9 +85,11 @@ const theme = extendTheme({
     useSystemColorMode: true,
   },
   fonts: {
-    heading: "'Inter', 'Segoe UI', sans-serif",
-    body: "'Inter', 'Segoe UI', sans-serif",
+    heading: "Inter, 'Segoe UI', sans-serif",
+    body: "Inter, 'Segoe UI', sans-serif",
   },
+  fontWeights: appFontWeights,
+  textStyles: appTextStyles,
   radii: {
     panel: "24px",
     card: "22px",
@@ -112,7 +116,7 @@ const theme = extendTheme({
     },
   },
   shadows: {
-    glass: "0 20px 50px rgba(15,23,42,0.08)",
+    glass: "0 4px 20px rgba(15,23,42,0.045)",
     glassDark: "0 20px 60px rgba(0,0,0,0.35)",
     soft: "0 12px 30px rgba(15,23,42,0.08)",
     softDark: "0 12px 30px rgba(0,0,0,0.30)",
@@ -120,34 +124,28 @@ const theme = extendTheme({
   semanticTokens: {
     colors: {
       appBg: { default: "#F6F9FC", _dark: "#0B1120" },
-      surface: { default: "rgba(255,255,255,0.78)", _dark: "rgba(15,23,42,0.78)" },
+      surface: { default: "#FFFFFF", _dark: "#111827" },
       surfaceStrong: { default: "#FFFFFF", _dark: "#111827" },
       surfaceMuted: { default: "rgba(15,23,42,0.04)", _dark: "rgba(255,255,255,0.06)" },
       borderSubtle: { default: "rgba(15,23,42,0.08)", _dark: "rgba(255,255,255,0.10)" },
       borderAccent: { default: "rgba(15,23,42,0.14)", _dark: "rgba(255,255,255,0.18)" },
       textPrimary: { default: "#111827", _dark: "#F8FAFC" },
-      textMuted: { default: "rgba(17,24,39,0.64)", _dark: "rgba(248,250,252,0.64)" },
+      textMuted: { default: "#526176", _dark: "#B8C4D4" },
+      ...actionPalette,
+      focusRing: { default: "#1D4ED8", _dark: "#93C5FD" },
+      controlBorder: { default: "#7C8899", _dark: "#738197" },
       hoverAccent: { default: "rgba(15,23,42,0.06)", _dark: "rgba(255,255,255,0.10)" },
     },
   },
   layerStyles: {
     appShell: {
       bg: "appBg",
-      backgroundImage:
-        "radial-gradient(circle at 10% 8%, rgba(59,130,246,0.10), transparent 28%), radial-gradient(circle at 88% 12%, rgba(16,185,129,0.08), transparent 26%), radial-gradient(circle at 64% 86%, rgba(245,158,11,0.06), transparent 30%)",
+      backgroundImage: "none",
       color: "textPrimary",
     },
     glassPanel: {
-      bg: "surface",
-      backgroundImage:
-        "radial-gradient(circle at 88% 14%, rgba(59,130,246,0.14), transparent 28%), radial-gradient(circle at 12% 100%, rgba(16,185,129,0.10), transparent 30%), linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02))",
-      border: "1px solid",
-      borderColor: "borderSubtle",
-      borderRadius: "panel",
-      boxShadow: "glass",
-      backdropFilter: "blur(16px)",
-      position: "relative",
-      overflow: "hidden",
+      bg: "surfaceStrong", border: "1px solid", borderColor: "borderSubtle",
+      borderRadius: "panel", boxShadow: "glass", position: "relative", overflow: "hidden",
     },
     glassCard: {
       bg: "surfaceStrong",
@@ -156,29 +154,23 @@ const theme = extendTheme({
       borderColor: "borderSubtle",
       borderRadius: "card",
       boxShadow: "glass",
-      backdropFilter: "blur(14px)",
+      backdropFilter: "none",
       position: "relative",
       overflow: "hidden",
     },
     glassTile: {
-      bg: "surfaceMuted",
-      backgroundImage:
-        "radial-gradient(circle at 100% 100%, rgba(59,130,246,0.08), transparent 30%), linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))",
-      border: "1px solid",
-      borderColor: "borderSubtle",
-      borderRadius: "20px",
-      position: "relative",
-      overflow: "hidden",
+      bg: "surfaceMuted", border: "1px solid", borderColor: "borderSubtle",
+      borderRadius: "20px", position: "relative", overflow: "hidden",
     },
     menuItem: {
       borderRadius: "control",
       border: "1px solid",
       borderColor: "borderSubtle",
-      transition: "all 0.2s ease",
+      transition: "background-color 140ms ease, border-color 140ms ease, color 140ms ease",
       _hover: {
         bg: "hoverAccent",
         color: "textPrimary",
-        transform: "translateX(2px)",
+        transform: "none",
         boxShadow: "inset 0 0 0 1px rgba(15,23,42,0.10)",
       },
     },
@@ -200,23 +192,48 @@ const theme = extendTheme({
       },
       body: {
         bg: mode("#F6F9FC", "#0B1120")(props),
-        backgroundImage: mode(
-          [
-            "radial-gradient(circle at 12% 8%, rgba(59,130,246,0.10), transparent 28%)",
-            "radial-gradient(circle at 88% 12%, rgba(16,185,129,0.08), transparent 26%)",
-            "radial-gradient(circle at 64% 86%, rgba(245,158,11,0.06), transparent 30%)",
-          ].join(", "),
-          [
-            "radial-gradient(circle at 12% 8%, rgba(59,130,246,0.14), transparent 28%)",
-            "radial-gradient(circle at 88% 12%, rgba(16,185,129,0.10), transparent 28%)",
-            "radial-gradient(circle at 64% 86%, rgba(245,158,11,0.08), transparent 32%)",
-          ].join(", ")
-        )(props),
-        backgroundAttachment: "fixed",
+        backgroundImage: "none",
+        fontOpticalSizing: "auto",
+        lineHeight: 1.5,
         color: mode("#111827", "#F8FAFC")(props),
       },
+      "a[href]:not(.chakra-button):hover, a[href]:not(.chakra-button):focus-visible": {
+        textDecoration: "underline",
+        textUnderlineOffset: "0.18em",
+      },
       "*::placeholder": {
-        color: mode("rgba(17,24,39,0.42)", "rgba(248,250,252,0.38)")(props),
+        color: "textMuted",
+        opacity: 1,
+      },
+      ":where(a, button, input, select, textarea, summary, [tabindex]):focus-visible": {
+        outline: "2px solid var(--chakra-colors-focusRing)",
+        outlineOffset: "3px",
+      },
+      "button, a, input, select, textarea, summary, [role=button]": { touchAction: "manipulation" },
+      "[id]": { scrollMarginTop: "6rem" },
+      ".chakra-button:not(:disabled):active": { filter: "brightness(0.94)" },
+      ".chakra-button, .chakra-menu__menuitem, .chakra-tabs__tab": { WebkitTapHighlightColor: "transparent" },
+      "@media (pointer: coarse)": {
+        ".chakra-button, .chakra-tabs__tab, .chakra-menu__menuitem, .chakra-modal__close-btn, .chakra-drawer__close-btn": {
+          minHeight: "2.75rem", minWidth: "2.75rem",
+        },
+        ".chakra-input, .chakra-select, .chakra-textarea": { fontSize: "max(1rem, 16px)" },
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "*, *::before, *::after": {
+          animationDuration: "0.01ms !important", animationIterationCount: "1 !important",
+          transitionDuration: "0.01ms !important", scrollBehavior: "auto !important",
+        },
+      },
+      "@media (prefers-reduced-transparency: reduce)": {
+        "nav, .chakra-menu__menu-list, .chakra-modal__content, .chakra-drawer__content, .chakra-alert": {
+          background: "var(--chakra-colors-surfaceStrong) !important", backdropFilter: "none !important",
+        },
+      },
+      "@media (prefers-contrast: more)": {
+        ".chakra-input, .chakra-select, .chakra-textarea, .chakra-button, .chakra-card, .chakra-modal__content": {
+          borderColor: "currentColor", borderWidth: "1px",
+        },
       },
       "::selection": {
         background: mode("rgba(15,23,42,0.16)", "rgba(255,255,255,0.22)")(props),
@@ -226,45 +243,44 @@ const theme = extendTheme({
   components: {
     Button: {
       baseStyle: {
-        fontWeight: "800",
+        fontWeight: "action",
         borderRadius: "14px",
+        transition: "background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease",
+        _focusVisible: { outline: "2px solid", outlineColor: "focusRing", outlineOffset: "3px", boxShadow: "none" },
+        _disabled: { opacity: 0.55, cursor: "not-allowed", boxShadow: "none" },
+      },
+      sizes: {
+        md: { h: "2.75rem", minW: "2.75rem", fontSize: "sm", px: 4 },
+        lg: { h: "3rem", minW: "3rem", fontSize: "md", px: 5 },
       },
       variants: {
+        link: {
+          textUnderlineOffset: "0.18em",
+          _hover: { textDecoration: "underline" },
+          _focusVisible: { textDecoration: "underline", outline: "2px solid", outlineColor: "focusRing", outlineOffset: "3px" },
+        },
         solid: (props) => ({
-          bg:
-            props.colorScheme === "red"
-              ? mode("red.500", "red.400")(props)
-              : mode("#111827", "rgba(255,255,255,0.16)")(props),
+          bg: props.colorScheme === "red" ? "#B91C1C" : "action",
           color: "white",
-          boxShadow: mode("soft", "softDark")(props),
-          _hover: {
-            bg:
-              props.colorScheme === "red"
-                ? mode("red.600", "red.300")(props)
-                : mode("#1F2937", "rgba(255,255,255,0.22)")(props),
-          },
-          _active: {
-            bg:
-              props.colorScheme === "red"
-                ? mode("red.700", "red.200")(props)
-                : mode("#374151", "rgba(255,255,255,0.28)")(props),
-          },
+          boxShadow: "none",
+          _hover: { bg: props.colorScheme === "red" ? "#991B1B" : "actionHover", _disabled: { bg: props.colorScheme === "red" ? "#B91C1C" : "action" } },
+          _active: { bg: props.colorScheme === "red" ? "#7F1D1D" : "actionPressed" },
         }),
         outline: (props) => ({
           bg: mode("rgba(15,23,42,0.04)", "rgba(255,255,255,0.06)")(props),
           border: "1px solid",
           borderColor: mode("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)")(props),
-          color: mode("gray.900", "white")(props),
+          color: props.colorScheme === "red" ? mode("#B91C1C", "#FCA5A5")(props) : mode("gray.900", "white")(props),
           _hover: {
             bg: mode("rgba(15,23,42,0.07)", "rgba(255,255,255,0.10)")(props),
             borderColor: mode("rgba(15,23,42,0.12)", "rgba(255,255,255,0.16)")(props),
           },
         }),
         ghost: (props) => ({
-          color: mode("gray.900", "white")(props),
+          color: props.colorScheme === "red" ? mode("#B91C1C", "#FCA5A5")(props) : mode("gray.900", "white")(props),
           _hover: {
             bg: mode("rgba(15,23,42,0.06)", "rgba(255,255,255,0.10)")(props),
-            color: mode("gray.900", "white")(props),
+            color: props.colorScheme === "red" ? mode("#B91C1C", "#FCA5A5")(props) : mode("gray.900", "white")(props),
           },
         }),
       },
@@ -275,7 +291,7 @@ const theme = extendTheme({
     Heading: {
       baseStyle: {
         color: "textPrimary",
-        fontWeight: "900",
+        fontWeight: "title",
         letterSpacing: "-0.02em",
       },
     },
@@ -288,7 +304,7 @@ const theme = extendTheme({
           borderColor: "borderSubtle",
           borderRadius: "card",
           boxShadow: "glass",
-          backdropFilter: "blur(14px)",
+          backdropFilter: "none",
           overflow: "hidden",
         },
       },
@@ -305,12 +321,14 @@ const theme = extendTheme({
         },
         item: {
           borderRadius: "control",
-          fontWeight: "800",
+          fontWeight: "600",
         },
       },
     },
     Modal: {
       baseStyle: {
+        closeButton: { minW: "2.75rem", minH: "2.75rem", top: 2, insetEnd: 2 },
+        header: { paddingInlineEnd: "4rem", fontWeight: "title" },
         dialog: {
           borderRadius: "panel",
           bg: "surfaceStrong",
@@ -321,17 +339,19 @@ const theme = extendTheme({
       },
     },
     Input: {
+      sizes: { md: { field: { h: "2.75rem" } } },
       variants: {
         outline: (props) => ({
           field: {
-            bg: mode("rgba(255,255,255,0.72)", "rgba(15,23,42,0.68)")(props),
-            borderColor: mode("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)")(props),
-            borderRadius: "16px",
+            bg: "surfaceStrong",
+            borderColor: "controlBorder",
+            borderRadius: "14px",
+            _invalid: { borderColor: "red.500", boxShadow: "0 0 0 1px var(--chakra-colors-red-500)" },
             _hover: {
-              borderColor: mode("rgba(15,23,42,0.14)", "rgba(255,255,255,0.18)")(props),
+              borderColor: "focusRing",
             },
             _focusVisible: {
-              borderColor: mode("#111827", "rgba(255,255,255,0.28)")(props),
+              borderColor: "focusRing",
               boxShadow: mode(
                 "0 0 0 1px rgba(15,23,42,0.18)",
                 "0 0 0 1px rgba(255,255,255,0.22)"
@@ -342,17 +362,19 @@ const theme = extendTheme({
       },
     },
     Select: {
+      sizes: { md: { field: { h: "2.75rem" } } },
       variants: {
         outline: (props) => ({
           field: {
-            bg: mode("rgba(255,255,255,0.72)", "rgba(15,23,42,0.68)")(props),
-            borderColor: mode("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)")(props),
-            borderRadius: "16px",
+            bg: "surfaceStrong",
+            borderColor: "controlBorder",
+            borderRadius: "14px",
+            _invalid: { borderColor: "red.500", boxShadow: "0 0 0 1px var(--chakra-colors-red-500)" },
             _hover: {
-              borderColor: mode("rgba(15,23,42,0.14)", "rgba(255,255,255,0.18)")(props),
+              borderColor: "focusRing",
             },
             _focusVisible: {
-              borderColor: mode("#111827", "rgba(255,255,255,0.28)")(props),
+              borderColor: "focusRing",
               boxShadow: mode(
                 "0 0 0 1px rgba(15,23,42,0.18)",
                 "0 0 0 1px rgba(255,255,255,0.22)"
@@ -365,14 +387,15 @@ const theme = extendTheme({
     Textarea: {
       variants: {
         outline: (props) => ({
-          bg: mode("rgba(255,255,255,0.72)", "rgba(15,23,42,0.68)")(props),
-          borderColor: mode("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)")(props),
-          borderRadius: "16px",
+          bg: "surfaceStrong",
+          borderColor: "controlBorder",
+          borderRadius: "14px",
+          _invalid: { borderColor: "red.500", boxShadow: "0 0 0 1px var(--chakra-colors-red-500)" },
           _hover: {
-            borderColor: mode("rgba(15,23,42,0.14)", "rgba(255,255,255,0.18)")(props),
+            borderColor: "focusRing",
           },
           _focusVisible: {
-            borderColor: mode("#111827", "rgba(255,255,255,0.28)")(props),
+            borderColor: "focusRing",
             boxShadow: mode(
               "0 0 0 1px rgba(15,23,42,0.18)",
               "0 0 0 1px rgba(255,255,255,0.22)"

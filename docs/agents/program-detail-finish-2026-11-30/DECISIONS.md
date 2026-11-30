@@ -1,0 +1,3 @@
+D1 : max1180/header séparé sobre/h1complet, TopBar stack<xl +wrap, actions44 noirprimaire gris secondaire statutIA conservé, Pill44 aria-pressed, grille1/2md/3xl sans translation, séries lisibles scrolllocal, modales44. Designer/dev/QA ACCORD réel, GO donné. Media/helpers PDF et données inchangés.
+
+D2 : designer relève commandePDF isolée mobile. Root reprend propriété exclusive après quota développeur. QA ACCORD ciblé : grouper langue+PDF, déplacer éditionmobile avant, aucun handler changé. Label langue réutilise clientCreation.language existant7langues. shouldWrapChildren sur TooltipRetour corrige avertissementref préexistant. SHA final908f2e6497666ffe43989a0dcaa4bb7768afa567a8998f4db74c329b9835ad82.

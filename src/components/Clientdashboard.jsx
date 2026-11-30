@@ -72,6 +72,7 @@ import {
   MdOutlineStars,
   MdOutlineTrendingUp,
 } from "react-icons/md";
+import { useAppTheme } from "../styles/appTheme";
 import AppLoading from "./ui/AppLoading";
 import DeferredViewport from "./ui/DeferredViewport.jsx";
 // ✅ base centralisée
@@ -103,13 +104,12 @@ const ClientNutritionSharedSection = React.lazy(() => import("./ClientNutritionS
       borderRadius={{ base: "20px", md: "22px" }}
       p={{ base: 3, md: 4 }}
       boxShadow={glassShadow}
-      backdropFilter="blur(14px)"
       minH={minH}
       position="relative"
       overflow="hidden"
       {...boxProps}
     >
-      <Flex justify="space-between" align="flex-start" gap={4} mb={4} position="relative" zIndex={1}>
+      <Flex justify="space-between" align="flex-start" gap={4} wrap="wrap" mb={4} position="relative" zIndex={1}>
         <HStack spacing={3} align="flex-start">
           {icon ? (
             <Circle size="40px" bg={modeValue("rgba(59,130,246,0.10)", "rgba(59,130,246,0.16)")} color={accent} flexShrink={0}>
@@ -117,7 +117,7 @@ const ClientNutritionSharedSection = React.lazy(() => import("./ClientNutritionS
             </Circle>
           ) : null}
           <Box>
-            <Heading size="md" letterSpacing="-0.02em" fontWeight="900">
+            <Heading size="md" letterSpacing="-0.02em" >
               {title}
             </Heading>
             {subtitle ? (
@@ -129,8 +129,11 @@ const ClientNutritionSharedSection = React.lazy(() => import("./ClientNutritionS
         </HStack>
         {React.isValidElement(action)
           ? React.cloneElement(action, {
-              h: "40px",
-              w: { base: "112px", md: "auto" },
+              h: "auto",
+              minH: "44px",
+              whiteSpace: "normal",
+              py: 2,
+              w: { base: "auto", md: "auto" },
               minW: "112px",
               px: 4,
               borderRadius: "full",
@@ -140,7 +143,7 @@ const ClientNutritionSharedSection = React.lazy(() => import("./ClientNutritionS
               color: textColor,
               fontFamily: "inherit",
               fontSize: "sm",
-              fontWeight: "800",
+              fontWeight: "600",
               letterSpacing: "-0.01em",
               lineHeight: "1",
               boxShadow: "none",
@@ -706,7 +709,7 @@ function PremiumDetailsModal({ isOpen, onClose, program, loadingDetails, onBuy, 
 
           <Box mb={3} lineHeight="1.05">
             {freeAvailable ? (
-              <Text fontWeight="bold" fontSize="xl" color="green.400">{t('premium.free')}</Text>
+              <Text fontWeight="600" fontSize="xl" color="green.400">{t('premium.free')}</Text>
             ) : hasPromo && promo ? (
               <>
                 {normal && (
@@ -714,12 +717,12 @@ function PremiumDetailsModal({ isOpen, onClose, program, loadingDetails, onBuy, 
                     {normal}
                   </Text>
                 )}
-                <Text as="div" fontWeight="bold" fontSize="xl" color="blue.400" whiteSpace="nowrap">
+                <Text as="div" fontWeight="600" fontSize="xl" color="blue.400" whiteSpace="nowrap">
                   {promo}
                 </Text>
               </>
             ) : (
-              <Text fontWeight="bold" fontSize="xl" color="blue.400" whiteSpace="nowrap">
+              <Text fontWeight="600" fontSize="xl" color="blue.400" whiteSpace="nowrap">
                 {normal || t('premium.price_on_stripe')}
               </Text>
             )}
@@ -755,7 +758,7 @@ function ProgrammeAuthor({ name, dossierId }) {
   const color = followupColor(dossierId);
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('');
   return <HStack mt={2} spacing={1.5} display="inline-flex" maxW="100%" borderRadius="full" bg={`${color}0D`} pl={0.5} pr={2} py={0.5}>
-    <Circle size="18px" bg={color} color="white" fontSize="8px" fontWeight="800" flexShrink={0} aria-hidden="true">{initials}</Circle>
+    <Circle size="18px" bg={color} color="white" fontSize="8px" fontWeight="600" flexShrink={0} aria-hidden="true">{initials}</Circle>
     <Text fontSize="xs" fontWeight="600" noOfLines={1}>{name}</Text>
   </HStack>;
 }
@@ -768,6 +771,7 @@ export default function ClientDashboard({ adminPreview = false }) {
 }
 
 function ClientDashboardBody({adminPreview, accessScope}) {
+  const appTheme = useAppTheme();
   useCalendarClock();
   const { t, i18n } = useTranslation();
   const calendarCulture = useMemo(
@@ -1878,14 +1882,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     }));
   };
 
-  const pageBg = modeValue("#F5F8FF", "#070B14");
-  
-  const surfaceBgStrong = modeValue("rgba(255,255,255,0.95)", "rgba(11,16,27,0.95)");
+  const pageBg = appTheme.pageBg;
+
+  const surfaceBgStrong = appTheme.surfaceBgStrong;
   const cardBg = surfaceBgStrong;
-  const textColor = modeValue("#111827", "white");
-  const borderColor = modeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.08)");
-  const borderStrong = modeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
-  const activeBlue = modeValue("#2563EB", "#7CB7FF");
+  const textColor = appTheme.textColor;
+  const borderColor = appTheme.borderColor;
+  const borderStrong = appTheme.borderStrong;
+  const activeBlue = appTheme.accentBlue;
   const brandProgressGradient = "linear-gradient(90deg, #1F5EFF 0%, #257CFF 52%, #00B8FF 100%)";
   const progressTrackBg = modeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.08)");
   const brandProgressSx = {
@@ -2115,8 +2119,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
   }, [sessions]);
 
   const rawDisplayedProgrammes = programmes.slice(0, isMobileDashboard ? 3 : 5);
-  const mutedText = modeValue("rgba(17,24,39,0.68)", "rgba(255,255,255,0.68)");
-  const subtleText = modeValue("rgba(17,24,39,0.52)", "rgba(255,255,255,0.46)");
+  const mutedText = appTheme.mutedText;
+  const subtleText = appTheme.subtleText;
   const glassShadow = modeValue(
     "0 18px 42px rgba(15,23,42,0.07)",
     "0 18px 46px rgba(0,0,0,0.28)"
@@ -2598,7 +2602,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             <Icon as={icon} boxSize="21px" />
           </Flex>
           <Box minW={0}>
-            <Text fontSize={{ base: "md", md: "lg" }} color={textColor} fontWeight="900" lineHeight="1.15">
+            <Text fontSize={{ base: "md", md: "lg" }} color={textColor} fontWeight="600" lineHeight="1.15">
               {label}
             </Text>
             {helper ? (
@@ -2608,7 +2612,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             ) : null}
           </Box>
         </HStack>
-        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="950" letterSpacing="-0.04em" lineHeight="1" flexShrink={0}>
+        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="600" letterSpacing="-0.04em" lineHeight="1" flexShrink={0}>
           {value}
         </Text>
       </Flex>
@@ -2627,8 +2631,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     onSecondaryClick,
   }) => {
     const isSolid = variant === "solid";
-    const solidBg = modeValue("#0F172A", "#111827");
-    const solidHoverBg = modeValue("#1E293B", "#1F2937");
+    const solidBg = "action";
+    const solidHoverBg = "actionHover";
     const solidBorder = modeValue("rgba(15,23,42,0.82)", "rgba(255,255,255,0.14)");
     const mainAction = (
       <Button
@@ -2666,7 +2670,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           <Icon as={icon} boxSize="18px" />
         </Flex>
         <Box minW={0} flex="1">
-          <Text as="span" display="block" fontSize="sm" fontWeight="850" lineHeight="1.15" noOfLines={2}>
+          <Text as="span" display="block" fontSize="sm" fontWeight="600" lineHeight="1.15" noOfLines={2}>
             {title}
           </Text>
           {helper ? (
@@ -2683,13 +2687,15 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         {mainAction}
         <Button
           size="xs"
-          h="28px"
+          h="auto"
+          minH="44px"
+          whiteSpace="normal"
           borderRadius="10px"
           variant="outline"
           leftIcon={<Icon as={MdOutlineFitnessCenter} boxSize="14px" />}
           onClick={onSecondaryClick}
           isDisabled={isDisabled}
-          fontWeight="800"
+          fontWeight="600"
         >
           {secondaryLabel}
         </Button>
@@ -2712,11 +2718,11 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           <Icon as={icon} boxSize="19px" />
         </Flex>
         <Box minW={0}>
-          <Text fontWeight="800" noOfLines={1}>{label}</Text>
+          <Text fontWeight="600" noOfLines={1}>{label}</Text>
           {helper ? <Text fontSize="sm" color={subtleText} noOfLines={1}>{helper}</Text> : null}
         </Box>
       </HStack>
-      <Text fontSize="2xl" fontWeight="900" lineHeight="1" flexShrink={0}>
+      <Text fontSize="2xl" fontWeight="600" lineHeight="1" flexShrink={0}>
         {value}
       </Text>
     </Flex>
@@ -2738,8 +2744,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           <Icon as={icon} boxSize="20px" />
         </Flex>
         <Box minW={0}>
-          <Text fontSize="sm" color={subtleText} fontWeight="800">{label}</Text>
-          <Text mt={1} fontSize="md" fontWeight="900" noOfLines={2}>{value}</Text>
+          <Text fontSize="sm" color={subtleText} fontWeight="600">{label}</Text>
+          <Text mt={1} fontSize="md" fontWeight="600" noOfLines={2}>{value}</Text>
           {helper ? <Text mt={1} fontSize="sm" color={mutedText} noOfLines={2}>{helper}</Text> : null}
         </Box>
       </HStack>
@@ -2798,7 +2804,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           boxShadow="0 12px 30px rgba(15,23,42,0.12)"
         >
           <Box>
-            <Text fontWeight="900">{clubText("Aperçu de l’espace client")}</Text>
+            <Text fontWeight="600">{clubText("Aperçu de l’espace client")}</Text>
             <Text fontSize="sm" color={modeValue("orange.800", "orange.100")}>
               {clubText("Lecture seule — aucune action ne sera enregistrée.")}
             </Text>
@@ -2895,7 +2901,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                           <Box minW={0}>
                             <HStack spacing={2.5} justify="center">
                               <Box w="28px" h="1px" bg={modeValue("rgba(59,130,246,0.38)", "rgba(147,197,253,0.46)")} />
-                              <Text fontSize="xs" fontWeight="900" textTransform="uppercase" color={mobileHeroMuted}>
+                              <Text fontSize="xs" fontWeight="600" textTransform="uppercase" color={mobileHeroMuted}>
                                 {mobileRecoveryMode
                                   ? t("auto.Clientdashboard.recuperation", "Récupération")
                                   : mobileNewProgramCue
@@ -2920,14 +2926,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                                 w="full"
                                 h="48px"
                                 borderRadius="16px"
-                                bg={modeValue("#0F172A", "#F8FAFC")}
-                                color={modeValue("white", "#0F172A")}
-                                fontWeight="900"
+                                bg={"action"}
+                                color="white"
+                                fontWeight="600"
                                 leftIcon={<Icon as={primaryTodayIcon} />}
                                 onClick={handlePrimaryTodayAction}
                                 isDisabled={sportDataPending}
                                 boxShadow={modeValue("none", "0 10px 28px rgba(0,0,0,0.28)")}
-                                _hover={{ bg: modeValue("#1E293B", "#E2E8F0") }}
+                                _hover={{ bg: "actionHover" }}
                                 _active={{ bg: modeValue("#020617", "#CBD5E1") }}
                               >
                                 {t("auto.Clientdashboard.reprendre_la_seance_progression", "Reprendre la séance · {{percent}} %", {
@@ -2944,7 +2950,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                                   color={mobileHeroText}
                                   bg={modeValue("rgba(255,255,255,0.72)", "whiteAlpha.120")}
                                   fontSize="sm"
-                                  fontWeight="800"
+                                  fontWeight="600"
                                   leftIcon={<Icon as={MdOutlineFitnessCenter} />}
                                   onClick={() => startUpcomingSession(focusProgramme)}
                                   isDisabled={!focusProgramme._total}
@@ -2960,14 +2966,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                               w="full"
                               h="48px"
                               borderRadius="16px"
-                              bg={modeValue("#0F172A", "#F8FAFC")}
-                              color={modeValue("white", "#0F172A")}
-                              fontWeight="900"
+                              bg={"action"}
+                              color="white"
+                              fontWeight="600"
                               leftIcon={<Icon as={mobilePrimaryTodayIcon} />}
                               onClick={handleMobilePrimaryTodayAction}
                               isDisabled={sportDataPending || (!cycleHome && !allProgramsCompleted && hasSportPrograms && !focusProgramme && !programmes.length)}
                               boxShadow={modeValue("none", "0 10px 28px rgba(0,0,0,0.28)")}
-                              _hover={{ bg: modeValue("#1E293B", "#E2E8F0") }}
+                              _hover={{ bg: "actionHover" }}
                               _active={{ bg: modeValue("#020617", "#CBD5E1") }}
                             >
                               {mobilePrimaryButtonLabel}
@@ -2982,7 +2988,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                               borderColor={modeValue("rgba(15,23,42,0.14)", "whiteAlpha.420")}
                               color={mobileHeroText}
                               bg={modeValue("rgba(255,255,255,0.72)", "whiteAlpha.120")}
-                              fontWeight="850"
+                              fontWeight="600"
                               leftIcon={<Icon as={primaryTodayIcon} />}
                               onClick={handlePrimaryTodayAction}
                               _hover={{ bg: modeValue("white", "whiteAlpha.220") }}
@@ -3014,10 +3020,10 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                             aria-label={t("auto.Clientdashboard.progression_programme_actif", "Progression du programme actif")}
                           >
                             <HStack justify="space-between" spacing={3}>
-                              <Text fontSize="xs" color={mobileHeroMuted} fontWeight="850" noOfLines={1}>
+                              <Text fontSize="xs" color={mobileHeroMuted} fontWeight="600" noOfLines={1}>
                                 {t("auto.Clientdashboard.progression_programme_actif", "Progression du programme actif")}
                               </Text>
-                              <Text fontSize="xs" fontWeight="900" flexShrink={0}>
+                              <Text fontSize="xs" fontWeight="600" flexShrink={0}>
                                 {sportDataPending ? "..." : `${Math.round(focusProgrammeProgress)}%`}
                               </Text>
                             </HStack>
@@ -3031,7 +3037,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                               sx={brandProgressSx}
                             />
                             <HStack mt={1} justify="space-between" spacing={2} align="baseline">
-                              <Text fontSize="11px" color={mobileHeroMuted} fontWeight="700">
+                              <Text fontSize="11px" color={mobileHeroMuted} fontWeight="600">
                                 {sportDataPending
                                   ? t("auto.Clientdashboard.recuperation_de_tes_programmes", "Récupération de tes programmes...")
                                   : t("auto.Clientdashboard.seances_completees_count", "{{done}}/{{total}} séances complétées", {
@@ -3040,7 +3046,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                                     })}
                               </Text>
                               {!sportDataPending && focusProgrammeTotalWeeks > 0 ? (
-                                <Text fontSize="11px" color={mobileHeroMuted} fontWeight="700" textAlign="right" flexShrink={0}>
+                                <Text fontSize="11px" color={mobileHeroMuted} fontWeight="600" textAlign="right" flexShrink={0}>
                                   {t("auto.Clientdashboard.semaines_terminees_count", "{{done}}/{{total}} semaines terminées", {
                                     done: focusProgrammeCompletedWeeks,
                                     total: focusProgrammeTotalWeeks,
@@ -3134,18 +3140,20 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   border="1px solid"
                   borderColor={borderColor}
                   textAlign="left"
+                  disabled={sportDataPending}
+                  aria-busy={sportDataPending}
                   cursor={sportDataPending ? "default" : "pointer"}
-                  transition="all 0.2s ease"
+                  transition="background-color 0.15s ease, border-color 0.15s ease"
                   onClick={sportDataPending ? undefined : () => navigate(hasSportPrograms ? '/mes-programmes' : '/nutrition')}
-                  _hover={sportDataPending ? undefined : { borderColor: borderStrong, transform: "translateY(-1px)" }}
+                  _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   flex={{ md: "1.6", lg: "1.15" }}
                 >
                   <HStack justify="space-between" align="center">
                     <Box>
-                      <Text fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase">
+                      <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase">
                         {allProgramsCompleted ? t("auto.Clientdashboard.cycle_termine", "Cycle terminé") : hasSportPrograms ? t("auto.Clientdashboard.progression_globale", "Progression globale") : t("auto.Clientdashboard.plan_nutrition", "Plan nutrition")}
                       </Text>
-                      <Text mt={1} fontWeight="900" fontSize="2xl" lineHeight="1">
+                      <Text mt={1} fontWeight="600" fontSize="2xl" lineHeight="1">
                         {sportDataPending ? "..." : hasSportPrograms ? `${motivationStats.percentAll}%` : t("auto.Clientdashboard.actif_status", "Actif")}
                       </Text>
                     </Box>
@@ -3175,14 +3183,16 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                     border="1px solid"
                     borderColor={borderColor}
                     textAlign="left"
-                    cursor={sportDataPending ? "default" : "pointer"}
-                    transition="all 0.2s ease"
+                    disabled={sportDataPending}
+                  aria-busy={sportDataPending}
+                  cursor={sportDataPending ? "default" : "pointer"}
+                    transition="background-color 0.15s ease, border-color 0.15s ease"
                     onClick={sportDataPending ? undefined : () => hasSportPrograms ? setAddOpen(true) : navigate('/nutrition?tab=menu')}
-                    _hover={sportDataPending ? undefined : { borderColor: borderStrong, transform: "translateY(-1px)" }}
+                    _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   >
                     <Flex align="center" justify="space-between" gap={3} minH="44px">
                       <Box minW={0}>
-                        <Text fontSize="md" color={textColor} fontWeight="900" lineHeight="1.15">{t("calendar.today", "Aujourd'hui")}</Text>
+                        <Text fontSize="md" color={textColor} fontWeight="600" lineHeight="1.15">{t("calendar.today", "Aujourd'hui")}</Text>
                         <Text mt={1} fontSize="sm" color={mutedText} noOfLines={1}>
                           {sportDataPending
                             ? t("auto.Clientdashboard.chargement", "chargement")
@@ -3191,7 +3201,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                             : t("auto.Clientdashboard.suivi_disponible", "suivi disponible")}
                         </Text>
                       </Box>
-                      <Text fontWeight="950" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
+                      <Text fontWeight="600" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
                         {sportDataPending ? "..." : hasSportPrograms ? todayOverview.validated : t("auto.Clientdashboard.pret", "Prêt")}
                       </Text>
                     </Flex>
@@ -3205,21 +3215,23 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                     border="1px solid"
                     borderColor={borderColor}
                     textAlign="left"
-                    cursor={sportDataPending ? "default" : "pointer"}
-                    transition="all 0.2s ease"
+                    disabled={sportDataPending}
+                  aria-busy={sportDataPending}
+                  cursor={sportDataPending ? "default" : "pointer"}
+                    transition="background-color 0.15s ease, border-color 0.15s ease"
                     onClick={sportDataPending ? undefined : () => navigate(hasSportPrograms ? '/mes-programmes' : '/nutrition?tab=shoppingList')}
-                    _hover={sportDataPending ? undefined : { borderColor: borderStrong, transform: "translateY(-1px)" }}
+                    _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   >
                     <Flex align="center" justify="space-between" gap={3} minH="44px">
                       <Box minW={0}>
-                        <Text fontSize="md" color={textColor} fontWeight="900" lineHeight="1.15">
+                        <Text fontSize="md" color={textColor} fontWeight="600" lineHeight="1.15">
                           {allProgramsCompleted ? t("sessionPlayer.done", "Terminé") : hasSportPrograms ? t("auto.Clientdashboard.restant", "Restant") : t("auto.Clientdashboard.courses", "Courses")}
                         </Text>
                         <Text mt={1} fontSize="sm" color={mutedText} noOfLines={1}>
                           {sportDataPending ? t("auto.Clientdashboard.chargement", "chargement") : allProgramsCompleted ? t("auto.Clientdashboard.pret_pour_la_suite", "prêt pour la suite") : hasSportPrograms ? t("auto.Clientdashboard.seances_a_faire", "séances à faire") : t("auto.Clientdashboard.liste_partagee", "liste partagée")}
                         </Text>
                       </Box>
-                      <Text fontWeight="950" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
+                      <Text fontWeight="600" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
                         {sportDataPending ? "..." : allProgramsCompleted ? t("common.yes", "Oui") : hasSportPrograms ? remainingSessions : "OK"}
                       </Text>
                     </Flex>
@@ -3443,7 +3455,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             ) : focusProgramme ? (
               <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={5}>
                 <Box>
-                  <Text fontSize="lg" fontWeight="800" letterSpacing="0">
+                  <Text fontSize="lg" fontWeight="600" letterSpacing="0">
                     {getProgrammeDisplayName(focusProgramme)}
                   </Text>
                   <ProgrammeAuthor name={getProgrammeAuthorLabel(focusProgramme)} dossierId={focusProgramme.clientDocId} />
@@ -3463,7 +3475,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                 <Box>
                   <HStack justify="space-between">
                     <Text fontSize="sm" color={mutedText}>{t("clientsList.table.progress", "Progression")}</Text>
-                    <Text fontSize="sm" fontWeight="700">
+                    <Text fontSize="sm" fontWeight="600">
                       {focusProgramme._done}/{focusProgramme._total}
                     </Text>
                   </HStack>
@@ -3562,16 +3574,19 @@ function ClientDashboardBody({adminPreview, accessScope}) {
               {upcomingSessions.slice(0, 3).map((session) => (
                 <Box
                   key={session.id}
+                  as="button"
+                  type="button"
+                  textAlign="start"
                   border="1px solid"
                   borderColor={borderColor}
                   borderRadius="20px"
                   p={3.5}
                   cursor="pointer"
-                  transition="all 0.2s ease"
-                  _hover={{ borderColor: textColor, transform: 'translateY(-1px)' }}
+                  transition="background-color 0.15s ease, border-color 0.15s ease"
+                  _hover={{ borderColor: textColor }}
                   onClick={() => openPlanningEvent(session)}
                 >
-                  <Text fontWeight="700" noOfLines={1}>{session.title}</Text>
+                  <Text fontWeight="600" noOfLines={1}>{session.title}</Text>
                   <Text mt={1} fontSize="sm" color={mutedText}>
                     {session._start.toLocaleString(i18n.language || 'fr', {
                       weekday: 'long',
@@ -3607,8 +3622,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           <HStack justify="space-between" mb={3} spacing={2}>
             <Button size="sm" variant="outline" borderRadius="14px" borderColor={borderColor} onClick={()=>{setCalendarWeekOffset(v=>v-1);setCalendarSelectedDayKey(null);}}>{t('calendar.previous','Précédent')}</Button>
             <Box textAlign="center" minW={0} aria-live="polite">
-              <Text fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase" noOfLines={1}>{calendarWeekOffset===0?t('calendar.this_week','Cette semaine'):t('calendar.week','Semaine')}</Text>
-              <Text fontSize="sm" fontWeight="850">{mobileCalendarDays[0]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})} – {mobileCalendarDays[6]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})}</Text>
+              <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" noOfLines={1}>{calendarWeekOffset===0?t('calendar.this_week','Cette semaine'):t('calendar.week','Semaine')}</Text>
+              <Text fontSize="sm" fontWeight="600">{mobileCalendarDays[0]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})} – {mobileCalendarDays[6]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})}</Text>
             </Box>
             <Button size="sm" variant="outline" borderRadius="14px" borderColor={borderColor} onClick={()=>{setCalendarWeekOffset(v=>v+1);setCalendarSelectedDayKey(null);}}>{t('calendar.next','Suivant')}</Button>
           </HStack>
@@ -3633,14 +3648,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   boxShadow={isSelectedDay ? `0 0 0 1px ${activeBlue}44` : 'none'}
                   cursor="pointer"
                   transition="all 0.18s ease"
-                  _hover={{borderColor:activeBlue,transform:'translateY(-1px)'}}
+                  _hover={{borderColor:activeBlue}}
                   textAlign="center"
                   minW={0}
                 >
-                  <Text fontSize="10px" color={subtleText} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                  <Text fontSize="10px" color={subtleText} fontWeight="600" textTransform="uppercase" noOfLines={1}>
                     {day.date.toLocaleDateString(i18n.language || 'fr', { weekday: 'short' }).replace('.', '')}
                   </Text>
-                  <Text mt={1} fontSize="md" lineHeight="1" fontWeight="950">
+                  <Text mt={1} fontSize="md" lineHeight="1" fontWeight="600">
                     {day.date.getDate()}
                   </Text>
                   <HStack justify="center" spacing={1} mt={2} minH="6px">
@@ -3654,8 +3669,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           </SimpleGrid>
           <HStack justify="space-between" align="center" mb={2.5} spacing={3}>
             <Box minW={0}>
-              <Text fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase">{t('calendar.day','Jour')}</Text>
-              <Text fontSize="md" fontWeight="900" noOfLines={1}>{mobileSelectedDay?.date.toLocaleDateString(i18n.language||'fr',{weekday:'long',day:'2-digit',month:'long'})}</Text>
+              <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase">{t('calendar.day','Jour')}</Text>
+              <Text fontSize="md" fontWeight="600" noOfLines={1}>{mobileSelectedDay?.date.toLocaleDateString(i18n.language||'fr',{weekday:'long',day:'2-digit',month:'long'})}</Text>
             </Box>
             <Badge borderRadius="full" px={2.5} py={1} colorScheme={mobileDaySessions.length?'blue':'gray'}>{t('dashboard.calendar_events_count',{count:mobileDaySessions.length})}</Badge>
           </HStack>
@@ -3665,7 +3680,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
               <Box
                 key={session.id}
                 position="relative"
-                
+
                 as="button"
                 type="button"
                 textAlign="left"
@@ -3677,13 +3692,13 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                 borderLeftColor={session.lastSessionPacks?.length && !calendarEventAppearance(session).cancelled ? "orange.400" : eventColor(session)}
                 bg={`${eventColor(session)}18`}
                 onClick={() => openPlanningEvent(session)}
-                transition="all 0.2s ease"
-                _hover={{ borderColor: activeBlue, transform: "translateY(-1px)" }}
+                transition="background-color 0.15s ease, border-color 0.15s ease"
+                _hover={{ borderColor: activeBlue }}
               >
                 <CalendarValidationMark event={session} />
                 <HStack justify="space-between" spacing={3} pr="16px">
                   <Box minW={0}>
-                    <Text fontWeight="850" noOfLines={1}>{session.title}</Text>
+                    <Text fontWeight="600" noOfLines={1}>{session.title}</Text>
                     <Badge mt={1}>{t(calendarEventStatusKey(session))}</Badge>
                     {!!session.lastSessionPacks?.length && <Box mt={2}><LastPackSessionBadge/></Box>}
                     <Text mt={1} fontSize="sm" color={mutedText}>
@@ -3708,7 +3723,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   <Icon as={MdOutlineSchedule} boxSize="18px" />
                 </Circle>
                 <Box>
-                  <Text fontWeight="850">{t('auto.Clientdashboard.a_planifier','À planifier')}</Text>
+                  <Text fontWeight="600">{t('auto.Clientdashboard.a_planifier','À planifier')}</Text>
                   <Text mt={1} fontSize="sm" color={mutedText}>
                     {t('dashboard.mobile.no_session_for_day','Aucune séance sur cette journée')}
                   </Text>
@@ -3877,7 +3892,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                           <Icon as={MdOutlineFitnessCenter} boxSize="19px" />
                         </Circle>
                         <Box minW={0}>
-                          <Text fontWeight="900" fontSize="md" pr="10px" noOfLines={2}>
+                          <Text fontWeight="600" fontSize="md" pr="10px" noOfLines={2}>
                             <ChakraLink
                               as={Link}
                               to={isAutoProgramme(p) ? `/auto-program-preview/${p.clientDocId||clientId}/${p.id}` : `/clients/${p.clientDocId||clientId}/programmes/${p.id}`}
@@ -4018,7 +4033,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                             {t('premium.free_badge')}
                           </Badge>
                         ) : priceLabel ? (
-                          <Text fontSize="sm" fontWeight="900" whiteSpace="nowrap">{priceLabel}</Text>
+                          <Text fontSize="sm" fontWeight="600" whiteSpace="nowrap">{priceLabel}</Text>
                         ) : null}
                       </HStack>
 
@@ -4027,7 +4042,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                         {level ? <Badge variant="subtle" textTransform="none" noOfLines={1}>{level}</Badge> : null}
                       </HStack>
 
-                      <Text mt={2.5} fontWeight="900" fontSize="md" lineHeight="1.2" noOfLines={2}>
+                      <Text mt={2.5} fontWeight="600" fontSize="md" lineHeight="1.2" noOfLines={2}>
                         {title}
                       </Text>
                       <Text mt={1.5} fontSize="sm" color={mutedText} lineHeight="1.45" noOfLines={3}>
@@ -4103,7 +4118,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             p={4}
             bg={cardBg}
           >
-            <Text fontWeight="bold">{t("premium.emptyTitle", "Aucun programme disponible")}</Text>
+            <Text fontWeight="600">{t("premium.emptyTitle", "Aucun programme disponible")}</Text>
             <Text color={modeValue('gray.600','gray.400')} mt={1}>
               {t("premium.emptyText", "Les programmes premium apparaîtront ici dès qu'ils seront actifs.")}
             </Text>
@@ -4153,7 +4168,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   maxW={{ base: '82vw', sm: '360px' }}
                   shadow="sm"
                   scrollSnapAlign="start"
-                  _hover={{ shadow: 'md', transform: 'translateY(-2px)' }}
                 >
                   <HStack justify="space-between" align="flex-start" mb={3}>
                     <Circle size="48px" bg={`${activeBlue}18`} color={activeBlue}>
@@ -4179,7 +4193,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                     <HStack justify="space-between" align="flex-end" mb={3}>
                       <Box lineHeight="1.05">
                         {freeAvailable ? (
-                          <Text as="div" fontWeight="bold" fontSize="lg" color="green.500">{t('premium.free')}</Text>
+                          <Text as="div" fontWeight="600" fontSize="lg" color="green.500">{t('premium.free')}</Text>
                         ) : hasPromo && promo ? (
                           <>
                             {normal && (
@@ -4187,12 +4201,12 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                                 {normal}
                               </Text>
                             )}
-                            <Text as="div" fontWeight="bold" fontSize="lg" color={textColor} whiteSpace="nowrap">
+                            <Text as="div" fontWeight="600" fontSize="lg" color={textColor} whiteSpace="nowrap">
                               {promo}
                             </Text>
                           </>
                         ) : (
-                          <Text as="div" fontWeight="bold" fontSize="lg" color={textColor} whiteSpace="nowrap">
+                          <Text as="div" fontWeight="600" fontSize="lg" color={textColor} whiteSpace="nowrap">
                             {normal || t('premium.price_on_stripe')}
                           </Text>
                         )}
@@ -4253,9 +4267,9 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                 leftIcon={<AddIcon/>}
                 size="sm"
                 borderRadius="14px"
-                bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                bg={"action"}
                 color="white"
-                _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+                _hover={{ bg: "actionHover" }}
                 onClick={()=>setAddOpen(true)}
               >
                 {t("exerciseCard.add", "Ajouter")}
@@ -4268,12 +4282,12 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         sx={{
           '.rbc-calendar': { background: 'transparent', color: textColor, borderRadius: '18px', overflow: 'hidden' },
           '.rbc-toolbar': { background: modeValue('rgba(15,23,42,0.03)', 'rgba(255,255,255,0.03)'), padding: '0.9rem', borderRadius: '18px', marginBottom: '14px', border: '1px solid', borderColor },
-          '.rbc-toolbar button': { color: textColor, background: 'transparent', border: '1px solid', borderColor, borderRadius: '14px', padding: '8px 12px', fontWeight: 700 },
+          '.rbc-toolbar button': { color: textColor, background: 'transparent', border: '1px solid', borderColor, borderRadius: '14px', padding: '8px 12px', fontWeight: 600 },
           '.rbc-toolbar button:hover': { background: modeValue('rgba(15,23,42,0.05)', 'rgba(255,255,255,0.06)') },
           '.rbc-toolbar .rbc-active': { background: modeValue('rgba(59,130,246,0.10)', 'rgba(59,130,246,0.16)') },
           '.rbc-month-view, .rbc-time-view, .rbc-agenda-view': { border: '1px solid', borderColor, borderRadius: '20px', overflow: 'hidden', background: modeValue('rgba(15,23,42,0.01)', 'rgba(255,255,255,0.02)') },
           '.rbc-month-row': { borderTop: '1px solid', borderColor },
-          '.rbc-header': { background: modeValue('rgba(15,23,42,0.03)', 'rgba(255,255,255,0.03)'), color: textColor, borderBottom: '1px solid', borderColor, padding: '0.75rem 0.5rem', fontWeight: 800 },
+          '.rbc-header': { background: modeValue('rgba(15,23,42,0.03)', 'rgba(255,255,255,0.03)'), color: textColor, borderBottom: '1px solid', borderColor, padding: '0.75rem 0.5rem', fontWeight: 600 },
           '.rbc-off-range-bg': { background: modeValue('rgba(15,23,42,0.015)', 'rgba(255,255,255,0.015)') },
           '.rbc-today': { background: modeValue('rgba(59,130,246,0.06)', 'rgba(59,130,246,0.08)') },
           '.rbc-event': { borderRadius: '12px', padding: '4px 6px', fontSize: '0.88rem', border: 'none', overflow: 'hidden', boxShadow: modeValue('0 8px 18px rgba(15,23,42,0.08)', '0 8px 20px rgba(0,0,0,0.18)') },
@@ -4339,17 +4353,17 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           <ModalHeader>{clubText('Détails de la séance')}</ModalHeader><ModalCloseButton/>
           <ModalBody>
             <Box borderWidth="1px" borderRadius="xl" p={4} mb={4}>
-              <HStack justify="space-between"><Text fontWeight="bold">{selectedEvent?.title}</Text>
+              <HStack justify="space-between"><Text fontWeight="600">{selectedEvent?.title}</Text>
                 <Badge colorScheme={calendarEventStatusColor(selectedEvent || {})}>{t(calendarEventStatusKey(selectedEvent || {}))}</Badge></HStack>
               <Text mt={2}>{selectedEvent?.start?.toLocaleDateString(calendarCulture)} · {selectedEvent?.start?.toLocaleTimeString(calendarCulture, {hour:'2-digit', minute:'2-digit'})} – {selectedEvent?.end?.toLocaleTimeString(calendarCulture, {hour:'2-digit', minute:'2-digit'})}</Text>
               {selectedEvent?.coachName && <Text mt={1}>{selectedEvent.coachName}</Text>}
-              {selectedEvent?.packProgress && <Text mt={2} fontWeight="bold">{t("calendar.pack_session", {number:selectedEvent.packProgress.number,total:selectedEvent.packProgress.total})}</Text>}
+              {selectedEvent?.packProgress && <Text mt={2} fontWeight="600">{t("calendar.pack_session", {number:selectedEvent.packProgress.number,total:selectedEvent.packProgress.total})}</Text>}
               <CalendarDifficulty rating={selectedEvent?.difficultyRating}/>
               <CalendarCancellationDetails event={selectedEvent || {}} audience="client"/>
             </Box>
             {selectedEvent?.programmeId && <SimpleGrid columns={2} spacing={3} mb={3}>
               <Button variant="outline" bg="white" color="gray.900" _hover={{bg:'gray.50'}} whiteSpace="normal" onClick={() => navigateToCalendarSession(selectedEvent)}>{clubText('Voir la séance')}</Button>
-              {!['annulée','cancelled'].includes(selectedEvent?.status) && <Button bg="#111827" color="white" _hover={{bg:'#1F2937'}} whiteSpace="normal" onClick={()=>navigate(`/clients/${selectedEvent.clientDocId||clientId}/programmes/${selectedEvent.programmeId}/session/${selectedEvent.sessionIndex??0}/play`,{state:{calendarEventId:selectedEvent.id}})}>{t('client_dash.start_session','Démarrer la séance')}</Button>}
+              {!['annulée','cancelled'].includes(selectedEvent?.status) && <Button bg="action" color="white" _hover={{bg:"actionHover"}} whiteSpace="normal" onClick={()=>navigate(`/clients/${selectedEvent.clientDocId||clientId}/programmes/${selectedEvent.programmeId}/session/${selectedEvent.sessionIndex??0}/play`,{state:{calendarEventId:selectedEvent.id}})}>{t('client_dash.start_session','Démarrer la séance')}</Button>}
             </SimpleGrid>}
 
             {(selectedEvent?.excuseDecision || (cancelPolicy && cancelExpanded)) && <Suspense fallback={null}><ClientCancellationForm decision={selectedEvent?.excuseDecision} cancelPolicy={cancelPolicy} cancelExpanded={cancelExpanded} calendarCulture={calendarCulture} cancelReason={cancelReason} setCancelReason={setCancelReason} cancelBusy={cancelBusy} cancelAssignedSession={cancelAssignedSession}/></Suspense>}{cancelError&&<Text role="alert" color="red.500">{cancelError}</Text>}

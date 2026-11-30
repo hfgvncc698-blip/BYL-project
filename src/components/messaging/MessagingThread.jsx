@@ -214,16 +214,21 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
   return (
     <Flex direction="column" minH={0} h="100%" bg={theme.surfaceBgStrong}>
       <HStack px={{ base: 3, md: 4 }} py={3} borderBottom="1px solid" borderColor={theme.borderColor}>
-        {onBack ? <IconButton size="sm" variant="ghost" borderRadius="full" aria-label={t("common.back")} icon={<ArrowBackIcon />} onClick={onBack} /> : null}
+        {onBack ? <IconButton size="sm" minW="44px" minH="44px" variant="ghost" borderRadius="full" aria-label={t("common.back")} icon={<ArrowBackIcon />} onClick={onBack} /> : null}
         <Avatar size="sm" name={contact?.title} />
         <Box minW={0}>
-          <Text fontWeight="900" noOfLines={1}>{contact?.title || t("messaging.conversation")}</Text>
+          <Text fontWeight="600" overflowWrap="anywhere">{contact?.title || t("messaging.conversation")}</Text>
           <Text fontSize="xs" color={theme.mutedText}>{t("messaging.privateConversation")}</Text>
         </Box>
       </HStack>
 
       <VStack
         ref={messagesPaneRef}
+        role="log"
+        aria-label={t("messaging.conversation")}
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-busy={loading || loadingOlder}
         flex="1"
         minH={0}
         overflowY="auto"
@@ -232,7 +237,7 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
         px={{ base: 3, md: 4 }}
         py={3}
       >
-        {loading ? <Flex flex="1" align="center" justify="center"><Spinner size="sm" /></Flex> : null}
+        {loading ? <Flex role="status" aria-label={t("common.loading", "Chargement...")} flex="1" align="center" justify="center"><Spinner size="sm" /></Flex> : null}
         {!compact && !loading && hasOlder ? (
           <Button
             alignSelf="center"
@@ -247,7 +252,7 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
         ) : null}
         {!loading && !groupedMessages.length ? (
           <Box textAlign="center" py={8} px={4}>
-            <Text fontWeight="900">{t("messaging.emptyTitle")}</Text>
+            <Text fontWeight="600">{t("messaging.emptyTitle")}</Text>
             <Text mt={1} fontSize="sm" color={theme.mutedText}>{t("messaging.emptyBody")}</Text>
           </Box>
         ) : null}
@@ -263,20 +268,20 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
                 px={3}
                 py={2}
                 borderRadius={mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px"}
-                bg={mine ? "#257CFF" : theme.surfaceSoft}
+                bg={mine ? "blue.600" : theme.surfaceSoft}
                 color={mine ? "white" : theme.textColor}
                 border={mine ? "none" : "1px solid"}
                 borderColor={theme.borderColor}
               >
                 {message.type==='cancellation'&&message.cancellation ? <CancellationMessage request={message.cancellation} canReview={user?.uid===contact?.coachUid}/> : <Text fontSize="sm" whiteSpace="pre-wrap" overflowWrap="anywhere">{message.type==='cancellation-decision'?`${clubText(message.decision==='accepted'?'Justification acceptée':'Justification refusée')} · ${message.sessionTitle}${message.reviewNote?`\n${message.reviewNote}`:''}`:message.text}</Text>}
-                <HStack mt={1} justify="flex-end" spacing={1} opacity={0.76}>
-                  <Text fontSize="10px">
+                <HStack mt={1} justify="flex-end" spacing={1}>
+                  <Text fontSize="xs">
                     {message.createdAtMillis
                       ? new Date(message.createdAtMillis).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
                       : t("messaging.sending")}
                   </Text>
                   {showReceipt ? (
-                    <Text fontSize="10px" fontWeight="800">
+                    <Text fontSize="xs" fontWeight="600">
                       {isRead ? `✓✓ ${t("messaging.read")}` : `✓ ${t("messaging.sent")}`}
                     </Text>
                   ) : null}
@@ -293,10 +298,10 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
           <Text fontSize="sm" mt={1}>{t(messageAccess.checking ? "messaging.checkingPlan" : messageAccess.error ? "messaging.accessError" : "messaging.planReadOnly")}</Text>
         </Box>}
         {!contact?.clientUid || !contact?.coachUid ? <Text mb={2} fontSize="xs" color={theme.mutedText}>{t("messaging.unlinkedAccount")}</Text> : null}
-        {error ? <Text mb={2} fontSize="xs" color="red.500">{error}</Text> : null}
+        {error ? <Text role="alert" mb={2} fontSize="xs" color="red.500">{error}</Text> : null}
         <HStack align="end" spacing={2}>
           <Textarea
-            isDisabled={!messageAccess.included}
+            isDisabled={sending || !messageAccess.included}
             value={draft}
             onChange={(event) => setDraft(event.target.value.slice(0, MAX_MESSAGE_LENGTH))}
             onKeyDown={(event) => {
@@ -308,14 +313,16 @@ export default function MessagingThread({ contact, compact = false, onBack, sugg
             placeholder={t("messaging.placeholder")}
             aria-label={t("messaging.placeholder")}
             resize="none"
-            minH="42px"
+            minH="44px"
+            minW={0}
             maxH="110px"
             rows={1}
             borderRadius="16px"
           />
           <Button
             type="button"
-            colorScheme="blue"
+            {...theme.primaryButtonProps}
+            minW="44px" minH="44px" h="auto" py={2} whiteSpace="normal" flexShrink={0}
             borderRadius="full"
             px={5}
             isLoading={sending}

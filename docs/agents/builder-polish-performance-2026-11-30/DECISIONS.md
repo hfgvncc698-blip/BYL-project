@@ -1,0 +1,7 @@
+# Décisions v1 — 30 novembre 2026
+D1 : finition tokens du constructeur, sans restructuration : surfaces22px, ombre légère, champs44px, état flexible. ACCORD designer ; architecte/dev/QA accord sous invariance logique.
+D2 : contrôler le cycle des vidéos ExerciseCard. Mesure locale3x12 exercices,86cartes catalogue dont80vidéos synthétiques :80vidéos en lecture après défilement ; remplacement doubleRAF164/182/191/206/260ms. Sansvidéo86cartes90–109ms ;8cartes27–31ms. Ce n'est pas une reproduction exacte des2secondes rapportées.
+Architecte, développeur, designer et QA : ACCORD SOUS CONDITIONS convergentes : callbacks actuels enrefs, effet stable/source ; pause horsviewport/documentcaché ; pasautoplay contournantIO ; respect pausemanuelle/seek modal ; pasfausse erreur AbortError/NotAllowedError ; cleanup ; fallback sansIO ; aucun draft/donnée/cacheFirestore changé.
+Root implémente, QA indépendant contrôle tests lifecycle, visuel et mesures réelles. Pas de virtualisation ni optimisation du brouillon non justifiée. Fichiers : ProgramBuilder.jsx, ExerciseCard.jsx, util vidéo et test associé. Baselines enregistrées avantécriture.
+
+D2 versions2–4 : trois réserves QA corrigées (metadata,play interrompu/réentrée,fallbacksansIO). Aucune évolution de périmètre. Validation indépendante statique/lifecycle PASSv4. Designer PASS capturesfinales360/768/1280/optionsmobiles. Garder incident2s explicitement nonreproduit.

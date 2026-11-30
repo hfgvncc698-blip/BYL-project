@@ -999,7 +999,7 @@ export default function NutritionAssessmentEditor() {
                 <HStack justify="space-between" gap={3} align="center">
                   <HStack spacing={2}>
                     <Box w="10px" h="10px" borderRadius="full" bg={isComplete ? accentTeal : accentAmber} boxShadow={`0 0 0 5px ${isComplete ? visualTealBg : visualAmberBg}`} />
-                    <Text fontSize="xs" fontWeight="900" color={mutedText} textTransform="uppercase">
+                    <Text fontSize="xs" fontWeight="600" color={mutedText} textTransform="uppercase">
                       {i18n.t("auto.NutritionAssessmentEditor.statut_du_bilan", "Statut du bilan")}
                     </Text>
                   </HStack>
@@ -1018,7 +1018,7 @@ export default function NutritionAssessmentEditor() {
             </Box>
 
             <Box display={{ base: "none", lg: "block" }} bg={subtleBg} borderLeftWidth="1px" borderColor={borderColor} px={{ base: 4, md: 5 }} py={{ base: 4, md: 5 }}>
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={mutedText} textTransform="uppercase">
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={mutedText} textTransform="uppercase">
                 {i18n.t("auto.NutritionAssessmentEditor.statut_du_bilan", "Statut du bilan")}
               </Text>
               <HStack mt={2} spacing={3} align="center">
@@ -1035,7 +1035,7 @@ export default function NutritionAssessmentEditor() {
                   : i18n.t("auto.NutritionAssessmentEditor.complete_before_next_step", "Compléter les champs clés.")}
               </Text>
               <Box mt={4} p={3} borderRadius="lg" bg={visualBlueBg} border="1px solid" borderColor="rgba(37,99,235,0.14)">
-                <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">
                   {i18n.t("auto.NutritionAssessmentEditor.prochaine_action", "Prochaine action")}
                 </Text>
                 <Text fontSize="sm" color={mutedText}>
@@ -1049,7 +1049,7 @@ export default function NutritionAssessmentEditor() {
         <Box {...sectionCardProps} p={{ base: 3, md: 5 }} bg={sectionBlueBg} borderColor={sectionBlueBorder} borderRadius="22px">
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={{ base: 3, md: 4 }}>
             <Box>
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={mutedText} textTransform="uppercase">
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={mutedText} textTransform="uppercase">
                 {i18n.t("auto.NutritionAssessmentEditor.synthese_rapide", "Synthèse rapide")}
               </Text>
               <Heading size="sm" mt={1}>{i18n.t("auto.NutritionAssessmentEditor.essentiel_du_bilan", "Essentiel du bilan")}</Heading>
@@ -1062,15 +1062,15 @@ export default function NutritionAssessmentEditor() {
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={3}>
             <Box p={{ base: 3, md: 4 }} borderWidth="1px" borderColor="rgba(37,99,235,0.18)" borderRadius={{ base: "xl", md: "lg" }} bg={visualBlueBg} position="relative" overflow="hidden">
               <Box position="absolute" top={0} left={0} right={0} h="4px" bg={accentBlue} />
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">
                 {i18n.t("auto.NutritionAssessmentEditor.client_et_objectif", "Client & objectif")}
               </Text>
               <HStack mt={3} spacing={3} align="center">
-                <Box w={{ base: "42px", md: "46px" }} h={{ base: "42px", md: "46px" }} borderRadius="full" display="grid" placeItems="center" bg={panelBg} border="1px solid" borderColor={borderColor} color={accentBlue} fontWeight="950">
+                <Box w={{ base: "42px", md: "46px" }} h={{ base: "42px", md: "46px" }} borderRadius="full" display="grid" placeItems="center" bg={panelBg} border="1px solid" borderColor={borderColor} color={accentBlue} fontWeight="600">
                   {(form.prenom?.[0] || "?").toUpperCase()}{(form.nom?.[0] || "").toUpperCase()}
                 </Box>
                 <Box minW={0}>
-                  <Text fontSize="lg" fontWeight="950" noOfLines={1}>
+                  <Text fontSize="lg" fontWeight="600" noOfLines={1}>
                     {clientName}
                   </Text>
                   <Text fontSize="sm" color={mutedText}>
@@ -1079,7 +1079,7 @@ export default function NutritionAssessmentEditor() {
                   </Text>
                 </Box>
               </HStack>
-              <Text mt={3} fontSize="sm" fontWeight="900" noOfLines={1}>
+              <Text mt={3} fontSize="sm" fontWeight="600" noOfLines={1}>
                 {form?.objectif ? objectiveDisplayLabel(form.objectif) : i18n.t("auto.NutritionAssessmentEditor.a_definir", "À définir")}
               </Text>
               <Text fontSize="sm" color={mutedText} noOfLines={1}>
@@ -1091,14 +1091,14 @@ export default function NutritionAssessmentEditor() {
 
             <Box p={{ base: 3, md: 4 }} borderWidth="1px" borderColor="rgba(15,118,110,0.18)" borderRadius={{ base: "xl", md: "lg" }} bg={visualTealBg} position="relative" overflow="hidden">
               <Box position="absolute" top={0} left={0} right={0} h="4px" bg={accentTeal} />
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentTeal} textTransform="uppercase">
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentTeal} textTransform="uppercase">
                 {i18n.t("auto.NutritionAssessmentEditor.reperes_mesures", "Repères mesures")}
               </Text>
               <HStack mt={2} spacing={2} align="end">
-                <Text fontSize="4xl" fontWeight="950" lineHeight="1">
+                <Text fontSize="4xl" fontWeight="600" lineHeight="1">
                   {measureMain}
                 </Text>
-                <Text pb={1} fontSize="sm" fontWeight="900" color={mutedText}>
+                <Text pb={1} fontSize="sm" fontWeight="600" color={mutedText}>
                   {measureUnit}
                 </Text>
               </HStack>
@@ -1132,14 +1132,14 @@ export default function NutritionAssessmentEditor() {
 
             <Box p={{ base: 3, md: 4 }} borderWidth="1px" borderColor="rgba(180,83,9,0.18)" borderRadius={{ base: "xl", md: "lg" }} bg={visualAmberBg} position="relative" overflow="hidden">
               <Box position="absolute" top={0} left={0} right={0} h="4px" bg={accentAmber} />
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentAmber} textTransform="uppercase">
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentAmber} textTransform="uppercase">
                 {i18n.t("auto.NutritionAssessmentEditor.points_de_vigilance", "Points de vigilance")}
               </Text>
               <HStack mt={2} spacing={2} align="end">
-                <Text fontSize="4xl" fontWeight="950" lineHeight="1">
+                <Text fontSize="4xl" fontWeight="600" lineHeight="1">
                   {vigilanceCount}
                 </Text>
-                <Text pb={1} fontSize="sm" fontWeight="900" color={mutedText}>
+                <Text pb={1} fontSize="sm" fontWeight="600" color={mutedText}>
                   {i18n.t("auto.NutritionAssessmentEditor.element_s", "élément(s)")}
                 </Text>
               </HStack>
@@ -1167,11 +1167,11 @@ export default function NutritionAssessmentEditor() {
           <Box position="absolute" insetY={0} left={0} w="4px" bg={accentBlue} opacity={0.85} />
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={{ base: 3, md: 4 }}>
             <HStack align="start" spacing={3}>
-              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualBlueBg} color={accentBlue} fontWeight="950" flexShrink={0}>
+              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualBlueBg} color={accentBlue} fontWeight="600" flexShrink={0}>
                 01
               </Box>
               <Box>
-                <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_1", "ÉTAPE 1")}</Text>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentBlue} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_1", "ÉTAPE 1")}</Text>
                 <Heading size="sm" mt={1}>{i18n.t("auto.NutritionAssessmentEditor.identite_et_objectif", "Identité et objectif")}</Heading>
                 <Text display={{ base: "none", md: "block" }} fontSize="sm" color={mutedText} mt={1}>{i18n.t("auto.NutritionAssessmentEditor.les_informations_essentielles_pour_contextualiser_", "Les informations essentielles pour contextualiser le bilan dès le début.")}</Text>
               </Box>
@@ -1290,11 +1290,11 @@ export default function NutritionAssessmentEditor() {
           <Box position="absolute" insetY={0} left={0} w="4px" bg={accentTeal} opacity={0.85} />
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={{ base: 3, md: 4 }}>
             <HStack align="start" spacing={3}>
-              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualTealBg} color={accentTeal} fontWeight="950" flexShrink={0}>
+              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualTealBg} color={accentTeal} fontWeight="600" flexShrink={0}>
                 02
               </Box>
               <Box>
-                <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentTeal} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_2", "ÉTAPE 2")}</Text>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentTeal} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_2", "ÉTAPE 2")}</Text>
                 <Heading size="sm" mt={1}>{i18n.t("auto.NutritionAssessmentEditor.mesures_et_activite", "Mesures et activité")}</Heading>
                 <Text display={{ base: "none", md: "block" }} fontSize="sm" color={mutedText} mt={1}>{i18n.t("auto.NutritionAssessmentEditor.les_donnees_de_base_qui_servent_de_fondation_au_pl", "Les données de base qui servent de fondation au plan nutritionnel.")}</Text>
               </Box>
@@ -1496,11 +1496,11 @@ export default function NutritionAssessmentEditor() {
           <Box position="absolute" insetY={0} left={0} w="4px" bg={accentAmber} opacity={0.85} />
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={{ base: 3, md: 4 }}>
             <HStack align="start" spacing={3}>
-              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualAmberBg} color={accentAmber} fontWeight="950" flexShrink={0}>
+              <Box w={{ base: "36px", md: "42px" }} h={{ base: "36px", md: "42px" }} borderRadius="14px" display="grid" placeItems="center" bg={visualAmberBg} color={accentAmber} fontWeight="600" flexShrink={0}>
                 03
               </Box>
               <Box>
-                <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={accentAmber} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_3", "ÉTAPE 3")}</Text>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={accentAmber} textTransform="uppercase">{i18n.t("auto.NutritionAssessmentEditor.etape_3", "ÉTAPE 3")}</Text>
                 <Heading size="sm" mt={1}>{i18n.t("auto.NutritionAssessmentEditor.contexte_medical_2", "Contexte médical")}</Heading>
                 <Text display={{ base: "none", md: "block" }} fontSize="sm" color={mutedText} mt={1}>{i18n.t("auto.NutritionAssessmentEditor.les_antecedents_et_pathologies_affinent_ensuite_l_", "Les antécédents et pathologies affinent ensuite l’interprétation du dossier.")}</Text>
               </Box>

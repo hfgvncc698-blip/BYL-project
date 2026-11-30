@@ -1,0 +1,3 @@
+Propositions indépendantes convergentes : dev identifie compression TopBar et grille4colonnes ; designer recommande header distinct et3colonnes ; QA exige invariants, cibles44, noms complets, tables scrolllocal. Revue croisée explicite par messages : tous ACCORD. HelperPill JSX seulement autorisé avant rendu. QA préliminaire demande label langue du selectPDF plus explicite ; correction ciblée demandée.
+
+Recette : designer réserve PDF mobile D1, QA accord correctionD2 ; root réalise regroupement. Designer PASS final360/390/768/1280. QA PASS ciblé après eslint/diffcheck et AST : logique nonJSX identique +35 attributs comportementaux identiques.

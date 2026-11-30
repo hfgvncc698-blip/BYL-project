@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "documents": [
+    "training/step_up_poulie",
+    "training/step_up_poulie_prise_meme_cote",
+    "training/step_up_poulie_prise_cote_oppose",
+    "training/step_up_poulie_lateral"
+  ],
+  "payloadHash": "ec33bfe35ebdacefa0b00f7503a7f280e3ad298a904407b687b11924867f47d2",
+  "otherFieldsUnchanged": true,
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "it",
+    "de",
+    "ru",
+    "ar"
+  ]
+}

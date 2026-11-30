@@ -1,0 +1,3 @@
+Dev etQA proposent overridesxlocalMetricTile; designer propose mêmegrille etheaderavec alternativeprimitives si nécessaire. RootretientreuseMetricTile pouréviterdoublon. Tousavis convergent surpastroncature etpréservationmétier. DevGO périmètre1fichier.
+
+Recette designer proposealignement labelsmois minHcommun, devcorrige, QArefaitAST/lintPASS etrootcaptureconfirme.

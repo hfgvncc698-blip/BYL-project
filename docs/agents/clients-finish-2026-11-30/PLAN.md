@@ -1,0 +1,1 @@
+Harmoniser Mesclients, Dashboardvalidé intouchable. Toutesfonctions/filtres/modales/cache/listeners/permissions/routes conservés. Branchecodex/firebase-performance-audit HEAD5719c9c arbre salepréservé SHA8d5ca568171a75a9a6121a35b8795b914b6484f6cfbcd25af9faffb755d1afa2. Paspush/merge/deploy.

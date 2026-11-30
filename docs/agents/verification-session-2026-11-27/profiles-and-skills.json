@@ -1,0 +1,46 @@
+{
+  "profiles": [
+    {
+      "path": ".codex/agents/byl_architect.toml",
+      "name": "byl_architect",
+      "sha256": "29e9639de6db974597cc22b7631d655c25887d37a9ef9dd68fd6a2a95fb59b34",
+      "instructions_length": 1378,
+      "parse": "PASS"
+    },
+    {
+      "path": ".codex/agents/byl_designer.toml",
+      "name": "byl_designer",
+      "sha256": "4a157cbe179c3b6cbb37c3ad198ab19d9256478c0502a9fac5db79370d05d712",
+      "instructions_length": 1515,
+      "parse": "PASS"
+    },
+    {
+      "path": ".codex/agents/byl_developer.toml",
+      "name": "byl_developer",
+      "sha256": "f08bcb7a53435f97190d272fe2aa594eb97c2619f6a535bee86e0e41d3959317",
+      "instructions_length": 1434,
+      "parse": "PASS"
+    },
+    {
+      "path": ".codex/agents/byl_qa.toml",
+      "name": "byl_qa",
+      "sha256": "6dc8e0b97c10ec0bf3d9d13d18bbe43b8aa3da54af933828203691d3fda5f95a",
+      "instructions_length": 1550,
+      "parse": "PASS"
+    }
+  ],
+  "skills": [
+    {
+      "name": "apple-hig",
+      "path": "/Users/tommarie/.codex/skills/apple-hig/SKILL.md",
+      "readable": true,
+      "sha256": "ef96b06f758d6721ead9b9aa0e14e26aa72e646cae77872f7935a8be6e5a4f7d"
+    },
+    {
+      "name": "apple-design",
+      "path": "/Users/tommarie/.codex/skills/apple-design/SKILL.md",
+      "readable": true,
+      "sha256": "7fbacf928637e136da6d475358d0639667a3637ba772f03f8e815bb4c0b86946"
+    }
+  ]
+}

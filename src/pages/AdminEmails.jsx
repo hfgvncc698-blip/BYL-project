@@ -1,7 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   AlertIcon,
+  AlertDialog,
+  AlertDialogOverlay,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogBody,
+  AlertDialogFooter,
+  FormControl,
+  FormLabel,
   Badge,
   Box,
   Button,
@@ -76,6 +84,10 @@ export default function AdminEmails() {
   const [horizon, setHorizon] = useState("30");
   const [cancelBusy, setCancelBusy] = useState("");
   const [error, setError] = useState("");
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelError, setCancelError] = useState("");
+  const cancelRef = useRef(null);
+  const cancelPending = useRef(false);
 
   const load = async () => {
     setLoading(true);
@@ -137,13 +149,9 @@ export default function AdminEmails() {
   );
 
   const cancel = async (row) => {
-    if (
-      !window.confirm(
-        `Ne pas envoyer « ${row.subject} » à ${row.clientName || row.email || "ce client"} ?`
-      )
-    ) {
-      return;
-    }
+    if (!row || cancelPending.current) return;
+    cancelPending.current = true;
+    setCancelError("");
     setCancelBusy(row.id);
     try {
       const response = await fetch(
@@ -157,6 +165,7 @@ export default function AdminEmails() {
       const data = await readJson(response);
       if (!response.ok) throw new Error(data?.error || "scheduled-email-cancel-failed");
       setRows((current) => current.filter((item) => item.id !== row.id));
+      setCancelTarget(null);
       toast({
         title: "Envoi annulé",
         description: `${row.clientName || row.email} ne recevra pas cet e-mail.`,
@@ -164,15 +173,17 @@ export default function AdminEmails() {
         duration: 4500,
         isClosable: true,
       });
-    } catch (cancelError) {
+    } catch (requestError) {
+      setCancelError("L’envoi n’a pas été modifié. Vérifiez votre connexion et réessayez.");
       toast({
         title: "Annulation impossible",
-        description: cancelError.message || "L’envoi n’a pas été modifié.",
+        description: requestError.message || "L’envoi n’a pas été modifié.",
         status: "error",
         duration: 6000,
         isClosable: true,
       });
     } finally {
+      cancelPending.current = false;
       setCancelBusy("");
     }
   };
@@ -192,7 +203,7 @@ export default function AdminEmails() {
               Admin
             </Button>
             <Box>
-              <Heading size={{ base: "md", md: "lg" }}>E-mails prévus</Heading>
+              <Heading as="h1" size={{ base: "md", md: "lg" }}>E-mails prévus</Heading>
               <Text color={muted} fontSize="sm">
                 Vue globale des prochains e-mails automatiques de tous les clients.
               </Text>
@@ -216,7 +227,7 @@ export default function AdminEmails() {
         ) : null}
 
         <SimpleGrid columns={{ base: 1, sm: 3 }} spacing={4}>
-          <Card>
+          <Card {...theme.cardProps}>
             <CardBody>
               <Stat>
                 <StatLabel>Envois prévus</StatLabel>
@@ -224,7 +235,7 @@ export default function AdminEmails() {
               </Stat>
             </CardBody>
           </Card>
-          <Card>
+          <Card {...theme.cardProps}>
             <CardBody>
               <Stat>
                 <StatLabel>Dans les 7 prochains jours</StatLabel>
@@ -232,7 +243,7 @@ export default function AdminEmails() {
               </Stat>
             </CardBody>
           </Card>
-          <Card>
+          <Card {...theme.cardProps}>
             <CardBody>
               <Stat>
                 <StatLabel>Clients concernés</StatLabel>
@@ -242,7 +253,7 @@ export default function AdminEmails() {
           </Card>
         </SimpleGrid>
 
-        <Card>
+        <Card {...theme.cardProps}>
           <CardHeader>
             <HStack justify="space-between" flexWrap="wrap" gap={3}>
               <Box>
@@ -256,11 +267,17 @@ export default function AdminEmails() {
           </CardHeader>
           <CardBody>
             <SimpleGrid columns={{ base: 1, md: 3 }} spacing={3} mb={5}>
+              <FormControl>
+              <FormLabel fontSize="sm">Rechercher</FormLabel>
               <Input
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Nom, e-mail, programme…"
               />
+              </FormControl>
+              <FormControl>
+              <FormLabel fontSize="sm">Type d’e-mail</FormLabel>
               <Select value={type} onChange={(event) => setType(event.target.value)}>
                 <option value="all">Tous les types</option>
                 {types.map((item) => (
@@ -269,20 +286,24 @@ export default function AdminEmails() {
                   </option>
                 ))}
               </Select>
+              </FormControl>
+              <FormControl>
+              <FormLabel fontSize="sm">Période</FormLabel>
               <Select value={horizon} onChange={(event) => setHorizon(event.target.value)}>
                 <option value="7">7 prochains jours</option>
                 <option value="30">30 prochains jours</option>
                 <option value="90">90 prochains jours</option>
                 <option value="all">Toutes les dates</option>
               </Select>
+              </FormControl>
             </SimpleGrid>
 
             {loading ? (
-              <Text color={muted}>Chargement des e-mails prévus…</Text>
+              <Text role="status" aria-live="polite" color={muted}>Chargement des e-mails prévus…</Text>
             ) : filtered.length === 0 ? (
               <Text color={muted}>Aucun e-mail prévu ne correspond aux filtres.</Text>
             ) : (
-              <Box overflowX="auto">
+              <Box overflowX="auto" tabIndex={0} role="region" aria-label="Planning des envois">
                 <Table size="sm">
                   <Thead>
                     <Tr>
@@ -298,14 +319,14 @@ export default function AdminEmails() {
                       const profileId = row.clientId || row.userId;
                       return (
                         <Tr key={row.id}>
-                          <Td minW="165px" fontWeight="700">
+                          <Td minW="165px" fontWeight="600">
                             {toLocale(row.dueAt)}
                             <Text color={muted} fontSize="xs" fontWeight="500">
                               Traitement vers 09:00
                             </Text>
                           </Td>
                           <Td minW="220px">
-                            <Text fontWeight="700">{row.clientName || "Client"}</Text>
+                            <Text fontWeight="600">{row.clientName || "Client"}</Text>
                             <Text color={muted} fontSize="xs">
                               {row.email || "Adresse manquante"}
                             </Text>
@@ -316,7 +337,7 @@ export default function AdminEmails() {
                             </Badge>
                           </Td>
                           <Td minW="280px">
-                            <Text fontWeight="700">{row.subject}</Text>
+                            <Text fontWeight="600">{row.subject}</Text>
                             {row.detail ? (
                               <Text color={muted} fontSize="xs">
                                 {row.detail}
@@ -341,7 +362,8 @@ export default function AdminEmails() {
                                 colorScheme="red"
                                 variant="outline"
                                 leftIcon={<Icon as={MdCancel} />}
-                                onClick={() => cancel(row)}
+                                onClick={() => { setCancelError(""); setCancelTarget(row); }}
+                                isDisabled={!!cancelBusy}
                                 isLoading={cancelBusy === row.id}
                               >
                                 Ne pas envoyer
@@ -365,6 +387,29 @@ export default function AdminEmails() {
           </Text>
         </HStack>
       </VStack>
+      <AlertDialog
+        isOpen={!!cancelTarget}
+        leastDestructiveRef={cancelRef}
+        onClose={() => { if (!cancelPending.current) setCancelTarget(null); }}
+        closeOnEsc={!cancelBusy}
+        closeOnOverlayClick={!cancelBusy}
+        isCentered
+      >
+        <AlertDialogOverlay>
+          <AlertDialogContent mx={4} bg={theme.surfaceBgStrong}>
+            <AlertDialogHeader>Annuler cet envoi ?</AlertDialogHeader>
+            <AlertDialogBody>
+              <Text fontWeight="semibold" mb={2}>{cancelTarget?.subject}</Text>
+              <Text>{cancelTarget?.clientName || cancelTarget?.email || "Ce client"} ne recevra pas cet e-mail automatique.</Text>
+              {cancelError && <Alert status="error" mt={3} borderRadius="lg"><AlertIcon />{cancelError}</Alert>}
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3} flexWrap="wrap">
+              <Button ref={cancelRef} variant="ghost" isDisabled={!!cancelBusy} onClick={() => setCancelTarget(null)}>Conserver l’envoi</Button>
+              <Button colorScheme="red" isLoading={!!cancelBusy} onClick={() => cancel(cancelTarget)}>Ne pas envoyer</Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </Box>
   );
 }

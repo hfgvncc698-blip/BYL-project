@@ -6,13 +6,13 @@ import { expandRecurringDates } from '../../utils/calendarRecurrence';
 export default function ClientAddSessionModal({ onClose, newSession, setNewSession, programmes, getProgrammeDisplayName, handleAddSession, sessionCreateSaving }) {
   const { t } = useTranslation();
   return (
-      <Modal isOpen onClose={onClose} isCentered>
+      <Modal isOpen onClose={onClose} closeOnEsc={!sessionCreateSaving} closeOnOverlayClick={!sessionCreateSaving} scrollBehavior="inside" isCentered>
         <ModalOverlay/>
         <ModalContent>
           <ModalHeader>{t('calendar.add_session')}</ModalHeader>
-          <ModalCloseButton/>
+          <ModalCloseButton isDisabled={sessionCreateSaving}/>
           <ModalBody>
-            <VStack spacing={4}>
+            <VStack as="fieldset" disabled={sessionCreateSaving} aria-busy={sessionCreateSaving} minW={0} spacing={4}>
               <FormControl isRequired>
                 <FormLabel>{t('calendar.program')}</FormLabel>
                 <Select
@@ -54,7 +54,7 @@ export default function ClientAddSessionModal({ onClose, newSession, setNewSessi
             </VStack>
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" mr={3} onClick={onClose}>{t('actions.close')}</Button>
+            <Button variant="ghost" mr={3} isDisabled={sessionCreateSaving} onClick={onClose}>{t('actions.close')}</Button>
             <Button
               onClick={handleAddSession}
               isLoading={sessionCreateSaving}

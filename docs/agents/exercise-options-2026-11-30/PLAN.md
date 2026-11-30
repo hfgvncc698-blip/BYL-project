@@ -1,0 +1,1 @@
+Correction ciblée des options manquantes des exercices auto dans le builder. Préserver les valeurs actives et les parcours existants. Aucun accès production, push ou déploiement. Branche codex/firebase-performance-audit HEAD5719c9c, arbre sale préservé. Revue ciblée développeur et QA indépendant conformément à exception petite correction AGENTS.

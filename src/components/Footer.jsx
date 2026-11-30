@@ -77,14 +77,14 @@ export function Footer() {
                 : link.href === "/terms"
                 ? t("footer.terms")
                 : link.href === "/sales-policy"
-                ? t("footer.sales")
+                ? t("footer.legalSales", "Mentions légales et CGV")
                 : link.label}
             </Link>
           ))}
         </SimpleGrid>
 
         <VStack spacing={2} mb={{ base: 3, md: 4 }}>
-          <Text fontSize="xs" color={theme.subtleText} fontWeight="800" textTransform="uppercase">
+          <Text fontSize="xs" color={theme.subtleText} fontWeight="600" textTransform="uppercase">
             {t("footer.resources", "Ressources")}
           </Text>
           <Flex gap={{ base: 2, md: 3 }} justify="center" wrap="wrap" maxW="900px">

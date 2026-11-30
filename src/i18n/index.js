@@ -2,8 +2,8 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
-import nutritionRecentTranslations from "./nutritionRecentTranslations";
-import recentUiTranslations from "./recentUiTranslations";
+import nutritionFr from "./locales/fr/nutritionRecentTranslations.json";
+import recentUiFr from "./locales/fr/recentUiTranslations.json";
 
 /* ---------- Ressources JSON (toutes les langues) ---------- */
 import fr from "./locales/fr/common.json";
@@ -16,12 +16,36 @@ const resources = {
 const supportedLngs = ["fr", "en", "it", "es", "de", "ru", "ar"];
 const loadedLanguages = new Set(["fr"]);
 const localeLoaders = {
-  en: () => import("./locales/en/common.json"),
-  it: () => import("./locales/it/common.json"),
-  es: () => import("./locales/es/common.json"),
-  de: () => import("./locales/de/common.json"),
-  ru: () => import("./locales/ru/common.json"),
-  ar: () => import("./locales/ar/common.json"),
+  en: () => Promise.all([
+    import("./locales/en/common.json"),
+    import("./locales/en/nutritionRecentTranslations.json"),
+    import("./locales/en/recentUiTranslations.json"),
+  ]),
+  it: () => Promise.all([
+    import("./locales/it/common.json"),
+    import("./locales/it/nutritionRecentTranslations.json"),
+    import("./locales/it/recentUiTranslations.json"),
+  ]),
+  es: () => Promise.all([
+    import("./locales/es/common.json"),
+    import("./locales/es/nutritionRecentTranslations.json"),
+    import("./locales/es/recentUiTranslations.json"),
+  ]),
+  de: () => Promise.all([
+    import("./locales/de/common.json"),
+    import("./locales/de/nutritionRecentTranslations.json"),
+    import("./locales/de/recentUiTranslations.json"),
+  ]),
+  ru: () => Promise.all([
+    import("./locales/ru/common.json"),
+    import("./locales/ru/nutritionRecentTranslations.json"),
+    import("./locales/ru/recentUiTranslations.json"),
+  ]),
+  ar: () => Promise.all([
+    import("./locales/ar/common.json"),
+    import("./locales/ar/nutritionRecentTranslations.json"),
+    import("./locales/ar/recentUiTranslations.json"),
+  ]),
 };
 
 /* ---------- Helpers (LTR/RTL + <html lang>) ---------- */
@@ -44,10 +68,10 @@ export const ensureLanguageLoaded = async (lng) => {
   const loader = localeLoaders[base];
   if (!loader) return { base: "fr", loadedNow: false };
 
-  const mod = await loader();
+  const [mod, nutrition, recentUi] = await loader();
   i18n.addResourceBundle(base, "common", mod.default || mod, true, true);
-  i18n.addResourceBundle(base, "common", nutritionRecentTranslations[base] || {}, true, true);
-  i18n.addResourceBundle(base, "common", recentUiTranslations[base] || {}, true, true);
+  i18n.addResourceBundle(base, "common", nutrition.default || nutrition, true, true);
+  i18n.addResourceBundle(base, "common", recentUi.default || recentUi, true, true);
   loadedLanguages.add(base);
   return { base, loadedNow: true };
 };
@@ -103,8 +127,8 @@ i18n
     // debug: true,
   });
 
-i18n.addResourceBundle("fr", "common", nutritionRecentTranslations.fr, true, true);
-i18n.addResourceBundle("fr", "common", recentUiTranslations.fr, true, true);
+i18n.addResourceBundle("fr", "common", nutritionFr, true, true);
+i18n.addResourceBundle("fr", "common", recentUiFr, true, true);
 
 // Applique direction + lang au chargement
 applyDocumentLangAndDir(i18n.resolvedLanguage || i18n.language || "fr");

@@ -18,7 +18,6 @@ import {
   Wrap,
   WrapItem,
   Button,
-  Spacer,
 } from "@chakra-ui/react";
 import {
   MdPeople,
@@ -40,6 +39,7 @@ import { useAppTheme } from "../styles/appTheme";
 import { hasPlanModule } from "../utils/proPlanAccess";
 import { restorePageDataCacheEntry, runLimited, writePageDataCache } from "../utils/pageDataCache";
 import { createDashboardReadPool } from "../utils/coachDashboardLoading";
+import PageBackButton from "../components/ui/PageBackButton";
 import PageLoadingStatus from "../components/ui/PageLoadingStatus";
 import { usePageLoading } from "../hooks/usePageLoading";
 import { isSessionValidatedRecord } from "../utils/sessionCompletion";
@@ -161,23 +161,26 @@ function objectiveLabel(key, t) {
 }
 
 /* ---------------- UI atoms ---------------- */
-function Card({ children, onClick, glow = "rgba(59, 130, 246, 0.12)", ...props }) {
+function Card({ children, onClick, glow, ...props }) {
   const theme = useAppTheme();
   return (
     <AppSurface
       position="relative"
       overflow="hidden"
-      p={{ base: 5, md: 6 }}
-      _before={{
-        content: '""',
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        background: `radial-gradient(circle at 92% 12%, ${glow}, transparent 34%)`,
-      }}
+      p={{ base: 4, md: 5 }}
+      minW={0}
       _hover={onClick ? { borderColor: theme.borderStrong } : undefined}
       transition="border-color .15s ease"
       cursor={onClick ? "pointer" : "default"}
+      data-glow={glow}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (event) => {
+        if (event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
+          event.preventDefault();
+          onClick(event);
+        }
+      } : undefined}
       onClick={onClick}
       {...props}
     >
@@ -196,6 +199,18 @@ function StatTile({ icon, label, value, accent = "blue.500", glow, onClick, hint
       accent={accent}
       onOpen={onClick}
       data-glow={glow}
+      minW={0}
+      minH="156px"
+      sx={{
+        "& p": {
+          display: "block",
+          WebkitLineClamp: "unset",
+          WebkitBoxOrient: "unset",
+          overflow: "visible",
+          overflowWrap: "anywhere",
+          whiteSpace: "normal",
+        },
+      }}
     />
   );
 }
@@ -207,7 +222,7 @@ function MiniBars({ data, monthTooltip }) {
   return (
     <HStack spacing={3} align="end" w="full">
       {data.map((d) => (
-        <VStack key={d.label} spacing={1} flex="1">
+        <VStack key={d.label} spacing={1} flex="1" minW={0}>
           <Text fontSize="sm" fontWeight="semibold">
             {d.count}
           </Text>
@@ -223,7 +238,7 @@ function MiniBars({ data, monthTooltip }) {
               />
             </Box>
           </Tooltip>
-          <Text fontSize="xs" color={theme.mutedText} textAlign="center">
+          <Text fontSize="xs" color={theme.mutedText} textAlign="center" minH="3em" lineHeight="1.5" overflowWrap="anywhere">
             {d.label}
           </Text>
         </VStack>
@@ -258,15 +273,13 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
       position="relative"
       overflow="hidden"
       p={4}
-      _before={{
-        content: '""',
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        background: "radial-gradient(circle at 92% 12%, rgba(16, 185, 129, 0.13), transparent 34%)",
-      }}
-      _hover={{ ...theme.tileProps._hover, transform: "translateY(-2px)" }}
-      transition="all .18s ease"
+      as="button"
+      type="button"
+      w="full"
+      textAlign="start"
+      _hover={{ borderColor: theme.borderStrong }}
+      _focusVisible={{ outline: "2px solid", outlineColor: theme.primary, outlineOffset: "3px" }}
+      transition="border-color .15s ease, background-color .15s ease"
       cursor="pointer"
       onClick={onOpen}
     >
@@ -284,9 +297,9 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
           <Icon as={MdCheckCircle} boxSize={5} />
         </Box>
 
-        <VStack align="flex-start" spacing={1} flex={1}>
-          <HStack w="full" justify="space-between">
-            <Text fontWeight="semibold" color={theme.textColor} noOfLines={1}>
+        <VStack align="flex-start" spacing={1} flex={1} minW={0}>
+          <HStack w="full" justify="space-between" flexWrap="wrap" align="start">
+            <Text fontWeight="semibold" color={theme.textColor} overflowWrap="anywhere">
               {name}
             </Text>
             <Badge colorScheme="green" borderRadius="full">
@@ -294,7 +307,7 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
             </Badge>
           </HStack>
 
-          <Text fontSize="sm" color={theme.mutedText} noOfLines={1}>
+          <Text fontSize="sm" color={theme.mutedText} overflowWrap="anywhere">
             {t("stats.client.lastInteraction", "Dernière interaction")} : {formatDateShort(last, locale)}
             {days != null ? ` · ${t("stats.client.daysAgo", "il y a {{n}}j", { n: days })}` : ""}
           </Text>
@@ -311,7 +324,7 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
           </HStack>
 
           <Box w="full" pt={2}>
-            <HStack justify="space-between" mb={1}>
+            <HStack justify="space-between" mb={1} flexWrap="wrap">
               <Text fontSize="xs" color={theme.mutedText}>
                 {t("stats.client.activity30", "Activité (30j)")}
               </Text>
@@ -319,7 +332,7 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
                 {activityPct}%
               </Text>
             </HStack>
-            <Progress value={activityPct} borderRadius="full" size="sm" colorScheme="green" />
+            <Progress aria-label={t("stats.client.activity30", "Activité (30j)")} value={activityPct} borderRadius="full" size="sm" colorScheme="green" />
           </Box>
         </VStack>
 
@@ -653,22 +666,25 @@ export default function StatisticsPageCoach() {
         );
 
   return (
-    <Box data-tour-page="coach-stats" p={{ base: 3, md: 8 }} pb={{ base: 28, md: 8 }} bg={pageBg} color={textColor} minH="calc(100vh - 112px)">
+    <Box data-tour-page="coach-stats" px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }} pb={{ base: 28, md: 8 }} bg={pageBg} color={textColor} minH="calc(100vh - 112px)">
       <PageLoadingStatus state={pageLoadState} />
-      <VStack align="stretch" spacing={{ base: 4, md: 6 }} maxW="1680px" mx="auto">
-        <Card glow="rgba(16, 185, 129, 0.12)" p={{ base: 5, md: 7 }}>
-          <AppSectionHeader
-            icon={MdInsights}
-            iconAccent={theme.accentBlue}
-            title={t("coachStats.title", "Statistiques")}
-            subtitle={headerSubtitle}
-            headingAs="h1"
-            action={<Badge borderRadius="full" px={3}>{headerBadge}</Badge>}
-          />
-        </Card>
+      <VStack align="stretch" spacing={5} maxW="1180px" minW={0} mx="auto">
+        <AppSurface p={{ base: 4, md: 5 }}>
+          <HStack spacing={3} align="center" minW={0}>
+            <PageBackButton fallbackTo="/coach-dashboard" label={t("common.back", "Retour")} />
+            <AppSectionHeader
+              title={t("coachStats.title", "Statistiques")}
+              subtitle={headerSubtitle}
+              headingAs="h1"
+              minW={0}
+              flex="1"
+              action={<Badge borderRadius="full" px={3} whiteSpace="normal">{headerBadge}</Badge>}
+            />
+          </HStack>
+        </AppSurface>
 
       {/* KPIs */}
-      <SimpleGrid data-tour="coach-stats-kpis" columns={{ base: 2, md: 2, lg: 4 }} spacing={{ base: 3, md: 5 }}>
+      <SimpleGrid data-tour="coach-stats-kpis" columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
         <StatTile
           icon={MdPeople}
           label={nutritionOnlyStats ? "Total patients" : mixedStats ? "Total clients/patients" : t("stats.totalClients", "Total clients")}
@@ -733,17 +749,17 @@ export default function StatisticsPageCoach() {
 
       {hasNutritionAccess && (
         <Card glow="rgba(20, 184, 166, 0.12)">
-          <HStack mb={4} spacing={2}>
-            <Box bg={theme.surfaceSoft} color="#14B8A6" borderRadius="full" p={2} display="inline-flex">
-              <Icon as={MdOutlineRestaurantMenu} />
-            </Box>
-            <Text fontWeight="semibold">{t("nutrition.title", "Nutrition")}</Text>
-            <Badge colorScheme="teal" borderRadius="full">
-              {nutritionStats.assessments}{t("auto.ClubDashboard.bilan_s", "bilan(s)")}</Badge>
-            <Spacer />
-            <Button size="sm" variant="ghost" rightIcon={<MdArrowForward />} onClick={() => navigate("/nutrition-coach")}>{t("programs.open", "Ouvrir")}</Button>
-          </HStack>
-          <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
+          <AppSectionHeader
+            mb={4}
+            icon={MdOutlineRestaurantMenu}
+            iconAccent="#14B8A6"
+            title={t("nutrition.title", "Nutrition")}
+            action={<HStack flexWrap="wrap" justify="flex-end">
+              <Badge colorScheme="teal" borderRadius="full">{nutritionStats.assessments} {t("auto.ClubDashboard.bilan_s", "bilan(s)")}</Badge>
+              <Button minH="44px" h="auto" py={2} whiteSpace="normal" variant="ghost" rightIcon={<MdArrowForward />} onClick={() => navigate("/nutrition-coach")}>{t("programs.open", "Ouvrir")}</Button>
+            </HStack>}
+          />
+          <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
             <StatTile
               icon={MdOutlineRestaurantMenu}
               label={t("auto.StatisticsPageCoach.patients_suivis", "Patients suivis")}
@@ -774,33 +790,23 @@ export default function StatisticsPageCoach() {
 
       {/* Clients actifs (liste) */}
       {!nutritionOnlyStats && <Card data-tour="coach-stats-activity" glow="rgba(59, 130, 246, 0.1)">
-        <HStack mb={4} spacing={2}>
-          <Box bg={theme.surfaceSoft} color={theme.accentBlue} borderRadius="full" p={2} display="inline-flex">
-            <Icon as={MdPeople} />
-          </Box>
-          <Text fontWeight="semibold">
-            {t("stats.activeClientsList.title", "Clients actifs (30 jours)")}
-          </Text>
-          <Badge colorScheme="green" borderRadius="full">
-            {t("stats.totalCount", "{{count}} total", { count: activeClientList.length })}
-          </Badge>
-          <Spacer />
-          <Button
-            size="sm"
-            variant="ghost"
-            rightIcon={<MdArrowForward />}
-            onClick={() => navigate("/clients?filter=active")}
-          >
-            {t("stats.activeClientsList.seeAll", "Voir tout")}
-          </Button>
-        </HStack>
+        <AppSectionHeader
+          mb={4}
+          icon={MdPeople}
+          iconAccent={theme.accentBlue}
+          title={t("stats.activeClientsList.title", "Clients actifs (30 jours)")}
+          action={<HStack flexWrap="wrap" justify="flex-end">
+            <Badge colorScheme="green" borderRadius="full">{t("stats.totalCount", "{{count}} total", { count: activeClientList.length })}</Badge>
+            <Button minH="44px" h="auto" py={2} whiteSpace="normal" variant="ghost" rightIcon={<MdArrowForward />} onClick={() => navigate("/clients?filter=active")}>{t("stats.activeClientsList.seeAll", "Voir tout")}</Button>
+          </HStack>}
+        />
 
         {activeClientList.length === 0 ? (
           <Text color={mutedText} fontSize="sm">
             {t("stats.activeClientsList.empty", "Aucun client actif sur les 30 derniers jours.")}
           </Text>
         ) : (
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>
+          <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
             {activePreview.map((c) => (
               <ActiveClientCard
                 key={c.id}
@@ -817,17 +823,13 @@ export default function StatisticsPageCoach() {
       {/* Rétention + sessions */}
       {!nutritionOnlyStats && <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
         <Card glow="rgba(16, 185, 129, 0.12)">
-          <HStack justify="space-between" mb={3}>
-            <HStack>
-              <Box bg={theme.surfaceSoft} color={theme.accentGreen} borderRadius="full" p={2} display="inline-flex">
-                <Icon as={MdTrendingUp} />
-              </Box>
-              <Text fontWeight="semibold">
-                {t("coachStats.retention.title", "Taux de rétention (30j)")}
-              </Text>
-            </HStack>
-            <Badge colorScheme={retentionRate >= 60 ? "green" : "orange"}>{retentionRate}%</Badge>
-          </HStack>
+          <AppSectionHeader
+            mb={3}
+            icon={MdTrendingUp}
+            iconAccent={theme.accentGreen}
+            title={t("coachStats.retention.title", "Taux de rétention (30j)")}
+            action={<Badge colorScheme={retentionRate >= 60 ? "green" : "orange"}>{retentionRate}%</Badge>}
+          />
           <Progress
             value={retentionRate}
             borderRadius="full"
@@ -843,17 +845,13 @@ export default function StatisticsPageCoach() {
         </Card>
 
         <Card glow="rgba(59, 130, 246, 0.12)">
-          <HStack mb={3} spacing={2}>
-            <Box bg={theme.surfaceSoft} color={theme.accentBlue} borderRadius="full" p={2} display="inline-flex">
-              <Icon as={MdCalendarMonth} />
-            </Box>
-            <Text fontWeight="semibold">
-              {t("coachStats.sessionsPerMonth.title", "Sessions jouées / mois (6 derniers)")}
-            </Text>
-            <Badge borderRadius="full">
-              {t(["stats.totalCount", "{{count}} total"], { count: totalSessions6mo })}
-            </Badge>
-          </HStack>
+          <AppSectionHeader
+            mb={3}
+            icon={MdCalendarMonth}
+            iconAccent={theme.accentBlue}
+            title={t("coachStats.sessionsPerMonth.title", "Sessions jouées / mois (6 derniers)")}
+            action={<Badge borderRadius="full">{t(["stats.totalCount", "{{count}} total"], { count: totalSessions6mo })}</Badge>}
+          />
           <MiniBars
             data={monthlySessions}
             monthTooltip={(label, count) =>
@@ -868,14 +866,12 @@ export default function StatisticsPageCoach() {
 
       {/* Objectifs */}
       {!nutritionOnlyStats && <Card glow="rgba(139, 92, 246, 0.12)">
-        <HStack mb={4}>
-          <Box bg={theme.surfaceSoft} color="purple.300" borderRadius="full" p={2} display="inline-flex">
-            <Icon as={MdInsights} />
-          </Box>
-          <Text fontWeight="semibold">
-            {t(["stats.objectivesSplit", "stats.objectives.title", "Répartition des objectifs"])}
-          </Text>
-        </HStack>
+        <AppSectionHeader
+          mb={4}
+          icon={MdInsights}
+          iconAccent="purple.300"
+          title={t(["stats.objectivesSplit", "stats.objectives.title", "Répartition des objectifs"])}
+        />
 
         {objectivesList.length === 0 ? (
           <Text color={mutedText} fontSize="sm">
@@ -897,8 +893,8 @@ export default function StatisticsPageCoach() {
               {objectivesList.map(([obj, count]) => {
                 const pct = totalObj ? Math.round((count / totalObj) * 100) : 0;
                 return (
-                  <Box key={obj}>
-                    <HStack justify="space-between" mb={1}>
+                  <Box key={obj} minW={0}>
+                    <HStack justify="space-between" mb={1} flexWrap="wrap">
                       <Text fontSize="sm" color={mutedText}>
                         {objectiveLabel(obj, t)}
                       </Text>

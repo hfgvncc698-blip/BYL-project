@@ -20,7 +20,7 @@ export default function CalendarCancellationDetails({ event = {}, audience = 'pr
   }, [id, event.excuseDecision, event.excuseReviewedAt, audience]);
   if (coachEventDisplayState(event) !== 'cancelled') return null;
   return <Box mt={2}>
-    {event.excuseDecision && <Text fontSize="sm" fontWeight="bold">{t(`status.cancellation_${detail?.decision || event.excuseDecision}`)}</Text>}
+    {event.excuseDecision && <Text fontSize="sm" fontWeight="600">{t(`status.cancellation_${detail?.decision || event.excuseDecision}`)}</Text>}
     <Text fontSize="sm" whiteSpace="pre-wrap">{t('status.cancellation_reason')}: {detail?.reason || event.cancellationReason || t('status.reason_unavailable')}</Text>
     {(detail?.reviewNote || event.excuseReviewNote) && <Text fontSize="sm" whiteSpace="pre-wrap">{t('status.review_reason')}: {detail?.reviewNote || event.excuseReviewNote}</Text>}
   </Box>;

@@ -4,11 +4,13 @@ import { useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
 import {
   Box, Heading, Input, Button, Text, VStack, InputGroup,
   InputLeftElement, InputRightElement, Alert, AlertIcon,
-  useColorModeValue, Link, Divider, HStack
+  FormControl, FormLabel, Link, Divider, HStack
 } from "@chakra-ui/react";
 import { EmailIcon, LockIcon, ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import { FcGoogle } from "react-icons/fc";
 import { useTranslation, Trans } from "react-i18next";
+
+import { useAppTheme } from "../styles/appTheme";
 
 /* -------------- helpers -------------- */
 const isValidEmail = (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val).toLowerCase());
@@ -77,15 +79,17 @@ export default function Login() {
   const [resetLoading, setResetLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0); // seconds
 
-  const bgColor = useColorModeValue("white", "gray.800");
-  const textColor = useColorModeValue("black", "white");
-  const inputBg = useColorModeValue("gray.100", "gray.700");
-  const inputPlaceholderColor = useColorModeValue("gray.500", "gray.400");
-  const borderColor = useColorModeValue("gray.300", "gray.600");
+  const theme = useAppTheme();
+  const bgColor = theme.surfaceBgStrong;
+  const textColor = theme.textColor;
+  const inputBg = theme.surfaceSoft;
+  const inputPlaceholderColor = theme.mutedText;
+  const borderColor = theme.borderColor;
 
   // --- Login email/mdp
   const handleLogin = async (e) => {
     if (e) e.preventDefault();
+    if (authLoading) return;
     setResetMessage("");
     const loginEmail = normalizeLoginEmail(email);
     if (!loginEmail || !password) {
@@ -214,18 +218,19 @@ export default function Login() {
 
   return (
     <Box
-      maxW="400px"
+      {...theme.cardProps}
+      w="calc(100% - 2rem)"
+      maxW="440px"
       mx="auto"
-      mt={10}
-      p={6}
+      my={{ base: 6, md: 10 }}
+      p={{ base: 5, md: 8 }}
       bg={bgColor}
       color={textColor}
-      boxShadow="lg"
-      borderRadius="lg"
+      borderRadius="22px"
       borderWidth="1px"
       borderColor={borderColor}
     >
-      <Heading textAlign="center" mb={6}>{t("auth.login.title")}</Heading>
+      <Heading as="h1" size="lg" textAlign="center" mb={6}>{t("auth.login.title")}</Heading>
 
       {error && (
         <Alert status="error" mb={4} borderRadius="md">
@@ -241,11 +246,16 @@ export default function Login() {
         </Alert>
       )}
 
-      <form onSubmit={handleLogin}>
+      <form onSubmit={handleLogin} aria-busy={authLoading}>
         <VStack spacing={4} align="stretch">
+          <FormControl id="login-email">
+            <FormLabel>{t("auth.login.emailPlaceholder")}</FormLabel>
           <InputGroup>
-            <InputLeftElement pointerEvents="none"><EmailIcon color="gray.500" /></InputLeftElement>
+            <InputLeftElement pointerEvents="none" h="48px"><EmailIcon color={theme.mutedText} /></InputLeftElement>
             <Input
+              {...theme.inputProps}
+              minH="48px"
+              id="login-email"
               placeholder={t("auth.login.emailPlaceholder")}
               type="text"
               inputMode="email"
@@ -257,12 +267,19 @@ export default function Login() {
               autoComplete="email"
             />
           </InputGroup>
+          </FormControl>
 
+          <FormControl id="login-password">
+            <FormLabel>{t("auth.login.passwordPlaceholder")}</FormLabel>
           <InputGroup>
-            <InputLeftElement pointerEvents="none"><LockIcon color="gray.500" /></InputLeftElement>
+            <InputLeftElement pointerEvents="none" h="48px"><LockIcon color={theme.mutedText} /></InputLeftElement>
             <Input
+              {...theme.inputProps}
+              minH="48px"
+              id="login-password"
               placeholder={t("auth.login.passwordPlaceholder")}
               type={showPassword ? "text" : "password"}
+              pe="48px"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               bg={inputBg}
@@ -270,9 +287,11 @@ export default function Login() {
               _placeholder={{ color: inputPlaceholderColor }}
               autoComplete="current-password"
             />
-            <InputRightElement>
+            <InputRightElement h="48px" w="48px">
               <Button
-                size="sm"
+                minW="44px"
+                minH="44px"
+                type="button"
                 variant="ghost"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={t(showPassword ? "auth.login.hidePassword" : "auth.login.showPassword")}
@@ -281,11 +300,14 @@ export default function Login() {
               </Button>
             </InputRightElement>
           </InputGroup>
+          </FormControl>
 
           <Button
+            type="button"
+            minH="44px"
             variant="link"
             alignSelf="flex-end"
-            color="blue.400"
+            color={"actionInk"}
             onClick={handleResetPassword}
             isDisabled={resetLoading || cooldown > 0}
           >
@@ -298,9 +320,8 @@ export default function Login() {
 
           <Button
             w="full"
-            bg="gray.500"
-            color="white"
-            _hover={{ bg: "gray.600" }}
+            {...theme.primaryButtonProps}
+            minH="48px"
             type="submit"
             isLoading={authLoading}
             isDisabled={authLoading}
@@ -314,6 +335,7 @@ export default function Login() {
             bg="white"
             color="black"
             _hover={{ bg: "gray.200" }}
+            type="button"
             onClick={handleGoogleLogin}
             isDisabled={authLoading}
             borderWidth="1px"
@@ -324,15 +346,15 @@ export default function Login() {
 
           <Text textAlign="center">
             <Trans i18nKey="auth.login.noAccount">{t("auth.login.noAccount", "Pas encore de compte ?")}</Trans>{" "}
-            <Text as="span" color="blue.400" cursor="pointer" onClick={handleGoToRegister}>
+            <Button type="button" variant="link" minH="44px" color={"actionInk"} onClick={handleGoToRegister}>
               {t("auth.login.createAccount")}
-            </Text>
+            </Button>
           </Text>
 
           <Divider />
 
           {/* Liens légaux */}
-          <HStack justify="center" spacing={4} fontSize="sm" color="gray.500">
+          <HStack justify="center" flexWrap="wrap" spacing={3} fontSize="sm" color={theme.mutedText}>
             <Link as={RouterLink} to="/terms">{t("legal.cgu")}</Link>
             <Text>•</Text>
             <Link as={RouterLink} to="/sales-policy">{t("legal.cgv")}</Link>

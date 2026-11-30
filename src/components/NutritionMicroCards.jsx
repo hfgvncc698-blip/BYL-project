@@ -22,7 +22,7 @@ export default function NutritionMicroCards({ items = [] }) {
       {items.map(item => (
         <WrapItem key={item.key || item.label} maxW="100%">
           <Box borderWidth="1px" borderColor={theme.borderColor} bg={theme.surfaceBgStrong} p={3} borderRadius="md" w="100%" minW={0}>
-            <Text fontSize="sm" fontWeight="700" overflowWrap="anywhere">{item.label} : {item.value}{item.unit ? ` ${item.unit}` : ''}</Text>
+            <Text fontSize="sm" fontWeight="600" overflowWrap="anywhere">{item.label} : {item.value}{item.unit ? ` ${item.unit}` : ''}</Text>
             <Text mt={1} fontSize="sm" color={theme.mutedText}>{formatMicroTargetHint(item.target)}</Text>
           </Box>
         </WrapItem>

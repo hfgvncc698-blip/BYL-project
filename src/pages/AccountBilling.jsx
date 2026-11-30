@@ -14,6 +14,7 @@ export default function AccountBilling() {
   const toast = useToast();
 
   const handleOpenPortal = async () => {
+    if (loading) return;
     if (!user) {
       notify(toast, "saveError", {
         status: "warning",
@@ -49,11 +50,16 @@ export default function AccountBilling() {
   return (
     <Box bg={theme.pageBg} minH="100vh" py={{ base: 6, md: 10 }} px={{ base: 4, md: 6 }}>
     <Box {...theme.cardProps} maxW="lg" mx="auto" p={{ base: 6, md: 8 }}>
-      <Heading size="lg" mb={6}>{i18n.t("auto.AccountBilling.gerer_mon_abonnement", "Gérer mon abonnement")}</Heading>
+      <Heading as="h1" size="lg" mb={6}>{i18n.t("auto.AccountBilling.gerer_mon_abonnement", "Gérer mon abonnement")}</Heading>
       <Text mb={8} color={theme.mutedText}>{i18n.t("auto.AccountBilling.depuis_cet_espace_vous_pouvez_gerer_votre_abonneme", "Depuis cet espace, vous pouvez gérer votre abonnement, consulter vos factures et changer de formule.")}</Text>
       <Button
         {...theme.primaryButtonProps}
-        fontWeight="bold"
+        fontWeight="600"
+        w="full"
+        whiteSpace="normal"
+        h="auto"
+        minH="48px"
+        py={3}
         onClick={handleOpenPortal}
         isLoading={loading}
         loadingText={i18n.t("auto.AccountBilling.redirection_en_cours", "Redirection en cours…")}

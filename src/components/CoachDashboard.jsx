@@ -1,3 +1,4 @@
+import { useAppTheme } from "../styles/appTheme";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import {formatLocalDateKey,sameCalendarDay} from '../utils/calendarWindow.mjs';
@@ -171,7 +172,6 @@ modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subt
        borderRadius={{ base: "20px", md: "22px" }}
        p={{ base: 3, md: 4 }}
        boxShadow={glassShadow}
-       backdropFilter="blur(14px)"
        h="auto"
        minH={minH}
        display="flex"
@@ -208,7 +208,7 @@ modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subt
                 onPointerEnter={() => titleRoute && warmDashboardDestination(titleRoute)}
                 onFocus={() => titleRoute && warmDashboardDestination(titleRoute)}
                 onClick={titleRoute ? (event) => event.stopPropagation() : undefined}
-                _hover={titleRoute ? { color: textColor, textDecoration: "none" } : undefined}
+                _hover={titleRoute ? { color: textColor, textDecoration: "underline" } : undefined}
               >
 
                {title}
@@ -1864,6 +1864,7 @@ export default function CoachDashboard() {
   return scope ? <CoachDashboardView key={scope} scope={scope} user={user} /> : <CoachPageAccess pending={user===undefined}/>;
 }
 function CoachDashboardView({scope,user}) {
+  const appTheme = useAppTheme();
   useCalendarClock();
   const { t } = useTranslation();
   const isMobileDashboard = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? true;
@@ -5201,47 +5202,40 @@ navigator.clipboard.writeText(calendarSubscriptionUrl);
 
   };
   /* ---------- Theme ---------- */
-  const pageBg = modeValue("#F5F7FB", "#070B14");
-  const surfaceBg = modeValue("rgba(255,255,255,0.85)",
-"rgba(15,21,35,0.86)");
-  const surfaceBgStrong =
-modeValue("rgba(255,255,255,0.95)",
-"rgba(11,16,27,0.95)");
-  const surfaceSoft = modeValue("rgba(248,250,252,0.95)",
-"rgba(255,255,255,0.03)");
-  const borderColor = modeValue("rgba(15,23,42,0.08)",
-"rgba(255,255,255,0.08)");
-  const borderStrong = modeValue("rgba(15,23,42,0.12)",
-"rgba(255,255,255,0.12)");
-  const textColor = modeValue("#111827", "white");
-  const mutedText = modeValue("rgba(17,24,39,0.68)",
-"rgba(255,255,255,0.68)");
-  const subtleText = modeValue("rgba(17,24,39,0.52)",
-"rgba(255,255,255,0.46)");
+  const pageBg = appTheme.pageBg;
+  const surfaceBg = appTheme.surfaceBg;
+  const surfaceBgStrong = appTheme.surfaceBgStrong;
+  const surfaceSoft = appTheme.surfaceSoft;
+  const borderColor = appTheme.borderColor;
+  const borderStrong = appTheme.borderStrong;
+  const textColor = appTheme.textColor;
+  const mutedText = appTheme.mutedText;
+  const subtleText = appTheme.subtleText;
   const glassShadow = modeValue(
      "0 20px 50px rgba(15,23,42,0.08)",
      "0 20px 60px rgba(0,0,0,0.35)"
   );
-  const activeBlue = "#3B82F6";
+  const activeBlue = appTheme.accentBlue;
   const brandProgressGradient = "linear-gradient(90deg, #1F5EFF 0%, #257CFF 52%, #00B8FF 100%)";
   const activeGreen = "#10B981";
   const dangerRed = "#EF4444";
   const warningOrange = "#F59E0B";
   const shortcutPrimaryButtonProps = {
-    bg: modeValue("#111827", "rgba(59,130,246,0.24)"),
-    color: modeValue("white", "white"),
+    ...appTheme.primaryButtonProps,
     border: "1px solid",
-    borderColor: modeValue("rgba(17,24,39,0.12)", "rgba(96,165,250,0.38)"),
-    boxShadow: modeValue("0 10px 22px rgba(15,23,42,0.10)", "0 10px 28px rgba(0,0,0,0.24)"),
-    _hover: {
-      bg: modeValue("#1F2937", "rgba(59,130,246,0.34)"),
-      borderColor: modeValue("rgba(17,24,39,0.18)", "rgba(96,165,250,0.55)"),
-      transform: "translateY(-1px)",
-    },
-    _active: {
-      bg: modeValue("#374151", "rgba(59,130,246,0.42)"),
-      transform: "translateY(0)",
-    },
+    borderColor: "action",
+    boxShadow: "none",
+  };
+  const dashboardAddButtonProps = {
+    minH: "44px",
+    color: "actionInk",
+    bg: "actionTint",
+    border: "1px solid",
+    borderColor: "actionSoftBorder",
+    boxShadow: "none",
+    _hover: { bg: "actionTintHover", borderColor: "controlBorder" },
+    _active: { bg: "actionTintHover", borderColor: "actionInk" },
+    transition: "none",
   };
   const handledQuickActionRef = useRef(null);
   useEffect(() => {
@@ -5405,15 +5399,15 @@ modeValue("rgba(255,255,255,0.95)",
         {
            label: t("dashboard.stats_active_30", "Actifs (30j)"),
            value: active30,
-           hint: t("dashboard.stats_active_30_hint", "{{count}} client(s) accompagnés", { count: totalClients }),
+           hint: t("dashboard.active_period_hint", "Activité au cours des 30 derniers jours"),
            icon: MdOutlineBolt,
            accent: activeGreen,
            route: "/clients?filter=active",
         },
         {
-           label: t("clientsList.heading", "Mes clients"),
+           label: t("dashboard.all_clients_label", "Tous les clients"),
            value: totalClients,
-           hint: t("dashboard.stats_active_30_hint", "{{count}} client(s) accompagnés", { count: totalClients }),
+           hint: t("dashboard.all_clients_hint", "Ensemble des clients accompagnés"),
            icon: MdOutlinePeopleAlt,
            accent: activeBlue,
            glow: "rgba(59,130,246,0.22)",
@@ -5611,7 +5605,7 @@ to);
       progress: totalTarget ? Math.min(100, Math.round((totalCurrent / totalTarget) * 100)) : 0,
     };
   }, [clients, clubGoalPeriod, clubGoalTargets, nutritionRows, programmesBase, sessions, t]);
-  
+
   const inactiveClients = useMemo(() => {
     const nowMs = Date.now();
     return [...clients]
@@ -6929,7 +6923,7 @@ month;
                  noOfLines={1}
                  minW={0}
                  w="full"
-                 fontWeight="700"
+                 fontWeight="600"
                  lineHeight="1.15"
                >
                 {visibleLabel}
@@ -7015,7 +7009,9 @@ count: total, defaultValue: `+${total}` }),
   const coreConfirmed = rootsConfirmed && source.calendar.fresh() && dashboardTiming.clientProgress?.status === 'ready';
   const isStatConfirmed = (stat) => dashboardStatConfirmed(stat, rootsConfirmed, nutritionConfirmed, coreConfirmed, nutritionOnlyDashboard, dashboardTiming.activity?.status === "ready");
   const renderStatTile = ({ label, value, hint, icon, accent, featured =
-false, onClick, onPointerEnter, onPointerDown, onFocus, clickable = false, navigationArrow = false }) => (
+false, onClick, onPointerEnter, onPointerDown, onFocus, clickable = false, navigationArrow = false }) => {
+    const hasNavigation = clickable || navigationArrow;
+    return (
     <Box
       aria-busy={value === '…'}
 
@@ -7030,17 +7026,17 @@ false, onClick, onPointerEnter, onPointerDown, onFocus, clickable = false, navig
       h="100%"
       minH={featured ? { base: "92px", md: "118px" } : { base:
 "80px", md: "104px" }}
-      cursor={clickable ? "pointer" : "default"}
+      cursor={clickable && !hasNavigation ? "pointer" : "default"}
       transition="all 0.2s ease"
-      role={navigationArrow ? "link" : undefined}
-      tabIndex={navigationArrow ? 0 : undefined}
-      onKeyDown={event=>{if(navigationArrow&&event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onClick?.(event);}}}
-      onClick={onClick}
+      role={clickable && !hasNavigation ? "button" : undefined}
+      tabIndex={clickable && !hasNavigation ? 0 : undefined}
+      onKeyDown={event=>{if(clickable&&!hasNavigation&&event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onClick?.(event);}}}
+      onClick={hasNavigation ? undefined : onClick}
       onPointerEnter={onPointerEnter}
       onPointerDown={onPointerDown}
       onFocus={onFocus}
-      _hover={clickable ? {
-         transform: "translateY(-2px)",
+      _hover={clickable && !hasNavigation ? {
+         transform: "none",
          borderColor: modeValue("rgba(59,130,246,0.18)",
 "rgba(59,130,246,0.24)"),
       } : undefined}
@@ -7066,24 +7062,23 @@ position="relative" zIndex={1} h="100%">
             <Text
               fontSize={{ base: "md", md: featured ? "xl" : "lg" }}
               color={textColor}
-              fontWeight="850"
+              fontWeight="600"
               lineHeight="1.15"
-              noOfLines={2}
             >
-              {label}
+              {hasNavigation && onClick ? <Button variant="link" color="inherit" fontWeight="inherit" fontSize="inherit" whiteSpace="normal" textAlign="start" minH="44px" onClick={onClick} _hover={{ textDecoration: "underline" }}>{label}</Button> : label}
             </Text>
             {hint && (
-              <Text mt={1} fontSize={{ base: "11px", md: "xs" }} color={subtleText} fontWeight="400" lineHeight="1.25" noOfLines={2}>
+              <Text mt={1} fontSize={{ base: "11px", md: "xs" }} color={subtleText} fontWeight="400" lineHeight="1.4">
                 {hint}
               </Text>
             )}
           </Flex>
 
-          {navigationArrow ? <VStack spacing={1} flexShrink={0}>{value != null && <Text fontWeight="950" fontSize="24px" lineHeight="1">{value}</Text>}<AppNavigationArrow label={label} onClick={event=>{event.stopPropagation();onClick?.(event);}} flexShrink={0}/></VStack> : <Text
+          {hasNavigation ? <VStack spacing={1} flexShrink={0}>{value != null && <Text fontWeight="600" fontSize="24px" lineHeight="1">{value}</Text>}<AppNavigationArrow label={t("dashboard.view_section", "Consulter {{section}}", { section: label })} onClick={event=>{event.stopPropagation();onClick?.(event);}} flexShrink={0}/></VStack> : <Text
             ml="auto"
             flexShrink={0}
             fontSize={featured ? { base: "4xl", md: "5xl" } : "24px"}
-            fontWeight="950"
+            fontWeight="600"
             color={textColor}
             lineHeight="1"
             letterSpacing="-0.04em"
@@ -7094,6 +7089,7 @@ position="relative" zIndex={1} h="100%">
       </HStack>
     </Box>
   );
+  };
   const renderDashboardWidgetAction = (widgetId, extraAction = null) => (
     <HStack spacing={2} flexWrap="wrap" justify="flex-end">
       {extraAction}
@@ -7109,8 +7105,9 @@ position="relative" zIndex={1} h="100%">
             : <ChevronDownIcon boxSize="18px" />
         }
         size="sm"
-        minW="36px"
-        h="36px"
+        minW="44px"
+        h="44px"
+        aria-expanded={!isDashboardWidgetCollapsed(widgetId)}
         borderRadius="full"
         variant="outline"
         onClick={(e) => {
@@ -7131,7 +7128,7 @@ position="relative" zIndex={1} h="100%">
      minH,
      onClick,
      clickable = false,
-     disableHover = false,
+     disableHover: _disableHover = false,
      summaryLayout = false,
      metricValue,
      ...props
@@ -7150,14 +7147,8 @@ position="relative" zIndex={1} h="100%">
        h="100%"
        minH={minH}
        scrollSnapAlign="start"
-       cursor={clickable ? "pointer" : "default"}
-       transition={clickable && !disableHover ? "all 0.2s ease" : "none"}
-       onClick={onClick}
-       _hover={clickable && !disableHover ? {
-          transform: "translateY(-2px)",
-          borderColor: modeValue("rgba(59,130,246,0.18)",
-"rgba(59,130,246,0.24)"),
-       } : undefined}
+       cursor="default"
+
      >
       <Flex direction="column" justify="space-between"
 position="relative" zIndex={1} h="100%">
@@ -7193,7 +7184,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                    letterSpacing="0.12em"
                    color={subtleText}
                    mb={1}
-                   fontWeight="700"
+                   fontWeight="600"
                    lineHeight="1"
                 >
                    {eyebrow}
@@ -7202,11 +7193,13 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               <Heading
                 size={summaryLayout ? "md" : "sm"}
                 color={textColor}
-                fontWeight={summaryLayout ? "900" : "800"}
+
                 letterSpacing="-0.02em"
                 lineHeight="1.15"
               >
-                {title}
+                {clickable && onClick ? (
+                  <Button variant="link" color="inherit" fontWeight="inherit" fontSize="inherit" whiteSpace="normal" textAlign="start" minH="44px" onClick={onClick}>{title}</Button>
+                ) : title}
               </Heading>
               {eyebrow && summaryLayout ? (
                 <Text
@@ -7225,7 +7218,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                   {summaryLayout && metricValue !== undefined && metricValue !== null ? (
                     <Text
                       fontSize={{ base: "28px", md: "32px" }}
-                      fontWeight="950"
+                      fontWeight="600"
                       letterSpacing="-0.04em"
                       lineHeight="1"
                       color={textColor}
@@ -7294,23 +7287,13 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
       boxShadow={modeValue("0 8px 24px rgba(15,23,42,0.045)", "0 10px 28px rgba(0,0,0,0.22)")}
       scrollSnapAlign="start"
       position="relative"
-      role={titleRoute ? "link" : undefined}
-      tabIndex={titleRoute ? 0 : undefined}
-      cursor={titleRoute ? "pointer" : "default"}
       onPointerEnter={() => titleRoute && warmDashboardDestination(titleRoute)}
-      onFocus={() => titleRoute && warmDashboardDestination(titleRoute)}
-      onClick={() => titleRoute && navigate(withAdminCoach(titleRoute))}
-      onKeyDown={(event) => {
-        if (event.target === event.currentTarget && titleRoute && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          navigate(withAdminCoach(titleRoute));
-        }
-      }}
+
     >
       {titleRoute ? (
         <AppNavigationArrow
-          label={title}
-          onClick={event=>{event.stopPropagation();navigate(withAdminCoach(titleRoute));}}
+          label={t("dashboard.view_section", "Consulter {{section}}", { section: title })}
+          to={withAdminCoach(titleRoute)}
           position="absolute"
           top={{base:3,md:3.5}}
           right={{base:3,md:3.5}}
@@ -7338,16 +7321,15 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               as="h2"
               size="md"
               color={textColor}
-              fontWeight="900"
+
               lineHeight="1.15"
-              noOfLines={2}
               cursor="inherit"
               transition="none"
               sx={{ WebkitTapHighlightColor: "transparent" }}
             >
-              {title}
+              {titleRoute ? <Box as={Link} to={withAdminCoach(titleRoute)} onFocus={() => warmDashboardDestination(titleRoute)} display="inline-flex" minH="44px" alignItems="center" _hover={{ textDecoration: "underline" }}>{title}</Box> : title}
             </Heading>
-            <Text mt={1} fontSize="xs" color={subtleText} fontWeight="400" lineHeight="1.25" noOfLines={2}>
+            <Text mt={1} fontSize="xs" color={subtleText} fontWeight="400" lineHeight="1.4">
               {hint}
             </Text>
           </Box>
@@ -7356,7 +7338,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
         <HStack mt="auto" pt={4} justify="space-between" align="end">
           <Text
             fontSize="32px"
-            fontWeight="950"
+            fontWeight="600"
             letterSpacing="-0.04em"
             lineHeight="1"
             color={textColor}
@@ -7368,29 +7350,16 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               aria-label={addLabel}
               icon={<AddIcon boxSize="12px" />}
               size="sm"
-              w="34px"
-              h="34px"
-              minW="34px"
+              w="44px"
+              h="44px"
+              minW="44px"
               borderRadius="11px"
-              color={modeValue("#2563EB", "#93C5FD")}
-              bg={modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)")}
-              border="1px solid"
-              borderColor={modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)")}
-              boxShadow="none"
+              {...dashboardAddButtonProps}
               onClick={(event) => {
                 event.preventDefault();
                 event.stopPropagation();
                 onAdd?.();
               }}
-              _hover={{
-                bg: modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)"),
-                borderColor: modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)"),
-              }}
-              _active={{
-                bg: modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)"),
-                borderColor: modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)"),
-              }}
-              transition="none"
             />
           </Tooltip>
         </HStack>
@@ -7424,7 +7393,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
       data-tour="coach-nutrition-quick-card"
       title={t("nav.nutrition", "Nutrition")}
       value={nutritionConfirmed ? nutritionDashboardStats.assessments : '…'}
-      hint={t("auto.CoachDashboard.faire_une_ration", "Faire une ration")}
+      hint={t("dashboard.nutrition_records_hint", "Suivis nutrition enregistrés")}
       icon={MdOutlineRestaurantMenu}
       accent="#14B8A6"
       titleRoute="/nutrition-coach"
@@ -7439,7 +7408,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
       data-tour="coach-programs-quick-card"
       title={t("dashboard.stats_total_programs", "Programmes")}
       value={source.present('templates',cacheScope) ? programmesBase.length : '…'}
-      hint={t("programs.create", "Créer un programme")}
+      hint={t("dashboard.program_library_hint", "Programmes de votre bibliothèque")}
       icon={MdOutlineFitnessCenter}
       accent="#8B5CF6"
       titleRoute="/programmes"
@@ -7485,11 +7454,11 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
           _hover={{ bg: modeValue("rgba(15,23,42,0.025)", "rgba(255,255,255,0.035)") }}
         >
           <HStack spacing={2} align="center">
-            <Text minW="40px" fontSize="xs" fontWeight="900" color={accent}>
+            <Text minW="40px" fontSize="xs" fontWeight="600" color={accent}>
               {timeLabel}
             </Text>
             <Box minW={0}>
-              <Text fontSize="xs" fontWeight="800" color={textColor} noOfLines={1}>
+              <Text fontSize="xs" fontWeight="600" color={textColor} noOfLines={1}>
                 {clientLabel}
               </Text>
               <Text fontSize="11px" fontWeight="400" color={subtleText} noOfLines={1}>
@@ -7515,7 +7484,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
         {detailed ? (
           <VStack align="stretch" spacing={3} h="full" minH={0} overflow="hidden">
             <Box minH={0}>
-              <Text mb={1.5} fontSize="xs" fontWeight="900" color={textColor}>
+              <Text mb={1.5} fontSize="xs" fontWeight="600" color={textColor}>
                 {nutritionOnlyDashboard
                   ? t("dashboard.banner.completed_appointments", {
                       count: todayOverview.validated,
@@ -7542,7 +7511,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             >
               <Divider mb={3} borderColor={borderColor} />
               <Box minH={0} flex="1" display="flex" flexDirection="column">
-                <Text mb={1.5} fontSize="xs" fontWeight="900" color={textColor}>
+                <Text mb={1.5} fontSize="xs" fontWeight="600" color={textColor}>
                   {nutritionOnlyDashboard
                     ? t("dashboard.banner.planned_appointments", {
                         count: todayOverview.planned,
@@ -7563,7 +7532,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
           </VStack>
         ) : (
           <>
-            <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="900" color={textColor} lineHeight="1.15">
+            <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="600" color={textColor} lineHeight="1.15">
               {todayOverview.loading
                 ? t("common.loading", "Chargement...")
                 : nutritionOnlyDashboard
@@ -7643,10 +7612,10 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                     navigate(withAdminCoach(`/clients/${recurringCoachHabit.clientId}`));
                   }}
                 >
-                  <Text fontSize="11px" color={warningOrange} fontWeight="900" textTransform="uppercase">
+                  <Text fontSize="11px" color={warningOrange} fontWeight="600" textTransform="uppercase">
                     {t("dashboard.coach_habit_detected", "Habitude repérée")}
                   </Text>
-                  <Text mt={1} fontSize="sm" color={textColor} fontWeight="900" noOfLines={1}>
+                  <Text mt={1} fontSize="sm" color={textColor} fontWeight="600" noOfLines={1}>
                     {recurringCoachHabit.clientName}
                   </Text>
                   <Text mt={0.5} fontSize="xs" color={mutedText} noOfLines={1}>
@@ -7668,7 +7637,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                   icon={<ChevronRightIcon boxSize="20px" />}
                   size="sm"
                   variant="ghost"
-                  color={activeBlue}
+                  color="actionInk"
                   borderRadius="full"
                   flexShrink={0}
                   onClick={(event) => {
@@ -7693,7 +7662,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               size="sm"
               borderRadius="full"
               leftIcon={<AddIcon />}
-              {...shortcutPrimaryButtonProps}
+              {...dashboardAddButtonProps}
               onClick={(event) => {
                 event.stopPropagation();
                 openEmptySessionModal();
@@ -7713,7 +7682,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               size="sm"
               borderRadius="full"
               leftIcon={<AddIcon />}
-              {...shortcutPrimaryButtonProps}
+              {...dashboardAddButtonProps}
               onClick={(event) => {
                 event.stopPropagation();
                 if (nutritionOnlyDashboard) {
@@ -7757,6 +7726,11 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             {allUpcomingSessions.map((evt) => (
               <Box
                 key={evt.id}
+                as="button"
+                type="button"
+                w="full"
+                textAlign="start"
+                _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
                 p={2.5}
                 borderRadius="16px"
                 bg={surfaceSoft}
@@ -7771,10 +7745,10 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                 }}
                 _hover={{
                   borderColor: borderStrong,
-                  transform: "translateY(-1px)",
+                  transform: "none",
                 }}
               >
-                <Text fontWeight="850" fontSize="sm" noOfLines={1}>
+                <Text fontWeight="600" fontSize="sm" noOfLines={1}>
                   {evt.type === "group" ? (evt._sessionTitle || evt.title) : evt._clientName || t("dashboard.client", "Client")}
                 </Text>
                 <Text fontSize="sm" color={mutedText} fontWeight="400" noOfLines={1}>
@@ -7801,15 +7775,11 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               }
               leftIcon={<AddIcon boxSize="12px" />}
               size="sm"
-              h="34px"
-              minW="34px"
+              h="44px"
+              minW="44px"
               px={3}
               borderRadius="11px"
-              color={modeValue("#2563EB", "#93C5FD")}
-              bg={modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)")}
-              border="1px solid"
-              borderColor={modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)")}
-              boxShadow="none"
+              {...dashboardAddButtonProps}
               onClick={(event) => {
                 event.stopPropagation();
                 if (nutritionOnlyDashboard) {
@@ -7818,15 +7788,6 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                 }
                 openEmptySessionModal();
               }}
-              _hover={{
-                bg: modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)"),
-                borderColor: modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)"),
-              }}
-              _active={{
-                bg: modeValue("rgba(59,130,246,0.10)", "rgba(96,165,250,0.14)"),
-                borderColor: modeValue("rgba(59,130,246,0.22)", "rgba(147,197,253,0.22)"),
-              }}
-              transition="none"
             >
               {nutritionOnlyDashboard
                 ? t("dashboard.plan_nutrition_appointment", "Planifier un suivi")
@@ -7896,7 +7857,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             .map((row) => (
               <HStack key={row.key} justify="space-between" fontSize="sm">
                 <Text color={mutedText}>{row.label}</Text>
-                <Text fontWeight="800">
+                <Text fontWeight="600">
                   {row.current}/{row.target}
                 </Text>
               </HStack>
@@ -8011,7 +7972,7 @@ position="relative" overflow="clip">
                  <Box minW={0}>
                    <HStack spacing={2} flexWrap="wrap">
                      <Badge borderRadius="full" colorScheme="blue" px={2.5} py={0.5}>{t("auto.CoachDashboard.essai_gratuit", "Essai gratuit")}</Badge>
-                     <Text fontWeight="800" noOfLines={1}>
+                     <Text fontWeight="600" noOfLines={1}>
                        {trialInfo.days}
                        {t("time.days_short", "j")} {trialInfo.hours}
                        {t("time.hours_short", "h")} {trialInfo.minutes}
@@ -8073,9 +8034,9 @@ position="relative" overflow="clip">
            <Flex
               position="relative"
               zIndex={1}
-              direction={{ base: "column", md: "row" }}
+              direction={{ base: "column", lg: "row" }}
               justify="space-between"
-              align={{ base: "stretch", md: "center" }}
+              align={{ base: "stretch", lg: "center" }}
               gap={{ base: 3, md: 2.5 }}
 
           >
@@ -8164,7 +8125,7 @@ noOfLines={2}>
                   },
                 ].map((item) => (
                   <VStack key={item.label} spacing={1} px={1}>
-                    <Text fontSize="2xl" fontWeight="950" lineHeight="1">
+                    <Text fontSize="2xl" fontWeight="600" lineHeight="1">
                       {item.value}
                     </Text>
                     <Text fontSize="xs" color={subtleText} textAlign="center" noOfLines={1}>
@@ -8178,7 +8139,7 @@ noOfLines={2}>
                   <Text fontSize="10px" color={subtleText} fontWeight="500">
                     {t("dashboard.daily_progress", "Progression du jour")}
                   </Text>
-                  <Text fontSize="10px" color={subtleText} fontWeight="700">
+                  <Text fontSize="10px" color={subtleText} fontWeight="600">
                     {todayOverview.loading ? "…" : `${todayCompletionPercent}%`}
                   </Text>
                 </HStack>
@@ -8226,7 +8187,7 @@ noOfLines={2}>
                   >
                     <HStack spacing={1.5}>
                       <Text>{isToday ? t("dashboard.mobile.today", "Aujourd'hui") : t("dashboard.mobile.upcoming", "À venir")}</Text>
-                      <Text color={isActive ? activeBlue : subtleText} fontWeight="950">
+                      <Text color={isActive ? activeBlue : subtleText} fontWeight="600">
                         {isToday ? (todayOverview.loading ? "…" : todaySessionCount) : allUpcomingSessions.length}
                       </Text>
                     </HStack>
@@ -8278,11 +8239,11 @@ noOfLines={2}>
                         }}
                       >
                         <HStack spacing={3} align="center">
-                          <Text minW="44px" color={activeBlue} fontSize="sm" fontWeight="950">
+                          <Text minW="44px" color={activeBlue} fontSize="sm" fontWeight="600">
                             {event.start.toLocaleTimeString(i18n.language || "fr", { hour: "2-digit", minute: "2-digit" })}
                           </Text>
                           <Box flex="1" minW={0}>
-                            <Text color={textColor} fontSize="sm" fontWeight="900" noOfLines={1}>
+                            <Text color={textColor} fontSize="sm" fontWeight="600" noOfLines={1}>
                               {event.type === "group" ? (event._sessionTitle || event.title) : event._clientName || t("dashboard.client", "Client")}
                             </Text>
                             <Text color={mutedText} fontSize="xs" noOfLines={1}>
@@ -8291,7 +8252,7 @@ noOfLines={2}>
                                 : t("form.session", "Séance"))}
                             </Text>
                           </Box>
-                          <HStack spacing={0.5} color={activeBlue} fontSize="xs" fontWeight="900">
+                          <HStack spacing={0.5} color={activeBlue} fontSize="xs" fontWeight="600">
                             <Text>{isNutritionAppointment
                               ? t("dashboard.coach_mobile_open", "Ouvrir")
                               : t("dashboard.coach_mobile_start", "Démarrer")}</Text>
@@ -8308,10 +8269,10 @@ noOfLines={2}>
                 )}
                 <Box pt={2}>
                   <HStack mb={1.5} justify="space-between" spacing={3}>
-                    <Text fontSize="xs" color={mutedText} fontWeight="800">
+                    <Text fontSize="xs" color={mutedText} fontWeight="600">
                       {t("dashboard.daily_progress", "Progression du jour")}
                     </Text>
-                    <Text fontSize="xs" color={textColor} fontWeight="950">
+                    <Text fontSize="xs" color={textColor} fontWeight="600">
                       {todayOverview.loading ? "…" : `${todayCompletionPercent}%`}
                     </Text>
                   </HStack>
@@ -8328,14 +8289,14 @@ noOfLines={2}>
                 </Box>
                 <Flex pt={2} align="center" justify="space-between" gap={2}>
                   <HStack spacing={1.5}>
-                    <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(16,185,129,0.09)", "rgba(16,185,129,0.13)")} color={activeGreen} fontSize="xs" fontWeight="900">
+                    <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(16,185,129,0.09)", "rgba(16,185,129,0.13)")} color={activeGreen} fontSize="xs" fontWeight="600">
                       {todayOverview.validated} {t("dashboard.mobile.validated", "Validées")}
                     </Text>
-                    <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(59,130,246,0.09)", "rgba(59,130,246,0.13)")} color={activeBlue} fontSize="xs" fontWeight="900">
+                    <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(59,130,246,0.09)", "rgba(59,130,246,0.13)")} color={activeBlue} fontSize="xs" fontWeight="600">
                       {todayOverview.planned} {t("dashboard.mobile.planned", "Planifiées")}
                     </Text>
                   </HStack>
-                  <Button size="xs" variant="ghost" color={activeBlue} rightIcon={<ChevronRightIcon />} onClick={() => openMobileCalendarForDate(new Date())}>
+                  <Button size="xs" variant="ghost" color="actionInk" rightIcon={<ChevronRightIcon />} onClick={() => openMobileCalendarForDate(new Date())}>
                     {t("dashboard.mobile.open_today", "Voir aujourd'hui")}
                   </Button>
                 </Flex>
@@ -8372,7 +8333,7 @@ noOfLines={2}>
                     >
                       <HStack spacing={3} align="center">
                         <Box minW="58px">
-                          <Text color={warningOrange} fontSize="xs" fontWeight="950" textTransform="uppercase">
+                          <Text color={warningOrange} fontSize="xs" fontWeight="600" textTransform="uppercase">
                             {event.start.toLocaleDateString(i18n.language || "fr", { weekday: "short", day: "numeric" })}
                           </Text>
                           <Text color={mutedText} fontSize="xs">
@@ -8380,7 +8341,7 @@ noOfLines={2}>
                           </Text>
                         </Box>
                         <Box flex="1" minW={0}>
-                          <Text color={textColor} fontSize="sm" fontWeight="900" noOfLines={1}>
+                          <Text color={textColor} fontSize="sm" fontWeight="600" noOfLines={1}>
                             {event.type === "group" ? (event._sessionTitle || event.title) : event._clientName || t("dashboard.client", "Client")}
                           </Text>
                           <Text color={mutedText} fontSize="xs" noOfLines={1}>
@@ -8423,10 +8384,10 @@ noOfLines={2}>
                   >
                     <HStack justify="space-between" spacing={2} align="center">
                       <Box flex="1" minW={0}>
-                        <Text fontSize="11px" color={warningOrange} fontWeight="900" textTransform="uppercase">
+                        <Text fontSize="11px" color={warningOrange} fontWeight="600" textTransform="uppercase">
                           {t("dashboard.coach_habit_detected", "Habitude repérée")}
                         </Text>
-                        <Text mt={1} fontSize="sm" color={textColor} fontWeight="900" noOfLines={1}>
+                        <Text mt={1} fontSize="sm" color={textColor} fontWeight="600" noOfLines={1}>
                           {recurringCoachHabit.clientName} · {recurringCoachHabit.target.toLocaleTimeString(i18n.language || "fr", { hour: "2-digit", minute: "2-digit" })}
                         </Text>
                       </Box>
@@ -8442,7 +8403,7 @@ noOfLines={2}>
                   mt={1}
                   size="sm"
                   variant="ghost"
-                  color={activeBlue}
+                  color="actionInk"
                   rightIcon={<ChevronRightIcon />}
                   onClick={() => openMobileCalendarForDate(nextUpcomingSessions[0]?.start || recurringCoachHabit?.target || new Date())}
                 >
@@ -8513,11 +8474,13 @@ noOfLines={2}>
             sx={{
               scrollSnapType: "x mandatory",
               WebkitOverflowScrolling: "touch",
-              "&::-webkit-scrollbar": { display: "none" },
-              scrollbarWidth: "none",
+              "&::-webkit-scrollbar": { height: "6px" },
+              "&::-webkit-scrollbar-thumb": { background: borderStrong, borderRadius: "full" },
+              scrollbarWidth: "thin",
+              scrollbarColor: `${borderStrong} transparent`,
             }}
           >
-            <HStack spacing={2} align="stretch" pb={1}>
+            <HStack spacing={2} align="stretch" pb={2} sx={{ "& > *": { flex: "0 0 280px", minWidth: "280px" } }}>
               {usePlanningSummaryLayout ? renderTodayQuickCard({ layout: "tablet" }) : renderClientsQuickCard()}
               {hasNutritionCalendarAccess ? renderNutritionQuickCard() : renderClientsQuickCard()}
               {nutritionOnlyDashboard ? renderClientsQuickCard() : renderProgramsQuickCard()}
@@ -8606,7 +8569,7 @@ noOfLines={2}>
             as="h1"
             color={textColor}
             fontSize={{ base: "2xl", md: "3xl" }}
-            fontWeight="900"
+
             lineHeight="shorter"
           >
             {t("dashboard.widgets.applications_title", "Applications")}
@@ -8646,8 +8609,8 @@ noOfLines={2}>
                   isDisabled={dashboardTiming.copilot?.status === "loading"}
                   icon={<Icon as={MdOutlineLibraryBooks} boxSize="17px" />}
                   size="sm"
-                  minW="36px"
-                  h="36px"
+                  minW="44px"
+                  h="44px"
                   borderRadius="full"
                   variant="outline"
                   borderColor={borderColor}
@@ -8663,8 +8626,8 @@ noOfLines={2}>
                   aria-label={t("dashboard.copilot.history_title", "Dernières décisions")}
                   icon={<Icon as={MdOutlineNoteAlt} boxSize="17px" />}
                   size="sm"
-                  minW="36px"
-                  h="36px"
+                  minW="44px"
+                  h="44px"
                   borderRadius="full"
                   variant="outline"
                   borderColor={borderColor}
@@ -8688,17 +8651,17 @@ noOfLines={2}>
               <Spinner color={textColor} size="lg" />
             </Flex>
           ) : (
-            <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={2.5} alignItems="start">
+            <SimpleGrid columns={1} spacing={2.5} alignItems="start">
               <Box minW={0}>
               {copilotQueueItems.length === 0 ? (
                 <Box p={4} borderRadius="18px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
-                  <Text fontWeight="850">{t("dashboard.copilot.empty_title", "Aucune décision urgente.")}</Text>
+                  <Text fontWeight="600">{t("dashboard.copilot.empty_title", "Aucune décision urgente.")}</Text>
                   <Text mt={1} fontSize="sm" color={mutedText}>
                     {t("dashboard.copilot.empty_description", "Le Copilote continue de surveiller uniquement les séances attribuées par le coach.")}
                   </Text>
                 </Box>
               ) : (
-                <SimpleGrid columns={1} spacing={2.5}>
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2.5}>
                   {copilotQueueItems.map((item) => {
                     const accent =
                       item.severity === "high"
@@ -8753,18 +8716,18 @@ noOfLines={2}>
                                 </Badge>
                               </HStack>
                               <Box textAlign="right" flexShrink={0}>
-                                <Text color={accent} fontWeight="900" fontSize="lg" lineHeight="1">{item.score}</Text>
-                                <Text fontSize="10px" color={mutedText} fontWeight="800" textTransform="uppercase" letterSpacing="0">
+                                <Text color={accent} fontWeight="600" fontSize="lg" lineHeight="1">{item.score}</Text>
+                                <Text fontSize="10px" color={mutedText} fontWeight="600" textTransform="uppercase" letterSpacing="0">
                                   {t("dashboard.radar.score_label", "Score /100")}
                                 </Text>
                               </Box>
                             </Flex>
-                            <Text mt={2.5} fontWeight="900" noOfLines={1}>{item.title}</Text>
+                            <Text mt={2.5} fontWeight="600" noOfLines={1}>{item.title}</Text>
                             <Text mt={1.5} fontSize="sm" color={textColor} noOfLines={2}>
                               {item.reason}
                             </Text>
                             {item.programWeekLabel ? (
-                              <Text mt={0.5} fontSize="10px" color={subtleText} fontWeight="750" textTransform="uppercase" letterSpacing="0">
+                              <Text mt={0.5} fontSize="10px" color={subtleText} fontWeight="600" textTransform="uppercase" letterSpacing="0">
                                 {item.programWeekLabel}
                               </Text>
                             ) : null}
@@ -8795,7 +8758,7 @@ noOfLines={2}>
                               border="1px solid"
                               borderColor={modeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.10)")}
                             >
-                              <Text fontSize="10px" color={subtleText} fontWeight="900" textTransform="uppercase" letterSpacing="0">
+                              <Text fontSize="10px" color={subtleText} fontWeight="600" textTransform="uppercase" letterSpacing="0">
                                 {t("dashboard.copilot.decision_label", "Décision proposée")}
                               </Text>
                               <Text mt={0.5} fontSize="xs" color={textColor} noOfLines={3}>
@@ -8807,7 +8770,7 @@ noOfLines={2}>
                                 mt={1}
                                 size="xs"
                                 variant="link"
-                                color={activeBlue}
+                                color="actionInk"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setRadarAdjustmentReviewItem(item);
@@ -8904,7 +8867,7 @@ noOfLines={2}>
                       >
                         <Icon as={MdOutlineTrendingUp} boxSize="17px" />
                       </Flex>
-                      <Text fontSize="md" color={textColor} fontWeight="900" lineHeight="1.15">
+                      <Text fontSize="md" color={textColor} fontWeight="600" lineHeight="1.15">
                         {t("dashboard.copilot.weekly_summary", "Résumé hebdo")}
                       </Text>
                     </HStack>
@@ -8987,7 +8950,7 @@ noOfLines={2}>
               border="1px solid"
               borderColor={borderColor}
             >
-              <Text fontWeight="800">{t("dashboard.radar.empty_title", "Tout est calme.")}</Text>
+              <Text fontWeight="600">{t("dashboard.radar.empty_title", "Tout est calme.")}</Text>
               <Text mt={1} fontSize="sm" color={mutedText}>
                 {dismissedRadarIds.length > 0
                   ? t("dashboard.radar.empty_with_hidden", "Certaines alertes sont masquées. Tu peux les réafficher si besoin.")
@@ -9024,7 +8987,7 @@ noOfLines={2}>
                       if (path) navigate(withAdminCoach(path));
                     }}
                     _hover={{
-                      transform: "translateY(-2px)",
+                      transform: "none",
                       borderColor: `${accent}55`,
                       boxShadow: modeValue("0 16px 32px rgba(15,23,42,0.08)", "0 18px 36px rgba(0,0,0,0.22)"),
                     }}
@@ -9057,15 +9020,15 @@ noOfLines={2}>
                             >
                               {item.eyebrow}
                             </Badge>
-                            <Text fontWeight="900" noOfLines={1}>
+                            <Text fontWeight="600" noOfLines={1}>
                               {item.title}
                             </Text>
                           </Box>
                           <Box textAlign="right" flexShrink={0}>
-                            <Text color={accent} fontWeight="900" fontSize="lg" lineHeight="1">
+                            <Text color={accent} fontWeight="600" fontSize="lg" lineHeight="1">
                               {item.score}
                             </Text>
-                            <Text fontSize="10px" color={mutedText} fontWeight="800" textTransform="uppercase" letterSpacing="0">
+                            <Text fontSize="10px" color={mutedText} fontWeight="600" textTransform="uppercase" letterSpacing="0">
                               {t("dashboard.radar.score_label", "Score /100")}
                             </Text>
                           </Box>
@@ -9077,7 +9040,7 @@ noOfLines={2}>
                           {item.detail}
                         </Text>
                         <Box mt={3}>
-                          <Text mb={2} fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase" letterSpacing="0">
+                          <Text mb={2} fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" letterSpacing="0">
                             {t("dashboard.radar.quick_actions", "Actions rapides")}
                           </Text>
                           {(item.quickActions || []).includes("adjust_session") && (
@@ -9091,7 +9054,7 @@ noOfLines={2}>
                                   mt={1}
                                   size="xs"
                                   variant="link"
-                                  color={activeBlue}
+                                  color="actionInk"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setRadarAdjustmentReviewItem(item);
@@ -9123,10 +9086,10 @@ noOfLines={2}>
                                   size="sm"
                                   borderRadius="14px"
                                   variant={isPrimary ? "solid" : "outline"}
-                                  bg={isPrimary ? modeValue("#111827", "rgba(255,255,255,0.16)") : undefined}
+                                  bg={isPrimary ? "action" : undefined}
                                   color={isPrimary ? "white" : textColor}
                                   borderColor={`${accent}55`}
-                                  _hover={{ bg: isPrimary ? modeValue("#1F2937", "rgba(255,255,255,0.22)") : softBg }}
+                                  _hover={{ bg: isPrimary ? "actionHover" : softBg }}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleRadarQuickAction(item, action);
@@ -9404,7 +9367,7 @@ activeSportMs > 0 &&
 
                                 bg={modeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.12)")}
                                 color="white"
-                                fontWeight="900"
+                                fontWeight="600"
                                 align="center"
                                 justify="center"
                                 flexShrink={0}
@@ -9429,7 +9392,7 @@ activeSportMs > 0 &&
                                    _hover={{ textDecoration: "underline" }}
                                    _focusVisible={{ outline: "2px solid", outlineColor: "blue.400", outlineOffset: "2px" }}
                                    color={textColor}
-                                   fontWeight="800"
+                                   fontWeight="600"
                                    fontSize="md"
                                    noOfLines={1}
                                    pr={{ base: 7, md: 0 }}
@@ -9507,6 +9470,8 @@ activeSportMs > 0 &&
                                 flex="1"
                                 minW={0}
                                 justify="flex-end"
+                                flexWrap="wrap"
+                                rowGap={1.5}
                                 alignSelf="flex-start"
                                 mt={0.5}
                                 pr={12}
@@ -9652,7 +9617,7 @@ color={mutedText}>
                                     : `${nbTerminees}/${nbTotalSessions} ${t("dashboard.sessions", "séances").toLowerCase()}`}
                                 </Text>
                                 <Text fontSize="sm"
-fontWeight="800" color={textColor}>
+fontWeight="600" color={textColor}>
                                   {isNutritionOnlyPatient ? nutritionProgress : percentDone}%
                                 </Text>
                               </HStack>
@@ -9712,10 +9677,10 @@ bg={modeValue("rgba(15,23,42,0.06)",
                                     w="100%"
                                     aria-label={t("nutritionCoach.openAssessment", "Ouvrir le bilan")}
                                     title={t("nutritionCoach.openAssessment", "Ouvrir le bilan")}
-                                    bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                                    bg={"action"}
                                     color="white"
-                                    _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                                    _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                                    _hover={{ bg: "actionHover" }}
+                                    _active={{ bg: "actionPressed" }}
                                     borderRadius="16px"
                                     onClick={(e) => {
                                       e.stopPropagation();
@@ -9814,10 +9779,10 @@ bg={modeValue("rgba(15,23,42,0.06)",
                                   gridColumn={{ base: "1 / -1", md: "auto" }}
                                   aria-label={isProgramCompleted ? t("clientView.viewProfile", "Voir la fiche client") : t("dashboard.banner.start_now", "Démarrer la séance")}
                                   title={isProgramCompleted ? t("clientView.viewProfile", "Voir la fiche client") : t("dashboard.banner.start_now", "Démarrer la séance")}
-                                  bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                                  bg={"action"}
                                   color="white"
-                                  _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                                  _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                                  _hover={{ bg: "actionHover" }}
+                                  _active={{ bg: "actionPressed" }}
                                   borderRadius="16px"
                                   leftIcon={
                                     !isProgramCompleted ? (
@@ -9914,10 +9879,9 @@ modeValue("rgba(59,130,246,0.18)",
                             />
 
                               <Box minW={0} pr={8}>
-                                <Text fontWeight="800" noOfLines={1}
->
+                                <Button variant="link" color={textColor} fontWeight="600" fontSize="md" whiteSpace="normal" textAlign="start" justifyContent="flex-start" minH="44px" h="auto" maxW="full" onClick={(event) => { event.stopPropagation(); openBaseProgram(p); }}>
                                   {prettyProgramNameBase(p)}
-                                </Text>
+                                </Button>
                                 <Text fontSize="sm"
 color={mutedText} noOfLines={1}>
                                   {p.objectifUI || p.objectif
@@ -9950,17 +9914,17 @@ color={subtleText} noOfLines={1}>
                                   aria-label={t("dashboard.assigned_to_list", "Clients assignés")}
                                   rightIcon={<ChevronDownIcon />}
                                   size={isMobileDashboard ? "sm" : "xs"}
-                                  h={isMobileDashboard ? "40px" : undefined}
+                                  h={isMobileDashboard ? "44px" : undefined}
                                   minW={0}
                                   maxW="100%"
                                   flex="1 1 132px"
                                   px={isMobileDashboard ? 3 : 2.5}
                                   borderRadius="full"
-                                  bg={modeValue("rgba(37,99,235,0.10)", "rgba(59,130,246,0.18)")}
-                                  color={activeBlue}
+                                  bg="action"
+                                  color="white"
                                   border="1px solid"
-                                  borderColor={modeValue("rgba(37,99,235,0.20)", "rgba(96,165,250,0.30)")}
-                                  _hover={{ bg: modeValue("rgba(37,99,235,0.16)", "rgba(59,130,246,0.26)") }}
+                                  borderColor="action"
+                                  _hover={{ bg: "actionHover", borderColor: "actionHover" }}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedAssignedBaseProgramId(p.id);
@@ -9988,7 +9952,7 @@ color={subtleText} noOfLines={1}>
                                           aria-label={t("common.duplicate", "Dupliquer")}
                                           icon={<CopyIcon boxSize="16px" />}
                                           size="sm"
-                                          boxSize="40px"
+                                          boxSize="44px"
                                           borderRadius="full"
                                           variant="outline"
                                           borderColor={borderStrong}
@@ -10007,7 +9971,7 @@ color={subtleText} noOfLines={1}>
                                           aria-label={t("dashboard.delete_program", "Supprimer le programme")}
                                           icon={<DeleteIcon boxSize="16px" />}
                                           size="sm"
-                                          boxSize="40px"
+                                          boxSize="44px"
                                           borderRadius="full"
                                           bg="rgba(239,68,68,0.14)"
                                           color={dangerRed}
@@ -10105,7 +10069,7 @@ alignItems="stretch">
                       isDisabled={!advancedCalendarAllowed}
                       aria-label={t("dashboard.connect_calendar", "Connecter le calendrier")}
                       icon={<Icon as={MdOutlineLink} />}
-                      size="sm"
+                      size="sm" minH="44px" minW="44px"
                       variant="outline"
                       borderRadius="14px"
                       onClick={e => { e.stopPropagation(); handleOpenCalendarLinkModal(); }}
@@ -10115,12 +10079,9 @@ alignItems="stretch">
                     display={{ base: "inline-flex", md: "none" }}
                     aria-label={t("exerciseCard.add", "Ajouter")}
                     icon={<AddIcon />}
-                    size="sm"
+                    size="sm" minH="44px" minW="44px"
                     borderRadius="14px"
-                    bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
-                    color="white"
-                    _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                    _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                    {...dashboardAddButtonProps}
                     onClick={(e) => {
                       e.stopPropagation();
                       openEmptySessionModal();
@@ -10130,18 +10091,15 @@ alignItems="stretch">
                     {renderDashboardWidgetAction("calendar",
                       <HStack spacing={2}>
                           <Tooltip label={calendarConnectionChecked && calendarConnectedOnce ? t("auto.CoachDashboard.voir_le_lien_calendrier", "Voir le lien") : t("dashboard.connect_calendar", "Connecter le calendrier")}>
-                            <IconButton isDisabled={!advancedCalendarAllowed} data-tour="coach-calendar-sync" size="sm" borderRadius="14px" variant="outline"
+                            <IconButton isDisabled={!advancedCalendarAllowed} data-tour="coach-calendar-sync" size="sm" minH="44px" minW="44px" borderRadius="14px" variant="outline"
                               aria-label={calendarConnectionChecked && calendarConnectedOnce ? t("auto.CoachDashboard.voir_le_lien_calendrier", "Voir le lien") : t("dashboard.connect_calendar", "Connecter le calendrier")} icon={<Icon as={MdOutlineLink} />}
                               onClick={e => { e.stopPropagation(); handleOpenCalendarLinkModal(); }} />
                           </Tooltip>
                         <Button
-                          size="sm"
+                          size="sm" minH="44px" minW="44px"
                           leftIcon={<AddIcon />}
                           borderRadius="14px"
-                          bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
-                          color="white"
-                          _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                          _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                          {...dashboardAddButtonProps}
                           onClick={(e) => {
                             e.stopPropagation();
                             openEmptySessionModal();
@@ -10160,7 +10118,7 @@ alignItems="stretch">
               <Box display={{ base: "block", md: "none" }}>
                 <HStack justify="space-between" mb={3} spacing={2}>
                   <Button
-                    size="sm"
+                    size="sm" minH="44px" minW="44px"
                     borderRadius="14px"
                     variant="outline"
                     borderColor={borderColor}
@@ -10169,19 +10127,19 @@ alignItems="stretch">
                     {t("calendar.previous", "Précédent")}
                   </Button>
                   <Box textAlign="center" minW={0}>
-                    <Text fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                    <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                       {mobileCalendarWeekOffset === 0
                         ? t("calendar.this_week", "Cette semaine")
                         : t("calendar.week", "Semaine")}
                     </Text>
-                    <Text fontSize="sm" fontWeight="850" noOfLines={1}>
+                    <Text fontSize="sm" fontWeight="600" overflowWrap="anywhere">
                       {mobileCalendarDays[0]?.date.toLocaleDateString(i18n.language || "fr", { day: "2-digit", month: "short" })}
                       {" - "}
                       {mobileCalendarDays[6]?.date.toLocaleDateString(i18n.language || "fr", { day: "2-digit", month: "short" })}
                     </Text>
                   </Box>
                   <Button
-                    size="sm"
+                    size="sm" minH="44px" minW="44px"
                     borderRadius="14px"
                     variant="outline"
                     borderColor={borderColor}
@@ -10201,10 +10159,13 @@ alignItems="stretch">
                         as="button"
                         type="button"
                         aria-pressed={isSelectedDay}
+                        aria-label={day.date.toLocaleDateString(i18n.language || "fr", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                        _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
                         border="1px solid"
                         borderColor={isSelectedDay ? activeBlue : hasActivity ? `${activeBlue}55` : borderColor}
                         borderRadius="14px"
                         py={2}
+                        minH="44px"
                         px={1}
                         bg={
                           isSelectedDay
@@ -10221,13 +10182,13 @@ alignItems="stretch">
                           setMobileCalendarSelectedDayKey(day.key);
                           setMobileCalendarDayExpanded(false);
                         }}
-                        transition="all 0.18s ease"
-                        _hover={{ borderColor: activeBlue, transform: "translateY(-1px)" }}
+                        transition="background-color 0.18s ease, border-color 0.18s ease"
+                        _hover={{ borderColor: activeBlue, transform: "none" }}
                       >
-                        <Text fontSize="10px" color={subtleText} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                        <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                           {day.date.toLocaleDateString(i18n.language || "fr", { weekday: "short" }).replace(".", "")}
                         </Text>
-                        <Text mt={1} fontSize="md" lineHeight="1" fontWeight="950" color={isToday || isSelectedDay ? textColor : mutedText}>
+                        <Text mt={1} fontSize="md" lineHeight="1" fontWeight="600" color={isToday || isSelectedDay ? textColor : mutedText}>
                           {day.date.getDate()}
                         </Text>
                         <HStack justify="center" spacing={1} mt={2} minH="6px">
@@ -10242,12 +10203,12 @@ alignItems="stretch">
                   })}
                 </SimpleGrid>
 
-                <HStack justify="space-between" align="center" mb={2.5} spacing={3}>
+                <HStack justify="space-between" align="center" mb={2.5} spacing={3} flexWrap="wrap">
                   <Box minW={0}>
-                    <Text fontSize="xs" color={subtleText} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                    <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                       {t("calendar.day", "Jour")}
                     </Text>
-                    <Text fontSize="md" fontWeight="900" noOfLines={1}>
+                    <Text fontSize="md" fontWeight="600" overflowWrap="anywhere">
                       {mobileCalendarSelectedDay?.date.toLocaleDateString(i18n.language || "fr", {
                         weekday: "long",
                         day: "2-digit",
@@ -10313,13 +10274,13 @@ alignItems="stretch">
                           setSelectedEvent(event);
                           eventModal.onOpen();
                         }}
-                        transition="all 0.2s ease"
-                        _hover={{ borderColor: activeBlue, transform: "translateY(-1px)" }}
+                        transition="background-color 0.18s ease, border-color 0.18s ease"
+                        _hover={{ borderColor: activeBlue, transform: "none" }}
                       >
                         <HStack justify="space-between" align="flex-start" spacing={3}>
                           <Box minW={0} flex="1">
                             <HStack spacing={2} mb={1} wrap="wrap">
-                              <Text fontWeight="850" noOfLines={1}>
+                              <Text fontWeight="600" overflowWrap="anywhere">
                                 {event.type === "group" ? (event._sessionTitle || event.title) : event._clientName || t("dashboard.client", "Client")}
                               </Text>
                               <Badge colorScheme={statusMeta.colorScheme} borderRadius="full" px={2} py={0.5}>
@@ -10350,7 +10311,7 @@ alignItems="stretch">
                   })}
                   {mobileCalendarDaySessions.length > mobileCalendarVisibleDaySessions.length && (
                     <Button
-                      size="sm"
+                      size="sm" minH="44px" minW="44px"
                       borderRadius="14px"
                       variant="outline"
                       borderColor={borderColor}
@@ -10365,7 +10326,7 @@ alignItems="stretch">
                   )}
                   {mobileCalendarDayExpanded && mobileCalendarDaySessions.length > 4 && (
                     <Button
-                      size="sm"
+                      size="sm" minH="44px" minW="44px"
                       borderRadius="14px"
                       variant="ghost"
                       color={mutedText}
@@ -10380,7 +10341,7 @@ alignItems="stretch">
                         <Icon as={MdOutlineSchedule} boxSize="18px" />
                       </Circle>
                       <Box>
-                        <Text fontWeight="850">{t("auto.Clientdashboard.a_planifier", "À planifier")}</Text>
+                        <Text fontWeight="600">{t("auto.Clientdashboard.a_planifier", "À planifier")}</Text>
                         <Text mt={1} fontSize="sm" color={mutedText}>
                           {nutritionOnlyDashboard
                             ? t("dashboard.mobile.no_appointment", "Aucun rendez-vous")
@@ -10403,6 +10364,9 @@ alignItems="stretch">
                       overflow: "hidden",
                    },
                    ".rbc-toolbar": {
+                      display: "flex", flexWrap: "wrap", gap: "10px",
+                      "& .rbc-btn-group": { display: "flex", flexWrap: "wrap", gap: "4px" },
+                      "& .rbc-toolbar-label": { flex: "1 1 180px", whiteSpace: "normal", padding: "4px", fontWeight: 600 },
                       background:
 modeValue("rgba(15,23,42,0.03)",
 "rgba(255,255,255,0.03)"),
@@ -10413,25 +10377,27 @@ modeValue("rgba(15,23,42,0.03)",
                       borderColor,
                    },
                    ".rbc-toolbar button": {
+                      minHeight: "44px", minWidth: "44px", margin: "0 !important",
                       color: textColor,
                       background: "transparent",
                       border: "1px solid",
                       borderColor,
-                      borderRadius: "14px",
+                      borderRadius: "14px !important",
                       padding: "8px 12px",
-                      fontWeight: 700,
+                      fontWeight: 600,
+                   },
+                   ".rbc-toolbar button:focus-visible, .rbc-event:focus-visible": {
+                      outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px",
                    },
                    ".rbc-toolbar button:hover": {
                       background:
 modeValue("rgba(15,23,42,0.05)",
 "rgba(255,255,255,0.06)"),
                    },
-                   ".rbc-toolbar .rbc-active": {
-                      background:
-modeValue("rgba(59,130,246,0.10)",
-"rgba(59,130,246,0.16)"),
+                   ".rbc-toolbar button.rbc-active, .rbc-toolbar button.rbc-active:hover, .rbc-toolbar button.rbc-active:focus": {
+                      background: "action", color: "white", borderColor: "action", boxShadow: "none",
                    },
-                   ".rbc-month-view, .rbc-time-view, .rbc-agenda- view": {
+                   ".rbc-month-view, .rbc-time-view, .rbc-agenda-view": {
 
                        border: "1px solid",
                        borderColor,
@@ -10451,7 +10417,7 @@ modeValue("rgba(15,23,42,0.03)",
                        borderBottom: "1px solid",
                        borderColor,
                        padding: "0.75rem 0.5rem",
-                       fontWeight: 800,
+                       fontWeight: 600,
                     },
                     ".rbc-off-range-bg": {
                        background:
@@ -10470,8 +10436,8 @@ modeValue("rgba(59,130,246,0.06)",
                        border: "none",
                        overflow: "hidden",
                        boxShadow: modeValue(
-                          "0 8px 18px rgba(15,23,42,0.08)",
-                          "0 8px 20px rgba(0,0,0,0.18)"
+                          "0 2px 6px rgba(15,23,42,0.06)",
+                          "0 2px 6px rgba(0,0,0,0.16)"
                        ),
                     },
                     ".rbc-event-content": {
@@ -10496,7 +10462,7 @@ modeValue("rgba(59,130,246,0.06)",
                        borderColor={borderColor}
                        borderRadius="20px"
                        color={mutedText}
-                       fontWeight="800"
+                       fontWeight="600"
                      >
                        <Text>{t("calendar.load_error", "Le calendrier est temporairement indisponible.")}</Text>
                      </Flex>
@@ -10513,7 +10479,7 @@ modeValue("rgba(59,130,246,0.06)",
                          borderRadius="20px"
                          bg={modeValue("rgba(15,23,42,0.01)", "rgba(255,255,255,0.02)")}
                        >
-                         <HStack spacing={3} color={mutedText} fontWeight="800">
+                         <HStack spacing={3} color={mutedText} fontWeight="600">
                            <Spinner size="sm" />
                            <Text>{t("calendar.loading", "Chargement du calendrier...")}</Text>
                          </HStack>
@@ -10586,15 +10552,15 @@ overflow="auto">
                              borderColor:
 modeValue("rgba(59,130,246,0.18)",
 "rgba(59,130,246,0.24)"),
-                             transform: "translateY(-1px)",
+                             transform: "none",
                           }}
                         >
                           <HStack justify="space-between"
 align="center" spacing={2.5}>
                              <Box minW={0}>
-                               <Text fontWeight="800" noOfLines={1}>
+                               <Button variant="link" color={textColor} fontWeight="600" fontSize="md" whiteSpace="normal" textAlign="start" justifyContent="flex-start" minH="44px" h="auto" maxW="full" onClick={(event) => { event.stopPropagation(); openBaseProgram(p); }}>
                                  {prettyProgramNameBase(p)}
-                               </Text>
+                               </Button>
                                {formatProgramActiveWeeks(p, t) && (
                                  <Text fontSize="11px" color={subtleText} noOfLines={1}>
                                    {getProgramActiveWeeksLabel(t)} : {formatProgramActiveWeeks(p, t)}
@@ -10603,7 +10569,7 @@ align="center" spacing={2.5}>
                                <Button
                                  size="xs"
                                  variant="ghost"
-                                 color={activeBlue}
+                                 color="actionInk"
                                  px={0}
 
                                 h="22px"
@@ -10677,7 +10643,7 @@ Text>
                                    borderColor:
 modeValue("rgba(59,130,246,0.18)",
 "rgba(59,130,246,0.24)"),
-                                   transform: "translateY(-1px)",
+                                   transform: "none",
                                  }
                               : undefined
                          }
@@ -10701,7 +10667,7 @@ activeBlue : activeGreen}
 MdOutlineLibraryBooks : CheckCircleIcon} />
                          </Circle>
                          <Box minW={0}>
-                            <Text fontWeight="700" noOfLines={1}>
+                            <Text fontWeight="600" noOfLines={1}>
                               {item.label}
                             </Text>
                             <HStack spacing={2} mt={1} flexWrap="wrap">
@@ -10767,7 +10733,7 @@ MdOutlineLibraryBooks : CheckCircleIcon} />
             <VStack align="stretch" spacing={3}>
               {relaunchItems.length === 0 ? (
                 <Box p={4} borderRadius="16px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
-                  <Text fontWeight="800">
+                  <Text fontWeight="600">
                     {nutritionOnlyDashboard
                       ? t("dashboard.relaunch.no_patient", "Aucun patient à relancer")
                       : t("dashboard.no_client_to_relaunch", "Aucun client à relancer")}
@@ -10785,7 +10751,7 @@ MdOutlineLibraryBooks : CheckCircleIcon} />
                   >
                     <HStack justify="space-between" align="start" spacing={3}>
                       <Box minW={0}>
-                        <Text fontWeight="900" noOfLines={1}>{item.title}</Text>
+                        <Text fontWeight="600" noOfLines={1}>{item.title}</Text>
                         <Text mt={1} fontSize="sm" color={mutedText} noOfLines={2}>{item.reason}</Text>
                       </Box>
                       <Badge flexShrink={0} colorScheme="orange" variant="subtle" borderRadius="full" px={2.5} py={1}>
@@ -10797,9 +10763,9 @@ MdOutlineLibraryBooks : CheckCircleIcon} />
                         size="sm"
                         borderRadius="14px"
                         leftIcon={<ChatIcon />}
-                        bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                        bg={"action"}
                         color="white"
-                        _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+                        _hover={{ bg: "actionHover" }}
                         onClick={() => handleOpenCopilotMessage(item)}
                       >
                         {t("dashboard.copilot.actions.open_message", "Écrire la relance")}
@@ -10864,7 +10830,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                     borderColor={borderColor}
                   >
                     <Box minW={0}>
-                      <Text fontWeight="900">{getDashboardWidgetLabel(widget)}</Text>
+                      <Text fontWeight="600">{getDashboardWidgetLabel(widget)}</Text>
                       <Text mt={1} fontSize="sm" color={mutedText}>
                         {getDashboardWidgetDescription(widget)}
                       </Text>
@@ -10884,7 +10850,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                       <Button
                         size="sm"
                         borderRadius="full"
-                        bg={visible ? modeValue("#111827", "rgba(255,255,255,0.16)") : undefined}
+                        bg={visible ? "action" : undefined}
                         color={visible ? "white" : textColor}
                         variant={visible ? "solid" : "outline"}
                         onClick={() => setDashboardWidgetVisible(widget.id, !visible)}
@@ -10905,9 +10871,9 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
             </Button>
             <Button
               borderRadius="14px"
-              bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+              bg={"action"}
               color="white"
-              _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+              _hover={{ bg: "actionHover" }}
               onClick={dashboardPrefsModal.onClose}
             >
               {t("common.done", "Terminé")}
@@ -10947,7 +10913,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                       {index + 1}
                     </Badge>
                     <Box minW={0} flex="1">
-                      <Text fontWeight="850" color={disabled ? subtleText : textColor} noOfLines={1}>
+                      <Text fontWeight="600" color={disabled ? subtleText : textColor} noOfLines={1}>
                         {t(point.labelKey, point.fallback)}
                       </Text>
                       <Text fontSize="xs" color={mutedText}>
@@ -10979,7 +10945,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                         size="xs"
                         borderRadius="full"
                         variant={disabled ? "outline" : "solid"}
-                        bg={disabled ? undefined : modeValue("#111827", "rgba(255,255,255,0.16)")}
+                        bg={disabled ? undefined : "action"}
                         color={disabled ? textColor : "white"}
                         onClick={() => toggleCopilotMemoryPoint(field)}
                       >
@@ -10999,9 +10965,9 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
             </Button>
             <Button
               borderRadius="14px"
-              bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+              bg={"action"}
               color="white"
-              _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+              _hover={{ bg: "actionHover" }}
               isLoading={copilotSaving}
               onClick={handleSaveCopilotMemory}
             >
@@ -11034,7 +11000,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                     <Box key={entry.id} p={3.5} borderRadius="16px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
                       <HStack justify="space-between" align="flex-start" spacing={3}>
                         <Box minW={0}>
-                          <Text fontSize="sm" fontWeight="900" color={textColor}>{entry.title}</Text>
+                          <Text fontSize="sm" fontWeight="600" color={textColor}>{entry.title}</Text>
                           <Text mt={1} fontSize="sm" color={mutedText}>{entry.detail}</Text>
                           {entry.type === "message_prepared" && entry.clientId && entry.detail ? (
                             <Button
@@ -11124,9 +11090,9 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                 as="a"
                 href={`mailto:${encodeURIComponent(birthdayMessageClient.email)}?subject=${encodeURIComponent(t("dashboard.birthdays.email_subject", "Joyeux anniversaire"))}&body=${encodeURIComponent(birthdayMessageDraft)}`}
                 borderRadius="14px"
-                bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                bg={"action"}
                 color="white"
-                _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+                _hover={{ bg: "actionHover" }}
                 onClick={() => birthdayMessageModal.onClose()}
               >
                 {t("dashboard.birthdays.open_email", "Ouvrir l'e-mail")}
@@ -11166,15 +11132,25 @@ setSelectedProgramme(e.target.value)}
                  ))}
                </Select>
              </FormControl>
+             <Button mt={3} w="full" minH="44px" h="auto" py={2} whiteSpace="normal" variant="outline" leftIcon={<AddIcon />}
+               isDisabled={assignmentSaving || !selectedClient}
+               onClick={() => {
+                 assignModal.onClose();
+                 navigate(withAdminCoach("/exercise-bank/program-builder/new"), {
+                   state: { assignmentClientId: selectedClient, assignmentPlacement, returnTo: withAdminCoach("/coach-dashboard") },
+                 });
+               }}>
+               {t("dashboard.create_new_program", "Créer un nouveau programme")}
+             </Button>
            <AssignmentPlacement clientId={selectedClient} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={assignmentSaving} />
           </ModalBody>
            <ModalFooter>
              <Button
 
-                bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                bg={"action"}
                 color="white"
-                _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                _hover={{ bg: "actionHover" }}
+                _active={{ bg: "actionPressed" }}
                 borderRadius="16px"
                 onClick={handleAssign}
                 isLoading={assignmentSaving}
@@ -11247,12 +11223,10 @@ t("dashboard.client", "Client")}
                        <Button
                          size="xs"
 
-bg={modeValue("rgba(59,130,246,0.10)",
-"rgba(59,130,246,0.18)")}
+bg={"actionTint"}
                         color={textColor}
                         _hover={{ bg:
-modeValue("rgba(59,130,246,0.16)",
-"rgba(59,130,246,0.26)") }}
+"actionTintHover" }}
                         borderRadius="12px"
                         onClick={() => {
                           const fallbackName = c.fallbackName ||
@@ -11284,7 +11258,7 @@ c.assignedProgramId,
                   <Text fontSize="sm" color={mutedText}>
                     {t("form.program", "Programme")}
                   </Text>
-                  <Text fontWeight="800">
+                  <Text fontWeight="600">
                     {selectedAssignedBaseProgram
                       ? prettyProgramNameBase(selectedAssignedBaseProgram)
                       : "—"}
@@ -11416,7 +11390,7 @@ onClick={confirmProgramModal.onClose}>
                     >
                       <AddIcon boxSize="13px" />
                     </Flex>
-                    <Text flex="1" textAlign="left" fontWeight="850" fontSize="md">
+                    <Text flex="1" textAlign="left" fontWeight="600" fontSize="md">
                       {t("dashboard.create_new_ration", "Créer une nouvelle ration")}
                     </Text>
                     <Flex
@@ -11485,7 +11459,7 @@ onClick={confirmProgramModal.onClose}>
                           border="1px solid"
                           borderColor={modeValue("rgba(20,184,166,0.15)", "rgba(94,234,212,0.16)")}
                           fontSize="11px"
-                          fontWeight="900"
+                          fontWeight="600"
                           flexShrink={0}
                         >
                           {(entry.name || "?")
@@ -11497,7 +11471,7 @@ onClick={confirmProgramModal.onClose}>
                             .toUpperCase()}
                         </Flex>
                         <Box textAlign="left" minW={0} flex="1">
-                          <Text fontWeight="800" fontSize="sm" noOfLines={1}>
+                          <Text fontWeight="600" fontSize="sm" noOfLines={1}>
                             {entry.name}
                           </Text>
                           <Text mt={0.5} fontSize="xs" fontWeight="400" color={mutedText} noOfLines={1}>
@@ -11564,7 +11538,7 @@ onClick={confirmProgramModal.onClose}>
                 _hover={{
                   bg: dashboardModalActionHoverBg,
                   borderColor: dashboardModalActionHoverBorder,
-                  transform: "translateY(-1px)",
+                  transform: "none",
                   boxShadow: dashboardModalActionHoverShadow,
                 }}
                 onClick={() => {
@@ -11586,7 +11560,7 @@ onClick={confirmProgramModal.onClose}>
                 _hover={{
                   bg: dashboardModalActionHoverBg,
                   borderColor: dashboardModalActionHoverBorder,
-                  transform: "translateY(-1px)",
+                  transform: "none",
                   boxShadow: dashboardModalActionHoverShadow,
                 }}
                 onClick={() => {
@@ -11626,7 +11600,7 @@ onClose={choiceModal.onClose} isCentered>
                     _hover={{
                       bg: dashboardModalActionHoverBg,
                       borderColor: dashboardModalActionHoverBorder,
-                      transform: "translateY(-1px)",
+                      transform: "none",
                       boxShadow: dashboardModalActionHoverShadow,
                     }}
                     onClick={() => {
@@ -11648,7 +11622,7 @@ onClose={choiceModal.onClose} isCentered>
                     _hover={{
                       bg: dashboardModalActionHoverBg,
                       borderColor: dashboardModalActionHoverBorder,
-                      transform: "translateY(-1px)",
+                      transform: "none",
                       boxShadow: dashboardModalActionHoverShadow,
                     }}
                     onClick={() => {
@@ -11669,7 +11643,7 @@ onClose={choiceModal.onClose} isCentered>
 	                    _hover={{
 	                      bg: dashboardModalActionHoverBg,
 	                      borderColor: dashboardModalActionHoverBorder,
-	                      transform: "translateY(-1px)",
+	                      transform: "none",
 	                      boxShadow: dashboardModalActionHoverShadow,
 	                    }}
 	                    onClick={() => {
@@ -11691,7 +11665,7 @@ onClose={choiceModal.onClose} isCentered>
                   _hover={{
                     bg: dashboardModalActionHoverBg,
                     borderColor: dashboardModalActionHoverBorder,
-                    transform: "translateY(-1px)",
+                    transform: "none",
                     boxShadow: dashboardModalActionHoverShadow,
                   }}
                   onClick={() => {
@@ -11713,7 +11687,7 @@ onClose={choiceModal.onClose} isCentered>
                     _hover={{
                       bg: dashboardModalActionHoverBg,
                       borderColor: dashboardModalActionHoverBorder,
-                      transform: "translateY(-1px)",
+                      transform: "none",
                       boxShadow: dashboardModalActionHoverShadow,
                     }}
                     onClick={() => {
@@ -11963,10 +11937,10 @@ FormLabel>
            <ModalFooter gap={4} flexWrap="wrap" justifyContent="space-between">
              <Checkbox isChecked={sessionEmailRequested} onChange={e => setSessionEmailRequested(e.target.checked)}>{clubText('Envoyer un e-mail au client')}</Checkbox>
              <Button
-                bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                bg={"action"}
                 color="white"
-                _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                _hover={{ bg: "actionHover" }}
+                _active={{ bg: "actionPressed" }}
                 borderRadius="16px"
                 isDisabled={!canSubmitNewSession || sessionCreateSaving}
                 isLoading={sessionCreateSaving}
@@ -11990,7 +11964,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
              <Box bg={surfaceSoft} border="1px solid" borderColor={borderColor} borderRadius="18px" p={4} mb={4}>
                <HStack align="start" justify="space-between" spacing={3}>
                  <Box minW={0}>
-                   <Text fontWeight="900" overflowWrap="anywhere">{selectedEvent?._clientName || selectedEvent?.title}</Text>
+                   <Text fontWeight="600" overflowWrap="anywhere">{selectedEvent?._clientName || selectedEvent?.title}</Text>
                    <Text color={mutedText} fontSize="sm" mt={1}>
                      {selectedEvent?.start && new Intl.DateTimeFormat(i18n.language, {dateStyle:"medium",timeStyle:"short"}).format(new Date(selectedEvent.start))}
                      {selectedEvent?.end && <> – {new Intl.DateTimeFormat(i18n.language, {hour:"2-digit",minute:"2-digit"}).format(new Date(selectedEvent.end))}</>}
@@ -12003,7 +11977,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
                </HStack>
                {selectedEvent?.nutritionAssessmentHistory && <Button mt={3} onClick={() => navigate(`/clients/${selectedEvent.clientId}/nutrition/${selectedEvent.assessmentId}`)}>{t("nutritionCalendar.openAssessment")}</Button>}
                {coachEventDisplayState(selectedEvent || {}) === 'cancelled' && <Box mt={3}>
-                 {selectedEvent?.excuseDecision && <Text fontWeight="700">{t(`status.cancellation_${cancellationDetail?.decision || selectedEvent.excuseDecision}`)}</Text>}
+                 {selectedEvent?.excuseDecision && <Text fontWeight="600">{t(`status.cancellation_${cancellationDetail?.decision || selectedEvent.excuseDecision}`)}</Text>}
                  <Text fontSize="sm" mt={2} whiteSpace="pre-wrap">{t('status.cancellation_reason')}: {cancellationDetail?.reason || selectedEvent?.cancellationReason || t('status.reason_unavailable')}</Text>
                  {(cancellationDetail?.reviewNote || selectedEvent?.excuseReviewNote) && <Text fontSize="sm" mt={2} whiteSpace="pre-wrap">{t('status.review_reason')}: {cancellationDetail?.reviewNote || selectedEvent.excuseReviewNote}</Text>}
                </Box>}
@@ -12065,10 +12039,10 @@ px={3} py={1}>
               {selectedEvent?.eventType !== "nutrition_appointment" && selectedEvent?.type !== "group" && (
 	                <Button
 	                  w="full"
-	                  bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+	                  bg={"action"}
 	                  color="white"
-	                  _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-	                  _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+	                  _hover={{ bg: "actionHover" }}
+	                  _active={{ bg: "actionPressed" }}
 	                  borderRadius="16px"
 	                  onClick={handleStartSelectedEventSession}
 	                >
@@ -12297,9 +12271,9 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
                     <HStack justify="flex-end">
                       <Button variant="ghost" borderRadius="14px" isDisabled={eventEditSaving} onClick={() => setEventEditOpen(false)}>{t("exerciseCard.cancel", "Annuler")}</Button>
                       <Button
-                        bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                        bg={"action"}
                         color="white"
-                        _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+                        _hover={{ bg: "actionHover" }}
                         borderRadius="14px"
                         isLoading={eventEditSaving}
                         loadingText={t("common.saving", "Enregistrement...")}
@@ -12375,7 +12349,7 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
                       eventModal.onOpen();
                     }}
                   >
-                    <Text fontWeight="800" fontSize="sm" noOfLines={1}>
+                    <Text fontWeight="600" fontSize="sm" noOfLines={1}>
                       {evt.type === "group" ? (evt._sessionTitle || evt.title) : evt._clientName || t("dashboard.client", "Client")}
                     </Text>
                     <Text fontSize="sm" color={mutedText} noOfLines={1}>
@@ -12413,7 +12387,7 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
           <ModalBody>
             <VStack align="stretch" spacing={3}>
               <Box p={3.5} borderRadius="16px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
-                <Text fontWeight="900">{radarAdjustmentReviewItem?.title || t("form.session", "Séance")}</Text>
+                <Text fontWeight="600">{radarAdjustmentReviewItem?.title || t("form.session", "Séance")}</Text>
                 <Text mt={1} fontSize="sm" color={mutedText}>
                   {radarAdjustmentReviewItem?.reason}
                 </Text>
@@ -12426,7 +12400,7 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
                   <Box key={`${change.exerciseName}-${change.field}-${index}`} p={3} borderRadius="14px" border="1px solid" borderColor={borderColor} bg={modeValue("rgba(15,23,42,0.025)", "rgba(255,255,255,0.035)")}>
                     <HStack justify="space-between" align="flex-start" spacing={3}>
                       <Box minW={0}>
-                        <Text fontWeight="850" noOfLines={1}>
+                        <Text fontWeight="600" noOfLines={1}>
                           {index + 1}. {change.exerciseName}
                         </Text>
                         <Text mt={1} fontSize="sm" color={mutedText}>
@@ -12468,9 +12442,9 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
             </Button>
             <Button
               borderRadius="16px"
-              bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+              bg={"action"}
               color="white"
-              _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
+              _hover={{ bg: "actionHover" }}
               isLoading={radarAdjustmentApplying}
               onClick={async () => {
                 if (!radarAdjustmentReviewItem) return;

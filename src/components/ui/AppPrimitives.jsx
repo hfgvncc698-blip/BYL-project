@@ -28,7 +28,7 @@ export function AppIconBadge({ icon, accent, variant = "section", ...props }) {
       flexShrink={0}
       {...props}
     >
-      <Icon as={icon} boxSize={isSection ? "20px" : "20px"} />
+      <Icon as={icon} boxSize="20px" aria-hidden="true" />
     </Circle>
   );
 }
@@ -39,30 +39,31 @@ export function AppNavigationArrow({ to, onClick, label, ...placementProps }) {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    w: "28px",
-    minW: "28px",
-    h: "28px",
+    w: "44px",
+    minW: "44px",
+    h: "44px",
     p: 0,
     borderRadius: "full",
     border: 0,
     bg: "transparent",
     color: theme.textColor,
     textDecoration: "none",
-    transition: "color 0.15s ease",
+    cursor: "pointer",
+    transition: "background-color 140ms ease, color 140ms ease",
     _hover: {
-      bg: "transparent",
-      color: theme.accentBlue,
+      bg: "actionTint",
+      color: "actionInk",
       textDecoration: "none",
     },
     _active: {
-      bg: "transparent",
-      color: theme.accentBlue,
+      bg: "actionTintHover",
+      color: "actionInk",
     },
     _focusVisible: {
-      bg: "transparent",
-      color: theme.accentBlue,
+      bg: "actionTint",
+      color: "actionInk",
       outline: "2px solid",
-      outlineColor: theme.accentBlue,
+      outlineColor: "actionInk",
       outlineOffset: "2px",
     },
   };
@@ -105,7 +106,6 @@ export function AppSurface({ children, variant = "card", ...props }) {
       borderColor={theme.borderColor}
       borderRadius={isTile ? "20px" : "22px"}
       boxShadow={isTile ? "none" : theme.cardProps.boxShadow}
-      backdropFilter={isTile ? undefined : "blur(14px)"}
       position="relative"
       overflow="hidden"
       {...props}
@@ -128,8 +128,8 @@ export function AppSectionHeader({
   const theme = useAppTheme();
 
   return (
-    <Flex align="center" justify="space-between" gap={3} {...props}>
-      <Flex align="center" gap={3} minW={0}>
+    <Flex align="center" justify="space-between" gap={3} flexWrap="wrap" {...props}>
+      <Flex align="center" gap={3} minW={0} flex="1 1 auto">
         {icon ? <AppIconBadge icon={icon} accent={iconAccent} variant="section" /> : null}
         <Box minW={0}>
           <Heading
@@ -137,16 +137,16 @@ export function AppSectionHeader({
             to={titleRoute}
             size="md"
             color={theme.textColor}
-            fontWeight="900"
+
             lineHeight="1.15"
             letterSpacing="-0.02em"
             textDecoration="none"
-            _hover={titleRoute ? { color: theme.textColor, textDecoration: "none" } : undefined}
+            _hover={titleRoute ? { color: theme.textColor, textDecoration: "underline" } : undefined}
           >
             {title}
           </Heading>
           {subtitle ? (
-            <Text mt={1} color={theme.mutedText} fontSize="sm" lineHeight="1.35">
+            <Text mt={1} color={theme.mutedText} fontSize="sm" lineHeight="1.5">
               {subtitle}
             </Text>
           ) : null}
@@ -164,10 +164,7 @@ export function AppMetricValue({ children, ...props }) {
   const theme = useAppTheme();
   return (
     <Text
-      fontSize="32px"
-      fontWeight="950"
-      letterSpacing="-0.04em"
-      lineHeight="1"
+      textStyle="metric"
       color={theme.textColor}
       {...props}
     >
@@ -193,10 +190,10 @@ export function AppMetricTile({ icon, accent, title, subtitle, value, to, onOpen
         />
       ) : null}
       <Flex direction="column" h="100%">
-        <Flex align="center" gap={3} pr={hasNavigation ? 8 : 0}>
+        <Flex align="center" gap={3} pr={hasNavigation ? 12 : 0}>
           {icon ? <AppIconBadge icon={icon} accent={accent} variant="tile" /> : null}
           <Box minW={0}>
-            <Text color={theme.textColor} fontWeight="900" fontSize="md" lineHeight="1.15" noOfLines={2}>
+            <Text color={theme.textColor} fontWeight="title" fontSize="md" lineHeight="1.15" noOfLines={2}>
               {title}
             </Text>
             {subtitle ? <AppSupportingText mt={1} noOfLines={2}>{subtitle}</AppSupportingText> : null}
@@ -211,7 +208,7 @@ export function AppMetricTile({ icon, accent, title, subtitle, value, to, onOpen
 export function AppSupportingText({ children, ...props }) {
   const theme = useAppTheme();
   return (
-    <Text fontSize="sm" color={theme.mutedText} lineHeight="1.35" {...props}>
+    <Text textStyle="caption" color={theme.mutedText} {...props}>
       {children}
     </Text>
   );

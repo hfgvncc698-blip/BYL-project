@@ -425,6 +425,7 @@
     "cta_client": "For individuals"
   },
   "dashboard": {
+    "create_new_program": "Create a new program",
     "offers_payments_hint": "Packs, subscriptions and payments",
     "coach_title": "Coach dashboard",
     "client_title": "My dashboard",
@@ -501,7 +502,7 @@
     "readonly_completed": "This session is already validated and can no longer be modified here.",
     "session_completed": "Validated session",
     "session_planned": "Scheduled session",
-    "stats_active_30": "Active (30 days)",
+    "stats_active_30": "Active clients",
     "stats_active_30_hint": "{{count}} supported client(s)",
     "stats_nutrition_to_finalize": "Follow-ups to finalize",
     "stats_nutrition_total_hint": "{{count}} nutrition follow-up(s)",
@@ -1020,7 +1021,13 @@
     "nutrition_active_patients": "Active patients (30d)",
     "nutrition_active_hint": "Recently updated follow-up",
     "nutrition_inactive_hint": "No activity for 30 days or no follow-up",
-    "nutrition_create_hint": "Start a new assessment"
+    "nutrition_create_hint": "Start a new assessment",
+    "active_period_hint": "Activity in the last 30 days",
+    "all_clients_label": "All clients",
+    "all_clients_hint": "Everyone you coach",
+    "view_section": "View {{section}}",
+    "nutrition_records_hint": "Saved nutrition records",
+    "program_library_hint": "Programs in your library"
   },
   "calendar": {
     "pack_session": "Session {{number}} of {{total}}",
@@ -1522,7 +1529,7 @@
       "retry": "Retry payment",
       "successTitle": "Payment validated, thank you for your purchase!",
       "cancelTitle": "Payment canceled",
-      "successDescription": "You will be redirected to your space in a moment.",
+      "successDescription": "Your space is ready. Use the button below to continue.",
       "cancelDescription": "Please check your information and try again."
     }
   },

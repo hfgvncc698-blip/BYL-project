@@ -175,7 +175,7 @@ function MessagingBubble({notificationsOnly=false}) {
             >
               <HStack spacing={2}>
                 <Icon as={MdOutlineChat} boxSize="20px" color="#257CFF" />
-                <Text fontWeight="900">{t("messaging.title")}</Text>
+                <Text fontWeight="600">{t("messaging.title")}</Text>
               {user?.role !== "client" && <PlanInclusionBadge included={canUseIntegratedMessaging(user)} />}
                 {unreadCount ? <Badge bg="red.500" color="white" borderRadius="full">{unreadCount}</Badge> : null}
               </HStack>
@@ -257,9 +257,9 @@ function MessagingBubble({notificationsOnly=false}) {
           h="56px"
           borderRadius="full"
           colorScheme="blue"
-          bg="#257CFF"
+          bg="action"
           color="white"
-          boxShadow="0 14px 32px rgba(37,124,255,0.38)"
+          boxShadow="0 14px 32px rgba(15,23,42,0.20)"
           aria-label={open ? t("common.close") : t("messaging.open")}
           icon={<Icon as={open ? CloseIcon : MdOutlineChat} boxSize="24px" />}
           onClick={() => setOpen((value) => !value)}
@@ -277,7 +277,7 @@ function MessagingBubble({notificationsOnly=false}) {
             borderRadius="full"
             bg="red.500"
             color="white"
-            fontWeight="900"
+            fontWeight="600"
             border="2px solid"
             borderColor={panelBg}
             aria-label={`${unreadCount} ${t("messaging.unread", "message(s) non lu(s)")}`}

@@ -1,7 +1,8 @@
+import { resilientLazy } from "../utils/resilientLazy.jsx";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import {useClubCalendarPeriod} from "../utils/useClubCalendarPeriod";
 import SessionCancellationRequests from '../components/dashboard/SessionCancellationRequests';
-import TutorialSettingsPanel from '../components/TutorialSettingsPanel';
+const TutorialSettingsPanel = resilientLazy(() => import("../components/TutorialSettingsPanel"));
 const ClubClientImport = React.lazy(() => import("../components/dashboard/ClubClientImport"));
 import useClubUnreadCount from '../components/messaging/useClubUnreadCount';
 import { eventLastPacks } from "../utils/lastPackSession.mjs";
@@ -13,9 +14,9 @@ import { ClubSubscriptionPlans, ClubPaymentTasks } from "../components/dashboard
 import CalendarValidationMark from "../components/calendar/CalendarValidationMark";
 import { calendarEventAppearance, calendarEventStatusKey } from "../utils/calendarEventAppearance.mjs";
 import ClubPlanningDownload from "../components/dashboard/ClubPlanningDownload";
-import FormerClubClients from "../components/dashboard/FormerClubClients";
+const FormerClubClients = resilientLazy(() => import("../components/dashboard/FormerClubClients"));
 import useSessionDraft from "../hooks/useSessionDraft";
-import ClubRegistrationSettings from "../components/dashboard/ClubRegistrationSettings";
+const ClubRegistrationSettings = resilientLazy(() => import("../components/dashboard/ClubRegistrationSettings"));
 import ClubCalendarSlotHint from "../components/dashboard/ClubCalendarSlotHint";
 import ClubCalendarEventPreview from "../components/dashboard/ClubCalendarEventPreview";
 import ClubGroupFields from "../components/dashboard/ClubGroupFields";
@@ -96,7 +97,7 @@ import AppLoading from "../components/ui/AppLoading";
 import ClubActivityTrend from "../components/dashboard/ClubActivityTrend";
 import ClubLogo from "../components/dashboard/ClubLogo";
 import ClubMobileCalendar from "../components/dashboard/ClubMobileCalendar";
-import ClubMessagingPanel from "../components/messaging/ClubMessagingPanel";
+const ClubMessagingPanel = resilientLazy(() => import("../components/messaging/ClubMessagingPanel"));
 import EmailNotificationPreferenceCard from "../components/EmailNotificationPreferenceCard";
 import { useAuth } from "../AuthContext";
 import { MdLanguage, MdOutlineCreditCard, MdOutlineLock, MdOutlineChat, MdFilterList } from "react-icons/md";
@@ -1910,9 +1911,9 @@ function ClubDashboardBody() {
       <Portal>
         <IconButton data-tour="club-messaging"
           position="fixed" zIndex={1350} right={{ base: 4, md: 6 }} bottom={{ base: "calc(92px + env(safe-area-inset-bottom, 0px))", md: 5 }}
-          w="56px" h="56px" borderRadius="full" bg="#257CFF" color="white"
-          boxShadow="0 14px 32px rgba(37,124,255,0.38)" _hover={{ bg: "blue.600" }}
-          aria-label={t("clubMessaging.title")} icon={<><Icon as={MdOutlineChat} boxSize="24px" />{clubUnreadCount > 0 && <Badge position="absolute" top="-4px" right="-4px" bg="red.500" color="white" borderRadius="full" minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" fontWeight="900" border="2px solid" borderColor={theme.surfaceBgStrong}>{clubUnreadCount > 99 ? "99+" : clubUnreadCount}</Badge>}</>}
+          w="56px" h="56px" borderRadius="full" bg="action" color="white"
+          boxShadow="0 14px 32px rgba(15,23,42,0.20)" _hover={{ bg: "actionHover" }}
+          aria-label={t("clubMessaging.title")} icon={<><Icon as={MdOutlineChat} boxSize="24px" />{clubUnreadCount > 0 && <Badge position="absolute" top="-4px" right="-4px" bg="red.500" color="white" borderRadius="full" minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" fontWeight="600" border="2px solid" borderColor={theme.surfaceBgStrong}>{clubUnreadCount > 99 ? "99+" : clubUnreadCount}</Badge>}</>}
           onClick={clubMessaging.onOpen}
         />
       </Portal>
@@ -1924,7 +1925,7 @@ function ClubDashboardBody() {
           <ModalHeader fontSize="md" pr={12} borderBottomWidth="1px">{t("clubMessaging.title")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody p={0} display="flex" flexDirection="column" overflow="hidden">
-            <ClubMessagingPanel embedded clubId={actionClubId} onOpenAppointment={appointment => { clubMessaging.onClose(); openAppointmentDetail(appointment); }} />
+            <React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}><ClubMessagingPanel embedded clubId={actionClubId} onOpenAppointment={appointment => { clubMessaging.onClose(); openAppointmentDetail(appointment); }} /></React.Suspense>
           </ModalBody>
         </ModalContent>
       </Modal>
@@ -1950,7 +1951,7 @@ function ClubDashboardBody() {
                   <Box minW={0}>
                     <HStack spacing={2} flexWrap="wrap">
                       <Badge borderRadius="full" colorScheme={trialRemaining?.days <= 5 ? "orange" : "blue"} px={2.5} py={0.5}>{t("auto.ClubDashboard.essai_club", "Essai club")}</Badge>
-                      <Text fontWeight="800" noOfLines={1}>
+                      <Text fontWeight="600" noOfLines={1}>
                         {trialRemaining?.days ?? 0}{t("time.days_short", "j")}{trialRemaining?.hours ?? 0}{t("time.hours_short", "h")}{trialRemaining?.minutes ?? 0}{t("auto.ClubDashboard.min_restants", "min restants")}</Text>
                     </HStack>
                     <Text fontSize="sm" color={theme.mutedText} noOfLines={1}>{t("auto.ClubDashboard.les_acces_des_pros_restent_inclus_jusqu_a_la_", "Les accès des pros restent inclus jusqu’à la fin de l’essai.")}</Text>
@@ -2020,7 +2021,7 @@ function ClubDashboardBody() {
                 </Flex>
                 <Stack direction={{ base: "column", md: "row" }} spacing={5} align={{ base: "stretch", md: "center" }}>
                   <Box flex="1" minW={0}>
-                    <Text fontWeight="700">{t("clubDashboard.todaySchedule.title", "Suivi des rendez-vous du jour")}</Text>
+                    <Text fontWeight="600">{t("clubDashboard.todaySchedule.title", "Suivi des rendez-vous du jour")}</Text>
                     <Text mt={1} fontSize="sm" color={theme.mutedText}>{todayAppointmentSummary.total
                       ? t("clubDashboard.todaySchedule.remaining", "{{count}} rendez-vous restant(s)", { count: todayAppointmentSummary.total - todayAppointmentSummary.done })
                       : t("clubDashboard.todaySchedule.empty", "Aucun rendez-vous planifié aujourd’hui.")}</Text>
@@ -2028,7 +2029,7 @@ function ClubDashboardBody() {
                   <Box flex="1" minW={0}>
                     <HStack justify="space-between" mb={2} fontSize="sm">
                       <Text>{t("clubDashboard.todaySchedule.progressLabel", "Progression journée")}</Text>
-                      <Text fontWeight="800">{todayAppointmentSummary.total ? `${todayAppointmentSummary.done} / ${todayAppointmentSummary.total}` : "—"}</Text>
+                      <Text fontWeight="600">{todayAppointmentSummary.total ? `${todayAppointmentSummary.done} / ${todayAppointmentSummary.total}` : "—"}</Text>
                     </HStack>
                     <Progress aria-label={t("clubDashboard.todaySchedule.progressLabel", "Progression journée")} value={todayAppointmentSummary.progress} size="sm" colorScheme="blue" borderRadius="full" bg={theme.surfaceSoft} />
                   </Box>
@@ -2040,9 +2041,9 @@ function ClubDashboardBody() {
                   {overview.loading ? <Text>{t("common.loading","Chargement…")}</Text> : (todayAppointmentSummary.next || upcomingFilteredAppointments[0]) ? (() => {
                     const event = todayAppointmentSummary.next || upcomingFilteredAppointments[0];
                     return <>
-                      <Text fontSize="lg" fontWeight="800">{event.start.toLocaleTimeString(calendarCulture, { hour: "2-digit", minute: "2-digit" })}</Text>
+                      <Text fontSize="lg" fontWeight="600">{event.start.toLocaleTimeString(calendarCulture, { hour: "2-digit", minute: "2-digit" })}</Text>
                       <Text fontSize="sm" color={theme.mutedText}>{event.start.toLocaleDateString(calendarCulture, { weekday: "long", day: "numeric", month: "long" })}</Text>
-                      <Text mt={3} fontWeight="700">{event.title}</Text>
+                      <Text mt={3} fontWeight="600">{event.title}</Text>
                       <Flex justify="flex-end" mt={4}><Button size="sm" {...theme.primaryButtonProps} onClick={() => openAppointmentDetail(event)}>{t("programs.open", "Ouvrir")}</Button></Flex>
                     </>;
                   })() : <>
@@ -2051,7 +2052,7 @@ function ClubDashboardBody() {
                   </>}
                 </Box>
                 <Box minW={0}>
-                  <Text fontSize="sm" fontWeight="700" mb={2}>{t("clubDashboard.clarity.overview", "Le club en chiffres")}</Text>
+                  <Text fontSize="sm" fontWeight="600" mb={2}>{t("clubDashboard.clarity.overview", "Le club en chiffres")}</Text>
                   <SimpleGrid columns={2} spacing={3}>
                     {[
                       [t("auto.ClubDashboard.pros_actifs", "Pros actifs"), stats.activeCoachCount || 0, "/club-dashboard/team"],
@@ -2060,14 +2061,14 @@ function ClubDashboardBody() {
                       [t("nav.nutrition", "Nutrition"), clubNutrition.length, "/club-dashboard/nutrition"],
                     ].map(([label, value, route]) => (
                       <HStack as="button" type="button" onClick={() => navigate(withAdminClub(route))} key={label} {...theme.cardProps} minH="88px" p={4} justify="space-between" gap={2} textAlign="start" _hover={{ borderColor: "blue.400" }}>
-                        <Text fontWeight="700" fontSize="sm">{label}</Text>
-                        <Text fontSize="2xl" fontWeight="900" textAlign="right" flexShrink={0}>{value}</Text>
+                        <Text fontWeight="600" fontSize="sm">{label}</Text>
+                        <Text fontSize="2xl" fontWeight="600" textAlign="right" flexShrink={0}>{value}</Text>
                       </HStack>
                     ))}
                   </SimpleGrid>
                 </Box>
                   <Box {...theme.cardProps} p={4} minW={0}>
-                    <Text fontWeight="700" mb={2}>{t("auto.ClubDashboard.priorites", "Priorités")}</Text>
+                    <Text fontWeight="600" mb={2}>{t("auto.ClubDashboard.priorites", "Priorités")}</Text>
                     {isClubSetupEmpty ? <>
                       <Text fontSize="sm" color={theme.mutedText}>{t("clubDashboard.setup.emptyDetail", "Ajoutez votre premier professionnel pour démarrer le suivi du club.")}</Text>
                       <Button mt={3} size="sm" {...theme.primaryButtonProps} onClick={openCreateCoachSection}>{t("clubDashboard.setup.stepPro", "Créer le premier pro")}</Button>
@@ -2079,7 +2080,7 @@ function ClubDashboardBody() {
                           [t("clubDashboard.tools.audit", "Vérifier les référents"), unknownReferentItems.length, "priority-referents"],
                           [clubText("Règlements à vérifier"), paymentDueCount, "priority-payments"],
                           [clubText("Annulations à examiner"), cancellationCount, "priority-cancellations"],
-                        ].filter(([, count]) => count > 0).map(([label, count, target]) => <Button as={RouterLink} to={withAdminClub("/club-dashboard/actions-groupees")+"#"+target} key={target} variant="ghost" size="sm" w="full" h="auto" minH="36px" py={2} px={2} justifyContent="space-between" gap={3} textAlign="left" whiteSpace="normal" fontWeight="normal"><Text as="span">{label}</Text><Text as="span" fontWeight="700">{count}</Text></Button>)}
+                        ].filter(([, count]) => count > 0).map(([label, count, target]) => <Button as={RouterLink} to={withAdminClub("/club-dashboard/actions-groupees")+"#"+target} key={target} variant="ghost" size="sm" w="full" h="auto" minH="36px" py={2} px={2} justifyContent="space-between" gap={3} textAlign="left" whiteSpace="normal" fontWeight="normal"><Text as="span">{label}</Text><Text as="span" fontWeight="600">{count}</Text></Button>)}
                         {!(allClientsWithoutProgram.length + nutritionDrafts.length + unknownReferentItems.length + paymentDueCount + cancellationCount) && <Text color={theme.mutedText} fontSize="sm">{t("clubDashboard.bulk.empty", "Rien à traiter ici.")}</Text>}
                       </VStack>
                       <Flex justify="flex-end" mt={3}><Button size="sm" variant="outline" onClick={() => navigate(withAdminClub("/club-dashboard/actions-groupees"))}>{t("clubDashboard.pages.bulk.title", "À traiter")}</Button></Flex>
@@ -2120,7 +2121,7 @@ function ClubDashboardBody() {
                       border: `1px solid ${calendarGridBorder}`,
                       borderRadius: "12px",
                       padding: "7px 10px",
-                      fontWeight: 800,
+                      fontWeight: 600,
                     },
                     ".rbc-toolbar button:hover, .rbc-toolbar .rbc-active": {
                       background: calendarActiveBg,
@@ -2128,7 +2129,7 @@ function ClubDashboardBody() {
                     },
                     ".rbc-toolbar-label": {
                       color: calendarButtonColor,
-                      fontWeight: 900,
+                      fontWeight: 600,
                     },
                     ".rbc-month-view, .rbc-time-view, .rbc-agenda-view": {
                       border: `1px solid ${calendarGridBorder}`,
@@ -2141,7 +2142,7 @@ function ClubDashboardBody() {
                       borderColor: calendarGridBorder,
                       color: calendarButtonColor,
                       padding: "0.6rem 0.4rem",
-                      fontWeight: 900,
+                      fontWeight: 600,
                     },
                     ".rbc-month-row, .rbc-day-bg + .rbc-day-bg, .rbc-time-slot + .rbc-time-slot, .rbc-time-header, .rbc-time-content": {
                       borderColor: calendarGridBorder,
@@ -2158,7 +2159,7 @@ function ClubDashboardBody() {
                     },
                     ".rbc-time-view .rbc-event, .rbc-time-view .rbc-addons-dnd-resizable": { display: "flex", flexDirection: "column", overflow: "hidden" },
                     ".rbc-time-view .rbc-addons-dnd-resizable": { height: "100%", minHeight: 0 },
-                    ".rbc-time-view .rbc-event .rbc-event-content": { order: 0, flex: "0 0 auto", fontWeight: 800, fontSize: "13px", lineHeight: "16px", minHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+                    ".rbc-time-view .rbc-event .rbc-event-content": { order: 0, flex: "0 0 auto", fontWeight: 600, fontSize: "13px", lineHeight: "16px", minHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
                     ".rbc-time-view .rbc-event .rbc-event-label": { order: 1, flex: "0 1 auto", fontSize: "10px", lineHeight: "12px", opacity: 0.85, minHeight: 0, overflow: "hidden" },
                     ".rbc-time-view .rbc-event": { padding: "2px 5px" },
                     ".rbc-event": {
@@ -2223,7 +2224,7 @@ function ClubDashboardBody() {
 
           {showSettings && (
             <VStack align="stretch" spacing={{ base: 3, md: 4 }}>
-              <TutorialSettingsPanel role="club" />
+              <React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}><TutorialSettingsPanel role="club" /></React.Suspense>
               <Box {...theme.cardProps} id="club-settings" data-tour="club-settings" p={{ base: 5, md: 6 }}>
                 <Stack direction={{ base: "column", lg: "row" }} gap={5} justify="space-between">
                   <Box flex="1">
@@ -2357,7 +2358,7 @@ function ClubDashboardBody() {
                   </HStack>
                   <Box {...theme.tileProps} p={4} mb={4}>
                     <Text color={theme.mutedText} fontSize="sm">{t("auto.ClubDashboard.adresse_utilisee", "Adresse utilisée")}</Text>
-                    <Text fontWeight="900" noOfLines={1}>{user?.email || t("auto.ClubDashboard.adresse_inconnue", "Adresse inconnue")}</Text>
+                    <Text fontWeight="600" noOfLines={1}>{user?.email || t("auto.ClubDashboard.adresse_inconnue", "Adresse inconnue")}</Text>
                   </Box>
                   <Button {...theme.primaryButtonProps} isLoading={sendingReset} onClick={sendResetEmail}>{t("settings.buttons.send_reset", "Envoyer le lien de réinitialisation")}</Button>
                 </Box>
@@ -2390,7 +2391,7 @@ function ClubDashboardBody() {
               {showOffers && (
                 <Tabs variant="soft-rounded" isLazy><TabList gap={2} mb={5} flexWrap="wrap">{['Mes offres','Inscriptions aux cours collectifs'].map(label=><Tab key={label} _selected={{bg:'gray.900',color:'white'}}>{clubText(label)}</Tab>)}</TabList><TabPanels><TabPanel p={0}><Stack spacing={5}>
                   {!isAdmin && <ClubSubscriptionPlans clients={summary?.clientDirectory || clubClients} />}
-                  </Stack></TabPanel><TabPanel p={0}><ClubRegistrationSettings club={summary?.club} url={withAdminClub("/clubs/")} onSaved={loadSummary} theme={theme} /></TabPanel></TabPanels></Tabs>
+                  </Stack></TabPanel><TabPanel p={0}><React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}><ClubRegistrationSettings club={summary?.club} url={withAdminClub("/clubs/")} onSaved={loadSummary} theme={theme} /></React.Suspense></TabPanel></TabPanels></Tabs>
               )}
 
               {showLog && (
@@ -2429,7 +2430,7 @@ function ClubDashboardBody() {
                     ].map(([label, value]) => (
                       <Box key={label} {...theme.tileProps} p={4}>
                         <Text color={theme.mutedText} fontSize="sm">{label}</Text>
-                        <Text fontSize="2xl" fontWeight="900">{value}</Text>
+                        <Text fontSize="2xl" fontWeight="600">{value}</Text>
                       </Box>
                     ))}
                   </SimpleGrid>
@@ -2452,7 +2453,7 @@ function ClubDashboardBody() {
                                     <Text color={theme.mutedText} fontSize="xs">{formatDate(item.at)}</Text>
                                     <Badge colorScheme="blue" borderRadius="full">{item.owner}</Badge>
                                   </HStack>
-                                  <Text fontWeight="900" noOfLines={1}>{item.label}</Text>
+                                  <Text fontWeight="600" noOfLines={1}>{item.label}</Text>
                                   <Text color={theme.mutedText} fontSize="sm" noOfLines={1}>{item.detail}</Text>
                                 </Box>
                                 <Button size="sm" variant="outline" onClick={item.action}>{t("programs.open", "Ouvrir")}</Button>
@@ -2507,7 +2508,7 @@ function ClubDashboardBody() {
                       {goalRows.map((row) => (
                         <Tr key={row.uid}>
                           <Td>
-                            <Text fontWeight="900">{displayName(row)}</Text>
+                            <Text fontWeight="600">{displayName(row)}</Text>
                             <Text color={theme.mutedText} fontSize="xs">
                               {t("clubDashboard.goals.currentPeriod", "Période")} : {row.periodClientCount || 0} {clubText("client(s) ·")} {row.periodProgramCount || 0} {clubText("prog. ·")} {row.periodNutritionCount || 0} {clubText("nutrition ·")} {row.periodSessionCount || 0} {clubText("séance(s)")} </Text>
                           </Td>
@@ -2524,7 +2525,7 @@ function ClubDashboardBody() {
                             </Td>
                           ))}
                           <Td minW="180px">
-                            <Text fontWeight="800">{row.progress === null ? t("clubDashboard.goals.noTarget", "Sans objectif") : `${row.progress}%`}</Text>
+                            <Text fontWeight="600">{row.progress === null ? t("clubDashboard.goals.noTarget", "Sans objectif") : `${row.progress}%`}</Text>
                             <Progress value={row.progress || 0} size="xs" borderRadius="full" mt={2} colorScheme={row.progress >= 100 ? "green" : "blue"} />
                             {row.goalDetails ? (
                               <Text color={theme.mutedText} fontSize="xs" mt={2}>
@@ -2553,7 +2554,7 @@ function ClubDashboardBody() {
                   ].map(([label, count, action]) => (
                     <Box key={label} {...theme.cardProps} p={{ base: 5, md: 6 }}>
                       <Text color={theme.mutedText} fontSize="sm">{label}</Text>
-                      <Text fontSize="3xl" fontWeight="900">{count}</Text>
+                      <Text fontSize="3xl" fontWeight="600">{count}</Text>
                       <Button mt={4} {...theme.primaryButtonProps} onClick={action}>{t("clubDashboard.exports.downloadCsv", "Télécharger CSV")}</Button>
                     </Box>
                   ))}
@@ -2626,7 +2627,7 @@ function ClubDashboardBody() {
                           {items.slice(0, 5).map((item) => (
                             <HStack key={`${title}:${item.id}`} justify="space-between" w="full" py={3} borderTopWidth="1px" borderColor={theme.borderColor} gap={3}>
                               <Box minW={0}>
-                                <Text fontWeight="800" noOfLines={1}>{item.name || item.clientName || item.title || item.objective || item.id}</Text>
+                                <Text fontWeight="600" noOfLines={1}>{item.name || item.clientName || item.title || item.objective || item.id}</Text>
                                 <Text color={theme.mutedText} fontSize="xs" noOfLines={1}>{displayCoachName(item.coachName)}</Text>
                               </Box>
                               {itemAction && <Button size="xs" variant="outline" onClick={() => itemAction(item)}>{t("programs.open", "Ouvrir")}</Button>}
@@ -2667,7 +2668,7 @@ function ClubDashboardBody() {
                               <Tr key={key}>
                                 <Td>{item.kind}</Td>
                                 <Td>
-                                  <Text fontWeight="800">{item.name || item.title || item.objective || item.clientName || item.id}</Text>
+                                  <Text fontWeight="600">{item.name || item.title || item.objective || item.clientName || item.id}</Text>
                                   {item.clientName && <Text color={theme.mutedText} fontSize="xs">{item.clientName}</Text>}
                                 </Td>
                                 <Td>{displayCoachName(item.coachName)}</Td>
@@ -2743,7 +2744,7 @@ function ClubDashboardBody() {
                     border: `1px solid ${calendarGridBorder}`,
                     borderRadius: "14px",
                     padding: "8px 12px",
-                    fontWeight: 800,
+                    fontWeight: 600,
                   },
                   ".rbc-toolbar button:hover, .rbc-toolbar .rbc-active": {
                     background: calendarActiveBg,
@@ -2751,7 +2752,7 @@ function ClubDashboardBody() {
                   },
                   ".rbc-toolbar-label": {
                     color: calendarButtonColor,
-                    fontWeight: 900,
+                    fontWeight: 600,
                   },
                   ".rbc-month-view, .rbc-time-view, .rbc-agenda-view": {
                     border: `1px solid ${calendarGridBorder}`,
@@ -2764,7 +2765,7 @@ function ClubDashboardBody() {
                     borderColor: calendarGridBorder,
                     color: calendarButtonColor,
                     padding: "0.75rem 0.5rem",
-                    fontWeight: 900,
+                    fontWeight: 600,
                   },
                   ".rbc-month-row, .rbc-day-bg + .rbc-day-bg, .rbc-time-slot + .rbc-time-slot, .rbc-time-header, .rbc-time-content": {
                     borderColor: calendarGridBorder,
@@ -2781,7 +2782,7 @@ function ClubDashboardBody() {
                   },
                   ".rbc-time-view .rbc-event, .rbc-time-view .rbc-addons-dnd-resizable": { display: "flex", flexDirection: "column", overflow: "hidden" },
                     ".rbc-time-view .rbc-addons-dnd-resizable": { height: "100%", minHeight: 0 },
-                    ".rbc-time-view .rbc-event .rbc-event-content": { order: 0, flex: "0 0 auto", fontWeight: 800, fontSize: "13px", lineHeight: "16px", minHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+                    ".rbc-time-view .rbc-event .rbc-event-content": { order: 0, flex: "0 0 auto", fontWeight: 600, fontSize: "13px", lineHeight: "16px", minHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
                     ".rbc-time-view .rbc-event .rbc-event-label": { order: 1, flex: "0 1 auto", fontSize: "10px", lineHeight: "12px", opacity: 0.85, minHeight: 0, overflow: "hidden" },
                     ".rbc-time-view .rbc-event": { padding: "2px 5px" },
                     ".rbc-event": {
@@ -2886,7 +2887,7 @@ function ClubDashboardBody() {
                           onClick={() => setSelectedCoachUid(coach.uid)}
                         >
                           <Td>
-                            <Text fontWeight="800">{displayName(coach)}</Text>
+                            <Button variant="link" color="inherit" fontWeight="600" whiteSpace="normal" textAlign="start" h="auto" minH="44px" aria-pressed={selectedCoach?.uid === coach.uid} onClick={(event) => { event.stopPropagation(); setSelectedCoachUid(coach.uid); }}>{displayName(coach)}</Button>
                             <Text fontSize="xs" color={theme.mutedText}>{coach.email}</Text>
                             <HStack mt={2} spacing={2} flexWrap="wrap">
                               <Badge colorScheme={coach.proType === "nutrition" ? "green" : coach.proType === "complete" ? "purple" : "blue"}>
@@ -3065,7 +3066,7 @@ function ClubDashboardBody() {
                         ];
                         return <Box key={client.id} borderWidth="1px" borderColor={theme.borderColor} borderRadius="14px" p={3} minW={0} flexShrink={0} bg={theme.surfaceBgStrong}>
                           <Button variant="ghost" w="full" h="auto" p={0} justifyContent="space-between" whiteSpace="normal" aria-expanded={expanded} onClick={() => setExpandedClientCards(current => ({...current, [client.id]: !current[client.id]}))} rightIcon={<ChevronDownIcon transform={expanded ? "rotate(180deg)" : undefined} />}><Box flex="1" textAlign="left" minW={0}><Flex justify="space-between" align="start" gap={2} flexWrap="wrap">
-                            <Text fontSize="sm" fontWeight="800" overflowWrap="anywhere" color={state.disabled ? 'gray.500' : undefined} textDecoration={state.disabled ? 'line-through' : undefined}>{client.name}</Text>
+                            <Text fontSize="sm" fontWeight="600" overflowWrap="anywhere" color={state.disabled ? 'gray.500' : undefined} textDecoration={state.disabled ? 'line-through' : undefined}>{client.name}</Text>
                             {!isAdmin && <Badge colorScheme={state.color} flexShrink={0}>{state.label}</Badge>}
                           </Flex><Text fontSize="xs" fontWeight="normal" color={theme.mutedText} mt={1} overflowWrap="anywhere">{displayCoachName(client.coachName)}</Text></Box></Button>
                           {expanded && <>
@@ -3096,7 +3097,7 @@ function ClubDashboardBody() {
                         {searchedClients.map((client) => (
                           <Tr key={client.id}>
                             <Td>
-                              <Button variant="link" h="auto" minW={0} textAlign="left" whiteSpace="normal" fontWeight="800" color={clientState(client).disabled ? 'gray.500' : 'inherit'} textDecoration={clientState(client).disabled ? 'line-through' : undefined} onClick={() => openClientAsReferent(client)}>{client.name}</Button>
+                              <Button variant="link" h="auto" minW={0} textAlign="left" whiteSpace="normal" fontWeight="600" color={clientState(client).disabled ? 'gray.500' : 'inherit'} textDecoration={clientState(client).disabled ? 'line-through' : undefined} onClick={() => openClientAsReferent(client)}>{client.name}</Button>
                               <Text fontSize="xs" color={theme.mutedText}>{client.email}</Text>
                             </Td>
                             {!isAdmin && <Td>
@@ -3117,7 +3118,7 @@ function ClubDashboardBody() {
                     </Box>
                     </>
                   )}
-                  <FormerClubClients urlFor={withAdminClub} onChanged={loadSummary} onAdministration={openClientAsReferent} />
+                  <React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}><FormerClubClients urlFor={withAdminClub} onChanged={loadSummary} onAdministration={openClientAsReferent} /></React.Suspense>
                 </>
               )}
 
@@ -3140,7 +3141,7 @@ function ClubDashboardBody() {
                       <Tbody>
                         {searchedPrograms.map((program) => (
                           <Tr key={program.id}>
-                            <Td fontWeight="800">{program.title}</Td>
+                            <Td fontWeight="600">{program.title}</Td>
                             <Td>{program.clientName || clubText("Bibliothèque pro")}</Td>
                             <Td>{program.coachName}</Td>
                             <Td>{formatDate(program.activityAt)}</Td>
@@ -3186,7 +3187,7 @@ function ClubDashboardBody() {
                         {searchedNutrition.map((assessment) => (
                           <Tr key={`${assessment.clientId}:${assessment.id}`}>
                             <Td>
-                              <Text fontWeight="800">{assessment.objective}</Text>
+                              <Text fontWeight="600">{assessment.objective}</Text>
                               <Text fontSize="xs" color={theme.mutedText}>{formatDate(assessment.activityAt)}</Text>
                             </Td>
                             <Td>{assessment.clientName}</Td>
@@ -3218,10 +3219,10 @@ function ClubDashboardBody() {
                       <Box key={label} {...theme.tileProps} p={4}>
                         <HStack justify="space-between" gap={4}>
                           <Box minW={0}>
-                            <Text fontWeight="700">{label}</Text>
+                            <Text fontWeight="600">{label}</Text>
                             <Text color={theme.mutedText} fontSize="sm" mt={1}>{helper}</Text>
                           </Box>
-                          <Text fontSize="2xl" fontWeight="900" flexShrink={0} textAlign="right">{value}</Text>
+                          <Text fontSize="2xl" fontWeight="600" flexShrink={0} textAlign="right">{value}</Text>
                         </HStack>
                       </Box>
                     ))}
@@ -3230,13 +3231,13 @@ function ClubDashboardBody() {
                     nutrition={scopedNutrition} sessions={scopedSessions}
                     period={statsPeriod} now={now} theme={theme} />
                     <Box {...theme.tileProps} p={4} mt={4}>
-                      <Text fontWeight="900" mb={3}>{t("clubDashboard.stats.comparePros", "Comparer les pros")}</Text>
+                      <Text fontWeight="600" mb={3}>{t("clubDashboard.stats.comparePros", "Comparer les pros")}</Text>
                       <VStack align="stretch" spacing={2}>
                         {searchedCoachComparisonRows.map((coach) => (
                           <Box key={coach.uid} borderBottom="1px solid" borderColor={theme.borderColor} pb={2}>
                             <HStack justify="space-between" gap={3}>
                             <Box minW={0}>
-                              <Text fontWeight="800" noOfLines={1}>{displayName(coach)}</Text>
+                              <Text fontWeight="600" noOfLines={1}>{displayName(coach)}</Text>
                               <Text color={theme.mutedText} fontSize="xs">
                                 {proTypeLabel(coach.proType)} · {coach.status === "disabled" ? t("common.suspended", "Suspendu") : t("common.active", "Actif")}
                               </Text>
@@ -3285,14 +3286,14 @@ function ClubDashboardBody() {
                 <SimpleGrid columns={2} spacing={3}>
                   <HStack {...theme.tileProps} p={4} justify="space-between" gap={3} gridColumn="1 / -1">
                     <Box>
-                      <Text fontSize="lg" fontWeight="700">{t("auto.ClubDashboard.clients_suivis", "Clients suivis")}</Text>
+                      <Text fontSize="lg" fontWeight="600">{t("auto.ClubDashboard.clients_suivis", "Clients suivis")}</Text>
                       <Text fontSize="sm" color={theme.mutedText} mt={1}>
                         {selectedCoach.proType === "complete"
                           ? t("footer.resourcesSportNutrition", "Sport et nutrition")
                           : selectedCoach.proType === "nutrition" ? t("nav.nutrition", "Nutrition") : t("common.sport", "Sport")}
                       </Text>
                     </Box>
-                    <Text fontSize="3xl" fontWeight="800">{selectedCoach.clientCount || 0}</Text>
+                    <Text fontSize="3xl" fontWeight="600">{selectedCoach.clientCount || 0}</Text>
                   </HStack>
                   {[
                     [t("auto.ClubDashboard.programmes_crees", "Programmes créés"), selectedCoach.programCount || 0],
@@ -3302,7 +3303,7 @@ function ClubDashboardBody() {
                   ].map(([label, value]) => (
                     <HStack key={label} {...theme.tileProps} p={3} justify="space-between" gap={2}>
                       <Text fontSize="sm">{label}</Text>
-                      <Text fontSize="xl" fontWeight="800">{value}</Text>
+                      <Text fontSize="xl" fontWeight="600">{value}</Text>
                     </HStack>
                   ))}
                 </SimpleGrid>
@@ -3336,7 +3337,7 @@ function ClubDashboardBody() {
           <ModalHeader>{t("auto.ClubDashboard.limite_de_pros_atteinte", "Limite de pros atteinte")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
-            <Text fontWeight="800">{t("auto.ClubDashboard.votre_pack_permet", "Votre pack permet")} {limits.proLimit || 0} {t("auto.ClubDashboard.pro_2", "pro")}{limits.proLimit > 1 ? "s" : ""}{t("auto.ClubDashboard.vous_avez_atteint_cette_capacite", ". Vous avez atteint cette capacité.")}</Text>
+            <Text fontWeight="600">{t("auto.ClubDashboard.votre_pack_permet", "Votre pack permet")} {limits.proLimit || 0} {t("auto.ClubDashboard.pro_2", "pro")}{limits.proLimit > 1 ? "s" : ""}{t("auto.ClubDashboard.vous_avez_atteint_cette_capacite", ". Vous avez atteint cette capacité.")}</Text>
             <Text color={theme.mutedText} mt={3}>
               {proLimitUpgradeMessage}
             </Text>
@@ -3393,7 +3394,7 @@ function ClubDashboardBody() {
                   <Alert status="info" borderRadius="16px" alignItems="start">
                     <AlertIcon mt={1} />
                     <Box>
-                      <Text fontWeight="800">{t("auto.ClubDashboard.lien_d_activation_du_pro", "Lien d’activation du pro")}</Text>
+                      <Text fontWeight="600">{t("auto.ClubDashboard.lien_d_activation_du_pro", "Lien d’activation du pro")}</Text>
                       <Text fontSize="sm" color={theme.mutedText} wordBreak="break-all" mt={1}>{inviteLink}</Text>
                       <Button size="sm" mt={3} onClick={copyInvite}>{t("auto.ClubDashboard.copier_le_lien", "Copier le lien")}</Button>
                     </Box>

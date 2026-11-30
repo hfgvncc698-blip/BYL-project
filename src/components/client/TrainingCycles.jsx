@@ -235,7 +235,7 @@ export default function TrainingCycles({ clientId, client, programmes, programme
       <Flex justify="space-between" align="center" gap={3} wrap="wrap">
         <Box minW={0}>
           <Flex align="center" gap={2} wrap="wrap">
-            <Text fontWeight="bold">{typeLabel(active.type)}</Text>
+            <Text fontWeight="600">{typeLabel(active.type)}</Text>
             <Badge whiteSpace="normal" fontSize="10px">{active.historical ? historyLabel(active) : active.closedAt ? tx('done', 'Terminé') : program ? tx('linked', 'Programme associé') : active.draftProgramId ? tx('draftReady', 'Brouillon à finaliser') : preview ? tx('projected', 'Préconfiguré') : tx('planned', 'À préparer')}</Badge>
           </Flex>
           <Text fontSize="sm" color={muted}>{dateText(active.start)}{active.end ? ` → ${dateText(active.end)}` : ''}</Text>
@@ -249,7 +249,7 @@ export default function TrainingCycles({ clientId, client, programmes, programme
       {preview && <><CyclePreview preview={preview} />{!bankReady && !bankError && <Text fontSize="xs">{tx('variantsLoading', 'Chargement des variantes compatibles…')}</Text>}{bankError && <Text fontSize="xs">{tx('variantsUnavailable', 'Banque d’exercices indisponible : les variantes ne sont pas incluses dans cet aperçu.')}</Text>}</>}
       {program && <Box>
         <Heading size="md" mb={3}>{program.nomProgramme || program.name}</Heading>
-        <Flex justify="space-between" gap={3} fontSize="sm"><Text color={muted}>{tx('completedSessions', 'Séances réalisées')}</Text><Text fontWeight="bold">{completed == null ? '—' : completed} / {total}</Text></Flex>
+        <Flex justify="space-between" gap={3} fontSize="sm"><Text color={muted}>{tx('completedSessions', 'Séances réalisées')}</Text><Text fontWeight="600">{completed == null ? '—' : completed} / {total}</Text></Flex>
         <Progress mt={2} size="sm" borderRadius="full" value={completed != null && total ? Math.min(100, completed / total * 100) : 0} aria-label={tx('playStep', 'Réaliser les séances')} />
       </Box>}
       {!program && !active.closedAt && programmesReady && <>
@@ -265,13 +265,13 @@ export default function TrainingCycles({ clientId, client, programmes, programme
         <Flex mt={3} justify="flex-end"><Button variant={active.draftProgramId || previousProgram ? 'outline' : 'solid'} onClick={() => navigate('/programmes')}>{tx('findProgram', 'Choisir ou créer un programme')}</Button></Flex>
         </Box>
       </Box></>}
-      {finished && <Box p={3} borderWidth="1px" borderColor="green.300" borderRadius="lg"><Text fontWeight="bold">✓ {tx('milestone', 'Objectif du cycle atteint')}</Text>{!active.closedAt && !active.historical && <Text mt={1} fontSize="sm">{tx('autoTransition', 'Toutes les séances sont validées. Le passage au cycle suivant se synchronise automatiquement.')}</Text>}</Box>}
+      {finished && <Box p={3} borderWidth="1px" borderColor="green.300" borderRadius="lg"><Text fontWeight="600">✓ {tx('milestone', 'Objectif du cycle atteint')}</Text>{!active.closedAt && !active.historical && <Text mt={1} fontSize="sm">{tx('autoTransition', 'Toutes les séances sont validées. Le passage au cycle suivant se synchronise automatiquement.')}</Text>}</Box>}
       {program && <Flex gap={2} wrap="wrap" justify="flex-end">
         {program && <Button onClick={() => navigate(`/clients/${clientId}/programmes/${program.id}`, { state: { prefetchedProgram: program } })}>{tx('view', 'Voir le programme')}</Button>}
         {program && !active.closedAt && !active.historical && nextSession != null && <Button variant="solid" onClick={() => navigate(`/clients/${clientId}/programmes/${program.id}/session/${nextSession}/play`)}>{tx('startNextSession', 'Commencer la séance suivante')}</Button>}
       </Flex>}
       {program && <Box as="details" borderWidth="1px" borderRadius="16px" p={4}>
-        <RightDisclosureSummary py={0} fontWeight="bold">{tx('sessionsResults', 'Séances et résultats')}</RightDisclosureSummary>
+        <RightDisclosureSummary py={0} fontWeight="600">{tx('sessionsResults', 'Séances et résultats')}</RightDisclosureSummary>
         <CycleSessionList key={`${active.id}:${program.id}`} clientId={clientId} program={program} cycle={active} tx={tx} dateText={dateText} />
       </Box>}
     </Stack>}

@@ -1018,13 +1018,13 @@ export default function RationSpontaneeExcel({
     <Box bg={softBg} borderBottomWidth="1px" borderColor={borderColor} px={{ md: 3, xl: 4 }} py={2}>
       <HStack spacing={0} align="center">
         <Box flex={desktopCategoryFlex}>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" opacity={0.7}>{i18n.t("auto.RationSpontaneeExcel.categorie", "CATÉGORIE")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" opacity={0.7}>{i18n.t("auto.RationSpontaneeExcel.categorie", "CATÉGORIE")}</Text>
         </Box>
         {MEALS.map((m) => (
           <Box key={m.key} flex="1" textAlign="center" minW={0}>
             <Text
               fontSize={{ md: "10px", xl: "xs" }}
-              fontWeight="800"
+              fontWeight="600"
               letterSpacing="0.04em"
               opacity={0.7}
               lineHeight="1.15"
@@ -1059,7 +1059,7 @@ export default function RationSpontaneeExcel({
           <Box flex={desktopCategoryFlex} pr={{ md: 2, xl: 3 }}>
             <HStack justify="space-between" align="start" spacing={2}>
               <Box minW={0}>
-                <Text fontWeight="700">{translateSheetLabel(food.name)}</Text>
+                <Text fontWeight="600">{translateSheetLabel(food.name)}</Text>
                 <Text fontSize="xs" opacity={0.6}>{i18n.t("auto.RationSpontaneeExcel.unite_par_defaut", "Unité par défaut :")}{food.defaultUnit}
                 </Text>
               </Box>
@@ -1136,7 +1136,7 @@ export default function RationSpontaneeExcel({
       >
         <HStack justify="space-between" align="start">
           <Box minW={0} pr={2}>
-            <Text fontWeight="800" noOfLines={1}>
+            <Text fontWeight="600" noOfLines={1}>
               {translateSheetLabel(food.name)}
             </Text>
             <Text fontSize="xs" opacity={0.65} noOfLines={1}>
@@ -1177,7 +1177,7 @@ export default function RationSpontaneeExcel({
         <VStack align="stretch" spacing={2}>
           {MEALS.map((m) => (
             <HStack key={m.key} spacing={3}>
-              <Text fontSize="xs" fontWeight="800" opacity={0.7} minW="120px">
+              <Text fontSize="xs" fontWeight="600" opacity={0.7} minW="120px">
                 {translateMealLabel(m)}
               </Text>
               <Input
@@ -1213,7 +1213,7 @@ export default function RationSpontaneeExcel({
       {/* Header */}
       <HStack justify="space-between" align="center" mb={3} flexWrap="wrap" gap={2}>
         <HStack spacing={3} flexWrap="wrap">
-          <Text fontSize="lg" fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.ration_spontanee", "Ration spontanée")}</Text>
+          <Text fontSize="lg" fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.ration_spontanee", "Ration spontanée")}</Text>
           <Badge colorScheme={ciqualOk ? "green" : "gray"}>
             {ciqualOk
               ? i18n.t("auto.RationSpontaneeExcel.donnees_pretes", "Données prêtes")
@@ -1228,7 +1228,7 @@ export default function RationSpontaneeExcel({
       <Box borderWidth="1px" borderColor={borderColor} borderRadius="xl" bg={panelBg} p={4} mb={4}>
         <HStack justify="space-between" align="start" flexWrap="wrap" gap={3} mb={4}>
           <Box minW={0}>
-            <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.reperes_de_lecture", "Repères de lecture")}</Text>
+            <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.reperes_de_lecture", "Repères de lecture")}</Text>
             <Text fontSize="sm" opacity={0.72} mt={1}>{i18n.t("auto.RationSpontaneeExcel.le_releve_reste_manuel_cette_zone_sert_seulement_a", "Le relevé reste manuel; cette zone sert seulement à cadrer l’interprétation clinique.")}</Text>
           </Box>
           <Badge
@@ -1250,8 +1250,8 @@ export default function RationSpontaneeExcel({
 
         <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={3}>
           <Box borderWidth="1px" borderColor={borderColor} borderRadius="xl" bg={softBg} p={3}>
-            <Text fontSize="xs" fontWeight="900" opacity={0.65} textTransform="uppercase">{i18n.t("auto.RationSpontaneeExcel.dossier", "Dossier")}</Text>
-            <Text mt={1} fontWeight="900" noOfLines={1}>
+            <Text fontSize="xs" fontWeight="600" opacity={0.65} textTransform="uppercase">{i18n.t("auto.RationSpontaneeExcel.dossier", "Dossier")}</Text>
+            <Text mt={1} fontWeight="600" noOfLines={1}>
               {objectiveLabel || "Objectif non renseigné"}
             </Text>
             <Wrap spacing={2} mt={2}>
@@ -1290,8 +1290,8 @@ export default function RationSpontaneeExcel({
           </Box>
 
           <Box borderWidth="1px" borderColor={borderColor} borderRadius="xl" bg={softBg} p={3}>
-            <Text fontSize="xs" fontWeight="900" opacity={0.65} textTransform="uppercase">{i18n.t("auto.RationSpontaneeExcel.cibles_principales", "Cibles principales")}</Text>
-            <Text mt={1} fontSize="2xl" fontWeight="900" lineHeight="1">
+            <Text fontSize="xs" fontWeight="600" opacity={0.65} textTransform="uppercase">{i18n.t("auto.RationSpontaneeExcel.cibles_principales", "Cibles principales")}</Text>
+            <Text mt={1} fontSize="2xl" fontWeight="600" lineHeight="1">
               {effectiveNeeds?.kcalTarget ? `${fmt0Plain(effectiveNeeds.kcalTarget)} kcal` : "—"}
             </Text>
             <Wrap spacing={2} mt={3}>
@@ -1324,7 +1324,7 @@ export default function RationSpontaneeExcel({
         <Box mt={3} borderWidth="1px" borderColor={borderColor} borderRadius="xl" bg={softBg} p={3}>
           <HStack justify="space-between" align="center" gap={3} flexWrap="wrap" mb={2}>
             <Box>
-              <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.points_de_vigilance", "Points de vigilance")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.points_de_vigilance", "Points de vigilance")}</Text>
               <Text fontSize="sm" opacity={0.7}>{i18n.t("auto.RationSpontaneeExcel.affichage_condense_on_montre_les_priorites_le_rest", "Affichage condensé: on montre les priorités, le reste reste disponible.")}</Text>
             </Box>
             {clinicalGuidance.length > 4 ? (
@@ -1339,7 +1339,7 @@ export default function RationSpontaneeExcel({
               <Box key={item.title} borderWidth="1px" borderColor={borderColor} borderRadius="lg" bg={panelBg} p={3}>
                 <HStack align="start" justify="space-between" gap={2}>
                   <Box minW={0}>
-                    <Text fontWeight="800">{item.title}</Text>
+                    <Text fontWeight="600">{item.title}</Text>
                     <Text fontSize="sm" opacity={0.78} mt={1}>
                       {item.body}
                     </Text>
@@ -1358,7 +1358,7 @@ export default function RationSpontaneeExcel({
         <Box px={4} py={3} bg={panelBg} borderBottomWidth="1px" borderColor={borderColor}>
           <HStack justify="space-between" align="start" flexWrap="wrap" gap={3}>
             <Box minW={0}>
-              <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.saisie_par_categories_alimentaires", "Saisie par catégories alimentaires")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.saisie_par_categories_alimentaires", "Saisie par catégories alimentaires")}</Text>
               <Text fontSize="sm" opacity={0.7} mt={1}>{i18n.t("auto.RationSpontaneeExcel.renseigne_uniquement_ce_qui_a_ete_consomme_puis_ut", "Renseigne uniquement ce qui a été consommé, puis utilise les totaux pour lire les grands équilibres de la journée.")}</Text>
             </Box>
             <HStack flexWrap="wrap" gap={2}>
@@ -1398,7 +1398,7 @@ export default function RationSpontaneeExcel({
                         }
                       />
                       <Box>
-                        <Text fontWeight="900">{translateSheetLabel(cat.name)}</Text>
+                        <Text fontWeight="600">{translateSheetLabel(cat.name)}</Text>
                         <Text fontSize="xs" opacity={0.65}>
                           {stat.filledItems > 0
                             ? `${stat.filledItems} sur ${stat.totalItems} aliment(s) renseigné(s)`
@@ -1445,7 +1445,7 @@ export default function RationSpontaneeExcel({
         bg={panelBg}
       >
         <Box bg={softBg} borderBottomWidth="1px" borderColor={borderColor} px={4} py={2}>
-          <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.totaux_par_repas", "Totaux par repas")}</Text>
+          <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.totaux_par_repas", "Totaux par repas")}</Text>
         </Box>
 
         <Box px={4} py={3}>
@@ -1462,11 +1462,11 @@ export default function RationSpontaneeExcel({
                     p={3}
                     bg={panelBg}
                   >
-                    <Text fontSize="xs" fontWeight="900" opacity={0.7}>
+                    <Text fontSize="xs" fontWeight="600" opacity={0.7}>
                       {translateMealLabel(m)}
                     </Text>
 
-                    <Text mt={1} fontWeight="900" lineHeight="1.25">
+                    <Text mt={1} fontWeight="600" lineHeight="1.25">
                       {fmt0Plain(t.kcal)}{i18n.t("auto.RationSpontaneeExcel.kcal", "kcal")}</Text>
 
                     <Text fontSize="sm" opacity={0.85} lineHeight="1.25">{i18n.t("auto.RationSpontaneeExcel.prot", "Prot")}{fmt0Plain(t.prot)}{i18n.t("auto.RationSpontaneeExcel.g_lip", "g • Lip")}{fmt0Plain(t.lip)}{i18n.t("auto.RationSpontaneeExcel.g_glu", "g • Glu")}{fmt0Plain(t.glu)}{i18n.t("auto.RationSpontaneeExcel.g", "g")}</Text>
@@ -1500,11 +1500,11 @@ export default function RationSpontaneeExcel({
             <>
               <HStack spacing={0} py={1}>
                 <Box flex="0 0 320px">
-                  <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.total_kcal", "TOTAL (kcal)")}</Text>
+                  <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.total_kcal", "TOTAL (kcal)")}</Text>
                 </Box>
                 {MEALS.map((m) => (
                   <Box key={m.key} flex="1" textAlign="center">
-                    <Text fontWeight="800">{fmt0(totals.perMeal[m.key].kcal)}</Text>
+                    <Text fontWeight="600">{fmt0(totals.perMeal[m.key].kcal)}</Text>
                   </Box>
                 ))}
               </HStack>
@@ -1513,11 +1513,11 @@ export default function RationSpontaneeExcel({
 
               <HStack spacing={0} py={1}>
                 <Box flex="0 0 320px">
-                  <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.total_g_prot_lip_glu", "TOTAL (g) — Prot / Lip / Glu")}</Text>
+                  <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.total_g_prot_lip_glu", "TOTAL (g) — Prot / Lip / Glu")}</Text>
                 </Box>
                 {MEALS.map((m) => (
                   <Box key={m.key} flex="1" textAlign="center">
-                    <Text fontWeight="800">
+                    <Text fontWeight="600">
                       {fmt0(totals.perMeal[m.key].prot)} / {fmt0(totals.perMeal[m.key].lip)} /{" "}
                       {fmt0(totals.perMeal[m.key].glu)}
                     </Text>
@@ -1530,12 +1530,12 @@ export default function RationSpontaneeExcel({
                   <Divider />
                   <HStack spacing={0} py={1}>
                     <Box flex="0 0 320px">
-                      <Text fontWeight="900">{i18n.t("auto.RationSpontaneeExcel.total", "TOTAL (")}{mic.label}) ({mic.unit})
+                      <Text fontWeight="600">{i18n.t("auto.RationSpontaneeExcel.total", "TOTAL (")}{mic.label}) ({mic.unit})
                       </Text>
                     </Box>
                     {MEALS.map((m) => (
                       <Box key={m.key} flex="1" textAlign="center">
-                        <Text fontWeight="800">
+                        <Text fontWeight="600">
                           {mic.unit === "g"
                             ? fmt1(totals.perMeal[m.key].micros?.[mic.key] || 0)
                             : fmt0(totals.perMeal[m.key].micros?.[mic.key] || 0)}

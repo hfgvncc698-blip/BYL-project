@@ -117,6 +117,7 @@ export default function PlanProfessionnel() {
   };
 
   const goCheckout = async ({ packageKey, billing, variant }) => {
+    if (submittingKey) return;
     if (!isAuthed) {
       startRegister(packageKey, billing, variant);
       return;
@@ -445,7 +446,6 @@ export default function PlanProfessionnel() {
     return (
       <Box
         bg={cardBg}
-        backgroundImage="radial-gradient(circle at 92% 8%, rgba(59,130,246,0.10), transparent 30%)"
         borderRadius="24px"
         p={6}
         borderWidth="1px"
@@ -467,7 +467,7 @@ export default function PlanProfessionnel() {
           </HStack>
 
           <HStack align="baseline" spacing={2}>
-            <Text fontSize="3xl" fontWeight="900" color={priceColor}>
+            <Text fontSize="3xl" fontWeight="600" color={priceColor}>
               {selectedVariant.monthly}{taxLabel}
             </Text>
             <Text color={mutedText} fontSize="sm">{t("auto.PlanProfessionnel.mois", "/ mois")}</Text>
@@ -486,7 +486,7 @@ export default function PlanProfessionnel() {
           )}
 
           <Box>
-            <Text fontSize="xs" color={mutedText} fontWeight="800" textTransform="uppercase" mb={2}>{t("auto.PlanProfessionnel.capacite", "Capacité")}</Text>
+            <Text fontSize="xs" color={mutedText} fontWeight="600" textTransform="uppercase" mb={2}>{t("auto.PlanProfessionnel.capacite", "Capacité")}</Text>
             <HStack spacing={2} flexWrap="wrap">
               {plan.variants.map((variant) => {
                 const selected = variant.key === selectedVariant.key;
@@ -495,6 +495,9 @@ export default function PlanProfessionnel() {
                     key={variant.key}
                     size="sm"
                     borderRadius="full"
+                    aria-pressed={selected}
+                    isDisabled={!!submittingKey}
+                    minH="44px"
                     variant={selected ? "solid" : "outline"}
                     colorScheme={selected ? plan.badge.colorScheme : "gray"}
                     onClick={() => setSelectedVariantKey(variant.key)}
@@ -546,7 +549,7 @@ export default function PlanProfessionnel() {
               {...theme.primaryButtonProps}
               w="full"
               variant={plan.emphasized ? "solid" : "outline"}
-              isDisabled={coachOnlyBlocked}
+              isDisabled={coachOnlyBlocked || !!submittingKey}
               isLoading={submittingKey === monthlySubmitKey}
               onClick={() =>
                 goCheckout({ packageKey: plan.key, billing: "monthly", variant: selectedVariant })
@@ -560,7 +563,7 @@ export default function PlanProfessionnel() {
               {...theme.primaryButtonProps}
               w="full"
               variant="solid"
-              isDisabled={coachOnlyBlocked}
+              isDisabled={coachOnlyBlocked || !!submittingKey}
               isLoading={submittingKey === annualSubmitKey}
               onClick={() =>
                 goCheckout({ packageKey: plan.key, billing: "yearly", variant: selectedVariant })
@@ -591,7 +594,7 @@ export default function PlanProfessionnel() {
         <Box {...theme.cardProps} p={{ base: 5, md: 8 }}>
           <VStack spacing={3} mb={8} textAlign="center">
             <Badge colorScheme={isAuthed&&isCoach&&!hasCoachAccess?"orange":"green"} borderRadius="full" px={3} py={1}>{isAuthed&&isCoach&&!hasCoachAccess?clubText("Accès à réactiver"):t("auto.PlanProfessionnel.essai_14_jours_acces_complet", "Essai 14 jours · accès complet")}</Badge>
-            <Heading>{t("auto.PlanProfessionnel.plans_professionnels", "Plans professionnels")}</Heading>
+            <Heading as="h1">{t("auto.PlanProfessionnel.plans_professionnels", "Plans professionnels")}</Heading>
             {isAuthed&&isCoach&&!hasCoachAccess&&<Alert status="warning" borderRadius="md"><AlertIcon/>{clubText("Votre accès professionnel est inactif. Choisissez une offre pour retrouver votre espace.")}</Alert>}
             <Text color={pageDescColor} maxW="780px">{t("auto.PlanProfessionnel.choisissez_le_module_adapte_a_votre_activite_", "Choisissez le module adapté à votre activité, puis ajustez la capacité selon votre volume de suivi.")}</Text>
 
@@ -603,7 +606,7 @@ export default function PlanProfessionnel() {
               ) : (
                 <Button
                   {...theme.primaryButtonProps}
-                  onClick={() => document.getElementById("plans-section")?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => document.getElementById("plans-section")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
                 >{t("auto.PlanProfessionnel.choisir_mon_package", "Choisir mon package")}</Button>
               )}
               {!isAuthed && (

@@ -41,9 +41,9 @@ import {
 
 const MotionVStack = motion(VStack);
 
-const HERO_LIGHT_URL = "/hero-fitness-nutrition-light-v5.jpg";
-const HERO_DARK_URL = "/hero-fitness-nutrition-v5.jpg";
-const MOCKUP_URL = "/Mockup.jpg";
+const HERO_LIGHT_URL = "/hero-fitness-nutrition-light-v5.webp";
+const HERO_DARK_URL = "/hero-fitness-nutrition-v5.webp";
+const MOCKUP_URL = "/Mockup.webp";
 const stripStepPrefix = (text = "") => String(text).replace(/^\s*\d+\)\s*/, "");
 
 function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
@@ -86,7 +86,7 @@ function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
         <Circle size="42px" bg={`${accent}22`} color={accent}>
           <Icon as={icon} boxSize="20px" />
         </Circle>
-        <Heading size="sm" color={bodyText} fontWeight="extrabold">
+        <Heading size="sm" color={bodyText} >
           {title}
         </Heading>
         <Text color={subText} lineHeight="1.7">
@@ -121,7 +121,7 @@ function SalesCard({ title, desc, icon, accent = "blue.500" }) {
         <Circle size="42px" bg={`${accent}22`} color={accent}>
           <Icon as={icon} boxSize="20px" />
         </Circle>
-        <Heading size="sm" color={bodyText} fontWeight="extrabold">
+        <Heading size="sm" color={bodyText} >
           {title}
         </Heading>
         <Text color={subText} lineHeight="1.7">
@@ -145,7 +145,7 @@ export default function HomePage() {
   );
   const bgSection = useColorModeValue("white", "gray.800");
   const bgSoft = useColorModeValue("gray.50", "gray.900");
-  
+
 
   const bodyText = useColorModeValue("gray.900", "gray.100");
   const subText = useColorModeValue("gray.600", "gray.300");
@@ -197,9 +197,9 @@ export default function HomePage() {
     borderRadius: "xl",
     bg: btnBlueSoft,
     color: "white",
-    fontWeight: "extrabold",
-    _hover: { bg: btnBlueSoftHover, transform: "translateY(-1px)" },
-    transition: "all 0.15s",
+    fontWeight: "600",
+    _hover: { bg: btnBlueSoftHover },
+    transition: "background-color 0.15s",
     w: { base: "100%", md: "auto" },
     h: "auto",
     py: { base: 4.5, md: 3.5 },
@@ -224,7 +224,7 @@ export default function HomePage() {
 
   function scrollToId(id) {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
 
   const faqKeys = ["q1", "q2", "q3", "q4", "q5", "q6"];
@@ -243,7 +243,10 @@ export default function HomePage() {
           bottom: { base: "auto", md: 0 },
           left: 0,
           h: { base: "390px", md: "auto" },
-          backgroundImage: `url("${heroUrl}")`,
+          backgroundImage: {
+            base: `url("${heroUrl.replace(".webp", "-mobile.webp")}")`,
+            md: `url("${heroUrl}")`,
+          },
           backgroundSize: { base: "auto 390px", md: "cover" },
           backgroundPosition: { base: "48% center", md: "center" },
           backgroundRepeat: "no-repeat",
@@ -272,7 +275,7 @@ export default function HomePage() {
               <Heading
                 as="h1"
                 lineHeight={{ base: "1.02", md: "0.96" }}
-                fontWeight="extrabold"
+
                 color="white"
                 fontSize={{ base: "2.9rem", md: "4.55rem", xl: "5.3rem" }}
                 letterSpacing="-0.05em"
@@ -313,7 +316,7 @@ export default function HomePage() {
                     <HStack align="start" spacing={3}>
                       <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
                       <Box>
-                        <Text color="white" fontWeight="extrabold">
+                        <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p1.title")}
                         </Text>
                         <Text color={mutedText} fontSize="sm">
@@ -325,7 +328,7 @@ export default function HomePage() {
                     <HStack align="start" spacing={3}>
                       <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
                       <Box>
-                        <Text color="white" fontWeight="extrabold">
+                        <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p2.title")}
                         </Text>
                         <Text color={mutedText} fontSize="sm">
@@ -337,7 +340,7 @@ export default function HomePage() {
                     <HStack align="start" spacing={3}>
                       <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
                       <Box>
-                        <Text color="white" fontWeight="extrabold">
+                        <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p3.title")}
                         </Text>
                         <Text color={mutedText} fontSize="sm">
@@ -365,11 +368,11 @@ export default function HomePage() {
                     onClick={() => scrollToId("pro")}
                     alignSelf={{ base: "stretch", md: "center" }}
                     leftIcon={<MdOutlineArrowDownward />}
-                    color="blue.100"
+                    color="white"
                     bg="transparent"
                     _hover={{ bg: "rgba(255,255,255,0.08)", color: "white" }}
                     borderRadius="full"
-                    fontWeight="700"
+                    fontWeight="600"
                   >
                     {t("homePro.hero.scroll")}
                   </Button>
@@ -384,8 +387,8 @@ export default function HomePage() {
       <Box id="pro" py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={12}>
-            <Text color="blue.500" fontWeight="800" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.ce_que_vous_obtenez", "Ce que vous obtenez")}</Text>
-            <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} fontWeight="extrabold" maxW="16ch">
+            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.ce_que_vous_obtenez", "Ce que vous obtenez")}</Text>
+            <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText}  maxW="16ch">
               {t("homePro.benefits.title")}
             </Heading>
             <Text maxW="840px" color={subText} fontSize={{ base: "md", md: "lg" }}>
@@ -412,7 +415,7 @@ export default function HomePage() {
           >
             <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} alignItems="center">
               <Box textAlign={{ base: "center", md: "left" }}>
-                <Heading size="md" color={bodyText} fontWeight="extrabold">{t("auto.HomePage.passez_de_l_interet_a_l_essai_en_quelques_minutes", "Passez de l’intérêt à l’essai en quelques minutes.")}</Heading>
+                <Heading size="md" color={bodyText} >{t("auto.HomePage.passez_de_l_interet_a_l_essai_en_quelques_minutes", "Passez de l’intérêt à l’essai en quelques minutes.")}</Heading>
                 <Text mt={2} color={subText}>{t("auto.HomePage.lancez_un_premier_essai_decouvrez_l_interface_comp", "Lancez un premier essai, découvrez l’interface complète et voyez immédiatement si elle colle à votre façon de coacher.")}</Text>
               </Box>
               <VStack align={{ base: "stretch", md: "flex-end" }} spacing={2}>
@@ -433,8 +436,8 @@ export default function HomePage() {
         <Container maxW="container.xl">
           <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={{ base: 10, lg: 12 }} alignItems="center">
             <VStack align="start" spacing={5}>
-              <Text color="blue.500" fontWeight="800" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.apercu_produit", "Aperçu produit")}</Text>
-              <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} fontWeight="extrabold" maxW="14ch">
+              <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.apercu_produit", "Aperçu produit")}</Text>
+              <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText}  maxW="14ch">
                 {t("homePro.mockup.title")}
               </Heading>
 
@@ -481,6 +484,8 @@ export default function HomePage() {
               <Box
                 as="img"
                 src={MOCKUP_URL}
+                width={1646}
+                height={956}
                 alt={t("homePro.mockup.imageAlt")}
                 w="100%"
                 h="auto"
@@ -497,8 +502,8 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={10}>
-            <Text color="blue.500" fontWeight="800" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.parcours_simple", "Parcours simple")}</Text>
-            <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} fontWeight="extrabold">
+            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.parcours_simple", "Parcours simple")}</Text>
+            <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.how.title")}
             </Heading>
           </VStack>
@@ -518,14 +523,14 @@ export default function HomePage() {
                 <Circle size="42px" bg="rgba(59,130,246,0.12)" color="blue.500">
                   <Icon as={MdOutlineGroups} boxSize="20px" />
                 </Circle>
-                <Heading size="md" fontWeight="extrabold">
+                <Heading size="md" >
                   {t("homePro.how.coach.title")}
                 </Heading>
               </HStack>
 
                   {coachSteps.map((step, index) => (
                     <HStack key={step} align="start" spacing={3}>
-                      <Circle size="28px" bg="rgba(59,130,246,0.10)" color="blue.500" fontSize="sm" fontWeight="800" flexShrink={0}>
+                      <Circle size="28px" bg="rgba(59,130,246,0.10)" color="blue.500" fontSize="sm" fontWeight="600" flexShrink={0}>
                         {index + 1}
                       </Circle>
                       <Text color={subText}>{stripStepPrefix(step)}</Text>
@@ -534,7 +539,7 @@ export default function HomePage() {
 
               <Divider />
 
-              <Text fontWeight="bold" color={bodyText}>
+              <Text fontWeight="600" color={bodyText}>
                 {t("homePro.how.coach.gainTitle")}
               </Text>
               <List spacing={2} color={subText}>
@@ -561,14 +566,14 @@ export default function HomePage() {
                 <Circle size="42px" bg="rgba(16,185,129,0.12)" color="green.500">
                   <Icon as={MdOutlinePlayCircle} boxSize="20px" />
                 </Circle>
-                <Heading size="md" fontWeight="extrabold">
+                <Heading size="md" >
                   {t("homePro.how.student.title")}
                 </Heading>
               </HStack>
 
               {studentSteps.map((step, index) => (
                 <HStack key={step} align="start" spacing={3}>
-                  <Circle size="28px" bg="rgba(16,185,129,0.10)" color="green.500" fontSize="sm" fontWeight="800" flexShrink={0}>
+                  <Circle size="28px" bg="rgba(16,185,129,0.10)" color="green.500" fontSize="sm" fontWeight="600" flexShrink={0}>
                     {index + 1}
                   </Circle>
                   <Text color={subText}>{stripStepPrefix(step)}</Text>
@@ -577,7 +582,7 @@ export default function HomePage() {
 
               <Divider />
 
-              <Text fontWeight="bold" color={bodyText}>
+              <Text fontWeight="600" color={bodyText}>
                 {t("homePro.how.student.benefitTitle")}
               </Text>
               <List spacing={2} color={subText}>
@@ -597,8 +602,8 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSection}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={10}>
-            <Text color="blue.500" fontWeight="800" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.pourquoi_ca_convainc", "Pourquoi ça convainc")}</Text>
-            <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} fontWeight="extrabold">
+            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.pourquoi_ca_convainc", "Pourquoi ça convainc")}</Text>
+            <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.promise.title")}
             </Heading>
             <Text maxW="980px" color={subText} fontSize={{ base: "md", md: "lg" }}>
@@ -623,7 +628,7 @@ export default function HomePage() {
           >
             <SimpleGrid columns={{ base: 1, md: 2 }} spacing={8} alignItems="start">
               <Box>
-                <Heading mt={1} size="lg" color="white" fontWeight="extrabold">
+                <Heading mt={1} size="lg" color="white" >
                   {t("homePro.promise.ctaBlock.title")}
                 </Heading>
                 <Text mt={3} color="whiteAlpha.800" lineHeight="1.75">
@@ -640,7 +645,7 @@ export default function HomePage() {
               </Box>
 
               <Box bg="rgba(255,255,255,0.08)" border="1px solid rgba(255,255,255,0.12)" borderRadius="24px" p={{ base: 5, md: 6 }}>
-                <Heading size="sm" color="white" fontWeight="extrabold" mb={3}>
+                <Heading size="sm" color="white"  mb={3}>
                   {t("homePro.promise.forYouTitle")}
                 </Heading>
 
@@ -668,8 +673,8 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.md">
           <VStack spacing={3} textAlign="center" mb={8}>
-            <Text color="blue.500" fontWeight="800" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.reponses_utiles", "Réponses utiles")}</Text>
-            <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} fontWeight="extrabold">
+            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.reponses_utiles", "Réponses utiles")}</Text>
+            <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.faq.title")}
             </Heading>
           </VStack>
@@ -678,7 +683,7 @@ export default function HomePage() {
             {faqKeys.map((k) => (
               <AccordionItem key={k} border="none">
                 <AccordionButton px={6} py={5} _hover={{ bg: accordionHover }}>
-                  <Box flex="1" textAlign="left" fontWeight="bold" color={bodyText}>
+                  <Box flex="1" textAlign="left" fontWeight="600" color={bodyText}>
                     {t(`homePro.faq.items.${k}.q`)}
                   </Box>
                   <AccordionIcon />
@@ -699,7 +704,7 @@ export default function HomePage() {
             p={{ base: 6, md: 7 }}
             textAlign="center"
           >
-            <Heading size="md" color={bodyText} fontWeight="extrabold">{t("auto.HomePage.pret_a_voir_si_l_outil_vous_fait_gagner_du_temps", "Prêt à voir si l’outil vous fait gagner du temps ?")}</Heading>
+            <Heading size="md" color={bodyText} >{t("auto.HomePage.pret_a_voir_si_l_outil_vous_fait_gagner_du_temps", "Prêt à voir si l’outil vous fait gagner du temps ?")}</Heading>
             <Text mt={2} color={subText}>{t("auto.HomePage.testez_l_espace_pro_dans_de_bonnes_conditions_et_j", "Testez l’espace pro dans de bonnes conditions et jugez par vous-même sur vos vrais usages.")}</Text>
             <Button mt={5} size="lg" onClick={startTrialNow} {...ctaButtonProps}>
               {t("homePro.faq.cta")}

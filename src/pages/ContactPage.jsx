@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import {
   Box,
+  Alert,
+  AlertIcon,
   Heading,
   FormControl,
   FormLabel,
@@ -42,6 +44,7 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const toast = useToast();
   const [isLoading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,6 +53,8 @@ export default function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
+    setFeedback(null);
     setLoading(true);
 
     try {
@@ -66,9 +71,11 @@ export default function ContactPage() {
         ),
       });
 
+      setFeedback({ status: "success", message: t("contact.toast.success.desc", "Merci ! Nous vous répondrons rapidement.") });
       setForm({ name: "", email: "", message: "" });
     } catch (err) {
       console.error(err);
+      setFeedback({ status: "error", message: contactErrorDescription(err, t) });
       notify(toast, "saveError", {
         title: t("contact.toast.error.title", "Erreur"),
         description: contactErrorDescription(err, t),
@@ -85,8 +92,9 @@ export default function ContactPage() {
         {t("contact.title", "Contact")}
       </Heading>
 
-      <Box as="form" onSubmit={handleSubmit}>
-        <Stack spacing={4}>
+      <Box as="form" onSubmit={handleSubmit} aria-busy={isLoading}>
+        <Stack spacing={5}>
+          {feedback && <Alert status={feedback.status} borderRadius="12px"><AlertIcon />{feedback.message}</Alert>}
           <FormControl id="name" isRequired>
             <FormLabel>{t("contact.fields.name.label", "Nom")}</FormLabel>
             <Input
@@ -121,6 +129,8 @@ export default function ContactPage() {
             </FormLabel>
             <Textarea
               {...theme.inputProps}
+              minH="160px"
+              resize="vertical"
               name="message"
               value={form.message}
               onChange={handleChange}
@@ -136,6 +146,7 @@ export default function ContactPage() {
             {...theme.primaryButtonProps}
             size="md"
             isLoading={isLoading}
+            loadingText={t("common.loading", "Chargement...")}
           >
             {t("contact.submit", "Envoyer")}
           </Button>

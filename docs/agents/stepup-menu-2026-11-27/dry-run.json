@@ -1,0 +1,18 @@
+{
+  "project": "boost-your-life-f6b3e",
+  "operation": "create-only",
+  "payloadHash": "26ed31fcc752d724bcecc19f9211374cde1f88c3c664c43b19aa3249f7af52a7",
+  "targets": [
+    "training/step_up_poulie",
+    "training/step_up_poulie_prise_meme_cote",
+    "training/step_up_poulie_prise_cote_oppose",
+    "training/step_up_poulie_lateral"
+  ],
+  "originalHashes": {
+    "Step-Up": "ebf96627792a4c32c8d3733ef5d8b579126b15e5f04bba534f8869f238f2f3a7",
+    "Step-Up_Barre": "4caa891f6e7cc369843c59b2a4b03041d073728211cea479a116d47c749b78bd",
+    "Step-Up_Haltères": "08bfb6735052a925e0073272f2d1d807e8913b58659cdc8be4b10d5e8421a2c8"
+  },
+  "commit": false,
+  "created": false
+}

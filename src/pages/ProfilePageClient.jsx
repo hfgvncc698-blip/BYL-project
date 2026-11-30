@@ -109,7 +109,7 @@ function StatMini({ label, value, helper, icon, accent, surfaceBg, borderColor, 
           <Text fontSize="sm" color={mutedText} fontWeight="600">
             {label}
           </Text>
-          <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" letterSpacing="-0.03em">
+          <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" letterSpacing="-0.03em">
             {value}
           </Text>
           {helper ? (
@@ -181,6 +181,7 @@ export default function ProfilePageClient() {
   const toast = useToast();
 
   const [isLoading, setLoading] = useState(true);
+  const [isSaving, setSaving] = useState(false);
   const [clientDocId, setClientDocId] = useState(null);
 
   // unités & taille/poids
@@ -515,8 +516,8 @@ export default function ProfilePageClient() {
   /* ---------- Submit ---------- */
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!user?.uid || !auth.currentUser) return;
-    setLoading(true);
+    if (!user?.uid || !auth.currentUser || isSaving) return;
+    setSaving(true);
 
     try {
       const newEmail = (form.email || "").trim();
@@ -588,7 +589,7 @@ export default function ProfilePageClient() {
         description: msg,
       });
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
@@ -745,7 +746,7 @@ export default function ProfilePageClient() {
             <TabPanel px={0} pt={6}>
         <SimpleGrid data-tour="client-profile-form" columns={{ base: 1, xl: 12 }} spacing={6}>
           <Box gridColumn="1 / -1" bg={cardBg} borderWidth="1px" borderColor={borderColor} borderRadius="22px" p={4}>
-            <Text fontWeight="700">{clubText("Vue rapide et préférences")}</Text>
+            <Text fontWeight="600">{clubText("Vue rapide et préférences")}</Text>
             <Text fontSize="xs" color={mutedText} mt={1}>{clubText("Ce résumé reflète les champs ci-dessous. Modifiez-les puis enregistrez votre profil.")}</Text>
             <SimpleGrid columns={{base:1, md:3}} spacing={3} mt={3} fontSize="sm">
               <Box><Text fontWeight="600">{form.firstName} {form.lastName}</Text><Text color={mutedText}>{form.email}</Text></Box>
@@ -759,6 +760,7 @@ export default function ProfilePageClient() {
               as="form"
               onChangeCapture={() => { draftTouchedRef.current = true; }}
               onSubmit={handleSubmit}
+              aria-busy={isSaving}
               bg={cardBg}
               borderRadius="22px"
               p={{ base: 4, md: 5 }}
@@ -766,7 +768,7 @@ export default function ProfilePageClient() {
               border="1px solid"
               borderColor={borderColor}
             >
-              <VStack align="stretch" spacing={6}>
+              <VStack as="fieldset" disabled={isSaving} border={0} p={0} minW={0} align="stretch" spacing={6}>
                 <SectionCard
                   title={t("auto.ProfilePageClient.informations_personnelles", "Informations personnelles")}
                   subtitle={t("auto.ProfilePageClient.votre_identite_et_vos_coordonnees_de_contact", "Votre identité et vos coordonnées de contact.")}
@@ -1027,10 +1029,10 @@ export default function ProfilePageClient() {
 
                 <HStack justify="space-between" align={{ base: "stretch", md: "center" }} flexDirection={{ base: "column", md: "row" }} spacing={4}>
                   <VStack align={{ base: "stretch", md: "flex-start" }} spacing={1}>
-                    <Text fontWeight="700" color={textColor}>{t("auto.ProfilePageClient.mise_a_jour_du_profil", "Mise à jour du profil")}</Text>
+                    <Text fontWeight="600" color={textColor}>{t("auto.ProfilePageClient.mise_a_jour_du_profil", "Mise à jour du profil")}</Text>
                     <Text fontSize="sm" color={mutedText}>{t("auto.ProfilePageClient.les_modifications_sont_enregistrees_sur_votre_comp", "Les modifications sont enregistrées sur votre compte et votre fiche client.")}</Text>
                   </VStack>
-                  <Button type="submit" isLoading={isLoading} alignSelf={{ base: "stretch", md: "center" }}>
+                  <Button type="submit" isLoading={isSaving} alignSelf={{ base: "stretch", md: "center" }}>
                     {t("profile.actions.save")}
                   </Button>
                 </HStack>

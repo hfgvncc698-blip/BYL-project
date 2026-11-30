@@ -388,7 +388,7 @@ export default function AdminClient() {
       borderColor: theme.borderColor,
     },
     ".chakra-tabs__tablist": { border: 0, bg: theme.surfaceSoft, borderRadius: 'full', p: 1, gap: 1 },
-    ".chakra-tabs__tab": { border: 0, borderRadius: 'full', fontWeight: 700, px: 5 },
+    ".chakra-tabs__tab": { border: 0, borderRadius: 'full', fontWeight: 600, px: 5 },
     ".chakra-tabs__tab[aria-selected=true]": {
       bg: theme.surfaceBg,
       borderColor: theme.borderColor,
@@ -1173,19 +1173,19 @@ export default function AdminClient() {
           <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} spacing={4}>
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("clientView.createdOn", "Créé le")}</Text>
-              <Text fontWeight="700">{toLocale(userData?.createdAt || clientData?.createdAt)}</Text>
+              <Text fontWeight="600">{toLocale(userData?.createdAt || clientData?.createdAt)}</Text>
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("auto.AdminClient.coach_fiche", "Coach (fiche)")}</Text>
-              <Text fontWeight="700" noOfLines={1}>
+              <Text fontWeight="600" noOfLines={1}>
                 {coachMeta ? pickName(coachMeta, "Nom coach indisponible") : clientData?.createdBy || "—"}
               </Text>
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("auto.ClubDashboard.derniere_visite", "Dernière visite")}</Text>
-              <Text fontWeight="700">{toLocale(lastVisitValue)}</Text>
+              <Text fontWeight="600">{toLocale(lastVisitValue)}</Text>
               {lastVisitLocation !== "—" && (
                 <Box>
                   <Text fontSize="sm">{lastVisitLocation}</Text>
@@ -1196,7 +1196,7 @@ export default function AdminClient() {
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("auto.AdminClient.essai_facturation", "Essai / Facturation")}</Text>
-              <Text fontWeight="700">{userData ? `Essai fin: ${toLocale(userData.trialEndsAt)}` : "—"}</Text>
+              <Text fontWeight="600">{userData ? `Essai fin: ${toLocale(userData.trialEndsAt)}` : "—"}</Text>
               <Text fontSize="sm" color={muted}>
                 {userData ? `Prochaine facture: ${toLocale(userData.nextInvoiceAt)}` : ""}
               </Text>
@@ -1248,14 +1248,14 @@ export default function AdminClient() {
           ) : (
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={4}>
               <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
-                <Text fontSize="sm" fontWeight="800" mb={2}>Comptes</Text>
+                <Text fontSize="sm" fontWeight="600" mb={2}>Comptes</Text>
                 {unifiedProfile.accounts.length === 0 ? (
                   <Text fontSize="sm" color={muted}>Aucun compte users lié.</Text>
                 ) : (
                   <VStack align="stretch" spacing={2}>
                     {unifiedProfile.accounts.map((account) => (
                       <Box key={account.id}>
-                        <Text fontWeight="700" noOfLines={1}>{pickName(account, account.email || account.id)}</Text>
+                        <Text fontWeight="600" noOfLines={1}>{pickName(account, account.email || account.id)}</Text>
                         <Text fontSize="xs" color={muted} noOfLines={1}>users/{account.id} • {account.role || "particulier"}</Text>
                       </Box>
                     ))}
@@ -1264,7 +1264,7 @@ export default function AdminClient() {
               </Box>
 
               <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
-                <Text fontSize="sm" fontWeight="800" mb={2}>Fiches client</Text>
+                <Text fontSize="sm" fontWeight="600" mb={2}>Fiches client</Text>
                 {unifiedProfile.clients.length === 0 ? (
                   <Text fontSize="sm" color={muted}>Aucune fiche clients liée.</Text>
                 ) : (
@@ -1272,7 +1272,7 @@ export default function AdminClient() {
                     {unifiedProfile.clients.map((client) => (
                       <HStack key={client.id} justify="space-between" gap={3}>
                         <Box minW={0}>
-                          <Text fontWeight="700" noOfLines={1}>{pickName(client, client.email || client.id)}</Text>
+                          <Text fontWeight="600" noOfLines={1}>{pickName(client, client.email || client.id)}</Text>
                           <Text fontSize="xs" color={muted} noOfLines={1}>clients/{client.id}</Text>
                         </Box>
                         <HStack flexShrink={0}>
@@ -1369,7 +1369,7 @@ export default function AdminClient() {
                         <Tr>
                           <Th>{i18n.t("coachStats.badge", "Coach")}</Th>
                           <Td>
-                            <Text fontWeight="700">{coachMeta ? pickName(coachMeta, "Nom coach indisponible") : clientData.createdBy || "—"}</Text>
+                            <Text fontWeight="600">{coachMeta ? pickName(coachMeta, "Nom coach indisponible") : clientData.createdBy || "—"}</Text>
                             {coachMeta?.id && <Text fontSize="xs" color={muted}>{i18n.t("auto.AdminClient.id", "ID:")}{coachMeta.id}</Text>}
                           </Td>
                         </Tr>
@@ -1454,7 +1454,7 @@ export default function AdminClient() {
                           return (
                             <Tr key={p.id} _hover={{ bg: softBg }}>
                               <Td maxW={{ base: "240px", md: "520px" }}>
-                                <Text fontWeight="700" noOfLines={1}>
+                                <Text fontWeight="600" noOfLines={1}>
                                   {String(pname)}
                                 </Text>
                                 <Text fontSize="sm" color={muted} noOfLines={2}>{i18n.t("auto.AdminClient.cree", "Créé:")}{toLocale(p.createdAt)}{i18n.t("auto.AdminClient.origine", "• Origine:")}{originLabel}
@@ -1526,16 +1526,16 @@ export default function AdminClient() {
                   </HStack>
 
                   <VStack align="stretch" spacing={1} color={muted} fontSize="sm">
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminClient.portail_stripe", "Portail Stripe")}</Text>{i18n.t("auto.AdminClient.ouvre_le_portail_stripe_du_customer_pour_consulter", "ouvre le portail Stripe du customer pour consulter/gérer côté Stripe.")}</Text>
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminClient.rafraichir", "Rafraîchir")}</Text>{i18n.t("auto.AdminClient.relit_stripe_sans_modifier_les_donnees", "relit Stripe sans modifier les données.")}</Text>
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminClient.reconcile", "Reconcile")}</Text>{i18n.t("auto.AdminClient.resynchronise_firestore_avec_stripe_pour_remettre_", "resynchronise Firestore avec Stripe pour remettre le statut, l’abonnement et les dates à jour.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminClient.portail_stripe", "Portail Stripe")}</Text>{i18n.t("auto.AdminClient.ouvre_le_portail_stripe_du_customer_pour_consulter", "ouvre le portail Stripe du customer pour consulter/gérer côté Stripe.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminClient.rafraichir", "Rafraîchir")}</Text>{i18n.t("auto.AdminClient.relit_stripe_sans_modifier_les_donnees", "relit Stripe sans modifier les données.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminClient.reconcile", "Reconcile")}</Text>{i18n.t("auto.AdminClient.resynchronise_firestore_avec_stripe_pour_remettre_", "resynchronise Firestore avec Stripe pour remettre le statut, l’abonnement et les dates à jour.")}</Text>
                   </VStack>
 
                   {stripeInfo?.fallbackReason || stripeInfo?.stripeAvailable === false ? (
                     <Alert status="warning" borderRadius="lg" mt={4}>
                       <AlertIcon />
                       <Box>
-                        <Text fontWeight="700">{i18n.t("auto.AdminClient.stripe_n_a_pas_repondu_pour_ce_profil", "Stripe n’a pas répondu pour ce profil.")}</Text>
+                        <Text fontWeight="600">{i18n.t("auto.AdminClient.stripe_n_a_pas_repondu_pour_ce_profil", "Stripe n’a pas répondu pour ce profil.")}</Text>
                         <Text fontSize="sm">{i18n.t("auto.AdminClient.les_valeurs_affichees_viennent_de_firestore_les_fa", "Les valeurs affichées viennent de Firestore. Les factures, paiements et retards réels apparaîtront quand le backend Stripe sera joignable.")}</Text>
                       </Box>
                     </Alert>
@@ -1568,7 +1568,7 @@ export default function AdminClient() {
                               return (
                                 <Tr key={invoice.id}>
                                   <Td minW="240px">
-                                    <Text fontWeight="700">{invoice.number || invoice.id}</Text>
+                                    <Text fontWeight="600">{invoice.number || invoice.id}</Text>
                                     <Text fontSize="xs" color={muted}>{i18n.t("auto.AdminClient.creee", "Créée:")}{toLocale(invoice.created)}{i18n.t("auto.AdminClient.echeance", "• Échéance:")}{toLocale(invoice.dueDate)}
                                     </Text>
                                   </Td>
@@ -1725,7 +1725,7 @@ export default function AdminClient() {
                   <Divider my={6} />
 
                   <Box>
-                    <Text fontWeight="800" mb={2}>Actions sensibles</Text>
+                    <Text fontWeight="600" mb={2}>Actions sensibles</Text>
 
                     <VStack align="stretch" spacing={2}>
                       <Modal isOpen={!!deletionPlan} onClose={() => {
@@ -1738,7 +1738,7 @@ export default function AdminClient() {
                           <ModalHeader>{deletionReport ? "Résultat de la suppression" : "Confirmer la suppression définitive"}</ModalHeader>
                           <ModalBody>
                             <VStack align="stretch" spacing={3}>
-                              <Text fontWeight="bold">{deletionPlan?.email} — {deletionPlan?.uid}</Text>
+                              <Text fontWeight="600">{deletionPlan?.email} — {deletionPlan?.uid}</Text>
                               {deletionReport ? <>
                                 <Alert status={deletionReport.status === "completed" ? "success" : "error"}><AlertIcon />
                                   {deletionReport.status === "completed" ? "Suppression terminée pour les éléments ci-dessous." : "Suppression incomplète. Consultez le détail avant de réessayer."}

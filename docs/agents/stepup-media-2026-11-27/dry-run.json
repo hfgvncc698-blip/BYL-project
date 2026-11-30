@@ -1,0 +1,234 @@
+{
+  "project": "boost-your-life-f6b3e",
+  "bucket": "boost-your-life-f6b3e.firebasestorage.app",
+  "manifestHash": "c14ee097f7102cfbb64d301806164d0cc77fd6c875b71047dc56ed762555f201",
+  "plans": [
+    {
+      "id": "step_up_poulie",
+      "name": "Step-Up Poulie",
+      "folder": "step up poulie",
+      "files": [
+        {
+          "sourceName": "homme-depart.png",
+          "file": "homme-depart.png",
+          "source": "/Users/tommarie/Downloads/step up poulie/homme-depart.png",
+          "size": 1491998,
+          "sha256": "ce917c7ba4d6cbe6c88820566fb8e57108d81fbb1e783eb6daf8cff47302f8ae",
+          "destination": "Exercices/step_up_poulie/homme-depart.png"
+        },
+        {
+          "sourceName": "homme-arrivee.png",
+          "file": "homme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/step up poulie/homme-arrivee.png",
+          "size": 1483019,
+          "sha256": "b679ae0e023a17f1967157bacc2c7e7f1c212763d0aca7a3988d3480281bb9df",
+          "destination": "Exercices/step_up_poulie/homme-arrivee.png"
+        },
+        {
+          "sourceName": "homme.mp4",
+          "file": "homme.mp4",
+          "source": "/Users/tommarie/Downloads/step up poulie/homme.mp4",
+          "size": 325787,
+          "sha256": "74b7d5d0bba7d6783b15204084aeece607389b0105289fdd0864ccffa031517a",
+          "destination": "Exercices/step_up_poulie/homme.mp4"
+        },
+        {
+          "sourceName": "femme-depart.png",
+          "file": "femme-depart.png",
+          "source": "/Users/tommarie/Downloads/step up poulie/femme-depart.png",
+          "size": 1430348,
+          "sha256": "95ed80f47f1a99900d4371bb548c86ad022f637923c0ccfbb7b3f45b4b13a552",
+          "destination": "Exercices/step_up_poulie/femme-depart.png"
+        },
+        {
+          "sourceName": "femme-arrivee.png",
+          "file": "femme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/step up poulie/femme-arrivee.png",
+          "size": 1470601,
+          "sha256": "be19d0007e9723c70464277b5042ab11150dc1db05374b5574d36763415eb5b8",
+          "destination": "Exercices/step_up_poulie/femme-arrivee.png"
+        },
+        {
+          "sourceName": "femme.mp4",
+          "file": "femme.mp4",
+          "source": "/Users/tommarie/Downloads/step up poulie/femme.mp4",
+          "size": 310958,
+          "sha256": "f8cd2d2911540065189eb71256f96f1735031529570200893653ed544d603e65",
+          "destination": "Exercices/step_up_poulie/femme.mp4"
+        }
+      ]
+    },
+    {
+      "id": "step_up_poulie_prise_meme_cote",
+      "name": "Step-Up Poulie — Prise du même côté",
+      "folder": "Step-Up Poulie — Prise du même côté",
+      "files": [
+        {
+          "sourceName": "homme-depart.png",
+          "file": "homme-depart.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/homme-depart.png",
+          "size": 1393375,
+          "sha256": "5189e7bd4a52219a266975a2f42a2437d8e620cc8330d80bfe24dcb67a135bc8",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/homme-depart.png"
+        },
+        {
+          "sourceName": "homme-arrivee.png",
+          "file": "homme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/homme-arrivee.png",
+          "size": 1376453,
+          "sha256": "948476bd3346154bc7aff2793687fe01b43adc387a4c1e5313ca4cfede08bd40",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/homme-arrivee.png"
+        },
+        {
+          "sourceName": "homme.mp4",
+          "file": "homme.mp4",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/homme.mp4",
+          "size": 288022,
+          "sha256": "c7550c0ca103c9ff83967e545afd41bb47c53e56f61f37569cc96d8e84727f88",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/homme.mp4"
+        },
+        {
+          "sourceName": "femme-depart.png",
+          "file": "femme-depart.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/femme-depart.png",
+          "size": 1377309,
+          "sha256": "eca941124f0cbe9f61fa22a0dce68bc030364c0339e602119fdfb0585d456e69",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/femme-depart.png"
+        },
+        {
+          "sourceName": "femme-arrivee.png",
+          "file": "femme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/femme-arrivee.png",
+          "size": 1329002,
+          "sha256": "a6b139719816e8f1dabd77bfb3f1a316fff87b1324d5236592875b277040a276",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/femme-arrivee.png"
+        },
+        {
+          "sourceName": "femme.mp4",
+          "file": "femme.mp4",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du même côté/femme.mp4",
+          "size": 286365,
+          "sha256": "7fa3bb9c5d5316e4ecea5844429b717c53834bd99489bfc875111af18e583455",
+          "destination": "Exercices/step_up_poulie_prise_meme_cote/femme.mp4"
+        }
+      ]
+    },
+    {
+      "id": "step_up_poulie_prise_cote_oppose",
+      "name": "Step-Up Poulie — Prise du côté opposé",
+      "folder": "Step-Up Poulie — Prise du côté opposé",
+      "files": [
+        {
+          "sourceName": "homme-depart.png",
+          "file": "homme-depart.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/homme-depart.png",
+          "size": 1406017,
+          "sha256": "d526876c2d2ff8f6ed868cc946c29f5d34b9bb907a254bd36b527b9eee023a1d",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/homme-depart.png"
+        },
+        {
+          "sourceName": "homme-arriveee.png",
+          "file": "homme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/homme-arriveee.png",
+          "size": 1437427,
+          "sha256": "527e0830af19f93f76c91314aab8e1c3e6053d89d4f80fad2208bfbaa96a87eb",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/homme-arrivee.png"
+        },
+        {
+          "sourceName": "homme.mp4",
+          "file": "homme.mp4",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/homme.mp4",
+          "size": 309015,
+          "sha256": "c9b0316f21704ae71616ea0ccab95b07d2bc3dc371c3c1804b0d5a53c805778c",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/homme.mp4"
+        },
+        {
+          "sourceName": "femme-depart.png",
+          "file": "femme-depart.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/femme-depart.png",
+          "size": 1400690,
+          "sha256": "513ed3acba1009858677a7e751592bc648438a971333b2d266b36c9a5026c822",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/femme-depart.png"
+        },
+        {
+          "sourceName": "femme-arrivee.png",
+          "file": "femme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/femme-arrivee.png",
+          "size": 1331372,
+          "sha256": "7cbfb43712e7bcf447b1a8745648224cec20a481b9c59d35b80ef0bfc7dd2953",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/femme-arrivee.png"
+        },
+        {
+          "sourceName": "femme.mp4",
+          "file": "femme.mp4",
+          "source": "/Users/tommarie/Downloads/Step-Up Poulie — Prise du côté opposé/femme.mp4",
+          "size": 295940,
+          "sha256": "38ce11183d688006dccdc88cf2a75d9e3cf28746b6e1b371ddd25962e3d5492d",
+          "destination": "Exercices/step_up_poulie_prise_cote_oppose/femme.mp4"
+        }
+      ]
+    },
+    {
+      "id": "step_up_poulie_lateral",
+      "name": "Step-Up Poulie Latéral",
+      "folder": "step up latéral",
+      "files": [
+        {
+          "sourceName": "homme-depart.png",
+          "file": "homme-depart.png",
+          "source": "/Users/tommarie/Downloads/step up latéral/homme-depart.png",
+          "size": 1422922,
+          "sha256": "b5d7ce19412f796f4ac5e77f6aee7d23a412d97fe75c33f62a6716fdfc416ffa",
+          "destination": "Exercices/step_up_poulie_lateral/homme-depart.png"
+        },
+        {
+          "sourceName": "homme-arrivee.png",
+          "file": "homme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/step up latéral/homme-arrivee.png",
+          "size": 1383422,
+          "sha256": "43fffc72a52c03186394e93a631120649509b2a544e05ecb5c04824f34655cdf",
+          "destination": "Exercices/step_up_poulie_lateral/homme-arrivee.png"
+        },
+        {
+          "sourceName": "homme.mp4",
+          "file": "homme.mp4",
+          "source": "/Users/tommarie/Downloads/step up latéral/homme.mp4",
+          "size": 270042,
+          "sha256": "308a526df408b30c3ce428a5e641aea78feb4adf9ea3c7da023d2ec8b88346d8",
+          "destination": "Exercices/step_up_poulie_lateral/homme.mp4"
+        },
+        {
+          "sourceName": "femme-depart.png",
+          "file": "femme-depart.png",
+          "source": "/Users/tommarie/Downloads/step up latéral/femme-depart.png",
+          "size": 1315628,
+          "sha256": "3f97a457a1fada00748a978bee4f4d0bfd7e37d6eb491b402624362df98338fb",
+          "destination": "Exercices/step_up_poulie_lateral/femme-depart.png"
+        },
+        {
+          "sourceName": "femme-arrivee.png",
+          "file": "femme-arrivee.png",
+          "source": "/Users/tommarie/Downloads/step up latéral/femme-arrivee.png",
+          "size": 1311040,
+          "sha256": "50274ba34a0189005f3006aefb733fb11516823d3fea956a1fd26162b075a2dd",
+          "destination": "Exercices/step_up_poulie_lateral/femme-arrivee.png"
+        },
+        {
+          "sourceName": "femme.mp4",
+          "file": "femme.mp4",
+          "source": "/Users/tommarie/Downloads/step up latéral/femme.mp4",
+          "size": 253078,
+          "sha256": "10b3c758e6baeba04d81d3ddfb7e630658f6baec2117a2dc03922b69bba2b3bb",
+          "destination": "Exercices/step_up_poulie_lateral/femme.mp4"
+        }
+      ]
+    }
+  ],
+  "previousHashes": [
+    "fa333b86d28af28c7fdb654798587adae5b0a4cb64d786106c83ca5046854d6c",
+    "6677b902ff0e3587c172e55a83ac16d9cfa65d1ecddee9c2e916d356d9e3b5f7",
+    "e3938c0020b0ab7d2112d8269a208727575b4f14b7c1a0561c656ef8d8fba273",
+    "6f32b2e4dda2142703a19d1b7327df64e612023d19d43b3fc027c4ef843d7b57"
+  ],
+  "commit": false
+}

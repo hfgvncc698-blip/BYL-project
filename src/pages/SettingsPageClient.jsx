@@ -1,3 +1,4 @@
+import { Link as RouterLink } from "react-router-dom";
 // src/pages/SettingsPageClient.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -71,9 +72,9 @@ export default function SettingsPageClient() {
     "0 20px 50px rgba(15,23,42,0.08)",
     "0 22px 60px rgba(0,0,0,0.34)"
   );
-  const primaryButtonBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.10)");
-  const primaryButtonColor = useColorModeValue("white", "#F8FAFC");
-  const primaryButtonHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.16)");
+  const primaryButtonBg = "action";
+  const primaryButtonColor = "white";
+  const primaryButtonHoverBg = "actionHover";
 
   // Langue initiale: Firestore -> user -> i18n
   const initialLang =
@@ -200,7 +201,7 @@ export default function SettingsPageClient() {
     <AppSurface variant="tile" bg={cardBg} borderRadius="18px" p={{ base: 3.5, md: 4 }} minH="92px">
       <HStack justify="space-between" align="center" gap={4}>
         <Box minW={0}>
-          <Text fontSize="sm" color={mutedText} fontWeight="900" lineHeight="1.2" noOfLines={1}>
+          <Text fontSize="sm" color={mutedText} fontWeight="600" lineHeight="1.2" noOfLines={1}>
             {label}
           </Text>
           {helper ? (
@@ -209,7 +210,7 @@ export default function SettingsPageClient() {
             </Text>
           ) : null}
         </Box>
-        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="950" letterSpacing="-0.04em" color={textColor} flexShrink={0}>
+        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="600" letterSpacing="-0.04em" color={textColor} flexShrink={0}>
           {value}
         </Text>
       </HStack>
@@ -265,7 +266,7 @@ export default function SettingsPageClient() {
               </Box>
             </HStack>
 
-            <FormControl maxW={{ base: "100%", md: "280px" }}>
+            <FormControl id="settings-language" maxW={{ base: "100%", md: "280px" }}>
               <FormLabel mb="1" color={subtleText}>{t("settings.fields.default_language")}</FormLabel>
               <Select value={selectedLang} onChange={handleLangChange} borderRadius="full" bg={subCardBg}>
                 <option value="fr">{t("clientCreation.languages.fr", "Français")}</option>
@@ -332,9 +333,9 @@ export default function SettingsPageClient() {
               color={primaryButtonColor}
               _hover={{ bg: primaryButtonHoverBg }}
               borderRadius="full"
-              h="40px"
+              minH="44px"
               px={5}
-              fontWeight="700"
+              fontWeight="600"
               onClick={handleOpenStripePortal}
               isLoading={stripeLoading}
               loadingText={t("autoQ.connectingStripe", "Connexion à Stripe…")}
@@ -362,16 +363,16 @@ export default function SettingsPageClient() {
             <Stack spacing={4}>
               <Box bg={subCardBg} border="1px solid" borderColor={borderColor} borderRadius="22px" p={4}>
                 <Text fontSize="sm" color={mutedText}>{t("auto.SettingsPageClient.adresse_utilisee", "Adresse utilisée")}</Text>
-                <Text mt={1} fontWeight="700" color={textColor}>{user.email}</Text>
+                <Text mt={1} fontWeight="600" color={textColor}>{user.email}</Text>
               </Box>
               <Button
                 bg={primaryButtonBg}
                 color={primaryButtonColor}
                 _hover={{ bg: primaryButtonHoverBg }}
                 borderRadius="full"
-                h="40px"
+                minH="44px"
                 px={5}
-                fontWeight="800"
+                fontWeight="600"
                 alignSelf={{ base: "stretch", sm: "flex-start" }}
                 minW={{ sm: "280px" }}
                 isLoading={sendingReset}
@@ -432,25 +433,21 @@ export default function SettingsPageClient() {
         <ModalOverlay />
         <ModalContent borderRadius="22px" bg={cardBg} border="1px solid" borderColor={borderStrong} boxShadow={glassShadow}>
           <ModalHeader>{t("settings.modal.confirm_title")}</ModalHeader>
-          <ModalBody>{t("settings.modal.confirm_body")}</ModalBody>
+          <ModalBody>{t("settings.accountDeletionSupport", "Pour demander la suppression de votre compte, contactez notre équipe. Votre compte reste actif tant que la demande n’a pas été traitée.")}</ModalBody>
           <ModalFooter>
-            <Button mr={3} variant="outline" borderRadius="full" h="40px" px={5} onClick={onClose}>
+            <Button mr={3} variant="outline" borderRadius="full" minH="44px" px={5} onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button
               colorScheme="red"
               borderRadius="full"
-              h="40px"
+              minH="44px"
               px={5}
-              onClick={() => {
-                onClose();
-                toast({
-                  description: t("settings.toasts.account_deleted"),
-                  status: "info",
-                });
-              }}
+              as={RouterLink}
+              to="/contact"
+              onClick={onClose}
             >
-              {t("actions.delete")}
+              {t("settings.contactSupport", "Contacter le support")}
             </Button>
           </ModalFooter>
         </ModalContent>

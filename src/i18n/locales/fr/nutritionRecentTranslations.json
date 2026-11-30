@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "Entrée",
+      "role_plat": "Plat",
+      "role_accompagnement": "Accompagnement",
+      "role_assaisonnement": "Assaisonnement",
+      "role_produit_laitier": "Produit laitier",
+      "role_dessert": "Dessert",
+      "role_boisson": "Boisson",
+      "ecart_energetique_important": "Écart nutritionnel important sur le jour affiché ({{menu}} kcal pour {{target}} kcal ciblées). Régénérez puis relisez aussi les protéines, lipides et glucides avant validation.",
+      "associe": "Associé"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "Jour",
+      "menu_a_corriger": "Menu à corriger avant partage",
+      "ecarts_energetiques_a_corriger": "Chaque journée doit être générée, rester à ±15 % de la cible énergétique et conserver des macronutriments cohérents.",
+      "a_corriger_avant_partage": "À corriger avant partage",
+      "menus_a_regenerer": "Menus à régénérer",
+      "ration_changee_regenerer_avant_partage": "La ration a changé depuis la dernière génération. Régénère les menus avant de les partager.",
+      "relecture_professionnelle_requise": "Relecture professionnelle requise",
+      "confirmer_relecture_avant_partage": "Confirme la relecture clinique et alimentaire avant le partage.",
+      "ration_modifiee_menus_a_regenerer": "Ration modifiée — menus à régénérer",
+      "menus_conserves_mais_non_synchronises": "Les menus affichés sont conservés, mais ils ne correspondent plus exactement à la ration actuelle. Régénère-les avant le partage.",
+      "menus_synchronises": "Menus synchronisés avec la ration actuelle.",
+      "derniere_validation_professionnelle": "Dernière validation professionnelle",
+      "professionnel": "Professionnel",
+      "menus_obsoletes": "Menus obsolètes",
+      "partage_indisponible_jusqu_a_regeneration": "La ration a été modifiée. Le partage restera indisponible jusqu’à la régénération des menus.",
+      "points_cliniques_a_relire": "Points cliniques à relire",
+      "validation_professionnelle": "Validation professionnelle",
+      "validation_professionnelle_description": "La génération reste libre. Cette confirmation atteste uniquement que la ration, les menus, les exclusions et les alertes ont été relus avant partage.",
+      "contenu_patient_relu_valide": "J’ai relu et validé le contenu destiné au patient",
+      "note_professionnelle_facultative": "Note professionnelle ou justification des adaptations (facultatif)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "Au-dessus",
+      "dans_la_cible": "Dans la cible",
+      "sous_la_cible": "Sous la cible",
+      "sans_cible": "Sans cible",
+      "ration_a_ajuster": "RATION À AJUSTER",
+      "validation_clinique_indispensable": "Validation clinique indispensable",
+      "validation_professionnelle_requise": "Validation professionnelle requise",
+      "mode_auto_relecture_obligatoire": "Le mode automatique reste disponible, mais son résultat doit être relu et validé avant utilisation.",
+      "a_individualiser": "• à individualiser",
+      "save_confirmation_pending": "La confirmation du serveur tarde. Vos modifications sont conservées sur cette page. Réessayez pour vérifier la sauvegarde en cours."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "Alternative végétale sans lactose",
+      "complement_proteine_vegetal": "Complément protéiné végétal",
+      "repasser_quantite_auto": "Repasser cette quantité en ajustement automatique",
+      "fixe": "Fixé",
+      "reduire": "Réduire",
+      "developper": "Développer",
+      "tout_reduire": "Tout réduire",
+      "tout_developper": "Tout développer",
+      "ajustement_vegan_sans_soja": "Mode végan avec éviction du soja : les substituts végétaux génériques sont désactivés et doivent être individualisés.",
+      "ajustement_vegan": "Mode végan : remplacement automatique par légumineuses, lait végétal, yaourt végétal et whey vegan.",
+      "ajustement_constipation": "Constipation : les légumes et légumineuses ne sont pas réduits automatiquement; fibres, hydratation et tolérance restent à contrôler.",
+      "ajustement_tca": "TCA : aucun déficit ou surplus calorique automatique n’est appliqué; accompagnement spécialisé indispensable.",
+      "ajustement_renal": "Atteinte rénale : sodium, potassium et protéines doivent être individualisés selon le stade, la biologie et le traitement.",
+      "ajustement_thyroide": "Pathologie thyroïdienne : aucune éviction automatique; contrôler le traitement, les horaires de prise et le contexte clinique.",
+      "a_individualiser": "à individualiser",
+      "repere_value": "repère {{value}}",
+      "actual_macro": "Ration : {{grams}} g · {{percent}} %",
+      "target_macro": "Cible : {{grams}} g",
+      "recommended_macro": "Plage : {{grams}} · {{percent}}",
+      "no_micro_target": "Cible non définie",
+      "micro_target": "Cible : {{value}}",
+      "micro_max": "Maximum : {{value}}"
+    }
+  }
+}

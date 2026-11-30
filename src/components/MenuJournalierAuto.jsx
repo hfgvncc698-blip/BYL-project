@@ -4034,24 +4034,24 @@ export default function MenuJournalierAuto({
       if (!v) {
         return (
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">{label}: —</TagLabel>
+            <TagLabel fontWeight="600">{label}: —</TagLabel>
           </Tag>
         );
       }
       return (
         <HStack spacing={2} flexWrap="wrap">
           <Tag size="sm" variant="subtle" colorScheme="blue">
-            <TagLabel fontWeight="900">
+            <TagLabel fontWeight="600">
               {label}: {r0(v.kcal)}{i18n.t("auto.MenuJournalierAuto.kcal", "kcal")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">P {r0(v.p)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">P {r0(v.p)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">L {r0(v.f)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">L {r0(v.f)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">G {r0(v.c)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">G {r0(v.c)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
           </Tag>
         </HStack>
       );
@@ -4125,11 +4125,11 @@ export default function MenuJournalierAuto({
               {mode !== "edit" ? (
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={{ base: 2, md: 3 }}>
                 <Box bg={subtleCard} border="1px solid" borderColor={borderCol} rounded="xl" p={{ base: 3, md: 3 }}>
-                  <Text fontSize="xs" textTransform="uppercase" opacity={0.65} fontWeight="900">{i18n.t("auto.MenuJournalierAuto.etat", "État")}</Text>
+                  <Text fontSize="xs" textTransform="uppercase" opacity={0.65} fontWeight="600">{i18n.t("auto.MenuJournalierAuto.etat", "État")}</Text>
                   <Wrap mt={2} spacing={2}>
                     <WrapItem>
                       <Tag size="sm" variant="subtle" colorScheme={ciqualOk ? "green" : "red"}>
-                        <TagLabel fontWeight="900">
+                        <TagLabel fontWeight="600">
                           {ciqualOk
                             ? i18n.t("auto.MenuJournalierAuto.donnees_pretes", "Données prêtes")
                             : i18n.t("auto.MenuJournalierAuto.donnees_a_charger", "Données à charger")}
@@ -4138,7 +4138,7 @@ export default function MenuJournalierAuto({
                     </WrapItem>
                     <WrapItem>
                       <Tag size="sm" variant="subtle" colorScheme={mode === "edit" ? "blue" : "gray"}>
-                        <TagLabel fontWeight="900">
+                        <TagLabel fontWeight="600">
                           {mode === "edit"
                             ? i18n.t("auto.MenuJournalierAuto.jour_en_edition", "Jour {{day}} en édition", { day: dayIndex })
                             : i18n.t("auto.MenuJournalierAuto.vue_planning", "Vue planning")}
@@ -4147,7 +4147,7 @@ export default function MenuJournalierAuto({
                     </WrapItem>
                     <WrapItem>
                       <Tag size="sm" variant="subtle">
-                        <TagLabel fontWeight="900">
+                        <TagLabel fontWeight="600">
                           {i18n.t("auto.MenuJournalierAuto.days_count", "{{count}} jour(s)", { count: daysCount })}
                         </TagLabel>
                       </Tag>
@@ -4164,7 +4164,7 @@ export default function MenuJournalierAuto({
                             : "gray"
                         }
                       >
-                        <TagLabel fontWeight="900">
+                        <TagLabel fontWeight="600">
                           {i18n.t("auto.MenuJournalierAuto.associations_count", "{{mapped}}/{{total}} associations", {
                             mapped: associationStats.mapped,
                             total: associationStats.total,
@@ -4176,9 +4176,9 @@ export default function MenuJournalierAuto({
                 </Box>
 
                 <Box bg={subtleCard} border="1px solid" borderColor={borderCol} rounded="xl" p={{ base: 3, md: 3 }}>
-                  <Text fontSize="xs" textTransform="uppercase" opacity={0.65} fontWeight="900">{i18n.t("auto.MenuJournalierAuto.menu_genere", "Menu généré")}</Text>
+                  <Text fontSize="xs" textTransform="uppercase" opacity={0.65} fontWeight="600">{i18n.t("auto.MenuJournalierAuto.menu_genere", "Menu généré")}</Text>
                   <HStack mt={1} align="baseline" spacing={2}>
-                    <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="900">
+                    <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="600">
                       {r0(totals?.day?.kcal)}
                     </Text>
                     <Text fontSize="sm" opacity={0.7}>{i18n.t("auto.MenuJournalierAuto.kcal", "kcal")}</Text>
@@ -4186,22 +4186,22 @@ export default function MenuJournalierAuto({
                   <Wrap mt={2} spacing={2}>
                     <WrapItem>
                       <Tag size="sm" variant="subtle">
-                        <TagLabel fontWeight="900">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+                        <TagLabel fontWeight="600">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
                       </Tag>
                     </WrapItem>
                     <WrapItem>
                       <Tag size="sm" variant="subtle">
-                        <TagLabel fontWeight="900">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+                        <TagLabel fontWeight="600">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
                       </Tag>
                     </WrapItem>
                     <WrapItem>
                       <Tag size="sm" variant="subtle">
-                        <TagLabel fontWeight="900">G {r0(totals?.day?.c)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
+                        <TagLabel fontWeight="600">G {r0(totals?.day?.c)}{i18n.t("auto.MenuJournalierAuto.g", "g")}</TagLabel>
                       </Tag>
                     </WrapItem>
                     <WrapItem>
                       <Tag size="sm" variant="subtle">
-                        <TagLabel fontWeight="900">
+                        <TagLabel fontWeight="600">
                           {i18n.t("auto.MenuJournalierAuto.meals_used_count", "{{count}} repas utilisés", { count: allMealsNonZero.length })}
                         </TagLabel>
                       </Tag>
@@ -4273,7 +4273,7 @@ export default function MenuJournalierAuto({
                   isDisabled={planningDisplay === "day" ? planningDayIndex <= 1 : weekStart <= 1}
                 />
                 <Tag size="sm" variant="subtle">
-                  <TagLabel fontWeight="900">
+                  <TagLabel fontWeight="600">
                     {planningDisplay === "day"
                       ? `J${planningDays[0]}`
                       : i18n.t("auto.MenuJournalierAuto.week_range", "J{{start}} → J{{end}}", {
@@ -4344,7 +4344,7 @@ export default function MenuJournalierAuto({
                         </Box>
                         <Spacer />
                         <Tag size="sm" variant="subtle" colorScheme={dayGapPct > 0.15 || dayMacroNeedsReview ? "orange" : "green"}>
-                          <TagLabel fontWeight="900">{r0(t.kcal)}{i18n.t("auto.MenuJournalierAuto.kcal", "kcal")}</TagLabel>
+                          <TagLabel fontWeight="600">{r0(t.kcal)}{i18n.t("auto.MenuJournalierAuto.kcal", "kcal")}</TagLabel>
                         </Tag>
                       </HStack>
 
@@ -4392,7 +4392,7 @@ export default function MenuJournalierAuto({
                         return (
                           <Box key={mk} onClick={event => { event.stopPropagation(); openDayDetail(d, mk); }} p={2.5} bg={planningMealBg} border="1px solid" borderColor={borderCol} rounded="lg">
                             <HStack align="center" spacing={2} mb={1}>
-                              <Text fontWeight="900" fontSize="sm">
+                              <Text fontWeight="600" fontSize="sm">
                                 {getMealLabel(mk)}
                               </Text>
                               <Spacer />
@@ -4437,7 +4437,7 @@ export default function MenuJournalierAuto({
                       })}
                       </VStack>
                       {hiddenMealsCount ? (
-                        <Text mt={2} fontSize="xs" fontWeight="800" color={planningMuted}>
+                        <Text mt={2} fontSize="xs" fontWeight="600" color={planningMuted}>
                           {i18n.t("auto.MenuJournalierAuto.more_meals_count", "+{{count}} autre(s) repas dans le détail", { count: hiddenMealsCount })}
                         </Text>
                       ) : null}
@@ -4462,7 +4462,7 @@ export default function MenuJournalierAuto({
                   isDisabled={dayIndex <= 1}
                 />
                 <Tag variant="solid" colorScheme="blue">
-                  <TagLabel fontWeight="900">{i18n.t("auto.MenuJournalierAuto.day_number", "Jour {{day}}", { day: dayIndex })}</TagLabel>
+                  <TagLabel fontWeight="600">{i18n.t("auto.MenuJournalierAuto.day_number", "Jour {{day}}", { day: dayIndex })}</TagLabel>
                 </Tag>
                 <IconButton
                   aria-label={i18n.t("auto.MenuJournalierAuto.jour_suivant", "Jour suivant")}
@@ -4567,13 +4567,13 @@ export default function MenuJournalierAuto({
                               </Badge>
                               {roleItems.map((x, idx) => (
                                 <Box key={`${role}_${idx}`} py={idx ? 2 : 0} borderTop={idx ? "1px solid" : "0"} borderColor={borderCol}>
-                                  <Text fontSize="md" fontWeight="800" lineHeight="1.25">
+                                  <Text fontSize="md" fontWeight="600" lineHeight="1.25">
                                     {displayMenuFoodName(x.text)}
                                   </Text>
                                   <Wrap mt={2} spacing={2}>
                                     <WrapItem>
                                       <Tag size="sm" variant="subtle">
-                                        <TagLabel fontWeight="900">
+                                        <TagLabel fontWeight="600">
                                           {r0(x.qty)} {x.unit}
                                         </TagLabel>
                                       </Tag>
@@ -4599,13 +4599,13 @@ export default function MenuJournalierAuto({
                             <Badge colorScheme="blue" variant="subtle" mb={2}>
                               {x.sourceLabel || i18n.t("auto.MenuJournalierAuto.element", "Élément")}
                             </Badge>
-                            <Text fontSize="md" fontWeight="800" lineHeight="1.25">
+                            <Text fontSize="md" fontWeight="600" lineHeight="1.25">
                               {displayMenuFoodName(x.text)}
                             </Text>
                             <Wrap mt={2} spacing={2}>
                               <WrapItem>
                                 <Tag size="sm" variant="subtle">
-                                  <TagLabel fontWeight="900">
+                                  <TagLabel fontWeight="600">
                                     {r0(x.qty)} {x.unit}
                                   </TagLabel>
                                 </Tag>

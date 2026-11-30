@@ -115,10 +115,10 @@ export default function NutritionWorkflowBar({
             />
           ) : null}
           <Box minW={0}>
-            <Text fontSize={{ base: "10px", md: "xs" }} fontWeight="900" letterSpacing={{ base: "0.08em", md: "0.12em" }} color={eyebrowColor}>
+            <Text fontSize={{ base: "10px", md: "xs" }} fontWeight="600" letterSpacing={{ base: "0.08em", md: "0.12em" }} color={eyebrowColor}>
               {i18n.t("auto.NutritionWorkflowBar.parcours_nutrition", "PARCOURS NUTRITION")}
             </Text>
-            <Text display={{ base: "none", md: "block" }} fontWeight="900" fontSize="lg" lineHeight="1.1">
+            <Text display={{ base: "none", md: "block" }} fontWeight="600" fontSize="lg" lineHeight="1.1">
               {i18n.t("auto.NutritionWorkflowBar.fil_conducteur", "Fil conducteur du suivi")}
             </Text>
           </Box>
@@ -183,12 +183,12 @@ export default function NutritionWorkflowBar({
                   bg={isActive ? "#3B82F6" : isDone ? doneDotBg : idleDotBg}
                   color={isActive ? "white" : isDone ? activeBorder : idleDotColor}
                   fontSize="10px"
-                  fontWeight="900"
+                  fontWeight="600"
                 >
                   {step.index}
                 </Box>
                 <Box minW={0}>
-                  <Text fontWeight="900" fontSize="xs" lineHeight="1.05" noOfLines={1}>
+                  <Text fontWeight="600" fontSize="xs" lineHeight="1.05" noOfLines={1}>
                     {i18n.t(step.labelKey, step.labelDefault)}
                   </Text>
                   {isActive ? (
@@ -239,12 +239,12 @@ export default function NutritionWorkflowBar({
                   bg={isActive ? "#3B82F6" : isDone ? doneDotBg : idleDotBg}
                   color={isActive ? "white" : isDone ? activeBorder : idleDotColor}
                   fontSize="xs"
-                  fontWeight="900"
+                  fontWeight="600"
                 >
                   {step.index}
                 </Box>
                 <Box minW={0}>
-                  <Text fontWeight="900" lineHeight="1.1">
+                  <Text fontWeight="600" lineHeight="1.1">
                     {i18n.t(step.labelKey, step.labelDefault)}
                   </Text>
                   <Text mt={1} fontSize="xs" color={isActive ? activeHelperText : helperText} noOfLines={2}>

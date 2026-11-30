@@ -271,7 +271,7 @@ check("messaging stays unified and keeps its dashboard launcher", () => {
     bubble.includes('icon={<Icon as={open ? CloseIcon : MdOutlineChat}') &&
       bubble.includes('messaging.openFull') &&
       !bubble.includes('ExternalLinkIcon') &&
-      bubble.includes('<Text fontWeight="900">{t("messaging.title")}</Text>') &&
+      bubble.includes('<Text fontWeight="600">{t("messaging.title")}</Text>') &&
       bubble.includes('document.addEventListener("pointerdown", closeOnOutsidePress, true)') &&
       bubble.includes('panelRef.current?.contains(event.target)') &&
       bubble.includes('launcherRef.current?.contains(event.target)') &&
@@ -1381,8 +1381,8 @@ check("admin email history is lazy and automatic sends are deduplicated", () => 
   );
   assert.ok(page.includes('lazyBehavior="keepMounted"'), "Admin tabs must preserve lazily loaded email state");
   assert.ok(functionsIndex.includes("async function claimLifecycleEmail"), "Automatic emails need an atomic claim");
-  assert.ok(tracking.includes("firstOpenedAt"), "Email pixel must record the first open time");
-  assert.ok(functionsIndex.includes("withEmailTrackingPixel"), "Automatic email HTML must include open tracking");
+  assert.ok(!tracking.includes("firstOpenedAt") && !tracking.includes("firebaseAdmin"), "Legacy email pixels must not record recipient activity");
+  assert.ok(!functionsIndex.includes("withEmailTrackingPixel"), "Service notifications must not include open tracking");
   assert.ok(
     clubsRoute.includes('source: "client-update"') &&
       clubsRoute.includes('type: "accountActivation"') &&
@@ -1725,9 +1725,9 @@ check("legal pages are complete and dated", () => {
     assert.ok(!page.includes("le reste des sections"), `${file} still contains placeholder copy`);
   });
   const copy = read("src/pages/legalPageCopy.js");
-  assert.ok(copy.includes("22 mai 2026"), "Legal copy must show the current update date");
-  assert.ok(copy.includes("contact@boostyourlife.coach"), "Legal copy must expose the legal contact email");
-  assert.ok(copy.includes("18 place des arcades, 06250 Mougins, France"), "Legal copy must expose the current business address");
+  assert.ok(copy.includes("20 novembre 2026"), "Legal copy must show the current update date");
+  assert.ok(getLegalPageCopy("fr", "legal").contactEmail === "contact@boostyourlife.coach", "Legal copy must expose the legal contact email");
+  assert.ok(JSON.stringify(getLegalPageCopy("fr", "legal")).includes("18 place des Arcades, 06250 Mougins, France"), "Legal copy must expose the current business address");
   const renderer = read("src/pages/LegalDocumentPage.jsx");
   assert.ok(!renderer.includes("companyAddress"), "Legal address must not be rendered in every legal page footer");
   ["fr", "en", "it", "es", "de", "ru", "ar"].forEach((lng) => {

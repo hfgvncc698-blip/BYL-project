@@ -1,0 +1,27 @@
+{
+  "capturedAt": "2026-11-23T15:49:20.976Z",
+  "projectId": "boost-your-life-f6b3e",
+  "document": "programmes/Igak5jxFir61ceS1dKEi",
+  "retainedDocument": "programmes/apr993aerfhY54doUKbD",
+  "mutation": {
+    "isActive": false
+  },
+  "previous": {
+    "isActive": true
+  },
+  "lastUpdateTime": {
+    "seconds": 1792672153,
+    "nanoseconds": 347026000
+  },
+  "contentHashExcludingIsActive": "329758db30535335b851e7180c431fe4a1619f15a62ee0955e813c7643f7950e",
+  "retainedOriginalHash": "627f8c893db4eda6b1363ceefc31c928ccf5103065d5fb79dc3fd8746cb491b7",
+  "existingAssignmentHashes": [
+    "391769910b2cad51623dd437f00374da832bce35d7ae7dc4ba23e27de700ad76"
+  ],
+  "rollback": {
+    "update": {
+      "isActive": true
+    },
+    "instruction": "Restore only isActive after reviewing the current document; require a fresh lastUpdateTime precondition."
+  }
+}

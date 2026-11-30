@@ -5,7 +5,6 @@ import ClubLogo from "../components/dashboard/ClubLogo";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
-  Heading,
   FormControl,
   FormLabel,
   Input,
@@ -30,7 +29,6 @@ import {
   Divider,
   Circle,
   Icon,
-  Flex,
 } from "@chakra-ui/react";
 import { useAuth } from "../AuthContext";
 import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -42,10 +40,11 @@ import {
   MdOutlineImage,
   MdOutlineMailOutline,
   MdOutlinePerson,
-  MdOutlinePhone,
   MdOutlineSecurity,
 } from "react-icons/md";
 import AppLoading from "../components/ui/AppLoading";
+import { AppSurface, AppSectionHeader } from "../components/ui/AppPrimitives";
+import PageBackButton from "../components/ui/PageBackButton";
 import { notify } from "../utils/notify";
 import { canUseCustomBranding } from "../utils/proPlanAccess";
 import { apiFetch } from "../utils/api";
@@ -58,126 +57,19 @@ import {
 
 const storage = getStorage();
 
-function StatMini({
-  label,
-  value,
-  helper,
-  icon,
-  accent,
-  surfaceBg,
-  borderColor,
-  mutedText,
-  subtleText,
-  glassShadow,
-}) {
+function SectionCard({ title, included = true, subtitle, icon, accent, children, cardBg, borderColor, glassShadow }) {
   return (
-    <Box
-      bg={surfaceBg}
-      border="1px solid"
-      borderColor={borderColor}
-      borderRadius="22px"
-      p={{ base: 4, md: 4.5 }}
-      minH={{ base: "auto", xl: "184px" }}
-      position="relative"
-      overflow="hidden"
-      boxShadow={glassShadow}
-      _before={{
-        content: '""',
-        position: "absolute",
-        right: "-18px",
-        bottom: "-22px",
-        w: "110px",
-        h: "110px",
-        borderRadius: "full",
-        bg: `${accent}16`,
-        filter: "blur(24px)",
-      }}
-    >
-      <HStack justify="space-between" align="flex-start" spacing={3} position="relative" zIndex={1}>
-        <Box minW={0}>
-          <Text fontSize="sm" color={mutedText} fontWeight="600" noOfLines={1}>
-            {label}
-          </Text>
-          <Text
-            mt={2}
-            fontSize={{ base: "xl", md: "1.85rem" }}
-            fontWeight="900"
-            letterSpacing="-0.03em"
-            lineHeight="1.08"
-            noOfLines={2}
-          >
-            {value}
-          </Text>
-          {helper ? (
-            <Text mt={2.5} fontSize="xs" lineHeight="1.55" color={subtleText} noOfLines={3}>
-              {helper}
-            </Text>
-          ) : null}
-        </Box>
-        <Circle size="40px" bg={`${accent}20`} color={accent} flexShrink={0}>
-          <Icon as={icon} boxSize="20px" />
-        </Circle>
-      </HStack>
-    </Box>
-  );
-}
-
-function SectionCard({
-  title,
-  included = true,
-  subtitle,
-  icon,
-  accent,
-  children,
-  cardBg,
-  borderColor,
-  glassShadow,
-  subtleText,
-}) {
-  return (
-    <Box
-      bg={cardBg}
-      borderRadius="22px"
-      p={{ base: 4, md: 5 }}
-      boxShadow={glassShadow}
-      border="1px solid"
-      borderColor={borderColor}
-      position="relative"
-      overflow="hidden"
-      _before={{
-        content: '""',
-        position: "absolute",
-        right: "-20px",
-        bottom: "-24px",
-        w: "140px",
-        h: "140px",
-        borderRadius: "full",
-        bg: `${accent}14`,
-        filter: "blur(30px)",
-      }}
-    >
-      <HStack justify="space-between" align="flex-start" mb={4} position="relative" zIndex={1}>
-        <HStack spacing={3} align="flex-start">
-          <Circle size="40px" bg={`${accent}20`} color={accent} flexShrink={0}>
-            <Icon as={icon} boxSize="20px" />
-          </Circle>
-          <Box>
-            <HStack spacing={2} flexWrap="wrap">
-              <Heading size="md" letterSpacing="-0.02em">{title}</Heading>
-              <PlanInclusionBadge included={included} />
-            </HStack>
-            {subtitle ? (
-              <Text mt={1} fontSize="sm" color={subtleText}>
-                {subtitle}
-              </Text>
-            ) : null}
-          </Box>
-        </HStack>
-      </HStack>
-      <Box position="relative" zIndex={1}>
-        {children}
-      </Box>
-    </Box>
+    <AppSurface bg={cardBg} borderColor={borderColor} boxShadow={glassShadow} p={{ base: 4, md: 5 }} minW={0}>
+      <AppSectionHeader
+        title={title}
+        subtitle={subtitle}
+        icon={icon}
+        iconAccent={accent}
+        action={<PlanInclusionBadge included={included} />}
+        mb={5}
+      />
+      {children}
+    </AppSurface>
   );
 }
 
@@ -202,6 +94,7 @@ export default function ProfilePageCoach() {
   const [resettingLogo, setResettingLogo] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isLoading, setLoading] = useState(true);
+  const [isSaving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!logoFile) {
@@ -218,28 +111,23 @@ export default function ProfilePageCoach() {
   const [pendingNewEmail, setPendingNewEmail] = useState("");
 
   const pageBg = useColorModeValue("#F5F7FB", "#070B14");
-  const surfaceBg = useColorModeValue("rgba(255,255,255,0.85)", "rgba(15,21,35,0.86)");
-  const surfaceBgStrong = useColorModeValue("rgba(255,255,255,0.95)", "rgba(11,16,27,0.95)");
+  const surfaceBg = useColorModeValue("#FFFFFF", "#111827");
+  const surfaceBgStrong = useColorModeValue("#FFFFFF", "#111827");
   const cardBg = surfaceBg;
   const borderColor = useColorModeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.08)");
   const borderStrong = useColorModeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
-  const mutedText = useColorModeValue("rgba(17,24,39,0.68)", "rgba(255,255,255,0.68)");
-  const subtleText = useColorModeValue("rgba(17,24,39,0.52)", "rgba(255,255,255,0.46)");
+  const mutedText = useColorModeValue("#526176", "#B8C4D4");
+  const subtleText = mutedText;
   const textColor = useColorModeValue("#111827", "white");
   const glassShadow = useColorModeValue(
     "0 20px 50px rgba(15,23,42,0.08)",
     "0 20px 60px rgba(0,0,0,0.35)"
   );
-  const topGlow = useColorModeValue("rgba(59,130,246,0.10)", "rgba(59,130,246,0.14)");
-  const bottomGlow = useColorModeValue("rgba(16,185,129,0.08)", "rgba(16,185,129,0.10)");
-  const heroGlow = useColorModeValue("rgba(59,130,246,0.08)", "rgba(59,130,246,0.10)");
-  const heroSecondaryGlow = useColorModeValue("rgba(16,185,129,0.08)", "rgba(16,185,129,0.10)");
-  const heroAvatarBg = useColorModeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)");
   const activeBlue = "#3B82F6";
   const activeGreen = "#10B981";
   const activePurple = "#8B5CF6";
-  const darkButtonBg = useColorModeValue("gray.900", "white");
-  const darkButtonColor = useColorModeValue("white", "gray.900");
+  const darkButtonBg = "action";
+  const darkButtonColor = "white";
   const secondaryButtonBg = useColorModeValue("white", "rgba(255,255,255,0.06)");
   const secondaryButtonHover = useColorModeValue("gray.50", "rgba(255,255,255,0.12)");
   const isClubMember = user?.accountType === "club_member" && user?.clubRole !== "owner";
@@ -314,7 +202,7 @@ export default function ProfilePageCoach() {
   };
 
   const handleResetLogo = async () => {
-    if (!user?.uid || !customBrandingAllowed || resettingLogo || savingLogo || isLoading) return;
+    if (!user?.uid || !customBrandingAllowed || resettingLogo || savingLogo || isLoading || isSaving) return;
     setResettingLogo(true);
     try {
       await updateDoc(doc(db, "users", user.uid), {
@@ -354,7 +242,7 @@ export default function ProfilePageCoach() {
     });
 
   const handleSaveLogo = async () => {
-    if (!user?.uid || !logoFile || !customBrandingAllowed || savingLogo || resettingLogo || isLoading) return;
+    if (!user?.uid || !logoFile || !customBrandingAllowed || savingLogo || resettingLogo || isLoading || isSaving) return;
     setSavingLogo(true);
     setUploadProgress(0);
     try {
@@ -399,8 +287,8 @@ export default function ProfilePageCoach() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!user || !auth.currentUser || resettingLogo || savingLogo) return;
-    setLoading(true);
+    if (!user || !auth.currentUser || resettingLogo || savingLogo || isSaving) return;
+    setSaving(true);
     try {
       const url = await uploadLogoIfAny();
 
@@ -422,7 +310,7 @@ export default function ProfilePageCoach() {
           await updateFirestore({ email: initialEmail, logoUrl: url || "" });
           setForm((current) => ({ ...current, email: initialEmail }));
           setUploadProgress(0);
-          setLoading(false);
+          setSaving(false);
           return;
         }
 
@@ -446,7 +334,7 @@ export default function ProfilePageCoach() {
             setReauthPwd("");
             setReauthOpen(true);
             setUploadProgress(0);
-            setLoading(false);
+            setSaving(false);
             return;
           }
           let msg = t("profile.toasts.update_error_desc");
@@ -473,18 +361,19 @@ export default function ProfilePageCoach() {
         description: error?.message || t("profile.toasts.update_error_desc"),
       });
     } finally {
-        setLoading(false);
+        setSaving(false);
         setUploadProgress(0);
     }
   };
 
   const handleConfirmReauth = async () => {
+    if (isSaving) return;
     const authUser = auth.currentUser;
     if (!authUser || !pendingNewEmail) {
       setReauthOpen(false);
       return;
     }
-    setLoading(true);
+    setSaving(true);
     try {
       const cred = EmailAuthProvider.credential(initialEmail, reauthPwd);
       await reauthenticateWithCredential(authUser, cred);
@@ -520,7 +409,7 @@ export default function ProfilePageCoach() {
         description: msg,
       });
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
@@ -556,127 +445,16 @@ export default function ProfilePageCoach() {
       position="relative"
       overflow="hidden"
     >
-      <Box
-        position="absolute"
-        insetX="-10%"
-        top="-120px"
-        h="280px"
-        bg={`radial-gradient(circle, ${topGlow} 0%, transparent 68%)`}
-        pointerEvents="none"
-      />
-      <Box
-        position="absolute"
-        right="-120px"
-        bottom="-120px"
-        w="340px"
-        h="340px"
-        bg={`radial-gradient(circle, ${bottomGlow} 0%, transparent 68%)`}
-        pointerEvents="none"
-      />
+      <Box maxW="1180px" mx="auto" minW={0}>
+        <AppSurface data-tour="coach-profile-summary" p={{ base: 4, md: 5 }} mb={5}>
+          <HStack spacing={3} align="center" minW={0}>
+            <PageBackButton fallbackTo="/coach-dashboard" label={t("common.back", "Retour")} />
+            <AppSectionHeader headingAs="h1" title={t("profile.title")} subtitle={coachFullName} minW={0} flex="1" />
+          </HStack>
+        </AppSurface>
 
-      <Box maxW="1180px" mx="auto" position="relative" zIndex={1}>
-        <Box
-          data-tour="coach-profile-summary"
-          bg={surfaceBgStrong}
-          border="1px solid"
-          borderColor={borderColor}
-          borderRadius={{ base: "28px", md: "32px" }}
-          px={{ base: 5, md: 7 }}
-          py={{ base: 5, md: 6 }}
-          boxShadow={glassShadow}
-          position="relative"
-          overflow="hidden"
-          mb={6}
-        >
-          <Box
-            position="absolute"
-            inset={0}
-            pointerEvents="none"
-            bg={`radial-gradient(circle at 18% 20%, ${heroGlow} 0%, transparent 32%), radial-gradient(circle at 82% 78%, ${heroSecondaryGlow} 0%, transparent 28%)`}
-          />
-
-          <Flex
-            position="relative"
-            zIndex={1}
-            direction={{ base: "column", xl: "row" }}
-            gap={{ base: 6, xl: 10 }}
-            align={{ base: "stretch", xl: "center" }}
-          >
-            <HStack spacing={4} align="center" flex="1" minW={0}>
-              <ClubLogo src={form.logoUrl} alt={t("profile.alt.logo")} adaptiveSize={{ base: 64, md: 78 }} borderRadius="18px" bg={heroAvatarBg} borderColor={borderColor} />
-
-              <Box minW={0}>
-                <Badge
-                  mb={2}
-                  px={3}
-                  py={1}
-                  borderRadius="full"
-                  bg="rgba(59,130,246,0.10)"
-                  color={activeBlue}
-                  fontWeight="800"
-                  letterSpacing="0.04em"
-                >
-                  {t("profile.title")}
-                </Badge>
-                <Heading size="2xl" letterSpacing="-0.04em" color={textColor}>
-                  {coachFullName}
-                </Heading>
-                <Text mt={2} fontSize={{ base: "md", md: "lg" }} color={mutedText} maxW="760px">
-                  {t(
-                    "profile.coach.subtitle",
-                    "Mettez à jour vos informations visibles, votre logo et votre adresse de connexion depuis un espace plus clair et plus pro."
-                  )}
-                </Text>
-              </Box>
-            </HStack>
-
-            <SimpleGrid
-              columns={{ base: 1, md: 3 }}
-              spacing={4}
-              minW={{ xl: "600px" }}
-              maxW={{ base: "100%", xl: "648px" }}
-            >
-              <StatMini
-                label={t("profile.coach.stats.identity", "Identité")}
-                value={form.firstName?.trim() && form.lastName?.trim() ? t("profile.coach.stats.complete", "Complète") : t("profile.coach.stats.pending", "À finir")}
-                helper={t("profile.coach.stats.identityHelper", "Nom et prénom du coach")}
-                icon={MdOutlinePerson}
-                accent={activeBlue}
-                surfaceBg={surfaceBg}
-                borderColor={borderColor}
-                mutedText={mutedText}
-                subtleText={subtleText}
-                glassShadow={glassShadow}
-              />
-              <StatMini
-                label={t("profile.coach.stats.contact", "Contact")}
-                value={form.phone?.trim() ? t("profile.coach.stats.ready", "Prêt") : t("profile.coach.stats.add", "À ajouter")}
-                helper={t("profile.coach.stats.contactHelper", "Téléphone utilisé pour vos échanges")}
-                icon={MdOutlinePhone}
-                accent={activeGreen}
-                surfaceBg={surfaceBg}
-                borderColor={borderColor}
-                mutedText={mutedText}
-                subtleText={subtleText}
-                glassShadow={glassShadow}
-              />
-              <StatMini
-                label={t("profile.coach.stats.login", "Connexion")}
-                value={emailChanged ? t("profile.coach.stats.modified", "Modifié") : t("profile.coach.stats.synced", "Synchronisé")}
-                helper={t("profile.coach.stats.loginHelper", "Adresse e-mail de connexion")}
-                icon={MdOutlineAlternateEmail}
-                accent={activePurple}
-                surfaceBg={surfaceBg}
-                borderColor={borderColor}
-                mutedText={mutedText}
-                subtleText={subtleText}
-                glassShadow={glassShadow}
-              />
-            </SimpleGrid>
-          </Flex>
-        </Box>
-
-        <SimpleGrid data-tour="coach-profile-form" columns={{ base: 1, xl: 2 }} spacing={6}>
+        <SimpleGrid data-tour="coach-profile-form" columns={{ base: 1, xl: 2 }} spacing={5} alignItems="start">
+          <VStack spacing={5} align="stretch" minW={0}>
           <SectionCard
             title={t("profile.coach.sections.identity", "Informations du coach")}
             subtitle={t("profile.coach.sections.identitySub", "Nom, prénom, e-mail et téléphone utilisés dans votre espace pro.")}
@@ -687,8 +465,17 @@ export default function ProfilePageCoach() {
             glassShadow={glassShadow}
             subtleText={subtleText}
           >
-            <Box as="form" onSubmit={handleSubmit}>
-              <Stack spacing={4}>
+            <HStack spacing={2} flexWrap="wrap" mb={4}>
+              <Badge borderRadius="full" px={3} py={1} colorScheme={form.firstName?.trim() && form.lastName?.trim() ? "green" : "gray"} whiteSpace="normal">
+                {t("profile.coach.stats.identity", "Identité")} : {form.firstName?.trim() && form.lastName?.trim() ? t("profile.coach.stats.complete", "Complète") : t("profile.coach.stats.pending", "À finir")}
+              </Badge>
+              <Badge borderRadius="full" px={3} py={1} colorScheme={form.phone?.trim() ? "green" : "gray"} whiteSpace="normal">
+                {t("profile.coach.stats.contact", "Contact")} : {form.phone?.trim() ? t("profile.coach.stats.ready", "Prêt") : t("profile.coach.stats.add", "À ajouter")}
+              </Badge>
+            </HStack>
+            <Box as="form" onSubmit={handleSubmit}
+              aria-busy={isSaving}>
+              <Stack as="fieldset" disabled={isSaving} border={0} p={0} minW={0} spacing={4}>
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                   <FormControl isRequired>
                     <FormLabel color={mutedText}>{t("profile.labels.firstName")}</FormLabel>
@@ -752,15 +539,16 @@ export default function ProfilePageCoach() {
                     borderRadius="full"
                     bg={emailChanged ? "rgba(245,158,11,0.12)" : "rgba(16,185,129,0.12)"}
                     color={emailChanged ? "#D97706" : activeGreen}
-                    fontWeight="800"
+                    fontWeight="600" whiteSpace="normal"
                   >
                     {emailChanged
                       ? t("profile.coach.badges.emailPending", "E-mail modifié, validation requise")
                       : t("profile.coach.badges.savedState", "Coordonnées prêtes")}
                   </Badge>
                   <Button
+                    minH="44px" h="auto" py={2} whiteSpace="normal"
                     type="submit"
-                    isLoading={isLoading}
+                    isLoading={isSaving}
                     bg={darkButtonBg}
                     color={darkButtonColor}
                     _hover={{ opacity: 0.92 }}
@@ -774,7 +562,81 @@ export default function ProfilePageCoach() {
             </Box>
           </SectionCard>
 
-          <VStack spacing={6} align="stretch">
+            <SectionCard
+              title={t("profile.coach.sections.security", "Sécurité de connexion")}
+              subtitle={t("profile.coach.sections.securitySub", "La modification d’e-mail peut demander une reconfirmation de votre identité.")}
+              icon={MdOutlineSecurity}
+              accent={activePurple}
+              cardBg={cardBg}
+              borderColor={borderColor}
+              glassShadow={glassShadow}
+              subtleText={subtleText}
+            >
+              <VStack align="stretch" spacing={4}>
+                <Badge alignSelf="flex-start" borderRadius="full" px={3} py={1} colorScheme={emailChanged ? "orange" : "green"} whiteSpace="normal">
+                  {t("profile.coach.stats.login", "Connexion")} : {emailChanged ? t("profile.coach.stats.modified", "Modifié") : t("profile.coach.stats.synced", "Synchronisé")}
+                </Badge>
+                <SimpleGrid columns={{ base: 1, md: emailChanged ? 2 : 1 }} spacing={3}>
+                  <Box
+                    bg={surfaceBgStrong}
+                    borderRadius="18px"
+                    border="1px solid"
+                    borderColor={borderStrong}
+                    p={4}
+                  >
+                    <HStack spacing={3} align="flex-start">
+                      <Circle flexShrink={0} size="38px" bg="rgba(59,130,246,0.12)" color={activeBlue}>
+                        <Icon as={MdOutlineMailOutline} boxSize="18px" />
+                      </Circle>
+                      <Box minW={0}>
+                        <Text fontWeight="600" color={textColor}>
+                          {t("profile.coach.security.emailTitle", "E-mail de connexion")}
+                        </Text>
+                        <Text mt={1} fontSize="sm" color={mutedText} wordBreak="break-word">
+                          {initialEmail || form.email || "—"}
+                        </Text>
+                      </Box>
+                    </HStack>
+                  </Box>
+
+                  {emailChanged && (
+                  <Box
+                    bg={surfaceBgStrong}
+                    borderRadius="18px"
+                    border="1px solid"
+                    borderColor={borderStrong}
+                    p={4}
+                  >
+                    <HStack spacing={3} align="flex-start">
+                      <Circle flexShrink={0} size="38px" bg="rgba(139,92,246,0.12)" color={activePurple}>
+                        <Icon as={MdOutlineAlternateEmail} boxSize="18px" />
+                      </Circle>
+                      <Box minW={0}>
+                        <Text fontWeight="600" color={textColor}>
+                          {t("profile.coach.security.nextEmailTitle", "Nouvelle adresse")}
+                        </Text>
+                        <Text mt={1} fontSize="sm" color={mutedText} wordBreak="break-word">
+                          {form.email || "—"}
+                        </Text>
+                      </Box>
+                    </HStack>
+                  </Box>
+                  )}
+                </SimpleGrid>
+
+                <Divider borderColor={borderColor} />
+
+                <Text fontSize="sm" color={subtleText}>
+                  {t(
+                    "profile.coach.security.helper",
+                    "Si votre session est jugée trop ancienne, une confirmation par mot de passe vous sera demandée au moment de l’enregistrement."
+                  )}
+                </Text>
+              </VStack>
+            </SectionCard>
+          </VStack>
+
+          <VStack spacing={5} align="stretch" minW={0}>
               <SectionCard
                 title={t("profile.coach.sections.branding", "Logo et identité visuelle")}
                 included={customBrandingIncluded}
@@ -785,6 +647,7 @@ export default function ProfilePageCoach() {
                   <Input
                     ref={fileInputRef}
                     type="file"
+                    aria-label={t("profile.alt.logo")}
                     accept="image/*"
                     display="none"
                     onChange={handleLogoSelect}
@@ -793,23 +656,24 @@ export default function ProfilePageCoach() {
                   <Stack direction={{ base: "column", md: "row" }} spacing={4} align={{ base: "stretch", md: "center" }}>
                     <ClubLogo src={logoPreview || form.logoUrl} alt={t("profile.alt.logo")} adaptiveSize={{ base: 64, md: 72 }} borderRadius="18px" bg={surfaceBgStrong} borderColor={borderStrong} />
 
-                    <VStack align="stretch" spacing={2} flex="1" minW={0} textAlign={{ base: "left", md: "right" }}>
-                        <Badge alignSelf={{ base: "flex-start", md: "flex-end" }} px={3} py={1.5} borderRadius="full" bg="rgba(59,130,246,0.10)" color={activeBlue} fontWeight="800">
+                    <VStack align="stretch" spacing={2} flex="1" minW={0} textAlign="start">
+                        <Badge alignSelf="flex-start" px={3} py={1.5} borderRadius="full" bg="rgba(59,130,246,0.10)" color={activeBlue} fontWeight="600">
                           {logoFile
                             ? t("profile.coach.badges.newLogo", "Nouveau logo sélectionné")
                             : form.logoUrl
                               ? t("profile.coach.badges.currentLogo", "Logo actuel")
                               : t("profile.actions.defaultLogo", "Logo par défaut")}
                         </Badge>
-                      <HStack spacing={2} flexWrap="wrap" justify={{ base: "flex-start", md: "flex-end" }}>
+                      <HStack spacing={2} flexWrap="wrap" justify="flex-start">
                         <Button
+                    minH="44px" h="auto" py={2} whiteSpace="normal"
                           type="button"
-                          isDisabled={!customBrandingAllowed || resettingLogo || savingLogo || isLoading}
+                          isDisabled={!customBrandingAllowed || resettingLogo || savingLogo || isLoading || isSaving}
                           onClick={() => fileInputRef.current?.click()}
                           borderRadius="full"
                           bg={secondaryButtonBg}
                           color={textColor}
-                          fontWeight="800"
+                          fontWeight="600"
                           border="1px solid"
                           borderColor={borderStrong}
                           _hover={{ bg: secondaryButtonHover }}
@@ -817,25 +681,25 @@ export default function ProfilePageCoach() {
                           {t("profile.actions.chooseFile", "Choisir un fichier")}
                         </Button>
                         {(form.logoUrl || logoFile) && (
-                          <Button type="button" variant="outline" borderRadius="full" onClick={handleResetLogo} isLoading={resettingLogo} isDisabled={!customBrandingAllowed || savingLogo || isLoading}>
+                          <Button minH="44px" h="auto" py={2} whiteSpace="normal" type="button" variant="outline" borderRadius="full" onClick={handleResetLogo} isLoading={resettingLogo} isDisabled={!customBrandingAllowed || savingLogo || isLoading || isSaving}>
                             {t("profile.actions.resetLogo", "Remettre le logo par défaut")}
                           </Button>
                         )}
 
                         {(logoFile || !customBrandingAllowed) && (
-                          <Button type="button" borderRadius="full" bg={darkButtonBg} color={darkButtonColor} onClick={handleSaveLogo} isLoading={savingLogo} isDisabled={!customBrandingAllowed || !logoFile || resettingLogo || isLoading}>
+                          <Button minH="44px" h="auto" py={2} whiteSpace="normal" type="button" borderRadius="full" bg={darkButtonBg} color={darkButtonColor} onClick={handleSaveLogo} isLoading={savingLogo} isDisabled={!customBrandingAllowed || !logoFile || resettingLogo || isLoading || isSaving}>
                             {t("profile.actions.saveLogo", "Enregistrer le logo")}
                           </Button>
                         )}
                       </HStack>
 
                       <Tooltip label={currentFileLabel} hasArrow>
-                        <Text fontSize="xs" color={mutedText} noOfLines={1}>
+                        <Text fontSize="xs" color={mutedText} overflowWrap="anywhere">
                           {currentFileLabel}
                         </Text>
                       </Tooltip>
 
-                      {logoFile && (savingLogo || isLoading) ? (
+                      {logoFile && (savingLogo || isSaving) ? (
                         <Progress value={uploadProgress} size="sm" borderRadius="full" colorScheme="blue" />
                       ) : null}
                     </VStack>
@@ -853,78 +717,14 @@ export default function ProfilePageCoach() {
 
             <NavbarBrandProfileCard />
 
-            <SectionCard
-              title={t("profile.coach.sections.security", "Sécurité de connexion")}
-              subtitle={t("profile.coach.sections.securitySub", "La modification d’e-mail peut demander une reconfirmation de votre identité.")}
-              icon={MdOutlineSecurity}
-              accent={activePurple}
-              cardBg={cardBg}
-              borderColor={borderColor}
-              glassShadow={glassShadow}
-              subtleText={subtleText}
-            >
-              <VStack align="stretch" spacing={4}>
-                <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
-                  <Box
-                    bg={surfaceBgStrong}
-                    borderRadius="18px"
-                    border="1px solid"
-                    borderColor={borderStrong}
-                    p={4}
-                  >
-                    <HStack spacing={3} align="flex-start">
-                      <Circle size="38px" bg="rgba(59,130,246,0.12)" color={activeBlue}>
-                        <Icon as={MdOutlineMailOutline} boxSize="18px" />
-                      </Circle>
-                      <Box>
-                        <Text fontWeight="800" color={textColor}>
-                          {t("profile.coach.security.emailTitle", "E-mail de connexion")}
-                        </Text>
-                        <Text mt={1} fontSize="sm" color={mutedText} wordBreak="break-word">
-                          {initialEmail || form.email || "—"}
-                        </Text>
-                      </Box>
-                    </HStack>
-                  </Box>
 
-                  <Box
-                    bg={surfaceBgStrong}
-                    borderRadius="18px"
-                    border="1px solid"
-                    borderColor={borderStrong}
-                    p={4}
-                  >
-                    <HStack spacing={3} align="flex-start">
-                      <Circle size="38px" bg="rgba(139,92,246,0.12)" color={activePurple}>
-                        <Icon as={MdOutlineAlternateEmail} boxSize="18px" />
-                      </Circle>
-                      <Box>
-                        <Text fontWeight="800" color={textColor}>
-                          {t("profile.coach.security.nextEmailTitle", "Nouvelle adresse")}
-                        </Text>
-                        <Text mt={1} fontSize="sm" color={mutedText} wordBreak="break-word">
-                          {form.email || "—"}
-                        </Text>
-                      </Box>
-                    </HStack>
-                  </Box>
-                </SimpleGrid>
-
-                <Divider borderColor={borderColor} />
-
-                <Text fontSize="sm" color={subtleText}>
-                  {t(
-                    "profile.coach.security.helper",
-                    "Si votre session est jugée trop ancienne, une confirmation par mot de passe vous sera demandée au moment de l’enregistrement."
-                  )}
-                </Text>
-              </VStack>
-            </SectionCard>
           </VStack>
         </SimpleGrid>
       </Box>
 
-      <Modal isOpen={reauthOpen} onClose={() => setReauthOpen(false)} isCentered>
+      <Modal isOpen={reauthOpen} onClose={() => { if (!isSaving) setReauthOpen(false); }}
+        closeOnOverlayClick={!isSaving}
+        closeOnEsc={!isSaving} isCentered>
         <ModalOverlay bg="blackAlpha.400" backdropFilter="blur(8px)" />
         <ModalContent
           borderRadius="28px"
@@ -934,7 +734,7 @@ export default function ProfilePageCoach() {
           boxShadow={glassShadow}
         >
           <ModalHeader>{t("profile.reauth.title", "Confirmer votre identité")}</ModalHeader>
-          <ModalCloseButton />
+          <ModalCloseButton isDisabled={isSaving} />
           <ModalBody pb={2}>
             <Stack spacing={4}>
               <Text fontSize="sm" color={mutedText}>
@@ -947,6 +747,8 @@ export default function ProfilePageCoach() {
                 <FormLabel color={mutedText}>{t("auth.password", "Mot de passe")}</FormLabel>
                 <Input
                   type="password"
+                  isDisabled={isSaving}
+                  autoComplete="current-password"
                   value={reauthPwd}
                   onChange={(e) => setReauthPwd(e.target.value)}
                   placeholder="••••••••"
@@ -957,9 +759,11 @@ export default function ProfilePageCoach() {
               </FormControl>
             </Stack>
           </ModalBody>
-          <ModalFooter gap={3}>
+          <ModalFooter gap={3} flexWrap="wrap">
             <Button
+                    minH="44px" h="auto" py={2} whiteSpace="normal"
               variant="outline"
+              isDisabled={isSaving}
               onClick={() => setReauthOpen(false)}
               borderRadius="full"
               borderColor={borderStrong}
@@ -967,8 +771,9 @@ export default function ProfilePageCoach() {
               {t("common.cancel", "Annuler")}
             </Button>
             <Button
+                    minH="44px" h="auto" py={2} whiteSpace="normal"
               onClick={handleConfirmReauth}
-              isLoading={isLoading}
+              isLoading={isSaving}
               bg={darkButtonBg}
               color={darkButtonColor}
               borderRadius="full"

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Box, Button, Flex, Heading, Text, useColorModeValue } from "@chakra-ui/react";
 import { useAuth } from "../AuthContext.jsx";
 import { resolveClientSnapshotForUser } from "../utils/clientResolver";
+import { useAppTheme } from "../styles/appTheme";
 import { useNutritionTheme } from "../styles/nutritionTheme";
 import AppLoading from "../components/ui/AppLoading.jsx";
 import PageBackButton from "../components/ui/PageBackButton";
@@ -17,7 +18,7 @@ export default function ClientNutritionPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const theme = useNutritionTheme();
-  const pageBg = useColorModeValue("#F5F8FF", "#070B14");
+  const pageBg = useAppTheme().pageBg;
   const panelTopBorder = useColorModeValue("#2563EB", "#7CB7FF");
   const panelProps = {
     borderWidth: "1px",

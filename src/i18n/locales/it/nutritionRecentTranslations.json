@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "Antipasto",
+      "role_plat": "Piatto principale",
+      "role_accompagnement": "Contorno",
+      "role_assaisonnement": "Condimento",
+      "role_produit_laitier": "Latticino",
+      "role_dessert": "Dessert",
+      "role_boisson": "Bevanda",
+      "ecart_energetique_important": "Scostamento nutrizionale importante nel giorno visualizzato ({{menu}} kcal rispetto all’obiettivo di {{target}} kcal). Rigenera e ricontrolla anche proteine, grassi e carboidrati prima della convalida.",
+      "associe": "Associato"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "Giorno",
+      "menu_a_corriger": "Menu da correggere prima della condivisione",
+      "ecarts_energetiques_a_corriger": "Ogni giornata deve essere generata, rimanere entro ±15% dell’obiettivo energetico e mantenere macronutrienti coerenti.",
+      "a_corriger_avant_partage": "Correggere prima di condividere",
+      "menus_a_regenerer": "Menu da rigenerare",
+      "ration_changee_regenerer_avant_partage": "La razione è cambiata dall’ultima generazione. Rigenera i menu prima di condividerli.",
+      "relecture_professionnelle_requise": "Revisione professionale richiesta",
+      "confirmer_relecture_avant_partage": "Conferma la revisione clinica e alimentare prima della condivisione.",
+      "ration_modifiee_menus_a_regenerer": "Razione modificata — rigenerare i menu",
+      "menus_conserves_mais_non_synchronises": "I menu visualizzati sono stati conservati, ma non corrispondono più esattamente alla razione attuale. Rigenerali prima di condividere.",
+      "menus_synchronises": "Menu sincronizzati con la razione attuale.",
+      "derniere_validation_professionnelle": "Ultima convalida professionale",
+      "professionnel": "Professionista",
+      "menus_obsoletes": "Menu obsoleti",
+      "partage_indisponible_jusqu_a_regeneration": "La razione è stata modificata. La condivisione resterà indisponibile finché i menu non saranno rigenerati.",
+      "points_cliniques_a_relire": "Punti clinici da rivedere",
+      "validation_professionnelle": "Convalida professionale",
+      "validation_professionnelle_description": "La generazione resta disponibile. Questa conferma attesta soltanto che razione, menu, esclusioni e avvisi sono stati riletti prima della condivisione.",
+      "contenu_patient_relu_valide": "Ho riletto e convalidato il contenuto destinato al paziente",
+      "note_professionnelle_facultative": "Nota professionale o motivazione degli adattamenti (facoltativa)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "Al di sopra",
+      "dans_la_cible": "Nel target",
+      "sous_la_cible": "Sotto il target",
+      "sans_cible": "Nessun target",
+      "ration_a_ajuster": "RAZIONE DA REGOLARE",
+      "validation_clinique_indispensable": "Convalida clinica indispensabile",
+      "validation_professionnelle_requise": "Convalida professionale richiesta",
+      "mode_auto_relecture_obligatoire": "La modalità automatica resta disponibile, ma il risultato deve essere rivisto e convalidato prima dell’uso.",
+      "a_individualiser": "• da personalizzare",
+      "save_confirmation_pending": "La conferma del server tarda. Le modifiche restano su questa pagina. Riprova per verificare il salvataggio in corso."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "Alternativa vegetale senza lattosio",
+      "complement_proteine_vegetal": "Integratore proteico vegetale",
+      "repasser_quantite_auto": "Ripristina la regolazione automatica per questa quantità",
+      "fixe": "Fissato",
+      "reduire": "Riduci",
+      "developper": "Espandi",
+      "tout_reduire": "Riduci tutto",
+      "tout_developper": "Espandi tutto",
+      "ajustement_vegan_sans_soja": "Modalità vegana con esclusione della soia: i sostituti vegetali generici sono disattivati e devono essere personalizzati.",
+      "ajustement_vegan": "Modalità vegana: sostituzione automatica con legumi, bevanda vegetale, yogurt vegetale e proteine vegane.",
+      "ajustement_constipation": "Stitichezza: verdure e legumi non vengono ridotti automaticamente; fibre, idratazione e tolleranza devono essere controllate.",
+      "ajustement_tca": "Disturbo alimentare: non viene applicato automaticamente alcun deficit o surplus calorico; il supporto specialistico è indispensabile.",
+      "ajustement_renal": "Malattia renale: sodio, potassio e proteine devono essere personalizzati in base allo stadio, agli esami e al trattamento.",
+      "ajustement_thyroide": "Patologia tiroidea: nessuna esclusione automatica; controllare trattamento, orari di assunzione e contesto clinico.",
+      "a_individualiser": "da personalizzare",
+      "repere_value": "riferimento {{value}}",
+      "actual_macro": "Razione: {{grams}} g · {{percent}} %",
+      "target_macro": "Obiettivo: {{grams}} g",
+      "recommended_macro": "Intervallo: {{grams}} · {{percent}}",
+      "no_micro_target": "Obiettivo non definito",
+      "micro_target": "Obiettivo: {{value}}",
+      "micro_max": "Massimo: {{value}}"
+    }
+  }
+}

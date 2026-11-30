@@ -15,7 +15,7 @@ export default function Checkout() {
     <Box bg={theme.pageBg} minH="100vh" p={{ base: 4, md: 8 }}>
     <Box {...theme.cardProps} maxW="lg" mx="auto" p={{ base: 6, md: 10 }} textAlign="center">
       <Stack spacing={5}>
-        <Heading size="lg">{t('payment.legacy.title', 'Choisir une offre')}</Heading>
+        <Heading as="h1" size="lg">{t('payment.legacy.title', 'Choisir une offre')}</Heading>
         <Text>{t('payment.legacy.description', 'Ce lien est ancien et ne lance aucun paiement. Retrouvez les offres disponibles ci-dessous.')}</Text>
         <Button {...theme.primaryButtonProps} onClick={() => navigate('/plans/professionnel')}>{t('payment.legacy.pro', 'Offres professionnelles')}</Button>
         <Button onClick={() => navigate('/programmes-premium')}>{t('payment.legacy.programs', 'Programmes Premium')}</Button>

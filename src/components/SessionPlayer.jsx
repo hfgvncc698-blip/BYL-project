@@ -1,3 +1,4 @@
+import TempoInput from "./TempoInput";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { EXERCISE_PARAMETER_KEYS } from "../utils/exerciseParameterOrder";
 import { commitSessionFeedback } from "../utils/commitSessionFeedback";
@@ -90,7 +91,7 @@ import {
   RepeatIcon,
   DeleteIcon,
 } from "@chakra-ui/icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   getVibrationFeedbackAvailability,
   playFeedback,
@@ -684,6 +685,7 @@ const M_TO_MI = 0.0006213711922;
 const DEFAULT_UNITS = { weight: "kg", distance: "m", speed: "kmh" };
 
 function displayFromBase({ units, label, value }) {
+  if (label === "Tempo") return value ?? "";
   if (value == null) return 0;
   const v = Number(value) || 0;
   if (label === "Charge (kg)") return units.weight === "lb" ? +(v * KG_TO_LB).toFixed(2) : v;
@@ -693,6 +695,7 @@ function displayFromBase({ units, label, value }) {
 }
 
 function baseFromDisplay({ units, label, value }) {
+  if (label === "Tempo") return value ?? "";
   if (value == null) return 0;
   const v = Number(value) || 0;
   if (label === "Charge (kg)") return units.weight === "lb" ? +(v / KG_TO_LB).toFixed(2) : v;
@@ -1780,7 +1783,7 @@ function MediaThumb({ media, active, onClick }) {
               justifyContent="center"
               color="black"
               fontSize="10px"
-              fontWeight="700"
+              fontWeight="600"
             >
               ▶
             </Box>
@@ -2214,7 +2217,7 @@ function ExerciseHistoryPanel({
               {historyItems.length}
             </Badge>
           </HStack>
-          <Text fontSize="xs" color={textMute} fontWeight="800" noOfLines={1}>
+          <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
             {trackingSummary}
           </Text>
         </VStack>
@@ -2228,6 +2231,7 @@ function ExerciseHistoryPanel({
             size="sm"
             variant="ghost"
             borderRadius="full"
+            minH="44px" minW="44px"
             aria-label={trackingOpen
               ? t("sessionPlayer.closeTracking", "Fermer")
               : t("sessionPlayer.openTracking", "Ouvrir")}
@@ -2271,10 +2275,10 @@ function ExerciseHistoryPanel({
           <Box border="1px solid" borderColor={border} borderRadius="16px" overflow="hidden">
             <HStack justify="space-between" px={3} py={2.5} bg={rowBg} spacing={3}>
               <VStack align="start" spacing={0} minW={0}>
-                <Text fontSize="xs" fontWeight="900">
+                <Text fontSize="xs" fontWeight="600">
                   {t("sessionPlayer.rmEstimates", "Estimations RM")}
                 </Text>
-                <Text fontSize="xs" color={textMute} fontWeight="800" noOfLines={1}>
+                <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
                   {prMainLine || t("sessionPlayer.personalRecord", "PR")}
                 </Text>
               </VStack>
@@ -2310,8 +2314,8 @@ function ExerciseHistoryPanel({
               <Tbody>
                 {prRmRows.map((row) => (
                   <Tr key={row.reps} bg={row.reps === 1 ? rowBg : "transparent"}>
-                    <Td fontWeight="900">{row.reps}RM</Td>
-                    <Td isNumeric fontWeight="900">{formatHistoryNumber(row.chargeKg)} kg</Td>
+                    <Td fontWeight="600">{row.reps}RM</Td>
+                    <Td isNumeric fontWeight="600">{formatHistoryNumber(row.chargeKg)} kg</Td>
                     <Td isNumeric color={textMute}>{formatHistoryNumber(row.percent, 1)}%</Td>
                   </Tr>
                 ))}
@@ -2358,7 +2362,7 @@ function ExerciseHistoryPanel({
               >
                 <VStack align="start" spacing={0} minW={0}>
                   <HStack spacing={2} minW={0}>
-                    <Text fontWeight="900" fontSize="sm" noOfLines={1}>
+                    <Text fontWeight="600" fontSize="sm" noOfLines={1}>
                       {t("sessionPlayer.currentSessionHistory", "Série en cours")}
                     </Text>
                     <Badge colorScheme="orange" borderRadius="full" flexShrink={0}>
@@ -2400,7 +2404,7 @@ function ExerciseHistoryPanel({
                         <Tbody>
                           {currentSessionSets.map((set) => (
                             <Tr key={set.setIndex} bg={rowBg}>
-                              <Td fontWeight="800">{set.setIndex}</Td>
+                              <Td fontWeight="600">{set.setIndex}</Td>
                               {currentColumns.map((column) => (
                                 <Td key={column.key}>{column.render(set)}</Td>
                               ))}
@@ -2410,7 +2414,7 @@ function ExerciseHistoryPanel({
                       </Table>
                     </Box>
                   )}
-                  <Text fontSize="xs" color={textMute} fontWeight="700" mt={2.5}>
+                  <Text fontSize="xs" color={textMute} fontWeight="600" mt={2.5}>
                     {t(
                       "sessionPlayer.pendingSessionValidation",
                       "Provisoire jusqu’à la validation de la séance."
@@ -2454,7 +2458,7 @@ function ExerciseHistoryPanel({
                   onClick={() => setExpandedId(open ? "" : item.id)}
                 >
                   <HStack minW={0} spacing={2}>
-                    <Text fontWeight="900" fontSize="sm" noOfLines={1}>
+                    <Text fontWeight="600" fontSize="sm" noOfLines={1}>
                       {mainLine || localizeHistorySessionTitle(item.sessionTitle, t) || t("form.session", "Séance")}
                     </Text>
                     {item.rank === 1 && (
@@ -2497,7 +2501,7 @@ function ExerciseHistoryPanel({
                           <Tbody>
                             {sets.map((set) => (
                               <Tr key={set.setIndex} bg={rowBg}>
-                                <Td fontWeight="800">{set.setIndex}</Td>
+                                <Td fontWeight="600">{set.setIndex}</Td>
                                 {itemColumns.map((column) => (
                                   <Td key={column.key}>{column.render(set)}</Td>
                                 ))}
@@ -2512,10 +2516,10 @@ function ExerciseHistoryPanel({
                       <VStack align="stretch" spacing={1.5} mt={sets.length > 0 ? 3 : 0}>
                         {changes.map((change, idx) => (
                           <HStack key={`${change.label}-${idx}`} justify="space-between" gap={3}>
-                            <Text fontSize="xs" color={textMute} fontWeight="800" noOfLines={1}>
+                            <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
                               {getHistoryFieldLabel(change.label, t)}
                             </Text>
-                            <Text fontSize="xs" fontWeight="900" textAlign="right" noOfLines={2}>
+                            <Text fontSize="xs" fontWeight="600" textAlign="right" noOfLines={2}>
                               {change.display}
                             </Text>
                           </HStack>
@@ -2524,7 +2528,7 @@ function ExerciseHistoryPanel({
                     )}
 
                     {snapshot.legacyDetailsUnavailable && (
-                      <Text fontSize="xs" color={textMute} fontWeight="700">
+                      <Text fontSize="xs" color={textMute} fontWeight="600">
                         {t(
                           "sessionPlayer.legacyHistoryDetailsUnavailable",
                           "Séance effectuée. Les charges et répétitions n’étaient pas encore enregistrées par l’ancienne version du player."
@@ -2533,11 +2537,11 @@ function ExerciseHistoryPanel({
                     )}
 
                     <HStack justify="space-between" mt={3} spacing={3}>
-                      <Text fontSize="xs" color={textMute} fontWeight="800">
+                      <Text fontSize="xs" color={textMute} fontWeight="600">
                         {localizeHistorySessionTitle(item.sessionTitle, t) || t("form.session", "Séance")}
                       </Text>
                       {totalVolume > 0 && (
-                        <Text fontSize="xs" fontWeight="900">
+                        <Text fontSize="xs" fontWeight="600">
                           {formatHistoryNumber(totalVolume)} kg
                         </Text>
                       )}
@@ -2592,6 +2596,7 @@ export default function SessionPlayer() {
 }
 
 function SessionPlayerBody({accessScope}) {
+  const reduceMotion = useReducedMotion();
   const { t, i18n } = useTranslation("common");
   const params = useParams();
   const navigate = useNavigate();
@@ -2667,8 +2672,8 @@ function SessionPlayerBody({accessScope}) {
   const unitRowBg = useColorModeValue("white", "whiteAlpha.80");
   const unitToggleBg = useColorModeValue("gray.100", "blackAlpha.300");
   const mobileCardShadow = useColorModeValue(
-    "0 18px 38px rgba(15,23,42,0.10)",
-    "0 18px 44px rgba(0,0,0,0.36)"
+    "0 2px 8px rgba(15,23,42,0.05)",
+    "0 2px 8px rgba(0,0,0,0.16)"
   );
   const activeLanguage = i18n.language || i18n.resolvedLanguage || "fr";
 
@@ -5310,7 +5315,7 @@ function SessionPlayerBody({accessScope}) {
     if (!sessionObj || !flat.length) return;
 
     const isTimeLbl = field === "Repos (min:sec)" || field === "Durée (min:sec)";
-    const value = isTimeLbl ? toSeconds(newVal) : Number(newVal) || 0;
+    const value = field === "Tempo" ? newVal : isTimeLbl ? toSeconds(newVal) : Number(newVal) || 0;
 
     if (field !== "Séries") {
       stageCurrentSetPerformance(field, value);
@@ -5681,10 +5686,7 @@ function SessionPlayerBody({accessScope}) {
   const chainBorderColor = useColorModeValue("purple.200", "purple.600");
   const chainBg = useColorModeValue("purple.50", "whiteAlpha.100");
   const progressTrackColor = useColorModeValue("gray.100", "gray.700");
-  const primaryButtonBg = useColorModeValue("gray.900", "white");
   const primaryButtonColor = useColorModeValue("white", "gray.900");
-  const primaryButtonHoverBg = useColorModeValue("black", "gray.100");
-  const primaryButtonActiveBg = useColorModeValue("black", "gray.200");
   const warningIconColor = useColorModeValue("yellow.500", "yellow.300");
   const infoIconColor = useColorModeValue("blue.600", "blue.300");
   const seriesDiffBg = useColorModeValue("gray.50", "gray.700");
@@ -5926,7 +5928,7 @@ function SessionPlayerBody({accessScope}) {
   return (
     <Box ref={topAnchorRef} minH="100vh" bg={pageBg} py={{ base: 2, md: 6 }}>
       <Container maxW="container.xl" px={{ base: 3, md: 8 }}>
-        <VStack align="stretch" spacing={{ base: 2, md: 3 }} mb={{ base: 3, md: 4 }}>
+        <VStack align="stretch" spacing={{ base: 2, md: 3 }} mb={{ base: 3, md: 4 }} bg={cardBg} border="1px solid" borderColor={border} borderRadius="22px" p={{ base: 3, md: 4 }}>
           <HStack justify="space-between" align="center" wrap="wrap" gap={3}>
             <HStack minW={0}>
               <PageBackButton
@@ -5941,7 +5943,7 @@ function SessionPlayerBody({accessScope}) {
               </Text>
             </HStack>
 
-            <HStack spacing={2} justify="flex-end" minW={0}>
+            <HStack spacing={2} justify="flex-end" minW={0} flexWrap="wrap">
               <Badge
                 colorScheme="gray"
                 variant="subtle"
@@ -5954,7 +5956,7 @@ function SessionPlayerBody({accessScope}) {
               >
                 {t("labels.duration", "Durée")} {toClockDuration(sessionElapsedTimer.seconds)}
               </Badge>
-              <Heading size={isMobile ? "sm" : "md"} noOfLines={1} minW={0}>
+              <Heading size={isMobile ? "sm" : "md"} minW={0} overflowWrap="anywhere">
                 {localizeHistorySessionTitle(sessionObj?.title || sessionObj?.name, t) ||
                   t("sessionPlayer.sessionN", "Séance {{n}}", { n: sessionIndex + 1 })}
               </Heading>
@@ -5984,7 +5986,7 @@ function SessionPlayerBody({accessScope}) {
                     mr={2}
                     flexShrink={0}
                   />
-                  <Text fontSize="xs" fontWeight={800} lineHeight="1">
+                  <Text fontSize="xs" fontWeight={600} lineHeight="1">
                     {t("sessionPlayer.autoProgression", "Auto-progression")}
                   </Text>
                 </Tag>
@@ -6068,15 +6070,15 @@ function SessionPlayerBody({accessScope}) {
         <AnimatePresence mode="wait">
           <motion.div
             key={`${currentExerciseViewKey}-${preferredSex}`}
-            initial={{ opacity: 0, x: 40 }}
+            initial={{ opacity: 0, x: reduceMotion ? 0 : 40 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -40 }}
-            transition={{ duration: 0.22 }}
+            exit={{ opacity: 0, x: reduceMotion ? 0 : -40 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22 }}
           >
             <Grid
               templateColumns={{
                 base: "1fr",
-                lg: "300px minmax(340px, 1fr) 300px",
+                lg: "280px minmax(0, 1fr) 280px",
                 xl: "320px minmax(0, 1fr) 340px",
               }}
               gap={{ base: 4, lg: 3, xl: 6 }}
@@ -6092,14 +6094,14 @@ function SessionPlayerBody({accessScope}) {
                 <Box
                   bg={cardBg}
                   p={{ base: 3, md: 5 }}
-                  borderRadius={{ base: "24px", md: "2xl" }}
-                  boxShadow={{ base: mobileCardShadow, md: "xl" }}
+                  borderRadius="22px"
+                  boxShadow={mobileCardShadow}
                   border="1px solid"
                   borderColor={border}
                   w="full"
                 >
                   <VStack spacing={{ base: 2.5, md: 4 }} w="full">
-                    <Heading size={isMobile ? "sm" : "md"} textAlign="center" noOfLines={2} display={{ base: "block", xl: "none" }} letterSpacing="0">
+                    <Heading size={isMobile ? "sm" : "md"} textAlign="center" overflowWrap="anywhere" display={{ base: "block", xl: "none" }} letterSpacing="0">
                       {displayExercise?.nom || displayExercise?.name}
                     </Heading>
 
@@ -6137,7 +6139,7 @@ function SessionPlayerBody({accessScope}) {
                             </Heading>
                           ) : (
                             <VStack spacing={0.5}>
-                              <Heading size={timeFontSize} lineHeight="1">
+                              <Heading size={timeFontSize} lineHeight="1" sx={{ fontVariantNumeric: "tabular-nums" }}>
                                 {toClockMMSS(
                                   phase === "effort"
                                     ? durSecRef.current > 0
@@ -6146,7 +6148,7 @@ function SessionPlayerBody({accessScope}) {
                                     : restTimer.seconds
                                 )}
                               </Heading>
-                              <Text fontSize="xs" fontWeight="900" color={textMute} lineHeight="1">
+                              <Text fontSize="xs" fontWeight="600" color={textMute} lineHeight="1">
                                 {setFractionLabel}
                               </Text>
                             </VStack>
@@ -6156,24 +6158,16 @@ function SessionPlayerBody({accessScope}) {
                     </Box>
 
                     <Button
-                      bg={phase === "rest" ? "green.400" : primaryButtonBg}
-                      color={phase === "rest" ? "white" : primaryButtonColor}
-                      colorScheme={phase === "rest" ? undefined : undefined}
+                      bg={activeGaugeColor}
+                      color={phase === "rest" ? "gray.900" : primaryButtonColor}
                       w="full"
                       size="lg"
                       minH={{ base: "48px", md: "48px" }}
                       onClick={nextPhase}
                       borderRadius="full"
-                      _hover={
-                        phase === "rest"
-                          ? { bg: "green.500" }
-                          : { bg: primaryButtonHoverBg }
-                      }
-                      _active={
-                        phase === "rest"
-                          ? { bg: "green.600" }
-                          : { bg: primaryButtonActiveBg }
-                      }
+                      _hover={{ filter: "brightness(0.95)" }}
+                      _active={{ filter: "brightness(0.9)" }}
+                      whiteSpace="normal" h="auto" py={3}
                     >
 	                      {isPaused
 	                        ? t("sessionPlayer.resume", "Reprendre")
@@ -6205,7 +6199,7 @@ function SessionPlayerBody({accessScope}) {
 	                        variant="outline"
 	                        w="full"
 	                        size={isMobile ? "md" : "md"}
-                          minH={{ base: "46px", md: "40px" }}
+                          minH="44px" whiteSpace="normal" h="auto" py={2}
 	                        borderRadius="full"
 	                        onClick={finishCurrentEffortNow}
 	                      >
@@ -6218,7 +6212,7 @@ function SessionPlayerBody({accessScope}) {
 	                        variant="outline"
 	                        w="full"
 	                        size={isMobile ? "md" : "md"}
-                          minH={{ base: "46px", md: "40px" }}
+                          minH="44px" whiteSpace="normal" h="auto" py={2}
 	                        borderRadius="full"
 	                        onClick={restartCurrentChain}
 	                      >
@@ -6232,7 +6226,7 @@ function SessionPlayerBody({accessScope}) {
                         isDisabled={exIndex === 0}
                         w="50%"
                         size={isMobile ? "md" : "md"}
-                        minH={{ base: "42px", md: "40px" }}
+                        minH="44px" whiteSpace="normal" h="auto" py={2}
                         borderRadius="full"
                         variant="outline"
                       >
@@ -6243,7 +6237,7 @@ function SessionPlayerBody({accessScope}) {
                         onClick={nextExercise}
                         w="50%"
                         size={isMobile ? "md" : "md"}
-                        minH={{ base: "42px", md: "40px" }}
+                        minH="44px" whiteSpace="normal" h="auto" py={2}
                         borderRadius="full"
                       >
                         {t("sessionPlayer.skip", "Passer l’exercice")}
@@ -6262,7 +6256,7 @@ function SessionPlayerBody({accessScope}) {
                       >
                         {isMobile ? (
                           <Text fontSize="sm" noOfLines={1}>
-                            <Text as="span" fontWeight="700">
+                            <Text as="span" fontWeight="600">
                               {t("sessionPlayer.upNext", "À suivre")} :
                             </Text>{" "}
                             <Text as="span" color={textMute}>
@@ -6271,10 +6265,10 @@ function SessionPlayerBody({accessScope}) {
                           </Text>
                         ) : (
                           <>
-                            <Text fontWeight="bold" mb={1} fontSize="md">
+                            <Text fontWeight="600" mb={1} fontSize="md">
                               {t("sessionPlayer.upNext", "À suivre")} :
                             </Text>
-                            <Text mb={1} noOfLines={2} fontSize="md">
+                            <Text mb={1} overflowWrap="anywhere" fontSize="md">
                               {exNext.nom || exNext.name}
                             </Text>
                             {shortInfos(exNext).slice(0, 3).map((l, i) => (
@@ -6290,12 +6284,12 @@ function SessionPlayerBody({accessScope}) {
                     <Divider my={{ base: 0, md: 1 }} />
 
                     <Button
-                      colorScheme="red"
                       variant="solid"
+                      colorScheme="red"
                       onClick={awaitCompletionAndOpenModal}
                       w="full"
                       size={isMobile ? "md" : "md"}
-                      minH={{ base: "46px", md: "40px" }}
+                      minH="44px" whiteSpace="normal" h="auto" py={2}
                       borderRadius="full"
                     >
                       {t("sessionPlayer.finishWorkout", "Terminer la séance")}
@@ -6306,7 +6300,7 @@ function SessionPlayerBody({accessScope}) {
 
               <Box order={{ base: 1, lg: 2 }} w="full" minW={0}>
                 <HStack align="baseline" justify="space-between" display={{ base: "none", lg: "flex" }} mb={3}>
-                  <Heading size="lg" noOfLines={2}>
+                  <Heading size="lg" overflowWrap="anywhere">
                     {displayExercise?.nom || displayExercise?.name}
                   </Heading>
                   {chain.inChain && (
@@ -6353,14 +6347,14 @@ function SessionPlayerBody({accessScope}) {
                 <Box
                   bg={cardBg}
                   p={{ base: 3, md: 5 }}
-                  borderRadius={{ base: "24px", md: "2xl" }}
+                  borderRadius="22px"
                   border="1px solid"
                   borderColor={border}
-                  boxShadow={{ base: mobileCardShadow, md: "xl" }}
+                  boxShadow={mobileCardShadow}
                   w="full"
                 >
                   <VStack align="stretch" spacing={{ base: 3, md: 4 }}>
-                    <HStack align="center" spacing={1.5}>
+                    <HStack align="center" spacing={1.5} flexWrap="wrap">
                       <Heading size="sm" letterSpacing="0">{t("sessionPlayer.settings", "Paramètres de l’exercice")}</Heading>
                       <Tooltip
                         label={t("sessionPlayer.settingsShort", "Réglages")}
@@ -6372,8 +6366,8 @@ function SessionPlayerBody({accessScope}) {
                           icon={<SettingsIcon />}
                           variant="outline"
                           size="xs"
-                          boxSize="30px"
-                          minW="30px"
+                          boxSize="44px"
+                          minW="44px"
                           borderRadius="full"
                           onClick={openSettingsModal}
                         />
@@ -6390,8 +6384,8 @@ function SessionPlayerBody({accessScope}) {
                             icon={<RepeatIcon />}
                             variant="outline"
                             size="xs"
-                            boxSize="30px"
-                            minW="30px"
+                            boxSize="44px"
+                            minW="44px"
                             borderRadius="full"
                             isDisabled={exerciseEditSaving}
                             onMouseEnter={warmExerciseBank}
@@ -6451,7 +6445,12 @@ function SessionPlayerBody({accessScope}) {
                       alignItems="stretch"
                       w="full"
                     >
-                      {metrics.map(({ field, step, isTime, value }) => (
+                      {metrics.map(({ field, step, isTime, value }) => field === "Tempo" ? (
+                        <Box key={`${currentExerciseViewKey}-${performanceSetNumber}-tempo`} minW={0}>
+                          <Text fontSize="sm" color={textMute} mb={2}>{labelWithUnit(units, field, t)}</Text>
+                          <TempoInput value={value} onChange={(next) => updateValue(field, next)} language={i18n.language} bg={cardBg} borderColor={border} />
+                        </Box>
+                      ) : (
                         <EditableMetric
                           key={field}
                           label={
@@ -6534,7 +6533,7 @@ function SessionPlayerBody({accessScope}) {
                                 >
                                   <Td
                                     fontSize="xs"
-                                    fontWeight="900"
+                                    fontWeight="600"
                                     color={isActiveSet ? "purple.500" : undefined}
                                   >
                                     <HStack spacing={1}>
@@ -6552,7 +6551,7 @@ function SessionPlayerBody({accessScope}) {
                                       ? toClockMMSS(toSeconds(cellRaw || 0))
                                       : displayFromBase({ units, label, value: cellRaw ?? 0 });
                                     return (
-                                      <Td key={label} fontSize="xs" fontWeight={isActiveSet ? "800" : "600"}>
+                                      <Td key={label} fontSize="xs" fontWeight={isActiveSet ? "600" : "500"}>
                                         {content}
                                       </Td>
                                     );
@@ -6638,7 +6637,7 @@ function SessionPlayerBody({accessScope}) {
           overflow="hidden"
         >
           <ModalHeader pb={2} pr={12}>
-            <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="900">
+            <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="600">
               {t("sessionPlayer.adaptExercise", "Adapter l’exercice")}
             </Text>
             <Text fontSize="sm" color={textMute} fontWeight="600" noOfLines={1}>
@@ -6703,7 +6702,7 @@ function SessionPlayerBody({accessScope}) {
                 border="1px solid"
                 borderColor={exerciseActionHelpBorder}
               >
-                <Text fontSize="sm" fontWeight="700">
+                <Text fontSize="sm" fontWeight="600">
                   {exerciseEditMode === "replace"
                     ? t(
                         "sessionPlayer.replaceInstruction",
@@ -6770,11 +6769,11 @@ function SessionPlayerBody({accessScope}) {
       >
         <AlertDialogOverlay />
         <AlertDialogContent mx={4} borderRadius="2xl">
-          <AlertDialogHeader fontSize="lg" fontWeight="900">
+          <AlertDialogHeader fontSize="lg" fontWeight="600">
             {t("sessionPlayer.confirmDeleteExercise", "Supprimer cet exercice ?")}
           </AlertDialogHeader>
           <AlertDialogBody>
-            <Text fontWeight="700">
+            <Text fontWeight="600">
               {displayExercise?.nom || displayExercise?.name}
             </Text>
             <Text mt={1} color={textMute}>
@@ -6816,7 +6815,7 @@ function SessionPlayerBody({accessScope}) {
           <ModalBody className="player-settings-body" pb={5}>
             <VStack align="stretch" spacing={5}>
               <Box>
-                <Text fontSize="sm" fontWeight="900" mb={2}>
+                <Text fontSize="sm" fontWeight="600" mb={2}>
                   {t("sessionPlayer.units", "Unités")}
                 </Text>
                 <VStack align="stretch" spacing={2}>
@@ -6860,7 +6859,7 @@ function SessionPlayerBody({accessScope}) {
                       borderColor={border}
                       borderRadius="16px"
                     >
-                      <Text fontSize="sm" fontWeight="800">
+                      <Text fontSize="sm" fontWeight="600">
                         {unit.label}
                       </Text>
                       <HStack spacing={1} p={1} bg={unitToggleBg} borderRadius="full">
@@ -6889,7 +6888,7 @@ function SessionPlayerBody({accessScope}) {
               </Box>
 
               <Box>
-                <Text fontSize="sm" fontWeight="900" mb={1}>
+                <Text fontSize="sm" fontWeight="600" mb={1}>
                   {t("sessionPlayer.playback", "Déroulé")}
                 </Text>
                 <HStack
@@ -6903,7 +6902,7 @@ function SessionPlayerBody({accessScope}) {
                   borderRadius="16px"
                 >
                   <Box minW={0}>
-                    <Text fontSize="sm" fontWeight="800">
+                    <Text fontSize="sm" fontWeight="600">
                       {t("sessionPlayer.autoFlow", "Enchaînement auto")}
                     </Text>
                     <Text fontSize="xs" color={textMute}>
@@ -6925,7 +6924,7 @@ function SessionPlayerBody({accessScope}) {
 
               <Box>
                 <HStack justify="space-between" align="center" mb={2}>
-                  <Text fontSize="sm" fontWeight="900">
+                  <Text fontSize="sm" fontWeight="600">
                     {t("sessionPlayer.feedback", "Sons et vibrations")}
                   </Text>
                   <Button
@@ -6950,7 +6949,7 @@ function SessionPlayerBody({accessScope}) {
                     borderRadius="16px"
                   >
                     <Box minW={0}>
-                      <Text fontSize="sm" fontWeight="800">
+                      <Text fontSize="sm" fontWeight="600">
                         {t("sessionPlayer.sounds", "Signaux sonores")}
                       </Text>
                       <Text fontSize="xs" color={textMute}>
@@ -6980,7 +6979,7 @@ function SessionPlayerBody({accessScope}) {
                   >
                     <Box minW={0}>
                       <HStack spacing={2} mb={0.5}>
-                        <Text fontSize="sm" fontWeight="800">
+                        <Text fontSize="sm" fontWeight="600">
                           {t("sessionPlayer.vibrations", "Vibrations")}
                         </Text>
                         {!vibrationAvailability.supported && (
@@ -7026,7 +7025,7 @@ function SessionPlayerBody({accessScope}) {
               </Box>
 
               <Box>
-                <Text fontSize="sm" fontWeight="900" mb={1}>
+                <Text fontSize="sm" fontWeight="600" mb={1}>
                   {t("sessionPlayer.visibleParameters", "Paramètres affichés")}
                 </Text>
                 <Text fontSize="xs" color={textMute} mb={3}>
@@ -7051,7 +7050,7 @@ function SessionPlayerBody({accessScope}) {
                         borderColor={border}
                         borderRadius="16px"
                       >
-                        <Text fontSize="sm" fontWeight="800" minW={0} overflowWrap="anywhere">
+                        <Text fontSize="sm" fontWeight="600" minW={0} overflowWrap="anywhere">
                           {optionLabel}
                         </Text>
                         <Switch
@@ -7104,6 +7103,7 @@ function SessionPlayerBody({accessScope}) {
                       variant={rating === n ? "solid" : "outline"}
                       colorScheme="gray"
                       borderRadius="full"
+                      aria-pressed={rating === n}
                       onClick={() => setRating(n)}
                     >
                       {n}
@@ -7128,6 +7128,7 @@ function SessionPlayerBody({accessScope}) {
                       variant={energyLevel === option.value ? "solid" : "outline"}
                       colorScheme="blue"
                       borderRadius="full"
+                      aria-pressed={energyLevel === option.value}
                       onClick={() => setEnergyLevel(option.value)}
                     >
                       {option.label}

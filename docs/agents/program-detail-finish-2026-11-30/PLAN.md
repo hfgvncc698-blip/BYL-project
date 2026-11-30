@@ -1,0 +1,1 @@
+Harmonisation ciblée fiche programme, sans changement métier/cache/permissions/PDF/routes. Branche codex/firebase-performance-audit HEAD5719c9c, arbre sale préservé. SHA baseline 72ec7eca21ba704395da39a5626a5effe05ea3d5d0bcbe25cf079548c22c2a4b. Pas de push/merge/déploiement. Réutilisation design validé, aucune refonte majeure. Recette synthétique responsive et indépendante.

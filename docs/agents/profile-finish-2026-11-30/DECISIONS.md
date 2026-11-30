@@ -1,0 +1,1 @@
+D1 : convergence designer/dev/QA. Header partagé Profil + nom compact, pasglows/statistiquescartes; statuts conservés contextuellement. Grille1col avantxl puis2colonnes ; identité+sécuritégauche, logo+nomnavigationdroite. Nouvelleadresse affichée siemailChanged. Boutons44px wrap, minW0, donnéesactions hooksAPIauthguards inchangés. GOroot.

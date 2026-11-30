@@ -429,6 +429,7 @@
     "cta_client": "للأفراد"
   },
   "dashboard": {
+    "create_new_program": "إنشاء برنامج جديد",
     "offers_payments_hint": "الباقات والاشتراكات والمدفوعات",
     "coach_title": "لوحة القيادة للمدرب",
     "client_title": "لوحة القيادة الخاصة بي",
@@ -505,7 +506,7 @@
     "readonly_completed": "تم التحقق من صحة هذه الجلسة بالفعل ولم يعد من الممكن تعديلها هنا.",
     "session_completed": "جلسة معتمدة",
     "session_planned": "الجلسة المقررة",
-    "stats_active_30": "نشط (30 يومًا)",
+    "stats_active_30": "العملاء النشطون",
     "stats_active_30_hint": "{{count}} عميل قيد المتابعة",
     "stats_nutrition_to_finalize": "متابعات تحتاج إلى إنهاء",
     "stats_nutrition_total_hint": "{{count}} متابعة غذائية",
@@ -1024,7 +1025,13 @@
     "nutrition_active_patients": "المرضى النشطون (30 يوماً)",
     "nutrition_active_hint": "متابعة تم تحديثها مؤخراً",
     "nutrition_inactive_hint": "لا نشاط منذ 30 يوماً أو لا توجد متابعة",
-    "nutrition_create_hint": "بدء تقييم جديد"
+    "nutrition_create_hint": "بدء تقييم جديد",
+    "active_period_hint": "النشاط خلال آخر 30 يومًا",
+    "all_clients_label": "جميع العملاء",
+    "all_clients_hint": "جميع العملاء الذين تتابعهم",
+    "view_section": "عرض {{section}}",
+    "nutrition_records_hint": "سجلات المتابعة الغذائية المحفوظة",
+    "program_library_hint": "البرامج في مكتبتك"
   },
   "calendar": {
     "pack_session": "الجلسة {{number}} من {{total}}",
@@ -1526,7 +1533,7 @@
       "retry": "أعد محاولة الدفع",
       "successTitle": "تم التحقق من صحة الدفع، شكرا لك على الشراء!",
       "cancelTitle": "تم إلغاء الدفع",
-      "successDescription": "سيتم إعادة توجيهك إلى المساحة الخاصة بك في لحظة.",
+      "successDescription": "مساحتك جاهزة. استخدم الزر أدناه للمتابعة.",
       "cancelDescription": "يرجى التحقق من المعلومات الخاصة بك وحاول مرة أخرى."
     }
   },

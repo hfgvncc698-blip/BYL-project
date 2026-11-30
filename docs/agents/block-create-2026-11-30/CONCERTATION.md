@@ -1,0 +1,2 @@
+# CONCERTATION
+Dev etQA détectent effetréinitialisationplacement : résolution sélectionetplacement atomiques àchaquesetSelectedClient. Designer confirmeactionsecondaire etconfirmationvisible.

@@ -329,9 +329,9 @@ export default function Navbar() {
   const actionBg = useColorModeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.06)");
   const actionBorder = useColorModeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)");
   const logoText = useColorModeValue("blue.700", "white");
-  const primaryActionBg = useColorModeValue("#111827", "rgba(255,255,255,0.16)");
-  const primaryActionHoverBg = useColorModeValue("#1F2937", "rgba(255,255,255,0.22)");
-  const primaryActionActiveBg = useColorModeValue("#374151", "rgba(255,255,255,0.28)");
+  const primaryActionBg = "action";
+  const primaryActionHoverBg = "actionHover";
+  const primaryActionActiveBg = "actionPressed";
   const adminLabelColor = useColorModeValue("orange.500", "yellow.200");
   const accountHoverBg = useColorModeValue("rgba(15,23,42,0.07)", "rgba(255,255,255,0.10)");
   const avatarBg = useColorModeValue("gray.100", "whiteAlpha.160");
@@ -438,7 +438,7 @@ export default function Navbar() {
         border: "1px solid",
         borderColor: "blackAlpha.200",
         borderRadius: "10px",
-        fontWeight: "700",
+        fontWeight: "600",
       },
       "& .chakra-button:hover": {
         bg: "blackAlpha.100",
@@ -457,7 +457,7 @@ export default function Navbar() {
         border: "1px solid",
         borderColor: "whiteAlpha.200",
         borderRadius: "10px",
-        fontWeight: "700",
+        fontWeight: "600",
       },
       "& .chakra-button:hover": {
         bg: "whiteAlpha.160",
@@ -489,7 +489,7 @@ export default function Navbar() {
         borderRadius="16px"
         bg={primaryActionBg}
         color="white"
-        fontWeight="800"
+        fontWeight="600"
         letterSpacing="-0.01em"
         _hover={{ bg: primaryActionHoverBg }}
         _active={{ bg: primaryActionActiveBg }}
@@ -538,6 +538,11 @@ export default function Navbar() {
             fontWeight="900"
             color={logoText}
             _hover={{ textDecoration: "none", opacity: 0.92 }}
+            sx={{
+              "&&[href]:hover, &&[href]:focus-visible": {
+                textDecoration: "none",
+              },
+            }}
             letterSpacing="-0.02em"
             minW={0}
           >
@@ -553,7 +558,7 @@ export default function Navbar() {
                   htmlFor="toggle-admin"
                   mb="0"
                   color={adminLabelColor}
-                  fontWeight="700"
+                  fontWeight="600"
                 >
                   {nav("nav.admin_view", "Admin")}
                 </FormLabel>
@@ -583,7 +588,7 @@ export default function Navbar() {
                     borderRadius="16px"
                     bg={primaryActionBg}
                     color="white"
-                    fontWeight="800"
+                    fontWeight="600"
                     _hover={{ bg: primaryActionHoverBg }}
                     _active={{ bg: primaryActionActiveBg }}
                     {...preloadInteractionProps(ROUTES.clientQuestionnaire)}
@@ -629,7 +634,7 @@ export default function Navbar() {
                       color={avatarColor}
                     />
                   )}
-                  <Text display={{ base: "none", xl: "block" }} maxW="120px" noOfLines={1} fontWeight="800">
+                  <Text display={{ base: "none", xl: "block" }} maxW="120px" noOfLines={1} fontWeight="600">
                     {useDashboardMenuTrigger
                       ? nav("nav.menu", "Menu")
                       : accountMenuLabel}
@@ -640,6 +645,11 @@ export default function Navbar() {
               <Portal>
                 <MenuList
                   zIndex={2000}
+                  sx={{
+                    '& a[role="menuitem"][href], & a[role="menuitem"][href]:hover, & a[role="menuitem"][href]:focus-visible': {
+                      textDecoration: "none",
+                    },
+                  }}
                   bg={menuPanelBg}
                   backgroundImage={menuPanelAccent}
                   color={menuFg}
@@ -662,7 +672,7 @@ export default function Navbar() {
                         textTransform="uppercase"
                         letterSpacing="0.08em"
                         color={menuMuted}
-                        fontWeight="800"
+                        fontWeight="600"
                       >
                         {isClubContext ? nav("nav.club_space", "Espace Club") : "Navigation"}
                       </Text>
@@ -680,7 +690,7 @@ export default function Navbar() {
                         borderRadius="18px"
                         border="1px solid"
                         borderColor={isCurrentRoute(link.to) ? menuItemActiveBorder : menuItemBorder}
-                        fontWeight="800"
+                        fontWeight="600"
                         fontSize="md"
                         whiteSpace="normal"
                         transition="all 0.2s ease"
@@ -712,7 +722,7 @@ export default function Navbar() {
                             >
                               <Icon as={link.icon} boxSize="18px" />
                             </Flex>
-                            <Text fontWeight="800" noOfLines={2}>
+                            <Text fontWeight="600" noOfLines={2}>
                               {link.label}
                               {showCoachUI && [ROUTES.coachNutrition, ROUTES.coachPrograms, ROUTES.exerciseBank].includes(link.to) && <PlanInclusionBadge included={isAdmin || (link.to === ROUTES.coachNutrition ? hasNutritionAccess : hasSportAccess)} />}
                             </Text>
@@ -737,7 +747,7 @@ export default function Navbar() {
                         textTransform="uppercase"
                         letterSpacing="0.08em"
                         color={menuMuted}
-                        fontWeight="800"
+                        fontWeight="600"
                       >{t("settings.sections.preferences", "Préférences")}</Text>
                     </Box>
 
@@ -751,7 +761,7 @@ export default function Navbar() {
                       border="1px solid"
                       borderColor={isCurrentRoute(settingsTo) ? menuItemActiveBorder : menuItemBorder}
                       bg={isCurrentRoute(settingsTo) ? menuItemActiveBg : "transparent"}
-                      fontWeight="800"
+                      fontWeight="600"
                       fontSize="md"
                       transition="all 0.2s ease"
                       _hover={{
@@ -782,7 +792,7 @@ export default function Navbar() {
                           >
                             <Icon as={MdOutlineSettings} boxSize="18px" />
                           </Flex>
-                          <Text fontWeight="800">{nav("nav.settings", "Paramètres")}</Text>
+                          <Text fontWeight="600">{nav("nav.settings", "Paramètres")}</Text>
                         </HStack>
                         <Icon as={MdChevronRight} boxSize="18px" color={menuMuted} flexShrink={0} />
                       </HStack>
@@ -795,7 +805,7 @@ export default function Navbar() {
                       borderRadius="18px"
                       border="1px solid"
                       borderColor={menuItemBorder}
-                      fontWeight="800"
+                      fontWeight="600"
                       fontSize="md"
                       transition="all 0.2s ease"
                       _hover={{
@@ -826,7 +836,7 @@ export default function Navbar() {
                           >
                             <Icon as={colorMode === "light" ? MdOutlineDarkMode : MdOutlineLightMode} boxSize="18px" />
                           </Flex>
-                          <Text fontWeight="800">{themeLabel}</Text>
+                          <Text fontWeight="600">{themeLabel}</Text>
                         </HStack>
                         <Icon as={MdChevronRight} boxSize="18px" color={menuMuted} flexShrink={0} />
                       </HStack>
@@ -846,7 +856,7 @@ export default function Navbar() {
                       border="1px solid"
                       borderColor={logoutBorderColor}
                       bg={logoutBg}
-                      fontWeight="800"
+                      fontWeight="600"
                       fontSize="md"
                       color={logoutColor}
                       transition="all 0.2s ease"
@@ -871,7 +881,7 @@ export default function Navbar() {
                           >
                             <Icon as={MdOutlinePowerSettingsNew} boxSize="18px" />
                           </Flex>
-                          <Text fontWeight="800">{nav("nav.logout", "Se déconnecter")}</Text>
+                          <Text fontWeight="600">{nav("nav.logout", "Se déconnecter")}</Text>
                         </HStack>
                         <Icon as={MdChevronRight} boxSize="18px" color={logoutChevronColor} flexShrink={0} />
                       </HStack>
@@ -986,7 +996,7 @@ export default function Navbar() {
             borderColor={menuBd}
           >
             <VStack align="start" spacing={1} pr={10}>
-              <Text fontSize="lg" fontWeight="900" letterSpacing="-0.02em">
+              <Text fontSize="lg" fontWeight="600" letterSpacing="-0.02em">
                 {isClubContext ? nav("nav.club_menu", "Menu Club") : nav("nav.menu", "Menu")}
               </Text>
               <Text fontSize="sm" color={menuMuted}>
@@ -1017,7 +1027,7 @@ export default function Navbar() {
                       textTransform="uppercase"
                       letterSpacing="0.08em"
                       color={menuMuted}
-                      fontWeight="800"
+                      fontWeight="600"
                     >
                       {t("dashboard.cards.eyebrow_actions", "Actions")}
                     </Text>
@@ -1057,7 +1067,7 @@ export default function Navbar() {
                     textTransform="uppercase"
                     letterSpacing="0.08em"
                     color={menuMuted}
-                    fontWeight="800"
+                    fontWeight="600"
                   >
                     {isClubContext ? nav("nav.club_space", "Espace Club") : "Navigation"}
                   </Text>
@@ -1081,7 +1091,7 @@ export default function Navbar() {
                       borderColor={isCurrentRoute(link.to) ? mobileItemActiveBorder : mobileItemBorder}
                       bg={isCurrentRoute(link.to) ? mobileItemActiveGradient : mobileItemBg}
                       color={isCurrentRoute(link.to) ? mobileItemActiveText : menuFg}
-                      fontWeight="800"
+                      fontWeight="600"
                       transition="all 0.2s ease"
                       _hover={{
                         bg: mobileItemHover,
@@ -1106,7 +1116,7 @@ export default function Navbar() {
                         >
                           <Icon as={link.icon} boxSize="18px" />
                         </Flex>
-                        <Text fontWeight="800" textAlign="left" whiteSpace="normal" lineHeight="1.2">
+                        <Text fontWeight="600" textAlign="left" whiteSpace="normal" lineHeight="1.2">
                           {link.label}
                               {showCoachUI && [ROUTES.coachNutrition, ROUTES.coachPrograms, ROUTES.exerciseBank].includes(link.to) && <PlanInclusionBadge included={isAdmin || (link.to === ROUTES.coachNutrition ? hasNutritionAccess : hasSportAccess)} />}
                         </Text>
@@ -1140,12 +1150,12 @@ export default function Navbar() {
                     textTransform="uppercase"
                     letterSpacing="0.08em"
                     color={menuMuted}
-                    fontWeight="800"
+                    fontWeight="600"
                   >{t("settings.sections.preferences", "Préférences")}</Text>
 
                   {isAdmin && (
                     <FormControl display="flex" alignItems="center" px={2} py={2}>
-                      <FormLabel htmlFor="toggle-admin-mobile" mb="0" flex="1" fontWeight="700">
+                      <FormLabel htmlFor="toggle-admin-mobile" mb="0" flex="1" fontWeight="600">
                         {nav("nav.admin_view_mobile", "Vue Admin")}
                       </FormLabel>
                       <Switch
@@ -1177,7 +1187,7 @@ export default function Navbar() {
                     border="1px solid"
                     borderColor={isCurrentRoute(settingsTo) ? mobileItemActiveBorder : mobileItemBorder}
                     bg={isCurrentRoute(settingsTo) ? mobileItemActiveGradient : mobileItemBg}
-                    fontWeight="800"
+                    fontWeight="600"
                     onClick={mobileNav.onClose}
                     transition="all 0.2s ease"
                     _hover={{
@@ -1203,7 +1213,7 @@ export default function Navbar() {
                       >
                         <Icon as={MdOutlineSettings} boxSize="18px" />
                       </Flex>
-                      <Text fontWeight="800">{nav("nav.settings", "Paramètres")}</Text>
+                      <Text fontWeight="600">{nav("nav.settings", "Paramètres")}</Text>
                     </HStack>
                     <Icon as={MdChevronRight} boxSize="18px" color={menuMuted} />
                   </Button>
@@ -1221,7 +1231,7 @@ export default function Navbar() {
                     border="1px solid"
                     borderColor={mobileItemBorder}
                     bg={mobileItemBg}
-                    fontWeight="800"
+                    fontWeight="600"
                     transition="all 0.2s ease"
                     _hover={{
                       bg: mobileItemHover,
@@ -1246,7 +1256,7 @@ export default function Navbar() {
                       >
                         <Icon as={colorMode === "light" ? MdOutlineDarkMode : MdOutlineLightMode} boxSize="18px" />
                       </Flex>
-                      <Text fontWeight="800">{themeLabel}</Text>
+                      <Text fontWeight="600">{themeLabel}</Text>
                     </HStack>
                     <Icon as={MdChevronRight} boxSize="18px" color={menuMuted} />
                   </Button>
@@ -1269,7 +1279,7 @@ export default function Navbar() {
                 border="1px solid"
                 borderColor={useColorModeValue("rgba(239,68,68,0.14)", "rgba(252,165,165,0.20)")}
                 bg={useColorModeValue("rgba(239,68,68,0.04)", "rgba(239,68,68,0.08)")}
-                fontWeight="800"
+                fontWeight="600"
                 color={useColorModeValue("red.500", "red.300")}
                 onClick={() => {
                   handleLogout();
@@ -1296,7 +1306,7 @@ export default function Navbar() {
                   >
                     <Icon as={MdOutlinePowerSettingsNew} boxSize="18px" />
                   </Flex>
-                  <Text fontWeight="800">{nav("nav.logout", "Déconnexion")}</Text>
+                  <Text fontWeight="600">{nav("nav.logout", "Déconnexion")}</Text>
                 </HStack>
                 <Icon as={MdChevronRight} boxSize="18px" color={useColorModeValue("red.300", "red.200")} />
               </Button>

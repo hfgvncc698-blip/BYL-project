@@ -35,7 +35,7 @@ export default function FormerClubClients({ urlFor, onChanged, onAdministration 
       <ModalOverlay /><ModalContent><ModalHeader>{clubText("Dossier conservé")}</ModalHeader><ModalBody><Stack spacing={3}>
         <Text>{clubText("Informations enregistrées au départ du club. Les anciens rendez-vous et programmes restent conservés ; les informations des autres clubs ne sont pas affichées.")}</Text>
         {selected?.records.map(record => <Box key={record.id} borderWidth="1px" borderRadius="lg" p={3}>
-          <Text fontWeight="bold">{nameOf(record.profile)}</Text>
+          <Text fontWeight="600">{nameOf(record.profile)}</Text>
           {onAdministration && <Button size="sm" my={2} onClick={() => { setSelected(null); onAdministration({ id: record.id, name: nameOf(record.profile) }); }}>{clubText("Gestion confidentielle du club")}</Button>}
           {['email', 'telephone', 'dateNaissance', 'niveauSportif', 'objectifs', 'notes'].map(key => record.profile[key] ? <Text key={key} whiteSpace="pre-wrap">{({ email: 'E-mail', telephone: clubText("Téléphone"), dateNaissance: clubText("Date de naissance"), niveauSportif: clubText("Niveau sportif"), objectifs: clubText("Objectifs"), notes: clubText("Notes") })[key]} : {record.profile[key]}</Text> : null)}
         </Box>)}

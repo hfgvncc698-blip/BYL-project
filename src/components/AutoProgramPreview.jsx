@@ -1967,7 +1967,7 @@ function MediaThumb({ media, active, onClick }) {
               justifyContent="center"
               color="black"
               fontSize="10px"
-              fontWeight="700"
+              fontWeight="600"
             >
               ▶
             </Box>
@@ -2240,7 +2240,7 @@ function ExerciseDetailsContent({ selExo, preferredSex, t }) {
                 <Icon as={icon} boxSize={5} />
               </GridItem>
               <GridItem>
-                <Text as="span" fontWeight="bold">
+                <Text as="span" fontWeight="600">
                   {label} :
                 </Text>{" "}
                 {arr.length ? arr.join(", ") : "—"}
@@ -2255,7 +2255,7 @@ function ExerciseDetailsContent({ selExo, preferredSex, t }) {
       <Box mt={3}>
         <HStack>
           <MdOutlineMenuBook />
-          <Text as="span" fontWeight="bold">
+          <Text as="span" fontWeight="600">
             {t("exercise.instructions", "Consignes d'exécution :")}
           </Text>
         </HStack>
@@ -3069,9 +3069,9 @@ function AutoProgramBody() {
   const badgeColor = useColorModeValue("gray.700", "gray.100");
   const badgeBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
   const subtleBadgeColor = useColorModeValue("gray.600", "gray.200");
-  const replaceButtonBg = useColorModeValue("gray.900", "whiteAlpha.200");
-  const replaceButtonHoverBg = useColorModeValue("gray.800", "whiteAlpha.300");
-  const replaceButtonActiveBg = useColorModeValue("gray.700", "whiteAlpha.400");
+  const replaceButtonBg = "action";
+  const replaceButtonHoverBg = "actionHover";
+  const replaceButtonActiveBg = "actionPressed";
 
   if (loading) {
     return <AppLoading label={t("common.loading", "Chargement...")} />;
@@ -3221,7 +3221,7 @@ function AutoProgramBody() {
                       )}
 
                       <VStack align="stretch" spacing={2} flex="1">
-                        <Text fontWeight="bold" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
+                        <Text fontWeight="600" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
 
                         {infos.length ? (
                           <Box as="ul" pl={4} color={subText} flex="1">
@@ -3409,9 +3409,9 @@ function TopBar({
   const iconButtonBg = useColorModeValue("white", "#1f2937");
   const iconButtonBorder = useColorModeValue("#e2e8f0", "#334155");
   const iconButtonHoverBg = useColorModeValue("gray.100", "#273449");
-  const primaryButtonBg = useColorModeValue("gray.900", "whiteAlpha.200");
-  const primaryButtonHoverBg = useColorModeValue("gray.800", "whiteAlpha.300");
-  const primaryButtonActiveBg = useColorModeValue("gray.700", "whiteAlpha.400");
+  const primaryButtonBg = "action";
+  const primaryButtonHoverBg = "actionHover";
+  const primaryButtonActiveBg = "actionPressed";
   const autoFollowBg = useColorModeValue("purple.600", "purple.400");
   const autoFollowText = useColorModeValue("gray.800", "gray.100");
   const autoFollowBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
@@ -3464,7 +3464,7 @@ function TopBar({
               size="sm"
               borderRadius="9999px"
               px={4}
-              fontWeight={700}
+              fontWeight={600}
               onClick={() => onToggleAutoFollow?.(!autoFollow)}
               isLoading={!!savingAutoFollow}
               loadingText={t("autoPreview.saving", "Sauvegarde")}
@@ -3494,7 +3494,7 @@ function TopBar({
                   borderRadius="full"
                   variant={autoFollow ? "solid" : "subtle"}
                   colorScheme={autoFollow ? "purple" : "gray"}
-                  fontWeight={800}
+                  fontWeight={600}
                   letterSpacing="0.6px"
                 >
                   IA

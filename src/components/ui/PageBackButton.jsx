@@ -33,15 +33,15 @@ export default function PageBackButton({ fallbackTo = "/user-dashboard", label =
       isLoading={leaving}
       onClick={() => leave(goBack)}
       variant="outline"
-      w="36px"
-      minW="36px"
-      h="36px"
+      w="44px"
+      minW="44px"
+      h="44px"
       borderRadius="full"
       bg={theme.surfaceSoft}
       borderColor={theme.borderColor}
       color={theme.textColor}
       flexShrink={0}
-      _hover={{ bg: theme.surfaceBgStrong, borderColor: theme.accentBlue, color: theme.accentBlue }}
+      _hover={{ bg: theme.surfaceBgStrong, borderColor: "actionInk", color: "actionInk" }}
       _active={{ bg: theme.surfaceBgStrong }}
       isDisabled={disabled}
       {...props}

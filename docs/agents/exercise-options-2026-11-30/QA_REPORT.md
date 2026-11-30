@@ -1,0 +1,5 @@
+# Verdict PASS — code et tests ciblés
+QA indépendant exercise_options_qa. ProgramBuilder SHA24bd845913eaad80388eab05400db3a49d33f6bf5c5b5810d23ef3e27aa0684a.
+Tests réellement exécutés : testBuilderCardioOptions, testExerciseParameterOrder, testPlayerBuilderSync, testBuilderPublication, testBuilderSaveConfirmation, testBuilderInteractionCaching PASS. Matrice QA indépendante aliases, maintien valeurs actives, nonmutation, customflags, retrait décochés et rechargement PASS. Fonctions réelles normalize/serialize extraites via AST et exécutées sur données fictives. Allure5:30 et décimale, séries avancées et7langues couverts. Root a exécuté cardio+ordre PASS. Lint zéro erreur, avertissement préexistant setActiveWeeksSaving ; diffcheck PASS.
+Corrections demandées QA puis revérifiées : clavier texte Allure pour saisir deux-points, FC/RPM par série numériques min0.
+Aucun appel production, aucune modification données réelles, aucun déploiement. Pas de recette navigateur ni build complet pour ce lot. Périmètre builder uniquement, pas harmonisation globale ProgramView/lecteur. Ancien champ cadence ambigu non réinterprété en rpm.

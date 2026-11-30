@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 
@@ -45,12 +45,25 @@ const initialAssets = [...new Set(
 )];
 if (!initialAssets.length) failures.push("aucun script initial détecté");
 const initialGzipKiB = initialAssets.reduce((sum, name) => sum + gzipKiB(name), 0);
-measured.push(`initial total (${initialAssets.length} fichiers): ${initialGzipKiB.toFixed(1)} KiB / 520 KiB`);
-if (initialGzipKiB > 520) failures.push(`initial total: ${initialGzipKiB.toFixed(1)} KiB > 520 KiB`);
+measured.push(`initial total (${initialAssets.length} fichiers): ${initialGzipKiB.toFixed(1)} KiB / 490 KiB`);
+if (initialGzipKiB > 490) failures.push(`initial total: ${initialGzipKiB.toFixed(1)} KiB > 490 KiB`);
 for (const prefix of ["vendor-firebase-functions", "vendor-firebase-storage", "react-pdf.browser", "reactBigCalendarDnd"]) {
   if (initialAssets.some(name => name.startsWith(`${prefix}-`))) {
     failures.push(`${prefix} doit rester chargé à la demande`);
   }
+}
+
+// Guard the actual responsive homepage assets, separately from JavaScript.
+for (const [name, maxKiB] of [
+  ["hero-fitness-nutrition-light-v5-mobile.webp", 75],
+  ["hero-fitness-nutrition-v5-mobile.webp", 75],
+  ["hero-fitness-nutrition-light-v5.webp", 170],
+  ["hero-fitness-nutrition-v5.webp", 245],
+  ["Mockup.webp", 70],
+]) {
+  const size = statSync(path.resolve("dist", name)).size / 1024;
+  measured.push(`${name}: ${size.toFixed(1)} KiB / ${maxKiB} KiB`);
+  if (size > maxKiB) failures.push(`${name}: ${size.toFixed(1)} KiB > ${maxKiB} KiB`);
 }
 
 for (const budget of budgets) {

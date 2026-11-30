@@ -1,0 +1,1 @@
+D1 concertation designer/QA/rootdev ACCORD : autonome max1180/headerAppSurface/h1, controles44 via parent conditionnel, Ajoutnoir autonome, grille1/2md/3xl. Builder inchangé, ExerciseCard/modal/scroll/ref/observer intacts. Pas ajoutretour (évite nouveauhandler).

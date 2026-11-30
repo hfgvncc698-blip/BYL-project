@@ -1,4 +1,4 @@
-import { Box, Flex, useColorModeValue } from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CoachNutritionDailySummary } from "../components/ClientNutritionDailyJournal.jsx";
@@ -10,10 +10,10 @@ export default function CoachNutritionJournalPage() {
   const { clientId } = useParams();
   const { t } = useTranslation();
   const theme = useNutritionTheme();
-  const pageBg = useColorModeValue("#F5F8FF", "#070B14");
+  const pageBg = theme.pageBg;
 
   return (
-    <Box minH="100vh" bg={pageBg} color={theme.textColor} p={{ base: 3, md: 6 }}>
+    <Box minH="100vh" bg={pageBg} color={theme.textColor} p={{ base: 3, md: 6 }} pb={{ base: 28, md: 6 }}>
       <Box maxW="6xl" mx="auto">
         <AppSurface p={{ base: 4, md: 5 }} mb={{ base: 3, md: 5 }}>
           <Flex align="flex-start" gap={3}>

@@ -1,5 +1,6 @@
 // src/main.jsx
 import React from "react";
+import { MotionConfig } from "framer-motion";
 import ReactDOM from "react-dom/client";
 import { ChakraProvider, ColorModeScript } from "@chakra-ui/react";
 import { BrowserRouter } from "react-router-dom";
@@ -29,6 +30,7 @@ const app = (
         toastSpacing: "0.75rem",
       }}
     >
+      <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AppResume />
         <PullToRefresh />
@@ -36,6 +38,7 @@ const app = (
           <App />
         </AppErrorBoundary>
       </BrowserRouter>
+      </MotionConfig>
     </ChakraProvider>
   </>
 );

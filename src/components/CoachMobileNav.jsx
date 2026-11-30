@@ -14,8 +14,9 @@ import {
   Text,
   useColorModeValue,
   useDisclosure,
+  usePrefersReducedMotion,
 } from "@chakra-ui/react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   MdOutlineCalendarMonth,
@@ -63,6 +64,7 @@ const ROUTE_PRELOADS = {
 
 export default function CoachMobileNav() {
   const { t } = useTranslation();
+  const reducedMotion = usePrefersReducedMotion();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -74,7 +76,7 @@ export default function CoachMobileNav() {
 
   const activeBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.14)");
   const activeHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.20)");
-  const actionGradient = "linear-gradient(90deg, #1F5EFF 0%, #257CFF 52%, #00B8FF 100%)";
+  const actionGradient = "action";
   const textColor = useColorModeValue("#0F172A", "white");
   const borderColor = useColorModeValue("rgba(15,23,42,0.12)", "rgba(255,255,255,0.12)");
   const bg = useColorModeValue("rgba(255,255,255,0.94)", "rgba(8,13,26,0.94)");
@@ -126,7 +128,7 @@ export default function CoachMobileNav() {
         path.startsWith(`${prefix}?`) ||
         path.startsWith(`${prefix}#`)
     );
-    ROUTE_PRELOADS[key]?.();
+    ROUTE_PRELOADS[key]?.().catch(() => {});
   }, []);
 
   const goTo = (path) => {
@@ -141,16 +143,16 @@ export default function CoachMobileNav() {
         targetUrl.hash === currentUrl.hash;
 
       if (isRetappingCurrentRoute) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        document.scrollingElement?.scrollTo?.({ top: 0, behavior: "smooth" });
-        document.getElementById("root")?.scrollTo?.({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        document.scrollingElement?.scrollTo?.({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        document.getElementById("root")?.scrollTo?.({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
         return;
       }
     }
     navigate(target);
     if (typeof window !== "undefined" && path.includes("#planning")) {
       window.setTimeout(() => {
-        document.getElementById("coach-calendar-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("coach-calendar-card")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
       }, 80);
     }
   };
@@ -210,12 +212,12 @@ export default function CoachMobileNav() {
 
   return (
     <>
-      <Box data-tour="coach-mobile-nav"
+      <Box as="nav" aria-label={t("nav.menu", "Menu")} data-tour="coach-mobile-nav"
         display={{ base: "block", md: "none" }}
         position="fixed"
-        left={3}
-        right={3}
-        bottom={3}
+        left={{ base: 1, sm: 3 }}
+        right={{ base: 1, sm: 3 }}
+        bottom="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
         zIndex={1200}
         bg={bg}
         border="1px solid"
@@ -234,13 +236,19 @@ export default function CoachMobileNav() {
             const isAction = typeof item.action === "function";
             const isActive = !isAction && (isPlanning
               ? location.pathname === "/coach-dashboard" && location.hash === "#planning"
-              : location.pathname === itemPath);
+              : location.pathname === itemPath && !(itemPath === "/coach-dashboard" && location.hash === "#planning"));
             return (
             <Button
+              as={isAction ? "button" : RouterLink}
+              to={isAction ? undefined : preserveAdminCoachQuery(item.path, location.search)}
+              aria-current={isActive ? "page" : undefined}
+              aria-haspopup={isAction ? "dialog" : undefined}
+              aria-expanded={isAction ? actionModal.isOpen : undefined}
+              aria-label={item.label}
               key={item.path || item.label}
               variant={isActive ? "solid" : "ghost"}
               size="sm"
-              h={isAction ? "60px" : "54px"}
+              minH="60px" h="auto" py={2} minW={0}
               borderRadius={isAction ? "20px" : "18px"}
               px={1}
               flexDirection="column"
@@ -258,10 +266,14 @@ export default function CoachMobileNav() {
               onTouchStart={() => !isAction && preloadPath(item.path)}
               onPointerDown={() => !isAction && preloadPath(item.path)}
               onFocus={() => !isAction && preloadPath(item.path)}
-              onClick={isAction ? item.action : () => goTo(item.path)}
+              onClick={isAction ? item.action : (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                event.preventDefault();
+                goTo(item.path);
+              }}
             >
               <Icon as={item.icon} boxSize={isAction ? "24px" : "18px"} />
-              <Text as="span" fontSize={isAction ? "10px" : "9px"} fontWeight="850" lineHeight="1" noOfLines={1}>
+              <Text as="span" fontSize="clamp(0.6875rem, 3vw, 0.75rem)" fontWeight="600" lineHeight="1.2" noOfLines={1} textAlign="center">
                 {item.label}
               </Text>
             </Button>
@@ -292,11 +304,13 @@ export default function CoachMobileNav() {
                   variant="outline"
                   borderColor={modalActionBorder}
                   bg={modalActionBg}
-                  transition="all 0.18s ease"
+                  whiteSpace="normal"
+                  h="auto"
+                  minH="48px"
+                  py={3}
                   _hover={{
                     bg: modalActionHoverBg,
                     borderColor: modalActionHoverBorder,
-                    transform: "translateY(-1px)",
                     boxShadow: modalActionHoverShadow,
                   }}
                   onMouseEnter={() => preloadPath(action.path)}

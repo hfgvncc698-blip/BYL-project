@@ -13,6 +13,7 @@ import {
 import { db } from "../firebaseConfig";
 import { resolveClientSnapshotForUser } from "../utils/clientResolver";
 import { useTranslation } from "react-i18next";
+import { useAppTheme } from "../styles/appTheme";
 import AppLoading from "../components/ui/AppLoading";
 import PageBackButton from "../components/ui/PageBackButton";
 import { AppSectionHeader, AppSurface } from "../components/ui/AppPrimitives";
@@ -171,14 +172,15 @@ export default function MyPrograms({embedded=false}) {
   const [loading, setLoading] = useState(true);
   const [clientId, setClientId] = useState(null);
 
-  const pageBg = useColorModeValue("#F5F8FF", "#070B14");
-  const surfaceBg = useColorModeValue("rgba(255,255,255,0.85)", "rgba(15,21,35,0.86)");
-  const surfaceBgStrong = useColorModeValue("rgba(255,255,255,0.95)", "rgba(11,16,27,0.95)");
+  const appTheme = useAppTheme();
+  const pageBg = appTheme.pageBg;
+  const surfaceBg = appTheme.surfaceBgStrong;
+  const surfaceBgStrong = appTheme.surfaceBgStrong;
   const cardBg = surfaceBg;
-  const textColor = useColorModeValue("#111827", "white");
-  const mutedText = useColorModeValue("rgba(17,24,39,0.68)", "rgba(255,255,255,0.68)");
-  const subtleText = useColorModeValue("rgba(17,24,39,0.52)", "rgba(255,255,255,0.46)");
-  const borderColor = useColorModeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.08)");
+  const textColor = appTheme.textColor;
+  const mutedText = appTheme.mutedText;
+  const subtleText = appTheme.subtleText;
+  const borderColor = appTheme.borderColor;
   const hoverBg = useColorModeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.06)");
   const glassShadow = useColorModeValue(
     "0 20px 50px rgba(15,23,42,0.08)",
@@ -600,7 +602,7 @@ export default function MyPrograms({embedded=false}) {
     >
       <HStack justify="space-between" align="center" gap={3}>
         <Box minW={0}>
-          <Text fontSize="sm" color={mutedText} fontWeight="850" lineHeight="1.2" noOfLines={1}>
+          <Text fontSize="sm" color={mutedText} fontWeight="600" lineHeight="1.2" noOfLines={1}>
             {label}
           </Text>
           {helper ? (
@@ -609,7 +611,7 @@ export default function MyPrograms({embedded=false}) {
             </Text>
           ) : null}
         </Box>
-        <Text fontSize={{ base: "2xl", md: "3xl" }} color={textColor} fontWeight="950" letterSpacing="-0.04em">
+        <Text fontSize={{ base: "2xl", md: "3xl" }} color={textColor} fontWeight="600" letterSpacing="-0.04em">
           {value}
         </Text>
       </HStack>
@@ -677,7 +679,7 @@ export default function MyPrograms({embedded=false}) {
             >
               <Box position="relative" zIndex={1}>
               <HStack justify="space-between" align="flex-start" mb={1} spacing={3}>
-                <Text fontSize="md" fontWeight="900" color={textColor} lineHeight="1.2" noOfLines={2}>
+                <Text fontSize="md" fontWeight="600" color={textColor} lineHeight="1.2" noOfLines={2}>
                   {p.nomProgramme}
                 </Text>
                 <Badge colorScheme={(p.progressionPct ?? 0) >= 100 ? "blue" : undefined} borderRadius="full" px={2.5} py={1}>
@@ -714,7 +716,7 @@ export default function MyPrograms({embedded=false}) {
                 </Text>
               )}
 
-              <Text color={textColor} mt={3} fontWeight="700">{t("client_dash.table.progress")}</Text>
+              <Text color={textColor} mt={3} fontWeight="600">{t("client_dash.table.progress")}</Text>
               <Progress value={p.progressionPct ?? 0} size="sm" borderRadius="full" mt={1.5} />
               {user?.role !== "coach" && (
                 <Text color={mutedText} fontSize="sm" mt={1.5}>
@@ -726,12 +728,12 @@ export default function MyPrograms({embedded=false}) {
               )}
 
               <HStack mt={3.5} spacing={2}>
-                <Button flex={1} h="42px" borderRadius="full" variant="outline" onClick={() => goToProgram(p)}>
+                <Button flex={1} minH="44px" h="auto" py={2} whiteSpace="normal" borderRadius="full" variant="outline" onClick={() => goToProgram(p)}>
                   {t("client_dash.view")}
                 </Button>
                 <Button
                   flex={1}
-                  h="42px"
+                  minH="44px" h="auto" py={2} whiteSpace="normal"
                   borderRadius="full"
                   onClick={() => startSession(p, { replay: completed })}
                 >

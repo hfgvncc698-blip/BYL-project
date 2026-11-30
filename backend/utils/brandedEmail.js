@@ -37,7 +37,6 @@ function brandedEmailHtml({
   ctaLabel = "",
   ctaUrl = "",
   footer = "",
-  trackingPixel = "",
 }) {
   const locale = emailLanguage(lang);
   const dir = locale === "ar" ? "rtl" : "ltr";
@@ -71,7 +70,6 @@ function brandedEmailHtml({
         }
       </div>
     </div>
-    ${trackingPixel || ""}
   </body>
 </html>`;
 }

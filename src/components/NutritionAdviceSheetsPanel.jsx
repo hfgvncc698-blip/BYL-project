@@ -67,7 +67,7 @@ export default function NutritionAdviceSheetsPanel({
     color: accentPillTextColor || accent,
     borderWidth: "1px",
     borderColor: `${accent}${accentPillBorderAlpha}`,
-    fontWeight: "800",
+    fontWeight: "600",
   });
 
   const toggleSheet = (id) => {
@@ -90,7 +90,7 @@ export default function NutritionAdviceSheetsPanel({
     >
       <Stack spacing={3}>
         <Box>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={theme.mutedText}>{i18n.t("auto.NutritionAdviceSheetsPanel.etape_3", "ÉTAPE 3")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.mutedText}>{i18n.t("auto.NutritionAdviceSheetsPanel.etape_3", "ÉTAPE 3")}</Text>
           <Heading size="sm" mt={1}>{i18n.t("auto.NutritionAdviceSheetsPanel.fiches_conseils_a_partager", "Fiches conseils à partager")}</Heading>
           <Text fontSize="sm" color={theme.mutedText} mt={1}>{i18n.t("auto.NutritionAdviceSheetsPanel.selectionne_les_fiches_web_visibles_cote_patient_l", "Sélectionne les fiches web visibles côté patient. Les fiches non cochées restent internes.")}</Text>
         </Box>
@@ -105,7 +105,7 @@ export default function NutritionAdviceSheetsPanel({
 
       {!libraryOpen ? (
         <Box mt={4} p={4} borderWidth="1px" borderColor={theme.borderColor} borderRadius="md" bg={theme.surfaceSoft}>
-          <Text fontSize="sm" fontWeight="700">
+          <Text fontSize="sm" fontWeight="600">
             {i18n.t(
               "auto.NutritionAdviceSheetsPanel.selected_sheets_count",
               "{{count}} fiche(s) sélectionnée(s)",

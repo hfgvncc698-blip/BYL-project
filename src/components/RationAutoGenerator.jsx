@@ -3422,7 +3422,7 @@ export default function RationAutoGenerator(props) {
             <Box p={4} bg={bgSoft2} borderRadius="lg">
               <Text fontSize="sm" color={muted}>{i18n.t("auto.RationAutoGenerator.totaux_jour", "Totaux jour")}</Text>
               <HStack mt={2} align="baseline" gap={3} flexWrap="wrap">
-                <Text fontSize="2xl" fontWeight="900">
+                <Text fontSize="2xl" fontWeight="600">
                   {r0(computedByMeal.day.kcal)} / {r0(kcalTarget || kcalIndicatif)} {i18n.t("auto.RationAutoGenerator.kcal", "kcal")}</Text>
                 {kcalTarget > 0 && (
                   <Badge colorScheme={Math.abs(computedByMeal.day.kcal - kcalTarget) <= 50 ? "green" : "yellow"}>{i18n.t("auto.RationAutoGenerator.ecart", "Écart")} {r0(computedByMeal.day.kcal - kcalTarget)} {i18n.t("auto.RationAutoGenerator.kcal", "kcal")}</Badge>
@@ -3437,11 +3437,11 @@ export default function RationAutoGenerator(props) {
               { key: "glu", label: i18n.t("auto.NutritionRationPage.glucides", "Glucides"), target: macroTargets.gluG, gramRange: context?.needs?.glucG },
             ].map(({ key, label, target, gramRange }) => (
               <Box key={key} minW={0} p={3} bg={bgSoft2} borderWidth="1px" borderColor={border} borderRadius="lg">
-                <Text fontWeight="800" fontSize="sm">{label}</Text>
+                <Text fontWeight="600" fontSize="sm">{label}</Text>
                 <Badge mt={2} colorScheme={macroColorScheme(dayPct[key], ranges[key])} variant="subtle" whiteSpace="normal" textTransform="none" fontSize="md" borderRadius="md" px={2} py={1}>
                   {i18n.t("auto.RationAutoGenerator.actual_macro", "Ration : {{grams}} g · {{percent}} %", { grams: r0(computedByMeal.day[key]), percent: r0(dayPct[key]) })}
                 </Badge>
-                <Text mt={3} fontSize="sm" fontWeight="700">
+                <Text mt={3} fontSize="sm" fontWeight="600">
                   {i18n.t("auto.RationAutoGenerator.target_macro", "Cible : {{grams}} g", { grams: r0(target) })}
                 </Text>
                 <Text mt={1} fontSize="xs" color={muted}>
@@ -3482,7 +3482,7 @@ export default function RationAutoGenerator(props) {
         <CardBody>
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2} alignItems="start">
             <Box>
-              <Text fontWeight="900" fontSize="lg">
+              <Text fontWeight="600" fontSize="lg">
                 {mealLabelText}
               </Text>
               <Text fontSize="sm" opacity={0.8}>
@@ -3722,10 +3722,10 @@ export default function RationAutoGenerator(props) {
                   <VStack align="stretch" spacing={3}>
                     <HStack align="start" spacing={3}>
                       <Box flex="1" minW={0}>
-                        <Text fontWeight="800" lineHeight="1.1" noOfLines={2}>
+                        <Text fontWeight="600" lineHeight="1.1" noOfLines={2}>
                           {translatedSlotLabel}
                           {!d.required && (
-                            <Text as="span" fontWeight="700" opacity={0.75}>
+                            <Text as="span" fontWeight="600" opacity={0.75}>
                               {" "}{i18n.t("auto.RationAutoGenerator.option", "(option)")}</Text>
                           )}
                         </Text>
@@ -3888,7 +3888,7 @@ export default function RationAutoGenerator(props) {
       {!!adviceItems.length && (
         <Card bg={panelBg} border="1px solid" borderColor={border} mb={4}>
           <CardBody>
-            <Text fontWeight="900" mb={2}>{i18n.t("auto.RationAutoGenerator.ajustements_automatiques_appliques", "Ajustements automatiques appliqués")}</Text>
+            <Text fontWeight="600" mb={2}>{i18n.t("auto.RationAutoGenerator.ajustements_automatiques_appliques", "Ajustements automatiques appliqués")}</Text>
             <VStack align="stretch" spacing={2}>
               {adviceItems.map((item, idx) => (
                 <Text key={idx} fontSize="sm" opacity={0.85}>

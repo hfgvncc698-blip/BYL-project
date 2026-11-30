@@ -1,0 +1,5 @@
+# PASS ciblé — finition calendrier
+Designer PASS captures mobile/tablet/desktop. QA indépendant PASS diff présentation : logique nonJSX et318attributscomportement identiques. Wrapper calendrier inchangé.
+Tests QA CalendarEventAppearance,CoachCalendarMove,CoachCalendarMatching PASS. CoachCalendarLiveSync échoue ReferenceError source is not defined, reproduit surbaseline : préexistant, sync noncertifiée. ESLint0erreur4warningspréexistants. Build rootPASS budgetsrespectés.
+Navigateur émulateur :360/768 aucunoverflow ; toolbar44 et sélectionnoire ; vues Semaine/Agenda/Jour, suivant puis aujourd’hui ; ouverture/fermeture ajout sansenregistrement ; sélectionjourmobilevide ; consoleerrorvide. Capturesbefore/desktop/tablet/mobile.
+Limites : pasdéplacement niécriture réelle, pasmesuresFirebaseprod ; capturesdesktop/tablette sansévénementdansplagehorairevisible. Formatdateplageagenda existant US observé, inchangé pour préserverlotlocalisation. Pasnouveautexte (traductionsexistantesréutilisées). Pasmerge/push/déploiement.

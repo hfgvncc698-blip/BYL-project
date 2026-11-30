@@ -71,15 +71,6 @@ function getTransporter() {
   return nodemailer.createTransport({ host, port, secure, auth: { user, pass } });
 }
 
-function trackingPixelUrl(eventId) {
-  const configured =
-    process.env.PUBLIC_API_BASE_URL ||
-    process.env.FRONTEND_BASE_URL ||
-    "https://boostyourlife.coach";
-  const origin = String(configured).replace(/\/+$/, "").replace(/\/api$/, "");
-  return `${origin}/api/email-tracking/open/${encodeURIComponent(eventId)}.gif`;
-}
-
 function profileLanguage(profile = {}) {
   const data = profile.client || profile.user || {};
   return (
@@ -93,16 +84,8 @@ function profileLanguage(profile = {}) {
   );
 }
 
-function emailHtml(message, eventId = "", title = "BoostYourLife", lang = "fr") {
-  const pixel = eventId
-    ? `<img src="${trackingPixelUrl(eventId)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;opacity:0" />`
-    : "";
-  return brandedEmailHtml({
-    lang,
-    title,
-    intro: message,
-    trackingPixel: pixel,
-  });
+function emailHtml(message, title = "BoostYourLife", lang = "fr") {
+  return brandedEmailHtml({ lang, title, intro: message });
 }
 
 function isPermanentSmtpFailure(error) {
@@ -720,7 +703,7 @@ router.post("/client/:id/send", async (req, res) => {
         to: profile.email,
         subject,
         text: message,
-        html: emailHtml(message, eventRef.id, subject, profileLanguage(profile)),
+        html: emailHtml(message, subject, profileLanguage(profile)),
         replyTo: fromEmail,
       });
       const accepted = Array.isArray(info?.accepted) ? info.accepted.map(cleanEmail).filter(Boolean) : [];
@@ -766,7 +749,7 @@ router.post("/client/:id/preview", async (req, res) => {
       ok: true,
       subject,
       message,
-      html: emailHtml(message, "", subject, profileLanguage(profile)),
+      html: emailHtml(message, subject, profileLanguage(profile)),
     });
   } catch (error) {
     console.error("[admin-emails] preview failed:", error);
@@ -819,7 +802,7 @@ router.post("/client/:id/test", async (req, res) => {
         to: testEmail,
         subject: `[TEST] ${subject}`,
         text: message,
-        html: emailHtml(message, eventRef.id, subject, profileLanguage(profile)),
+        html: emailHtml(message, subject, profileLanguage(profile)),
         replyTo: fromEmail,
       });
       await eventRef.update({
@@ -903,7 +886,7 @@ router.post("/client/:id/retry/:eventId", async (req, res) => {
         to: profile.email,
         subject,
         text: message,
-        html: emailHtml(message, retryRef.id, subject, profileLanguage(profile)),
+        html: emailHtml(message, subject, profileLanguage(profile)),
         replyTo: fromEmail,
       });
       const accepted = Array.isArray(info?.accepted) ? info.accepted.map(cleanEmail).filter(Boolean) : [];

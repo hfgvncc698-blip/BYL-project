@@ -1199,7 +1199,7 @@ export default function NutritionRationPage() {
                           <Text key={message} fontSize="sm">• {message}</Text>
                         ))}
                         {autoSafety.blockAutoGeneration ? (
-                          <Text fontSize="sm" fontWeight="700">
+                          <Text fontSize="sm" fontWeight="600">
                             {i18n.t("auto.NutritionRationPage.mode_auto_relecture_obligatoire", "Le mode automatique reste disponible, mais son résultat doit être relu et validé avant utilisation.")}
                           </Text>
                         ) : null}
@@ -1212,7 +1212,7 @@ export default function NutritionRationPage() {
               <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={softBg} p={{ base: 3, md: 4 }}>
                 <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={3}>
                   <Box>
-                    <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={textMuted}>
+                    <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>
                       {i18n.t("auto.NutritionRationPage.synthese_rapide", "SYNTHÈSE RAPIDE")}
                     </Text>
                     <Heading size="sm" mt={1}>{i18n.t("auto.NutritionRationPage.pilotage_de_la_ration", "Pilotage de la ration")}</Heading>
@@ -1231,8 +1231,8 @@ export default function NutritionRationPage() {
                     bg={rationSummaryCards.energy.bg}
                     color={rationSummaryCards.energy.text}
                   >
-                    <Text fontSize="xs" fontWeight="900" color={rationSummaryCards.energy.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.energie", "Énergie")}</Text>
-                    <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" lineHeight="1">
+                    <Text fontSize="xs" fontWeight="600" color={rationSummaryCards.energy.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.energie", "Énergie")}</Text>
+                    <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" lineHeight="1">
                       {r0(rationDayTotals.kcal)} kcal
                     </Text>
                     <Text mt={1} fontSize="sm" color={rationSummaryCards.energy.muted}>
@@ -1255,13 +1255,13 @@ export default function NutritionRationPage() {
                   >
                     <Text
                       fontSize="xs"
-                      fontWeight="900"
+                      fontWeight="600"
                       color={(readableMealCount > 0 ? rationSummaryCards.mealsOk : rationSummaryCards.mealsWarn).label}
                       textTransform="uppercase"
                     >
                       {i18n.t("auto.NutritionRationPage.repas_reference_label", "Repas de référence")}
                     </Text>
-                    <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="900" lineHeight="1">
+                    <Text mt={2} fontSize={{ base: "xl", md: "2xl" }} fontWeight="600" lineHeight="1">
                       {i18n.t("auto.NutritionRationPage.repas_reference_count", "{{count}} repas", { count: readableMealCount })}
                     </Text>
                     <Text mt={2} fontSize="sm" color={(readableMealCount > 0 ? rationSummaryCards.mealsOk : rationSummaryCards.mealsWarn).label}>
@@ -1277,7 +1277,7 @@ export default function NutritionRationPage() {
                     bg={rationSummaryCards.macros.bg}
                     color={rationSummaryCards.macros.text}
                   >
-                    <Text fontSize="xs" fontWeight="900" color={rationSummaryCards.macros.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.macros_ration", "Macros ration")}</Text>
+                    <Text fontSize="xs" fontWeight="600" color={rationSummaryCards.macros.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.macros_ration", "Macros ration")}</Text>
                     <Wrap mt={3} spacing={1.5}>
                       <WrapItem>
                         <Badge colorScheme={statusColorScheme(rationComparisons[1]?.status)} variant="subtle" borderRadius="full">P {r0(rationDayTotals.prot)} g</Badge>
@@ -1298,8 +1298,8 @@ export default function NutritionRationPage() {
                     borderRadius="md"
                     bg={rationSummaryCards.check.bg}
                   >
-                    <Text fontSize="xs" fontWeight="900" color={rationSummaryCards.check.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.a_verifier", "À vérifier")}</Text>
-                    <Text mt={2} fontSize="sm" fontWeight="700" color={rationSummaryCards.check.text} noOfLines={4}>
+                    <Text fontSize="xs" fontWeight="600" color={rationSummaryCards.check.label} textTransform="uppercase">{i18n.t("auto.NutritionRationPage.a_verifier", "À vérifier")}</Text>
+                    <Text mt={2} fontSize="sm" fontWeight="600" color={rationSummaryCards.check.text} noOfLines={4}>
                       {rationObservations[0] || i18n.t("auto.NutritionRationPage.observation_reperes_coherents", "Les repères énergie et macros sont cohérents: la ration peut servir de base au menu.")}
                     </Text>
                   </Box>
@@ -1327,8 +1327,8 @@ export default function NutritionRationPage() {
             order={{ base: 1, lg: 1 }}
           >
         <Box {...sectionCardProps} p={{ base: 4, lg: 4, xl: 5 }} order={0}>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.dossier", "DOSSIER")}</Text>
-          <Text mt={1} fontSize="lg" fontWeight="800" noOfLines={1}>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.dossier", "DOSSIER")}</Text>
+          <Text mt={1} fontSize="lg" fontWeight="600" noOfLines={1}>
             {clientName || [inputs?.prenom, inputs?.nom].filter(Boolean).join(" ") || i18n.t("auto.NutritionRationPage.patient", "Patient")}
           </Text>
           <Text fontSize="sm" color={textMuted}>
@@ -1336,18 +1336,18 @@ export default function NutritionRationPage() {
           </Text>
           <SimpleGrid columns={{ base: 1, sm: 2, lg: 1 }} spacing={3} mt={4}>
             <Box p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-              <Text fontSize="xs" fontWeight="800" color={textMuted}>{i18n.t("auto.NutritionRationPage.objectif", "OBJECTIF")}</Text>
-              <Text fontWeight="900">{translatedObjectiveRaw || i18n.t("auto.NutritionRationPage.a_preciser", "À préciser")}</Text>
+              <Text fontSize="xs" fontWeight="600" color={textMuted}>{i18n.t("auto.NutritionRationPage.objectif", "OBJECTIF")}</Text>
+              <Text fontWeight="600">{translatedObjectiveRaw || i18n.t("auto.NutritionRationPage.a_preciser", "À préciser")}</Text>
               <Text fontSize="sm" color={textMuted}>{activeDiet.length ? activeDiet.join(", ") : i18n.t("auto.NutritionRationPage.aucun_regime_specifique", "Aucun régime spécifique")}</Text>
             </Box>
             <Box p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-              <Text fontSize="xs" fontWeight="800" color={textMuted}>{i18n.t("auto.NutritionRationPage.contexte_clinique", "CONTEXTE CLINIQUE")}</Text>
-              <Text fontWeight="900">{i18n.t("auto.NutritionRationPage.elements_count", "{{count}} élément(s)", { count: pathologies.length })}</Text>
+              <Text fontSize="xs" fontWeight="600" color={textMuted}>{i18n.t("auto.NutritionRationPage.contexte_clinique", "CONTEXTE CLINIQUE")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.NutritionRationPage.elements_count", "{{count}} élément(s)", { count: pathologies.length })}</Text>
               <Text fontSize="sm" color={textMuted}>{pathologies.length ? pathologies.slice(0, 2).join(", ") : i18n.t("auto.NutritionRationPage.aucune_pathologie", "Aucune pathologie")}</Text>
             </Box>
             <Box p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-              <Text fontSize="xs" fontWeight="800" color={textMuted}>{i18n.t("auto.NutritionRationPage.ration_active", "RATION ACTIVE")}</Text>
-              <Text fontWeight="900">{mode === "auto" ? i18n.t("auto.NutritionRationPage.generation_automatique", "Génération automatique") : i18n.t("auto.NutritionRationPage.construction_manuelle", "Construction manuelle")}</Text>
+              <Text fontSize="xs" fontWeight="600" color={textMuted}>{i18n.t("auto.NutritionRationPage.ration_active", "RATION ACTIVE")}</Text>
+              <Text fontWeight="600">{mode === "auto" ? i18n.t("auto.NutritionRationPage.generation_automatique", "Génération automatique") : i18n.t("auto.NutritionRationPage.construction_manuelle", "Construction manuelle")}</Text>
               <Text fontSize="sm" color={textMuted}>
                 {readableRationLineCount
                   ? i18n.t("auto.NutritionRationPage.ration_summary_kcal_meals", "{{kcal}} kcal • {{count}} repas de référence", {
@@ -1361,7 +1361,7 @@ export default function NutritionRationPage() {
         </Box>
 
         <Box {...sectionCardProps} p={{ base: 4, lg: 4, xl: 5 }} order={{ base: 2, lg: -1 }}>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.reperes_cliniques", "REPÈRES CLINIQUES")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.reperes_cliniques", "REPÈRES CLINIQUES")}</Text>
           <Heading size="sm" mt={1}>{i18n.t("auto.NutritionRationPage.cadre_clinique_et_energetique", "Cadre clinique et énergétique")}</Heading>
           <Text fontSize="sm" color={textMuted} mt={1}>{i18n.t("auto.NutritionRationPage.ce_cadre_donne_les_reperes_utiles_avant_de_constru", "Ce cadre donne les repères utiles avant de construire ou d’ajuster la ration.")}</Text>
 
@@ -1403,7 +1403,7 @@ export default function NutritionRationPage() {
             <Card bg={softBg} border="1px solid" borderColor={borderCol}>
               <CardBody p={3}>
                 <Text fontSize="sm" color={textMuted}>{i18n.t("auto.NutritionRationPage.mb_kcal_j", "MB (kcal/j)")}</Text>
-                <Text fontSize="xl" fontWeight="800">
+                <Text fontSize="xl" fontWeight="600">
                   {needs.mb ? r0(needs.mb) : "—"}
                 </Text>
               </CardBody>
@@ -1414,7 +1414,7 @@ export default function NutritionRationPage() {
                 <Text fontSize="sm" color={textMuted}>
                   NAP
                 </Text>
-                <Text fontSize="xl" fontWeight="800">
+                <Text fontSize="xl" fontWeight="600">
                   {needs.nap ? r1(needs.nap) : "—"}
                 </Text>
               </CardBody>
@@ -1423,7 +1423,7 @@ export default function NutritionRationPage() {
             <Card gridColumn="1 / -1" bg={softBg} border="1px solid" borderColor={borderCol}>
               <CardBody p={3}>
                 <Text fontSize="sm" color={textMuted}>{i18n.t("auto.NutritionRationPage.dej_kcal_j", "DEJ (kcal/j)")}</Text>
-                <Text fontSize="xl" fontWeight="800">
+                <Text fontSize="xl" fontWeight="600">
                   {needs.dej ? r0(needs.dej) : "—"}
                 </Text>
               </CardBody>
@@ -1432,7 +1432,7 @@ export default function NutritionRationPage() {
             <Card gridColumn="1 / -1" bg={softBg} border="1px solid" borderColor={borderCol}>
               <CardBody p={3}>
                 <Text fontSize="sm" color={textMuted}>{i18n.t("auto.NutritionRationPage.cible_kcal", "Cible kcal")}</Text>
-                <Text fontSize="xl" fontWeight="900">
+                <Text fontSize="xl" fontWeight="600">
                   {needs.kcalTarget ? r0(needs.kcalTarget) : kcalIndicatif ? r0(kcalIndicatif) : "—"}
                 </Text>
                 <Text fontSize="sm" color={textMuted}>
@@ -1456,12 +1456,12 @@ export default function NutritionRationPage() {
               <Button key={option} variant="ghost" borderRadius="full" flex="1 1 0" minW={0}
                 minH="48px" h="auto" py={3} px={{ base: 2, md: 4 }} fontSize={{ base: "sm", md: "md" }} whiteSpace="normal"
                 aria-pressed={mode === option} isDisabled={blocked}
-                bg={mode === option ? "#111827" : "transparent"}
+                bg={mode === option ? "action" : "transparent"}
                 color={mode === option ? "white" : textMuted}
                 boxShadow={mode === option ? "sm" : "none"}
                 borderWidth="1px" borderColor="transparent"
-                _hover={{ bg: mode === option ? "#1f2937" : "blackAlpha.50" }}
-                _active={{ bg: mode === option ? "#111827" : "blackAlpha.100" }}
+                _hover={{ bg: mode === option ? "actionHover" : "blackAlpha.50" }}
+                _active={{ bg: mode === option ? "actionPressed" : "blackAlpha.100" }}
                 _dark={{
                   bg: mode === option ? "white" : "transparent",
                   color: mode === option ? "#111827" : "gray.300",
@@ -1476,7 +1476,7 @@ export default function NutritionRationPage() {
               </Button>
             ))}
           </HStack>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.construction_label", "CONSTRUCTION")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.construction_label", "CONSTRUCTION")}</Text>
           <Heading size="sm" mt={1}>{i18n.t("auto.NutritionRationPage.construction_de_la_ration", "Construction de la ration")}</Heading>
           <Text fontSize="sm" color={textMuted} mt={1} mb={4}>
             {mode === "pro"
@@ -1520,7 +1520,7 @@ export default function NutritionRationPage() {
         </Grid>
 
         <Box {...sectionCardProps} bg={softBg} p={{ base: 4, md: 5 }}>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.synthese_consultation", "SYNTHÈSE CONSULTATION")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.NutritionRationPage.synthese_consultation", "SYNTHÈSE CONSULTATION")}</Text>
           <Heading size="sm" mt={2}>{i18n.t("auto.NutritionRationPage.lecture_rapide_de_la_ration", "Lecture rapide de la ration")}</Heading>
 
           <Stack spacing={3} mt={4}>
@@ -1531,8 +1531,8 @@ export default function NutritionRationPage() {
               [i18n.t("auto.NutritionRationPage.cible", "Cible"), needs.kcalTarget ? `${r0(needs.kcalTarget)} kcal` : "—"],
             ].map(([label, value]) => (
               <Box key={label} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={panelBg} px={3} py={2.5}>
-                <Text fontSize="10px" color={textMuted} fontWeight="900" textTransform="uppercase" letterSpacing="0.06em">{label}</Text>
-                <Text mt={1} fontWeight="900">{value}</Text>
+                <Text fontSize="10px" color={textMuted} fontWeight="600" textTransform="uppercase" letterSpacing="0.06em">{label}</Text>
+                <Text mt={1} fontWeight="600">{value}</Text>
               </Box>
             ))}
           </SimpleGrid>
@@ -1550,7 +1550,7 @@ export default function NutritionRationPage() {
               <Box key={item.label} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={panelBg} p={3}>
                 <HStack justify="space-between" align="start" gap={3} mb={3}>
                   <Box>
-                    <Text fontWeight="800">{item.label}</Text>
+                    <Text fontWeight="600">{item.label}</Text>
                     <Text fontSize="sm" color={textMuted} mt={1}>
                       {item.currentText} • {item.targetText}
                     </Text>
@@ -1573,12 +1573,12 @@ export default function NutritionRationPage() {
           {rationMicroSummary.length ? (
             <Collapse in={showSummaryMicros} animateOpacity>
               <Box borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={panelBg} p={3} mt={4}>
-                <Text fontWeight="800" mb={3}>{i18n.t("auto.NutritionRationPage.micronutriments_selectionnes", "Micronutriments sélectionnés")}</Text>
+                <Text fontWeight="600" mb={3}>{i18n.t("auto.NutritionRationPage.micronutriments_selectionnes", "Micronutriments sélectionnés")}</Text>
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3}>
                   {rationMicroSummary.map((item) => (
                     <Box key={item.key}>
                       <HStack justify="space-between" align="baseline" gap={3}>
-                        <Text fontSize="sm" fontWeight="700">
+                        <Text fontSize="sm" fontWeight="600">
                           {item.label}
                         </Text>
                         <Text fontSize="sm" color={textMuted}>
@@ -1607,7 +1607,7 @@ export default function NutritionRationPage() {
             </Collapse>
           ) : null}
 
-          <Text fontWeight="800" mt={5} mb={2}>{i18n.t("auto.NutritionRationPage.ce_qu_on_observe", "Ce qu’on observe")}</Text>
+          <Text fontWeight="600" mt={5} mb={2}>{i18n.t("auto.NutritionRationPage.ce_qu_on_observe", "Ce qu’on observe")}</Text>
           <Stack spacing={2}>
             {rationObservations.map((item) => (
               <Box key={item} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={panelBg} p={3}>

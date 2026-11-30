@@ -661,7 +661,7 @@ export default function SessionComparator({ clientId, programmes, embedded = fal
       <Flex justify={embedded ? "flex-start" : "space-between"} align={{ base: "stretch", md: "center" }} direction={{ base: "column", md: "row" }} wrap="wrap" gap={4}>
         {!embedded ? (
           <Box>
-            <Text fontWeight="900" fontSize={{ base: "lg", md: "xl" }} letterSpacing="-0.02em">{i18n.t("statsShort.compareSession", "Comparer une séance")}</Text>
+            <Text fontWeight="600" fontSize={{ base: "lg", md: "xl" }} letterSpacing="-0.02em">{i18n.t("statsShort.compareSession", "Comparer une séance")}</Text>
             <Text mt={1} fontSize="sm" color={muted}>{i18n.t("auto.SessionComparator.comparez_deux_occurrences_d_une_meme_seance_pour_v", "Comparez deux occurrences d’une même séance pour visualiser les évolutions exercice par exercice.")}</Text>
           </Box>
         ) : null}

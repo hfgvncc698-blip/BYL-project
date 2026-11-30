@@ -29,10 +29,10 @@ isCentered>
                 isLoading={calendarLinkLoading}
                 borderRadius="16px"
 
-                bg={modeValue("#111827", "rgba(255,255,255,0.16)")}
+                bg={"action"}
                 color="white"
-                _hover={{ bg: modeValue("#1F2937", "rgba(255,255,255,0.22)") }}
-                _active={{ bg: modeValue("#374151", "rgba(255,255,255,0.28)") }}
+                _hover={{ bg: "actionHover" }}
+                _active={{ bg: "actionPressed" }}
               >
                 {t("dashboard.calendar_link_modal.generate_copy", "Générer et copier le lien")}
               </Button>
@@ -45,7 +45,7 @@ isCentered>
                   border="1px solid"
                   borderColor={borderColor}
                 >
-                  <Text fontSize="sm" fontWeight="700" mb={2}>
+                  <Text fontSize="sm" fontWeight="600" mb={2}>
                      {t("dashboard.calendar_link_modal.subscription_link_label", "Lien d’abonnement")}:
                   </Text>
                   <ChakraLink

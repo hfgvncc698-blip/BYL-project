@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {runBuilderPublication} from '../src/utils/builderPublication.js';
+import {builderPublicationCopy} from '../src/i18n/builderPublicationCopy.js';
+const lock={current:false};let saved=null,version=1,creates=0,assignments=0;
+const options={lock,version:()=>version,mode:'assign',save:async()=>{creates++;return {id:'template-one',editVersion:version};},onSaved:p=>{saved=p;},assign:async p=>{assert.equal(p.id,'template-one');assignments++;return false;}};
+let result=await runBuilderPublication(options);
+assert.equal(result.status,'assignment-unconfirmed');assert.equal(creates,1);assert.equal(assignments,1);assert.equal(lock.current,false);
+result=await runBuilderPublication({...options,saved,assign:async p=>{assert.equal(p.id,'template-one');assignments++;return true;}});
+assert.equal(result.status,'assigned');assert.equal(creates,1,'retry reuses confirmed template');assert.equal(assignments,2);
+result=await runBuilderPublication({...options,saved:null,mode:'library'});
+assert.equal(result.status,'saved');assert.equal(assignments,2,'library never assigns');
+result=await runBuilderPublication({...options,saved:null,save:async()=>undefined});assert.equal(result.status,'save-unconfirmed');assert.equal(assignments,2);
+result=await runBuilderPublication({...options,saved:null,save:async()=>{version++;return {id:'template-one',editVersion:version-1};}});assert.equal(result.status,'changed');assert.equal(assignments,2);
+await assert.rejects(runBuilderPublication({...options,save:async()=>{throw Error('offline');}}),/offline/);assert.equal(lock.current,false);
+let release;const pending=new Promise(resolve=>{release=resolve;});
+const first=runBuilderPublication({...options,saved:null,save:()=>pending});
+assert.equal((await runBuilderPublication(options)).status,'busy');release({id:'template-one',editVersion:version});await first;assert.equal(lock.current,false);
+const expectedKeys=Object.keys(builderPublicationCopy.fr);
+assert.equal(Object.keys(builderPublicationCopy).length,7);
+for(const copy of Object.values(builderPublicationCopy)){assert.deepEqual(Object.keys(copy),expectedKeys);assert(Object.values(copy).every(v=>typeof v==='string'&&v.trim()));}
+console.log('PASS builder publication: saved IDs, retry, save failure, edit race, library-only, double click and seven-language copy.');

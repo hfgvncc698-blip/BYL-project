@@ -554,7 +554,7 @@ export default function SeoLandingPage() {
                     <Icon as={IconComponent} boxSize={7} />
                   </Box>
                   <Box>
-                    <Text color="white" fontWeight="900" fontSize="lg">
+                    <Text color="white" fontWeight="600" fontSize="lg">
                       BoostYourLife.coach
                     </Text>
                     <Text color="whiteAlpha.700" fontSize="sm">
@@ -583,7 +583,7 @@ export default function SeoLandingPage() {
             {copy.bullets.map((item) => (
               <HStack key={item} align="start" spacing={3} p={4} borderTop="3px solid" borderColor={page.accent}>
                 <Icon as={CheckCircleIcon} color={page.accent} mt={1} />
-                <Text fontWeight="700">{item}</Text>
+                <Text fontWeight="600">{item}</Text>
               </HStack>
             ))}
           </SimpleGrid>

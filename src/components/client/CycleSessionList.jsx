@@ -37,7 +37,7 @@ export default function CycleSessionList({ clientId, program, cycle, tx, dateTex
       <RightDisclosureSummary py={0}>
         <Flex align="center" gap={2} wrap="wrap">
           <Text fontSize="sm" fontWeight="600">{record.sessionTitle || sessions[sessionIndex]?.name || `${tx('session', 'Séance')} ${index + 1}`}</Text>
-          <Badge colorScheme={done ? 'green' : 'orange'} borderRadius="full" px={2} fontSize="10px" textTransform="none">{done ? tx('done', 'Terminé') : tx('partial', 'Partielle')}</Badge>
+          <Badge colorScheme={done ? 'green' : 'orange'} borderRadius="full" px={2} fontSize="xs" textTransform="none">{done ? tx('done', 'Terminé') : tx('partial', 'Partielle')}</Badge>
           <Text fontSize="xs" color={muted} ms={{ base: 0, md: 'auto' }}>{dateText(cycleRecordDate(record))}</Text>
         </Flex>
       </RightDisclosureSummary>
@@ -85,9 +85,9 @@ export default function CycleSessionList({ clientId, program, cycle, tx, dateTex
     {Array.from({ length: cycle.weeks }, (_, index) => {
       const weekRecords = grouped.weeks[index];
       return <Box as="details" key={index} open={initialOpenWeek === index + 1 ? true : undefined} mt={2} borderWidth="1px" borderRadius="lg" p={3}>
-        <RightDisclosureSummary py={0} fontWeight="bold">{tx('week', 'Semaine')} {index + 1} <Text as="span" fontWeight="normal" fontSize="sm">· {weekRecords.length}/{sessions.length}{sessions.length > 0 && weekRecords.length === sessions.length ? ' ✓' : ''}</Text></RightDisclosureSummary>
+        <RightDisclosureSummary py={0} fontWeight="600">{tx('week', 'Semaine')} {index + 1} <Text as="span" fontWeight="normal" fontSize="sm">· {weekRecords.length}/{sessions.length}{sessions.length > 0 && weekRecords.length === sessions.length ? ' ✓' : ''}</Text></RightDisclosureSummary>
         {weekRecords.map(renderRecord)}
-        {program.__detailsLoaded && sessions.map((session, sessionIndex) => sessionIndex < weekRecords.length ? null : <Flex key={sessionIndex} align="center" justify="space-between" gap={2} mt={2} p={2}>
+        {program.__detailsLoaded && sessions.map((session, sessionIndex) => sessionIndex < weekRecords.length ? null : <Flex key={sessionIndex} align="center" justify="space-between" wrap="wrap" gap={2} mt={2} p={2}>
           <Text>{session.name || session.nom || session.title || `${tx('session', 'Séance')} ${sessionIndex + 1}`}</Text><Flex gap={2} align="center"><Badge flexShrink={0}>{tx('todo', 'À faire')}</Badge>{onViewPlanned && <Button size="sm" variant="outline" borderRadius="full" onClick={() => onViewPlanned(session, sessionIndex)}>{tx('viewSession', 'Voir')}</Button>}</Flex>
         </Flex>)}
       </Box>;

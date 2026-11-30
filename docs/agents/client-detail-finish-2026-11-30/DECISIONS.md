@@ -1,0 +1,1 @@
+D1 convergence3avis : wrapper1180 headercompactAppSurface/AppSectionHeader nomh1+retour+Modifiergris. Détailsidentitélabelsvaleursgroupés, notesdisclosurepréservées. KPI2base4lg sansclamp, programmescartes<lg/table>=lg exceptionUIautorisée. Sections/surfaces/boutons44pxwrap/modales harmonisés. Aucunhooks/logique/propssouscomposants/permissions/actions changé. GOroot.

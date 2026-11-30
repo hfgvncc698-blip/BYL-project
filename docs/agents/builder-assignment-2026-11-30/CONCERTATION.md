@@ -1,0 +1,2 @@
+# Concertation
+Dev propose réutilisation assignModal et pipeline sauvegarde confirmée puis assignation existante. QA objecte placement auto pouvant choisir current : résolu separatepardéfaut et replacement choixexplicite. Designer exige statutpersistant aprèscréation et fermeture honnête en échecassignation ; accepté. Sélectionclient autorisée et idexplicite évitent staleReact. Root tranche aucunnouveau lienclient, scopebuilder, labels explicites si dirty. Troisaccords obtenus avantcodev1.

@@ -1,0 +1,71 @@
+[
+  {
+    "docId": "Step-Up",
+    "id": "T011",
+    "nom": "Step-Up",
+    "niveau": "Tous niveaux",
+    "materiel": [
+      "Banc",
+      "Haltères"
+    ],
+    "groupe_musculaire": "Jambes",
+    "variantes": [
+      "Fente avant",
+      "Fente bulgare"
+    ],
+    "translations": [
+      "de",
+      "ru",
+      "ar",
+      "en",
+      "it",
+      "es"
+    ]
+  },
+  {
+    "docId": "Step-Up_Barre",
+    "id": "T014",
+    "nom": "Step-Up Barre",
+    "niveau": "Intermédiaire",
+    "materiel": [
+      "Barre",
+      "Banc"
+    ],
+    "groupe_musculaire": "Jambes",
+    "variantes": [
+      "Step-Up",
+      "Step-Up Haltères"
+    ],
+    "translations": [
+      "ar",
+      "de",
+      "ru",
+      "en",
+      "it",
+      "es"
+    ]
+  },
+  {
+    "docId": "Step-Up_Haltères",
+    "id": "T013",
+    "nom": "Step-Up Haltères",
+    "niveau": "Intermédiaire",
+    "materiel": [
+      "Haltères",
+      "Banc"
+    ],
+    "groupe_musculaire": "Jambes",
+    "variantes": [
+      "Step-Up",
+      "Step-Up Barre"
+    ],
+    "translations": [
+      "ar",
+      "de",
+      "ru",
+      "en",
+      "it",
+      "es"
+    ]
+  }
+]

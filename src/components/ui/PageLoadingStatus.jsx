@@ -9,10 +9,11 @@ export default function PageLoadingStatus({ state }) {
     {state.debug && <Box as="output" data-testid="page-loading-timing" display="block" fontSize="xs" p={2}>{JSON.stringify(state)}</Box>}
     {state.hasCache && state.status !== "ready" && state.status !== "error" && (
       <Progress height="2px" width="100%" borderRadius="full" colorScheme="blue"
-        isIndeterminate={!reducedMotion} value={reducedMotion ? 100 : undefined}
+        isIndeterminate
+        sx={reducedMotion ? { "& > div": { animation: "none" } } : undefined}
         aria-label={t("common.loading", "Chargement…")} />
     )}
-    {state.debug && state.hasCache && state.status === "error" && <Text role="status" fontSize="xs" color="gray.500">
+    {state.hasCache && state.status === "error" && <Text role="status" fontSize="sm" color="textMuted" py={2}>
       {t("dashboard.refresh_failed", "Actualisation impossible. Les dernières données enregistrées restent affichées.")}
     </Text>}
   </>;

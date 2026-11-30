@@ -1,11 +1,12 @@
 // Payment status comes only from the authenticated server finalization response.
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Heading, Text, VStack, Icon, Button, Spinner, useColorModeValue } from "@chakra-ui/react";
+import { Box, Heading, Text, VStack, Icon, Button, Spinner } from "@chakra-ui/react";
 import { CheckCircleIcon, WarningIcon, InfoIcon } from "@chakra-ui/icons";
 import { useAuth } from "../AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { apiFetch } from "../utils/api";
+import { useAppTheme } from "../styles/appTheme";
 import { classifyPaymentReturn } from "../utils/paymentReturn";
 
 export default function Success() {
@@ -18,7 +19,7 @@ export default function Success() {
   const [attempt, setAttempt] = useState(0);
   const [retryKey, setRetryKey] = useState(0);
   const [profileWaitExpired, setProfileWaitExpired] = useState(false);
-  const cardBg = useColorModeValue("gray.100", "gray.700");
+  const theme = useAppTheme();
 
   useEffect(() => {
     if (authLoading) return;
@@ -87,11 +88,11 @@ export default function Success() {
       : t("payment.return.ready", "Votre espace est prêt. Vous allez être redirigé."),
   };
   return (
-    <Box minH="calc(100vh - 160px)" display="flex" alignItems="center" justifyContent="center" px={4}>
-      <Box bg={cardBg} borderRadius="2xl" px={{ base: 6, md: 10 }} py={{ base: 8, md: 10 }} maxW="520px" w="full">
+    <Box bg={theme.pageBg} minH="calc(100vh - 160px)" display="flex" alignItems="center" justifyContent="center" px={4}>
+      <Box {...theme.cardProps} borderRadius="22px" px={{ base: 6, md: 10 }} py={{ base: 8, md: 10 }} maxW="520px" w="full">
         <VStack spacing={5} textAlign="center" aria-live="polite">
           <Icon as={state.paid ? CheckCircleIcon : error ? WarningIcon : InfoIcon} boxSize={10} color={state.paid ? "green.400" : error ? "orange.400" : "blue.400"} />
-          <Heading size="md">{title}</Heading>
+          <Heading as="h1" size="md">{title}</Heading>
           <Text>{messages[state.phase]}</Text>
           {busy && <Spinner aria-label={t("payment.return.verifying", "Vérification du paiement…")} />}
           {state.phase === "login" ? (

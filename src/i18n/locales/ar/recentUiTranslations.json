@@ -1,0 +1,170 @@
+{
+  "auth": {
+    "requires_recent_login": "لأمانك، سجّل الدخول من جديد ثم أعد تنفيذ التعديل.",
+    "register": {
+      "role": "نوع الحساب"
+    }
+  },
+  "profile": {
+    "toasts": {
+      "client_link_missing": "تعذر تحديد ملفك كعميل. تواصل مع مدربك قبل المحاولة مجددًا."
+    }
+  },
+  "common": {
+    "saving": "جارٍ الحفظ…",
+    "skip_to_content": "الانتقال إلى المحتوى"
+  },
+  "messaging": {
+    "openFull": "فتح جميع الرسائل",
+    "unread": "رسالة/رسائل غير مقروءة",
+    "loadPrevious": "تحميل الرسائل السابقة"
+  },
+  "settings": {
+    "email": {
+      "save_timeout_description": "يستغرق الخادم وقتًا طويلًا للرد. لم يتم تغيير التفضيل."
+    },
+    "accountDeletionSupport": "لطلب حذف حسابك، تواصل مع فريقنا. سيظل حسابك نشطًا إلى أن تتم معالجة الطلب.",
+    "contactSupport": "التواصل مع الدعم"
+  },
+  "nutritionCoach": {
+    "searchResults": "{{count}} نتيجة"
+  },
+  "clientNutritionJournal": {
+    "viewPlan": "عرض خطتي",
+    "saved": "تم الحفظ",
+    "completionPercent": "تم تسجيل {{value}}٪"
+  },
+  "sessionPlayer": {
+    "scheduleSuggestionTitle": "هل تريد جدولة الحصة التالية؟",
+    "scheduleSuggestionCoachDescription": "أنت تدرّب {{client}} بانتظام بهذا الإيقاع. هل تريد جدولة التدريب التالي؟",
+    "scheduleSuggestionClientDescription": "يتوافق هذا الموعد مع إيقاعك المعتاد. هل تريد إضافة الحصة التالية إلى التقويم؟",
+    "scheduleSuggestionLater": "ليس الآن",
+    "scheduleSuggestionConfirm": "إضافة إلى التقويم",
+    "scheduleSuggestionSaved": "تمت إضافة الحصة التالية إلى التقويم",
+    "scheduleSuggestionError": "تعذرت إضافة الحصة إلى التقويم."
+  },
+  "calendar": {
+    "this_week": "هذا الأسبوع",
+    "recurrence": {
+      "label": "التكرار",
+      "none": "بدون تكرار",
+      "daily": "كل يوم",
+      "weekly": "كل أسبوع",
+      "monthly": "كل شهر",
+      "yearly": "كل سنة",
+      "ends": "النهاية",
+      "after_count": "بعد عدد محدد",
+      "on_date": "في تاريخ",
+      "until": "حتى",
+      "occurrences": "مرات التكرار",
+      "summary": "سيتم إنشاء {{count}} مواعيد",
+      "invalid_end": "اختر نهاية بعد الموعد الأول.",
+      "invalid_title": "تكرار غير صالح",
+      "created": "تمت إضافة {{count}} مواعيد إلى التقويم.",
+      "partial_title": "تم إنشاء السلسلة جزئيًا",
+      "partial_description": "تم إنشاء {{created}} من أصل {{total}} مواعيد. يمكنك إعادة المحاولة دون إنشاء نسخ مكررة.",
+      "all_duplicates": "كل هذه المواعيد موجودة بالفعل في التقويم.",
+      "save_error_title": "لم تتم إضافة الجلسات",
+      "save_error_description": "تعذر حفظ السلسلة. تحقق من الاتصال ثم حاول مرة أخرى."
+    }
+  },
+  "programs": {
+    "activeDuration": "المدة النشطة",
+    "activeWeeksValue": "{{count}} أسبوع",
+    "activeWeeksValue_one": "{{count}} أسبوع",
+    "activeWeeksValue_other": "{{count}} أسابيع",
+    "searchResults": "{{count}} نتيجة",
+    "searchResults_one": "{{count}} نتيجة",
+    "searchResults_other": "{{count}} نتائج"
+  },
+  "dashboard": {
+    "coach_header_sessions_validated": "تم اعتماد {{count}} حصة اليوم. كل شيء محدّث.",
+    "coach_header_sessions_validated_one": "تم اعتماد حصة واحدة اليوم. كل شيء محدّث.",
+    "coach_header_sessions_validated_other": "تم اعتماد {{count}} حصة اليوم. كل شيء محدّث.",
+    "coach_header_sessions_remaining": "لا تزال هناك {{count}} حصة تحتاج إلى متابعتك اليوم.",
+    "coach_header_sessions_remaining_one": "لا تزال هناك حصة واحدة تحتاج إلى متابعتك اليوم.",
+    "coach_header_sessions_remaining_other": "لا تزال هناك {{count}} حصة تحتاج إلى متابعتك اليوم.",
+    "coach_header_nutrition_pending": "هناك {{count}} متابعة تغذية بانتظار الإكمال.",
+    "coach_header_nutrition_pending_one": "هناك متابعة تغذية واحدة بانتظار الإكمال.",
+    "coach_header_nutrition_pending_other": "هناك {{count}} متابعة تغذية بانتظار الإكمال.",
+    "coach_header_tomorrow": "غدًا",
+    "coach_header_day_done_next": "كل شيء محدّث لليوم. الموعد التالي {{date}} الساعة {{time}} مع {{client}}.",
+    "coach_habit_open": "تدريب {{client}} · {{time}}",
+    "coach_habit_plan": "جدولة {{client}} · {{time}}",
+    "coach_habit_detected": "تم رصد عادة",
+    "coach_mobile_start": "بدء",
+    "coach_mobile_open": "فتح",
+    "coach_mobile_no_sessions_left": "لا توجد جلسات متبقية اليوم.",
+    "session_already_planned_title": "الحصة مجدولة بالفعل",
+    "session_already_planned_description": "كان هذا الموعد موجودًا بالفعل، لذلك لم يتم إنشاء نسخة مكررة.",
+    "nutrition_last_update": "آخر تحديث: {{date}}",
+    "nutrition_followup_started": "بدأت متابعة التغذية",
+    "add_session_errors": {
+      "timeout_title": "يستغرق الحفظ وقتًا طويلًا",
+      "timeout_description": "لم يستجب الخادم في الوقت المحدد. حاول مجددًا؛ ستمنع الحماية من التكرار إنشاء حصة ثانية.",
+      "save_title": "لم تتم إضافة الحصة",
+      "save_description": "لم تُحفظ الحصة. تحقق من اتصالك ثم حاول مجددًا."
+    }
+  },
+  "auto": {
+    "Clientdashboard": {
+      "renseigner_repas": "تسجيل {{meal}}",
+      "progression_programme_actif": "تقدم البرنامج النشط",
+      "commencer_nouvelle_seance": "بدء الحصة التالية",
+      "semaines_terminees_count": "اكتمل {{done}}/{{total}} من الأسابيع",
+      "journee_de_repos": "يوم راحة",
+      "journee_repos_message": "الأولوية اليوم للتعافي والتغذية. نتابع غدًا.",
+      "journee_repos_courte": "تعافَ اليوم لتعود بصورة أفضل غدًا.",
+      "recuperation": "التعافي",
+      "ouvrir_journal_nutritionnel": "فتح مذكرات التغذية",
+      "voir_mon_programme": "عرض برنامجي",
+      "recuperation_du_jour": "التعافي",
+      "seance_terminee_courte": "أحسنت اليوم. يتقدم جسمك أيضًا أثناء التعافي.",
+      "voir_mes_statistiques": "عرض إحصاءاتي"
+    },
+    "ClientNutritionSharedSection": {
+      "choisis_une_rubrique": "اختر قسمًا",
+      "ration_quotidienne": "الحصة اليومية"
+    },
+    "CoachDashboard": {
+      "voir_le_lien_calendrier": "عرض رابط التقويم",
+      "seances_restantes_aujourdhui": "لا تزال هناك {{count}} حصة تحتاج إلى متابعتك اليوم.",
+      "voir_priorites_du_jour": "عرض أولويات اليوم",
+      "suivis_nutrition_a_finaliser": "هناك {{count}} متابعة تغذية بانتظار الإكمال.",
+      "voir_suivis_nutrition": "عرض متابعات التغذية",
+      "prochain_rendez_vous": "كل شيء محدّث لليوم. الموعد التالي {{date}} الساعة {{time}}.",
+      "ouvrir_prochain_creneau": "فتح الموعد التالي",
+      "journee_a_jour_planifier": "كل شيء محدّث لليوم. استثمر الوقت في تحضير الخطوة التالية.",
+      "planifier_suivi": "جدولة متابعة",
+      "planifier_seance": "جدولة حصة"
+    },
+    "NutritionAssessmentEditor": {
+      "age_years": "{{age}} سنة",
+      "age_non_renseigne": "العمر غير محدد",
+      "valide": "تم الاعتماد",
+      "bilan_incomplet": "التقييم غير مكتمل",
+      "complet": "مكتمل",
+      "incomplet": "غير مكتمل",
+      "aucune_pathologie_selectionnee": "لم يتم اختيار أي حالة مرضية",
+      "si_aucune_selectionnee_les_autres_choix_sont_desactives": "عند اختيار «لا شيء»، يتم تعطيل الخيارات الأخرى.",
+      "choix_repris_par_ration_auto_menu": "ستُستخدم هذه الخيارات في الحصة الغذائية التلقائية والقائمة.",
+      "nom_a_completer": "الاسم غير مكتمل",
+      "missing_bilan": "التقييم",
+      "missing_prenom": "الاسم الأول",
+      "missing_nom": "اسم العائلة",
+      "missing_sexe": "الجنس",
+      "missing_date_naissance": "تاريخ الميلاد",
+      "missing_objectif": "الهدف",
+      "missing_taille": "الطول",
+      "missing_poids": "الوزن",
+      "missing_nap": "مستوى النشاط",
+      "pathology": "حالة مرضية"
+    },
+    "NutritionRationPage": {
+      "revue_clinique_indispensable": "المراجعة السريرية ضرورية"
+    }
+  },
+  "footer": {
+    "legalSales": "المعلومات القانونية وشروط البيع"
+  }
+}

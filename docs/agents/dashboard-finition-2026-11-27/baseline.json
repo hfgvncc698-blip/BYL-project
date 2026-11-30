@@ -1,0 +1,13 @@
+{
+  "head": "5719c9cf31922dc50fa6ba1277fb0e9723bab05c",
+  "branch": "codex/firebase-performance-audit",
+  "hashes": {
+    "src/components/CoachDashboard.jsx": "461ed1281b6730b6597cb52d8a556fd2b01eb40996051295cc1dd38845632bc9",
+    "src/components/CoachGreetingCard.jsx": "252718049c3f8269c481e0cb26739fbe4d59d8fcbbac98245ff8c084962cc5b8",
+    "src/components/Navbar.jsx": "518c0adec5247f0a3f2d04eb7235a86ec3cf5a0a89553b72875d40236d55ef7d",
+    "src/components/ui/AppPrimitives.jsx": "26fda431c63a60d0ce1c89ccb69f5a76865551837e69b2aa7c5e7f64c6f92a51",
+    "src/styles/actionPalette.js": "2b5b2202c599de0936301ec7980c38e25a8c387e3582de78c8d6e9a3cd24d7e9",
+    "src/styles/typography.js": "af3e9dc796496655bbf87084ecb9aa3f5b2dfc8164460265d4ca7f8e3e3d240e",
+    "src/theme.js": "5d813425e75fa3b7d866b220dec517aff1b9102cc4b47f4802e2432f674167ae"
+  }
+}

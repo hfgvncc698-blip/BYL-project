@@ -1,0 +1,2 @@
+# Planning coach — finition ciblée
+Mission validée utilisateur : harmoniser planning/calendrier, lisibilité événements/actions/états et responsive. Calendrier intégré CoachDashboard, pas nouvelle page. Préserver composition dashboard validée et toutes fonctions/dates/DnD/récurrence/Firebase/permissions. Root seuléditeur ; concertation designer/dev/QA avant code. Branche codex/firebase-performance-audit sale conservée, baseline locale copiée. Tests fictifs émulateur seulement. Aucun merge/push/déploiement.

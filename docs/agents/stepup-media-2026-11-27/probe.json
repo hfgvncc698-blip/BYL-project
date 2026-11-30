@@ -1,0 +1,426 @@
+[
+  {
+    "folder": "step up poulie",
+    "file": "femme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "step up poulie",
+    "file": "homme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up poulie",
+    "file": "femme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up poulie",
+    "file": "homme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "step up poulie",
+    "file": "femme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up poulie",
+    "file": "homme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1519
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "femme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "homme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "femme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "homme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "femme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du même côté",
+    "file": "homme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "femme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "femme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "homme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "femme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "homme-arriveee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "Step-Up Poulie — Prise du côté opposé",
+    "file": "homme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "femme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "homme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "femme-arrivee.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "homme.mp4",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "codec_name": "aac"
+        }
+      ],
+      "format": {
+        "duration": "1.500000"
+      }
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "femme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1045,
+          "height": 1505
+        }
+      ],
+      "format": {}
+    }
+  },
+  {
+    "folder": "step up latéral",
+    "file": "homme-depart.png",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "png",
+          "width": 1036,
+          "height": 1518
+        }
+      ],
+      "format": {}
+    }
+  }
+]

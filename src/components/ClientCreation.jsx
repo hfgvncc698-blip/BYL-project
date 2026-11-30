@@ -529,7 +529,7 @@ const ClientCreation = ({
                 <AlertIcon />
                 <Box>
                   <HStack spacing={2} flexWrap="wrap">
-                    <Text fontWeight="800">
+                    <Text fontWeight="600">
                       {existingLookup.canLink || existingLookup.canStartFollowup ? clubText("Compte client existant trouvé") : clubText("Email déjà utilisé")}
                     </Text>
                     {existingLookup.hasPrograms && (
@@ -555,7 +555,7 @@ const ClientCreation = ({
           <Divider borderColor="borderSubtle" />
 
           <Box>
-            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" color="textMuted" fontWeight="800">{t("profile_short.title", "Profil")}</Text>
+            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" color="textMuted" fontWeight="600">{t("profile_short.title", "Profil")}</Text>
             <Text mt={1} fontSize="sm" color={fieldHint}>{t("auto.ClientCreation.renseignez_les_informations_utiles_au_suivi_sporti", "Renseignez les informations utiles au suivi sportif.")}</Text>
           </Box>
 
@@ -626,7 +626,7 @@ const ClientCreation = ({
           <Divider borderColor="borderSubtle" />
 
           <Box>
-            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" color="textMuted" fontWeight="800">{t("settings.sections.preferences", "Préférences")}</Text>
+            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" color="textMuted" fontWeight="600">{t("settings.sections.preferences", "Préférences")}</Text>
             <Text mt={1} fontSize="sm" color={fieldHint}>{t("auto.ClientCreation.definissez_la_langue_de_reference_et_les_notes_uti", "Définissez la langue de référence et les notes utiles pour l’accompagnement.")}</Text>
           </Box>
 

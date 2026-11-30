@@ -25,7 +25,7 @@ export default function CyclePreparationNotice({ report, compact = false }) {
   if (compact) return info;
   return <Box borderWidth="1px" borderRadius="lg" p={3} my={3}>
     <Flex align="center" justify="space-between" gap={2}>
-      <Text fontSize="sm" fontWeight="bold" minW={0}>{title}</Text>
+      <Text fontSize="sm" fontWeight="600" minW={0}>{title}</Text>
       {info}
     </Flex>
     {report && <Text fontSize="sm">{counts} : {report.adapted} / {report.fromHistory} / {report.unchanged}</Text>}

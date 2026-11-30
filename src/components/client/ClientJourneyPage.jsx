@@ -2,10 +2,12 @@ import { localSessionStorage } from "../../utils/privateStorage.js";
 import { clubText } from '../../i18n/clubText';
 import { apiFetch } from '../../utils/api';
 import ClientCycleTimeline from './ClientCycleTimeline';
+import { useAppTheme } from '../../styles/appTheme';
+import AppLoading from '../ui/AppLoading';
 import PageBackButton from '../ui/PageBackButton';
 import { AppSectionHeader, AppSurface } from '../ui/AppPrimitives';
 import React, { useEffect, useState } from 'react';
-import { Box, Heading, Text, Button, Flex, VStack, Progress, Badge, Skeleton, Icon, useColorModeValue, Tabs, TabList, Tab, TabPanels, TabPanel, Select, FormControl, FormLabel } from '@chakra-ui/react';
+import { Box, Heading, Text, Button, Flex, VStack, Progress, Badge, Skeleton, Icon, Tabs, TabList, Tab, TabPanels, TabPanel, Select, FormControl, FormLabel } from '@chakra-ui/react';
 import { MdOutlinePlayArrow, MdOutlineCheckCircle } from 'react-icons/md';
 import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -28,10 +30,10 @@ function Journey({clientId,profile,programs,view,children,dossierOptions=[],onDo
   const current=selectJourneyProgram(profile,programs);
   const {records=[],loading,error,retry}=useJourneyRecords(clientId,current?.id);
   const progress=journeyProgress(current,records);
-  const bg=useColorModeValue('#f4f6fa','#0b101b');
-  const paper=useColorModeValue('white','#171e2b');
-  const muted=useColorModeValue('gray.600','gray.400');
-  const gradient=useColorModeValue('linear-gradient(115deg,white,#edf3ff)','linear-gradient(115deg,#171e2b,#1e304a)');
+  const theme=useAppTheme();
+  const bg=theme.pageBg;
+  const paper=theme.surfaceBgStrong;
+  const muted=theme.mutedText;
   const sessions=journeySessions(current);
   const next=sessions[progress.nextIndex];
   const title=next?.name || next?.nom || next?.title || t('client_dash.session_n',{n:progress.nextIndex+1});
@@ -58,16 +60,16 @@ function Journey({clientId,profile,programs,view,children,dossierOptions=[],onDo
             subtitle={labels.step}/>
         </Flex>
       </AppSurface>
-      <Tabs variant="unstyled" isLazy><TabList display={view==='program'?'flex':'none'} gap={1} mb={5} bg={paper} borderWidth="1px" p={1} borderRadius="full" w={{base:"100%",md:"fit-content"}}><Tab flex={{base:1,md:"initial"}} minH="42px" px={{base:3,md:6}} fontSize="sm" fontWeight="700" borderRadius="full" _selected={{bg:"#111827",color:"white",_dark:{bg:"white",color:"#111827"}}}>{labels.current}</Tab><Tab flex={{base:1,md:"initial"}} minH="42px" px={{base:3,md:6}} fontSize="sm" fontWeight="700" borderRadius="full" _selected={{bg:"#111827",color:"white",_dark:{bg:"white",color:"#111827"}}}>{t('myPrograms.all', 'Tous mes programmes')}</Tab></TabList><TabPanels><TabPanel p={0}><VStack align="stretch" spacing={5}>
+      <Tabs variant="unstyled" isLazy><TabList display={view==='program'?'flex':'none'} gap={1} mb={5} bg={paper} borderWidth="1px" p={1} borderRadius="full" w={{base:"100%",md:"fit-content"}}><Tab flex={{base:1,md:"initial"}} minH="44px" px={{base:3,md:6}} fontSize="sm" fontWeight="600" borderRadius="full" _selected={{bg:"#111827",color:"white",_dark:{bg:"white",color:"#111827"}}}>{labels.current}</Tab><Tab flex={{base:1,md:"initial"}} minH="44px" px={{base:3,md:6}} fontSize="sm" fontWeight="600" borderRadius="full" _selected={{bg:"#111827",color:"white",_dark:{bg:"white",color:"#111827"}}}>{t('myPrograms.all', 'Tous mes programmes')}</Tab></TabList><TabPanels><TabPanel p={0}><VStack align="stretch" spacing={5}>
       {view==='program' && dossierOptions.length>1 && <FormControl><FormLabel>{clubText('Mes accompagnements')}</FormLabel><Select value={clientId} onChange={e=>onDossierChange(e.target.value)}>{dossierOptions.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</Select></FormControl>}
       {completedReturn && <Flex bg={paper} borderWidth="1px" borderRadius="20px" p={4} gap={3} align="center" role="status"><Icon as={MdOutlineCheckCircle} color="green.500" boxSize={7}/><Text fontWeight="semibold">{progress.complete && current?.id===completedReturn ? labels.finished : labels.saved}</Text></Flex>}
-      <Box bg={paper} bgImage={gradient} borderWidth="1px" borderRadius="24px" p={{base:5,md:7}}>
+      <Box bg={paper} borderColor={theme.borderColor} borderWidth="1px" borderRadius="24px" p={{base:5,md:7}}>
         <Flex justify="space-between" align="center" gap={3} wrap="wrap"><Text color={muted} fontSize="sm">{completedReturn && current && current.id!==completedReturn?labels.next:labels.current}</Text>{current && <Badge colorScheme={progress.complete?'green':'blue'} borderRadius="full" px={3} py={1}>{progress.complete?labels.finished:labels.partial}</Badge>}</Flex>
         {!current ? <Text mt={4}>{waiting}</Text> : <>
           <Heading size="lg" mt={3}>{journeyName(current)}</Heading><Text mt={2} mb={5} color={muted}>{formatProgramActiveWeeks(current,t)}</Text>
-          {loading ? <Skeleton height="100px"/> : error ? <Box role="alert"><Text>{labels.error}</Text><Button onClick={retry} mt={3}>{labels.retry}</Button></Box> : <>
-            <Flex justify="space-between" gap={3}><Text color={muted}>{labels.done}</Text><Text fontWeight="bold">{progress.done} / {progress.total}</Text></Flex>
-            <Progress value={progress.total?Math.min(100,progress.done/progress.total*100):0} mt={3} mb={5} height="7px" borderRadius="full" aria-label={labels.done} sx={{'& > div':{background:'linear-gradient(90deg,#2460ff,#04b7e9)'}}}/>
+          {loading ? <Box role="status" aria-label={t("common.loading", "Chargement...")}><Skeleton height="100px"/></Box> : error ? <Box role="alert"><Text>{labels.error}</Text><Button onClick={retry} mt={3}>{labels.retry}</Button></Box> : <>
+            <Flex justify="space-between" gap={3}><Text color={muted}>{labels.done}</Text><Text fontWeight="600">{progress.done} / {progress.total}</Text></Flex>
+            <Progress value={progress.total?Math.min(100,progress.done/progress.total*100):0} mt={3} mb={5} height="7px" borderRadius="full" aria-label={labels.done} colorScheme="blue"/>
             {progress.complete ? <Text>{waiting}</Text> : <><Text fontSize="sm" color={muted}>{labels.week} {week} / {readProgramActiveWeeks(current)} · {progress.resume?labels.resume:labels.nextSession}</Text><Heading size="md" mt={1}>{title}</Heading><Button onClick={start} isDisabled={!sessions.length || !progress.total} w="full" mt={5} size="lg" borderRadius="full" leftIcon={<MdOutlinePlayArrow/>}>{progress.resume?labels.resume:labels.start}</Button></>}
           </>}
           {view!=='program' && <Flex justify="flex-end" mt={3}><Button variant="ghost" size="sm" onClick={()=>navigate(String(current.origine || '').includes('auto')?`/auto-program-preview/${clientId}/${current.id}`:`/clients/${clientId}/programmes/${current.id}`)}>{labels.view}</Button></Flex>}
@@ -125,7 +127,7 @@ export default function ClientJourneyPage({children,view='home'}) {
     return ()=>{alive=false;clearTimeout(timer);stopProfile?.();stopPrograms?.();stopOthers.forEach(stop=>stop());};
   // User identity, not profile object changes, owns these subscriptions.
   },[user?.uid,attempt,view,i18n.language]);
-  if(state.loading)return <Box p={6}><Skeleton height="260px" borderRadius="24px"/></Box>;
+  if(state.loading)return <AppLoading />;
   if(state.error)return <Box p={6} role="alert"><Text>{journeyLabels(i18n.language).error}</Text><Button mt={3} onClick={()=>setAttempt(n=>n+1)}>{journeyLabels(i18n.language).retry}</Button></Box>;
   const showExistingProgrammeJourney=view==='program' && state.profile?.sportFollowView!=='programs' && state.programs?.length>0;
   if(new URLSearchParams(location.search).get('view')==='agenda' || (!showExistingProgrammeJourney && !isCoachedJourney(state.profile,state.programs || [])))return children;

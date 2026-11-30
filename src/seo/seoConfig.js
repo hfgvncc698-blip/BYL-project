@@ -248,7 +248,7 @@ export const SEO_ROUTES = {
     changefreq: "yearly",
   },
   "/sales-policy": {
-    title: "Conditions de vente - BoostYourLife.coach",
+    title: "Mentions légales et CGV - BoostYourLife.coach",
     description:
       "Consultez les conditions de vente, abonnements, paiements et facturation de BoostYourLife.coach.",
     priority: "0.3",
@@ -322,7 +322,7 @@ export const SEO_PUBLIC_LINKS = [
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Confidentialité" },
   { href: "/terms", label: "Conditions" },
-  { href: "/sales-policy", label: "Conditions de vente" },
+  { href: "/sales-policy", label: "Mentions légales et CGV" },
 ];
 
 export function getSeoForPath(pathname = "/") {

@@ -201,12 +201,12 @@ export default function EmailNotificationPreferenceCard({
       </HStack>
       <Flex mt={3} align="center" justify="space-between" gap={3} flexWrap="wrap">
         <Box>
-          <Text id="coach-email-master" fontWeight="800" color={textColor}>{t("settings.email.coachToggle")}</Text>
+          <Text id="coach-email-master" fontWeight="600" color={textColor}>{t("settings.email.coachToggle")}</Text>
           <Text fontSize="sm" color={mutedText} aria-live="polite">{saving ? t("settings.email.saving") : enabled ? t("settings.email.status_enabled") : t("settings.email.status_disabled")}</Text>
         </Box>
         <HStack spacing={4} ml="auto">
         <Switch size="lg" colorScheme="blue" aria-labelledby="coach-email-master" isChecked={enabled} isDisabled={saving || loading} onChange={handleChange} />
-      <Button display="flex" variant="outline" color={textColor} bg={softBg} borderColor={borderColor} borderRadius="full" h="40px" px={5} fontWeight="700" aria-expanded={expanded} aria-controls="coach-email-choices" onClick={() => setExpanded(value => !value)}>
+      <Button display="flex" variant="outline" color={textColor} bg={softBg} borderColor={borderColor} borderRadius="full" h="40px" px={5} fontWeight="600" aria-expanded={expanded} aria-controls="coach-email-choices" onClick={() => setExpanded(value => !value)}>
         {t("settings.email.chooseEmails")} {expanded ? "▴" : "▾"}
       </Button>
         </HStack>
@@ -217,7 +217,7 @@ export default function EmailNotificationPreferenceCard({
             { key: `${audience}Messages`, hint: `${audience}MessagesHint`, checked: messagingEnabled, change: handleMessagingChange },
             { key: `${audience}Activity`, hint: `${audience}ActivityHint`, checked: activityEnabled, change: handleActivityChange },
           ].map(item => <Flex key={item.key} justify="space-between" align="center" gap={4}>
-            <Box><Text id={item.key} fontWeight="700" color={textColor}>{t(`settings.email.${item.key}`)}</Text><Text fontSize="sm" color={mutedText}>{t(`settings.email.${item.hint}`)}</Text></Box>
+            <Box><Text id={item.key} fontWeight="600" color={textColor}>{t(`settings.email.${item.key}`)}</Text><Text fontSize="sm" color={mutedText}>{t(`settings.email.${item.hint}`)}</Text></Box>
             <Switch colorScheme="blue" aria-labelledby={item.key} isChecked={item.checked} isDisabled={!enabled || saving || loading} onChange={item.change} />
           </Flex>)}
         </VStack>
@@ -275,7 +275,7 @@ export default function EmailNotificationPreferenceCard({
             gap={4}
           >
             <Box>
-              <Text fontWeight="800" color={textColor}>
+              <Text fontWeight="600" color={textColor}>
                 {t("settings.email.all_automatic", "Tous les e-mails automatiques")}
               </Text>
               <Text fontSize="xs" color={mutedText}>
@@ -312,7 +312,7 @@ export default function EmailNotificationPreferenceCard({
             opacity={enabled ? 1 : 0.58}
           >
             <Box>
-              <Text fontWeight="800" color={textColor}>
+              <Text fontWeight="600" color={textColor}>
                 {t("settings.email.messaging_label", "E-mails de messagerie")}
               </Text>
               <Text fontSize="xs" color={mutedText}>

@@ -425,6 +425,7 @@
     "cta_client": "Per gli individui"
   },
   "dashboard": {
+    "create_new_program": "Crea un nuovo programma",
     "offers_payments_hint": "Pacchetti, abbonamenti e pagamenti",
     "coach_title": "Cruscotto dell'allenatore",
     "client_title": "Il mio cruscotto",
@@ -501,7 +502,7 @@
     "readonly_completed": "Questa sessione è già convalidata e non può più essere modificata qui.",
     "session_completed": "Sessione convalidata",
     "session_planned": "Sessione programmata",
-    "stats_active_30": "Attivo (30 giorni)",
+    "stats_active_30": "Clienti attivi",
     "stats_active_30_hint": "{{count}} cliente/i seguito/i",
     "stats_nutrition_to_finalize": "Follow-up da finalizzare",
     "stats_nutrition_total_hint": "{{count}} follow-up nutrizionale/i",
@@ -1020,7 +1021,13 @@
     "nutrition_active_patients": "Pazienti attivi (30 gg)",
     "nutrition_active_hint": "Monitoraggio aggiornato di recente",
     "nutrition_inactive_hint": "Nessuna attività da 30 giorni o nessun monitoraggio",
-    "nutrition_create_hint": "Iniziare una nuova valutazione"
+    "nutrition_create_hint": "Iniziare una nuova valutazione",
+    "active_period_hint": "Attività negli ultimi 30 giorni",
+    "all_clients_label": "Tutti i clienti",
+    "all_clients_hint": "Tutti i clienti che segui",
+    "view_section": "Visualizza {{section}}",
+    "nutrition_records_hint": "Percorsi nutrizionali salvati",
+    "program_library_hint": "Programmi nella tua raccolta"
   },
   "calendar": {
     "pack_session": "Sessione {{number}} di {{total}}",
@@ -1522,7 +1529,7 @@
       "retry": "Riprovare il pagamento",
       "successTitle": "Pagamento convalidato, grazie per il tuo acquisto!",
       "cancelTitle": "Pagamento annullato",
-      "successDescription": "Verrai reindirizzato al tuo spazio tra un attimo.",
+      "successDescription": "Il tuo spazio è pronto. Usa il pulsante qui sotto per continuare.",
       "cancelDescription": "Controlla le tue informazioni e riprova."
     }
   },

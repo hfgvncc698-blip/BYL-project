@@ -33,7 +33,7 @@ export default function AdminAccessSummary({ uid, account, onEmails, onAccess })
   }, [uid, refresh]);
   const status = authState(state.status);
   return <Box as="details" {...theme.cardProps} p={4} mb={2}>
-    <Box as="summary" cursor="pointer" fontWeight="700">
+    <Box as="summary" cursor="pointer" fontWeight="600">
       {t('adminLayout.signInStatus')} · {t(`adminSupport.${status}`)}
     </Box>
     <Text fontSize="sm" my={3}>{t('adminLayout.signInHint')}</Text>

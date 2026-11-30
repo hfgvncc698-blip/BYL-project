@@ -1,0 +1,11 @@
+{
+  "AGENTS.md": "a1ac65bad59af94c820efd9c4e27b32cdbe03c46eed53ae66437d0851cc4af1d",
+  ".codex/config.toml": "a7e859e838b6ed41d4a0db8e4bc075322e3768d82b5778d8aacc38c9ea4f3693",
+  ".codex/agents/byl_architect.toml": "29e9639de6db974597cc22b7631d655c25887d37a9ef9dd68fd6a2a95fb59b34",
+  ".codex/agents/byl_designer.toml": "4a157cbe179c3b6cbb37c3ad198ab19d9256478c0502a9fac5db79370d05d712",
+  ".codex/agents/byl_developer.toml": "f08bcb7a53435f97190d272fe2aa594eb97c2619f6a535bee86e0e41d3959317",
+  ".codex/agents/byl_qa.toml": "6dc8e0b97c10ec0bf3d9d13d18bbe43b8aa3da54af933828203691d3fda5f95a",
+  "docs/ARCHITECTURE.md": "53835776262d1f7c349059c8e264ab023f5cddc1805814a36c77798e0d6e053c",
+  "docs/UI_DIRECTION.md": "b9cfc1674e1a8527d368c9b8fb2620d34929fc980a8b30f235c12762b1f24998",
+  "docs/agents/INDEX.md": "87bae34e7e3e28d6c92869059def30103f001f8bcceb90ac3d4dffee5851d3fe"
+}

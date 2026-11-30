@@ -584,7 +584,7 @@ export default function AdminGeo() {
       border: 0,
       boxShadow: "none",
       color: "white",
-      fontWeight: 800,
+      fontWeight: 600,
       fontSize: "12px",
     },
   };
@@ -1050,20 +1050,20 @@ export default function AdminGeo() {
   const renderPointDetails = (point, mobile = false) => {
     const people = new Map(point.members.map(member => [member.uid || member.visitorId || member.id, member]));
     return (<Box color={mobile ? theme.textColor : "gray.800"} fontSize="sm" lineHeight="1.6" overflowWrap="anywhere" sx={{ "p": { margin: 0 }, "button": { whiteSpace: "normal", height: "auto", minHeight: mobile ? "44px" : "32px", py: 2 }, "summary": { minHeight: "44px", py: 2 } }}>
-                        <Text fontWeight="bold">{point.isCluster ? `${people.size} personne(s) · ${point.members.length} position(s)` : 'Position enregistrée'}</Text>
+                        <Text fontWeight="600">{point.isCluster ? `${people.size} personne(s) · ${point.members.length} position(s)` : 'Position enregistrée'}</Text>
                         {point.isCluster && <Button size="sm" my={2} onClick={() => mapRef.current?.fitBounds(point.members.map(member => [member.lat, member.lon]), { maxZoom: 18, padding: [35, 35] })}>Séparer les positions</Button>}
                         <Stack spacing={4} mt={3} maxH={mobile ? "none" : "280px"} overflowY={mobile ? "visible" : "auto"}>
                           {[...people.values()].slice(0, peopleLimit).map(person => <Box key={person.uid || person.visitorId || person.id} borderTopWidth="1px" pt={2}>
-                            <Text fontWeight="bold">{person.personName || 'Visiteur anonyme'}</Text>
+                            <Text fontWeight="600">{person.personName || 'Visiteur anonyme'}</Text>
                             <Text fontSize="sm">{person.email}</Text>
                             <Text fontSize="sm">{getVisitLocationDisplay(person).label}</Text>
                             <VisitAddress visit={person} />
                             <Text fontSize="sm">Position mesurée : {formatDateTime(person.geoCapturedAt || person.lastSeenAt)}</Text>
                             <Box as="details" mt={2} onToggle={event => { const id = person.uid || person.visitorId || person.id; if (event.currentTarget.open) { setExpandedHistory(id); setHistoryLimit(20); } else setExpandedHistory(current => current === id ? null : current); }}>
-                              <Box as="summary" cursor="pointer" fontWeight="bold" fontSize="sm">Visites enregistrées · {windowLabel}</Box>
+                              <Box as="summary" cursor="pointer" fontWeight="600" fontSize="sm">Visites enregistrées · {windowLabel}</Box>
                               <Text fontSize="sm" my={2}>De la plus récente à la plus ancienne, parmi les visites chargées (120 maximum par jour). Une position reçue peut être enregistrée sans clic.</Text>
                               {expandedHistory === (person.uid || person.visitorId || person.id) && visitorVisitHistory(recentVisitors, person).slice(0, historyLimit).map((visit, index) => <Box key={`${visit.id}-${index}`} py={2} borderTopWidth="1px">
-                                <Text fontSize="sm" fontWeight="bold">{formatDateTime(visit.lastSeenAt || visit.firstSeenAt)}</Text>
+                                <Text fontSize="sm" fontWeight="600">{formatDateTime(visit.lastSeenAt || visit.firstSeenAt)}</Text>
                                 <Text fontSize="sm">{getVisitLocationDisplay(visit).label}</Text>
                                 <Text fontSize="sm">{getVisitLocationDisplay(visit).detail}</Text>
                                 <Text fontSize="sm" overflowWrap="anywhere">Page : {String(visit.pathLast || visit.pathFirst || '—').split(/[?#]/)[0]}</Text>
@@ -1130,7 +1130,7 @@ export default function AdminGeo() {
         <Alert status="error" borderRadius="xl">
           <AlertIcon />
           <Box>
-            <Text fontWeight="700">{i18n.t("auto.AdminGeo.analytics_non_chargees", "Analytics non chargées")}</Text>
+            <Text fontWeight="600">{i18n.t("auto.AdminGeo.analytics_non_chargees", "Analytics non chargées")}</Text>
             <Text fontSize="sm">{loadError}</Text>
           </Box>
         </Alert>
@@ -1311,7 +1311,7 @@ export default function AdminGeo() {
               const place = getVisitLocationDisplay(visit);
               return (
                 <Box key={`${visit.id || visit.visitorId}-${index}`} borderWidth="1px" borderRadius="lg" p={3} overflowWrap="anywhere">
-                  <Text fontWeight="700">{visit.personName || "Visiteur anonyme"}</Text>
+                  <Text fontWeight="600">{visit.personName || "Visiteur anonyme"}</Text>
                   <Text fontSize="xs" color={theme.mutedText}>{visit.email || visit.uid || "—"}</Text>
                   <Text mt={2} fontWeight="600">{place.label}</Text>
                   {place.detail && <Text fontSize="xs" color={theme.mutedText}>{place.detail}</Text>}
@@ -1339,7 +1339,7 @@ export default function AdminGeo() {
                   return (
                     <Tr key={`${visit.visitorId || visit.uid || visit.id || "visit"}-${visit.lastSeenAt || visit.firstSeenAt || ""}-${index}`}>
                       <Td maxW="260px">
-                        <Text fontWeight="700" noOfLines={1}>{visit.personName || "Visiteur anonyme"}</Text>
+                        <Text fontWeight="600" noOfLines={1}>{visit.personName || "Visiteur anonyme"}</Text>
                         <Text fontSize="xs" color={theme.mutedText} noOfLines={1}>
                           {visit.email || visit.uid || visit.visitorId || "—"}
                         </Text>
@@ -1461,8 +1461,8 @@ export default function AdminGeo() {
               const hasCoords = measuredPoints.some(p => makeGeoId(p.country, p.city) === c.geoId);
               return (
                 <Box key={c.geoId} borderWidth="1px" borderRadius="lg" p={4} minW={0} overflowWrap="anywhere">
-                  <HStack justify="space-between"><Text fontWeight="700" dir="auto">{c.city}</Text><Tag flexShrink={0}>{c.country}</Tag></HStack>
-                  <Text mt={2}><Text as="span" fontWeight="700">{c.value}</Text> {metricLabelUi.toLowerCase()}</Text>
+                  <HStack justify="space-between"><Text fontWeight="600" dir="auto">{c.city}</Text><Tag flexShrink={0}>{c.country}</Tag></HStack>
+                  <Text mt={2}><Text as="span" fontWeight="600">{c.value}</Text> {metricLabelUi.toLowerCase()}</Text>
                   <Text fontSize="sm" color={theme.mutedText} mt={2}>Dernière visite : {formatDateTime(last?.lastSeenAt) || "—"}</Text>
                   <Text fontSize="sm" color={theme.mutedText}>{isValidMapPoint(c) ? `${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}` : "Coordonnées à compléter"}</Text>
                   <Button size="sm" variant="outline" mt={3} w="full" isDisabled={!hasCoords} onClick={() => focusCityOnMap(c)}>Voir sur la carte</Button>

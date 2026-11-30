@@ -1,0 +1,10 @@
+{
+  "command": "codex --no-daemon debug prompt-input",
+  "exit": 0,
+  "native_role_selector_excerpt": "Available roles:\\nbyl_architect: {\\nArchitecte BYL : dépendances, contrats et décisions techniques avant les changements transversaux.\\n}\\nbyl_designer: {\\nDesigner UX/UI BYL : parcours, design system, accessibilité et fidélité aux décisions validées.\\n}\\nbyl_developer: {\\nDéveloppeur BYL : réalisation des lots autorisés après concertation et tests ciblés.\\n}\\nbyl_qa: {\\nQA sécurité indépendant BYL : revue des diffs, preuves et verdict PASS/FAIL/BLOCKED.\\n}\\n",
+  "skills_catalogue": {
+    "apple-hig": true,
+    "apple-design": true
+  },
+  "scope": "CLI natif fraîchement lancé, pas sélection automatique des agents collaboration de ce chat"
+}

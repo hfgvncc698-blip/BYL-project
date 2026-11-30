@@ -52,24 +52,24 @@ export default function ClubCalendarEventPreview({ event, children, clients = []
   };
   const lastPacks = event.lastSessionPacks || eventLastPacks(clients.flatMap(client => (client.packs || []).map(pack => ({...pack,clientName:client.name}))), event);
   const name = id => clients.find(client => client.id === id)?.name || clubText("Participant indisponible");
-  return <Box display="contents" sx={lastPacks.length ? {'& .rbc-event': {boxShadow:'inset 5px 0 0 #ED8936', outline:'2px solid #ED8936'}, '& .rbc-event-content::after': {content:'"!"', position:'absolute', right:'2px', bottom:'2px', background:'#FBD38D', color:'#1A202C', borderRadius:'4px', padding:'0 4px', fontWeight:'bold'}} : undefined} data-club-event-id={event.id} tabIndex={0} role="group" aria-label={event.title} onMouseEnter={show} onMouseLeave={closeSoon} onFocus={show} onBlur={closeSoon} onKeyDown={e => { if (e.key === "Escape") { setPosition(null); return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setPosition(null); onSelect(event); } }}>
+  return <Box display="contents" sx={lastPacks.length ? {'& .rbc-event': {boxShadow:'inset 5px 0 0 #ED8936', outline:'2px solid #ED8936'}, '& .rbc-event-content::after': {content:'"!"', position:'absolute', right:'2px', bottom:'2px', background:'#FBD38D', color:'#1A202C', borderRadius:'4px', padding:'0 4px', fontWeight:"600"}} : undefined} data-club-event-id={event.id} tabIndex={0} role="group" aria-label={event.title} onMouseEnter={show} onMouseLeave={closeSoon} onFocus={show} onBlur={closeSoon} onKeyDown={e => { if (e.key === "Escape") { setPosition(null); return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setPosition(null); onSelect(event); } }}>
     {children}
     {position && <Portal><Box ref={previewRef} role="tooltip" tabIndex={0} aria-label={event.title} position="fixed" left={position.left} top={position.top} bottom={position.bottom} zIndex="tooltip" w={position.width} maxH={position.height} overflowY="auto" overscrollBehavior="contain" pointerEvents="auto" onMouseEnter={keepOpen} onMouseLeave={closeSoon} onFocus={keepOpen} onBlur={closeSoon} onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') setPosition(null); }} bg={bg} color={color} borderWidth="1px" borderRadius="xl" boxShadow="xl" p={3}>
-      <Text fontWeight="bold">{event.title}{event.type === 'group' && <> · {event.participantIds?.length || 0}/{event.capacity}</>}</Text>
+      <Text fontWeight="600">{event.title}{event.type === 'group' && <> · {event.participantIds?.length || 0}/{event.capacity}</>}</Text>
       <Text fontSize="sm">{formatTime(event.start)} – {formatTime(event.end)}</Text>
       <Text fontSize="sm" mb={2}>{event.coachName && <>{event.coachName} · </>}{t(statusKey || calendarEventStatusKey(event))}</Text>
       {lastPacks.map((pack,index) => <Box key={`${pack.id}:${index}`} my={2}><LastPackSessionBadge/><Text fontSize="xs">{pack.clientName ? `${pack.clientName} · ` : ''}{pack.name}</Text></Box>)}
-      {event.packProgress && <Text fontSize="sm" fontWeight="bold">{t("calendar.pack_session", {number:event.packProgress.number,total:event.packProgress.total})} · {event.packProgress.name}</Text>}
+      {event.packProgress && <Text fontSize="sm" fontWeight="600">{t("calendar.pack_session", {number:event.packProgress.number,total:event.packProgress.total})} · {event.packProgress.name}</Text>}
       <CalendarDifficulty rating={event.difficultyRating} />
       {cancellationDetails && <CalendarCancellationDetails event={event} audience={audience} />}
       {details || (event.type !== 'group' ? <>
-        {event.clientName && <Text fontWeight="bold">{event.clientName}</Text>}
+        {event.clientName && <Text fontWeight="600">{event.clientName}</Text>}
         {event.programTitle && <Text fontSize="sm">{event.programTitle}</Text>}
         {event.sessionTitle && <Text fontSize="sm">{event.sessionTitle}</Text>}
       </> : loading ? <Text>{clubText("Chargement…")}</Text> : error ? <Text>{error}</Text> : <>
         {(event.participantIds || []).map(id => <Text key={id} fontSize="sm">{name(id)}<ClubParticipantPacks client={clients.find(client=>client.id===id)} event={event}/></Text>)}
         {!event.participantIds?.length && <Text fontSize="sm">{clubText("Aucun participant inscrit")}</Text>}
-        {!!event.waitlistIds?.length && <Text mt={2} fontWeight="bold">{clubText("Liste d’attente")}</Text>}
+        {!!event.waitlistIds?.length && <Text mt={2} fontWeight="600">{clubText("Liste d’attente")}</Text>}
         {(event.waitlistIds || []).map((id, index) => <Text key={id} fontSize="sm">{index + 1}. {name(id)}<ClubParticipantPacks client={clients.find(client=>client.id===id)} event={event}/></Text>)}
       </>)}
       <Button mt={2} size="xs" variant="ghost" whiteSpace="normal" onClick={e => { e.stopPropagation(); setPosition(null); onSelect(event); }}>{actionLabel || clubText(event.type === "group" ? "Cliquer pour gérer les inscriptions" : "Voir les détails et modifier")}</Button>

@@ -321,7 +321,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
       <Stack spacing={3}>
         {title ? (
           <Box>
-            <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={subtleText}>
+            <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>
               {title}
             </Text>
             {description ? (
@@ -347,7 +347,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
                 ? i18n.t("auto.FoodSurvey.mode_detaille_short", "Détaillé")
                 : i18n.t("auto.FoodSurvey.mode_simplifie_badge", "Simplifié")}
             </Badge>
-            <Text fontSize="lg" lineHeight="1" fontWeight="900">
+            <Text fontSize="lg" lineHeight="1" fontWeight="600">
               {observedKcal != null
                 ? `${observedKcal} / ${kcal != null ? kcal : "—"} kcal`
                 : `— / ${kcal != null ? kcal : "—"} kcal`}
@@ -374,8 +374,8 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
               bg={chipBg}
             >
               <HStack justify="space-between" align="center" gap={3}>
-                <Text fontSize="sm" fontWeight="900">{item.label}</Text>
-                <Text fontSize="xs" color={subtleText} fontWeight="800" textAlign="right">
+                <Text fontSize="sm" fontWeight="600">{item.label}</Text>
+                <Text fontSize="xs" color={subtleText} fontWeight="600" textAlign="right">
                   {item.observedText} • {item.pctText}
                 </Text>
               </HStack>
@@ -394,7 +394,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
         <HStack justify="space-between" align="center" gap={3} flexWrap="wrap">
           <Wrap spacing={2} flex="1">
             <WrapItem>
-              <Badge bg={chipBg} color="inherit" borderRadius="md" px={2.5} py={1} fontWeight="800">
+              <Badge bg={chipBg} color="inherit" borderRadius="md" px={2.5} py={1} fontWeight="600">
                 {i18n.t("auto.FoodSurvey.micros_count", "Micros {{count}}", { count: microCount })}
               </Badge>
             </WrapItem>
@@ -406,7 +406,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
                   borderRadius="md"
                   px={2.5}
                   py={1}
-                  fontWeight="700"
+                  fontWeight="600"
                   whiteSpace="normal"
                 >
                   {item.label} {item.value}
@@ -843,7 +843,7 @@ export default function FoodSurvey() {
                     )}
                   </HStack>
 
-                  <Text mt={5} fontSize="xs" fontWeight="900" letterSpacing="0.12em" color={subtleText}>
+                  <Text mt={5} fontSize="xs" fontWeight="600" letterSpacing="0.12em" color={subtleText}>
                     {i18n.t("auto.FoodSurvey.parcours_habitudes", "PARCOURS HABITUDES")}
                   </Text>
                   <Heading size={{ base: "md", md: "lg" }} mt={1}>
@@ -865,8 +865,8 @@ export default function FoodSurvey() {
                         px={3.5}
                         py={3}
                       >
-                        <Text fontSize="10px" fontWeight="900" letterSpacing="0.08em" color={subtleText} textTransform="uppercase">{card.label}</Text>
-                        <Text mt={1} fontSize="sm" fontWeight="900">{card.value}</Text>
+                        <Text fontSize="10px" fontWeight="600" letterSpacing="0.08em" color={subtleText} textTransform="uppercase">{card.label}</Text>
+                        <Text mt={1} fontSize="sm" fontWeight="600">{card.value}</Text>
                       </Box>
                     ))}
                   </SimpleGrid>
@@ -883,7 +883,7 @@ export default function FoodSurvey() {
             >
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={4}>
             <Box>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.preparation_releve", "PRÉPARATION DU RELEVÉ")}</Text>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.preparation_releve", "PRÉPARATION DU RELEVÉ")}</Text>
               <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.saisie_de_la_journee_alimentaire", "Saisie de la journée alimentaire")}</Heading>
               <Text fontSize="sm" color={subtleText} mt={1}>
                 {mode === "excel"
@@ -895,7 +895,7 @@ export default function FoodSurvey() {
 
           <Grid templateColumns={{ base: "1fr", xl: "1.05fr 0.95fr" }} gap={4} mb={4}>
             <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={surveyBlueBg} p={4}>
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={subtleText}>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>
                 {i18n.t("auto.FoodSurvey.journee_de_reference", "JOURNÉE DE RÉFÉRENCE")}
               </Text>
               <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.comment_lire_cette_journee", "Comment lire cette journée")}</Heading>
@@ -928,7 +928,7 @@ export default function FoodSurvey() {
                       isDisabled={blocked}
                     >
                       <Box>
-                        <Text fontWeight="900">{i18n.t(option.labelKey, option.labelDefault)}</Text>
+                        <Text fontWeight="600">{i18n.t(option.labelKey, option.labelDefault)}</Text>
                         <Text mt={1} fontSize="xs" fontWeight="500" color={subtleText}>
                           {i18n.t(option.helperKey, option.helperDefault)}
                         </Text>
@@ -940,7 +940,7 @@ export default function FoodSurvey() {
             </Box>
 
             <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={surveyAmberBg} p={4}>
-              <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={subtleText}>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>
                 {i18n.t("auto.FoodSurvey.signaux_a_reperer", "SIGNAUX À REPÉRER")}
               </Text>
               <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.reperes_comportementaux", "Repères comportementaux")}</Heading>
@@ -983,7 +983,7 @@ export default function FoodSurvey() {
           <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={surveyGreenBg} p={4} mb={4}>
             <HStack justify="space-between" align="start" gap={3} flexWrap="wrap">
               <Box>
-                <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={subtleText}>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>
                   {i18n.t("auto.FoodSurvey.note_de_contexte", "NOTE DE CONTEXTE")}
                 </Text>
                 <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.commentaire_praticien", "Commentaire praticien")}</Heading>
@@ -1015,12 +1015,12 @@ export default function FoodSurvey() {
               <Button key={option} variant="ghost" borderRadius="full" flex="1 1 0" minW={0}
                 minH="48px" h="auto" py={3} px={{ base: 2, md: 4 }} fontSize={{ base: "sm", md: "md" }} whiteSpace="normal"
                 aria-pressed={mode === option} isDisabled={blocked}
-                bg={mode === option ? "#111827" : "transparent"}
+                bg={mode === option ? "action" : "transparent"}
                 color={mode === option ? "white" : subtleText}
                 boxShadow={mode === option ? "sm" : "none"}
                 borderWidth="1px" borderColor="transparent"
-                _hover={{ bg: mode === option ? "#1f2937" : "blackAlpha.50" }}
-                _active={{ bg: mode === option ? "#111827" : "blackAlpha.100" }}
+                _hover={{ bg: mode === option ? "actionHover" : "blackAlpha.50" }}
+                _active={{ bg: mode === option ? "actionPressed" : "blackAlpha.100" }}
                 _dark={{
                   bg: mode === option ? "white" : "transparent",
                   color: mode === option ? "#111827" : "gray.300",
@@ -1069,7 +1069,7 @@ export default function FoodSurvey() {
           )}
 
           <Box borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg} p={4} mt={4} mb={4}>
-            <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.synthese_consultation", "SYNTHÈSE CONSULTATION")}</Text>
+            <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.synthese_consultation", "SYNTHÈSE CONSULTATION")}</Text>
             <Heading size="sm" mt={2}>{i18n.t("auto.FoodSurvey.lecture_rapide_du_releve", "Lecture rapide du relevé")}</Heading>
 
             {currentInsights?.summaryBadges?.length ? (
@@ -1102,7 +1102,7 @@ export default function FoodSurvey() {
                 >
                   <HStack justify="space-between" align="start" gap={3} mb={2}>
                     <Box minW={0}>
-                      <Text fontWeight="800">{item.label}</Text>
+                      <Text fontWeight="600">{item.label}</Text>
                       <Text fontSize="sm" color={subtleText}>
                         {item.currentText} • {item.targetText}
                       </Text>
@@ -1122,7 +1122,7 @@ export default function FoodSurvey() {
             </Stack>
 
             <Box mt={4}>
-              <Text fontWeight="800" mb={2}>{i18n.t("auto.FoodSurvey.ce_qu_on_observe", "Ce qu’on observe")}</Text>
+              <Text fontWeight="600" mb={2}>{i18n.t("auto.FoodSurvey.ce_qu_on_observe", "Ce qu’on observe")}</Text>
               {(currentInsights?.observations || []).length ? (
                 <Stack spacing={2}>
                   {currentInsights.observations.map((item) => (
@@ -1156,12 +1156,12 @@ export default function FoodSurvey() {
           <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={panelBg} p={{ base: 4, md: 5 }}>
             <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={4}>
               <Box>
-                <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.repere_suivi", "REPÈRE SUIVI")}</Text>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.repere_suivi", "REPÈRE SUIVI")}</Text>
                 <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.ancienne_ration_a_comparer", "Ancienne ration à comparer")}</Heading>
                 <Text fontSize="sm" color={subtleText} mt={1}>{i18n.t("auto.FoodSurvey.le_professionnel_peut_garder_sous_les_yeux_l_ancie", "Le professionnel peut garder sous les yeux l’ancienne ration pour questionner les écarts, l’adhésion et les difficultés rencontrées.")}</Text>
               </Box>
               <Box p={4} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-                <Text fontSize="sm" fontWeight="800">
+                <Text fontSize="sm" fontWeight="600">
                   {translatePreviousObjectiveLabel(previousAssessment?.inputs?.objectif || previousAssessment?.inputs?.objective) || i18n.t("auto.FoodSurvey.bilan_precedent", "Bilan précédent")}
                 </Text>
                 <Text fontSize="xs" color={subtleText}>
@@ -1200,7 +1200,7 @@ export default function FoodSurvey() {
             <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={4}>
               {MENU_MEALS_ORDER.filter((mealKey) => previousRationByMeal[mealKey]?.length).map((mealKey) => (
                 <Box key={mealKey} p={4} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-                  <Text fontSize="sm" fontWeight="800" mb={2}>
+                  <Text fontSize="sm" fontWeight="600" mb={2}>
                     {translatePreviousMealLabel(mealKey)}
                   </Text>
                   <Stack spacing={1.5}>
@@ -1235,8 +1235,8 @@ export default function FoodSurvey() {
             minW={0}
           >
             <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={panelBg} p={{ base: 4, lg: 4, xl: 5 }}>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.dossier", "DOSSIER")}</Text>
-              <Text mt={1} fontSize="lg" fontWeight="800" noOfLines={1}>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.dossier", "DOSSIER")}</Text>
+              <Text mt={1} fontSize="lg" fontWeight="600" noOfLines={1}>
                 {[inputs?.prenom, inputs?.nom].filter(Boolean).join(" ") || i18n.t("auto.FoodSurvey.patient", "Patient")}
               </Text>
               <Text fontSize="sm" color={subtleText}>
@@ -1246,13 +1246,13 @@ export default function FoodSurvey() {
               <Divider my={4} />
               <SimpleGrid columns={{ base: 1, sm: 2, lg: 1 }} spacing={3}>
                 <Box p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-                  <Text fontSize="xs" fontWeight="800" color={subtleText}>{i18n.t("auto.FoodSurvey.objectif", "OBJECTIF")}</Text>
-                  <Text fontWeight="900">{needs.objectiveRaw || i18n.t("auto.FoodSurvey.a_preciser", "À préciser")}</Text>
+                  <Text fontSize="xs" fontWeight="600" color={subtleText}>{i18n.t("auto.FoodSurvey.objectif", "OBJECTIF")}</Text>
+                  <Text fontWeight="600">{needs.objectiveRaw || i18n.t("auto.FoodSurvey.a_preciser", "À préciser")}</Text>
                   <Text fontSize="sm" color={subtleText}>{activeRegimes.length ? activeRegimes.join(", ") : i18n.t("auto.FoodSurvey.aucun_regime_specifique", "Aucun régime spécifique")}</Text>
                 </Box>
                 <Box p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
-                  <Text fontSize="xs" fontWeight="800" color={subtleText}>{i18n.t("auto.FoodSurvey.contexte_clinique", "CONTEXTE CLINIQUE")}</Text>
-                  <Text fontWeight="900">{i18n.t("auto.FoodSurvey.elements_count", "{{count}} élément(s)", { count: pathologies.length })}</Text>
+                  <Text fontSize="xs" fontWeight="600" color={subtleText}>{i18n.t("auto.FoodSurvey.contexte_clinique", "CONTEXTE CLINIQUE")}</Text>
+                  <Text fontWeight="600">{i18n.t("auto.FoodSurvey.elements_count", "{{count}} élément(s)", { count: pathologies.length })}</Text>
                   <Text fontSize="sm" color={subtleText}>{pathologies.length ? pathologies.slice(0, 2).join(", ") : i18n.t("auto.FoodSurvey.aucune_pathologie", "Aucune pathologie")}</Text>
                 </Box>
               </SimpleGrid>
@@ -1261,7 +1261,7 @@ export default function FoodSurvey() {
             <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={panelBg} p={{ base: 4, lg: 4, xl: 5 }}>
               <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={4}>
                 <Box>
-                  <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.reperes", "REPÈRES")}</Text>
+                  <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={subtleText}>{i18n.t("auto.FoodSurvey.reperes", "REPÈRES")}</Text>
                   <Heading size="sm" mt={1}>{i18n.t("auto.FoodSurvey.reperes_nutritionnels", "Repères nutritionnels")}</Heading>
                 </Box>
                 <Button size="sm" variant="outline" borderRadius="full" onClick={() => setShowReferenceDetails((prev) => !prev)}>
@@ -1332,7 +1332,7 @@ export default function FoodSurvey() {
                 ].map(([label, value, helper]) => (
                   <Box key={label} p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
                     <Text fontSize="xs" color={subtleText}>{label}</Text>
-                    <Text fontSize="lg" fontWeight="900">{value}</Text>
+                    <Text fontSize="lg" fontWeight="600">{value}</Text>
                     {helper ? <Text fontSize="xs" color={subtleText}>{helper}</Text> : null}
                   </Box>
                 ))}
@@ -1369,7 +1369,7 @@ export default function FoodSurvey() {
                   ].map(([label, value, helper]) => (
                     <Box key={label} p={3} borderWidth="1px" borderColor={borderCol} borderRadius="md" bg={softBg}>
                       <Text fontSize="xs" color={subtleText}>{label}</Text>
-                      <Text fontWeight="900">{value}</Text>
+                      <Text fontWeight="600">{value}</Text>
                       {helper ? <Text fontSize="xs" color={subtleText}>{helper}</Text> : null}
                     </Box>
                   ))}

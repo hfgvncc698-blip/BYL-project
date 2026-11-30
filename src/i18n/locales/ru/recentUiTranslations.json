@@ -1,0 +1,180 @@
+{
+  "auth": {
+    "requires_recent_login": "В целях безопасности войдите снова и повторите изменение.",
+    "register": {
+      "role": "Тип аккаунта"
+    }
+  },
+  "profile": {
+    "toasts": {
+      "client_link_missing": "Не удалось определить вашу карточку клиента. Перед повторной попыткой свяжитесь с тренером."
+    }
+  },
+  "common": {
+    "saving": "Сохранение…",
+    "skip_to_content": "Перейти к содержимому"
+  },
+  "messaging": {
+    "openFull": "Открыть все сообщения",
+    "unread": "непрочитанных сообщений",
+    "loadPrevious": "Загрузить предыдущие сообщения"
+  },
+  "settings": {
+    "email": {
+      "save_timeout_description": "Сервер отвечает слишком долго. Настройка не была изменена."
+    },
+    "accountDeletionSupport": "Чтобы запросить удаление аккаунта, свяжитесь с нашей командой. Ваш аккаунт останется активным до обработки запроса.",
+    "contactSupport": "Связаться с поддержкой"
+  },
+  "nutritionCoach": {
+    "searchResults": "Результатов: {{count}}"
+  },
+  "clientNutritionJournal": {
+    "viewPlan": "Мой план",
+    "saved": "Сохранено",
+    "completionPercent": "Заполнено на {{value}} %"
+  },
+  "sessionPlayer": {
+    "scheduleSuggestionTitle": "Запланировать следующую тренировку?",
+    "scheduleSuggestionCoachDescription": "Вы регулярно занимаетесь с {{client}} в таком ритме. Запланировать следующую тренировку?",
+    "scheduleSuggestionClientDescription": "Это время соответствует вашему обычному ритму. Добавить следующую тренировку в календарь?",
+    "scheduleSuggestionLater": "Не сейчас",
+    "scheduleSuggestionConfirm": "Добавить в календарь",
+    "scheduleSuggestionSaved": "Следующая тренировка добавлена в календарь",
+    "scheduleSuggestionError": "Не удалось добавить тренировку в календарь."
+  },
+  "calendar": {
+    "this_week": "Эта неделя",
+    "recurrence": {
+      "label": "Повтор",
+      "none": "Не повторять",
+      "daily": "Каждый день",
+      "weekly": "Каждую неделю",
+      "monthly": "Каждый месяц",
+      "yearly": "Каждый год",
+      "ends": "Окончание",
+      "after_count": "После количества",
+      "on_date": "В указанную дату",
+      "until": "До",
+      "occurrences": "Повторения",
+      "summary": "Будет создано встреч: {{count}}",
+      "invalid_end": "Выберите окончание после первой встречи.",
+      "invalid_title": "Неверный повтор",
+      "created": "В календарь добавлено встреч: {{count}}.",
+      "partial_title": "Серия создана частично",
+      "partial_description": "Создано встреч: {{created}} из {{total}}. Можно повторить попытку без создания дублей.",
+      "all_duplicates": "Все эти встречи уже есть в календаре.",
+      "save_error_title": "Тренировки не добавлены",
+      "save_error_description": "Не удалось сохранить серию. Проверьте подключение и повторите попытку."
+    }
+  },
+  "programs": {
+    "activeDuration": "Активная длительность",
+    "activeWeeksValue": "{{count}} неделя",
+    "activeWeeksValue_one": "{{count}} неделя",
+    "activeWeeksValue_few": "{{count}} недели",
+    "activeWeeksValue_many": "{{count}} недель",
+    "activeWeeksValue_other": "{{count}} недели",
+    "searchResults": "{{count}} результат",
+    "searchResults_one": "{{count}} результат",
+    "searchResults_few": "{{count}} результата",
+    "searchResults_many": "{{count}} результатов",
+    "searchResults_other": "{{count}} результата"
+  },
+  "dashboard": {
+    "coach_header_sessions_validated": "Сегодня подтверждено тренировок: {{count}}. Всё актуально.",
+    "coach_header_sessions_validated_one": "Сегодня подтверждена 1 тренировка. Всё актуально.",
+    "coach_header_sessions_validated_few": "Сегодня подтверждено {{count}} тренировки. Всё актуально.",
+    "coach_header_sessions_validated_many": "Сегодня подтверждено {{count}} тренировок. Всё актуально.",
+    "coach_header_sessions_validated_other": "Сегодня подтверждено тренировок: {{count}}. Всё актуально.",
+    "coach_header_sessions_remaining": "Сегодня требуют внимания ещё {{count}} тренировок.",
+    "coach_header_sessions_remaining_one": "Сегодня требует внимания ещё 1 тренировка.",
+    "coach_header_sessions_remaining_few": "Сегодня требуют внимания ещё {{count}} тренировки.",
+    "coach_header_sessions_remaining_many": "Сегодня требуют внимания ещё {{count}} тренировок.",
+    "coach_header_sessions_remaining_other": "Сегодня требуют внимания ещё {{count}} тренировок.",
+    "coach_header_nutrition_pending": "Нужно завершить сопровождение по питанию: {{count}}.",
+    "coach_header_nutrition_pending_one": "Нужно завершить 1 сопровождение по питанию.",
+    "coach_header_nutrition_pending_few": "Нужно завершить {{count}} сопровождения по питанию.",
+    "coach_header_nutrition_pending_many": "Нужно завершить {{count}} сопровождений по питанию.",
+    "coach_header_nutrition_pending_other": "Нужно завершить сопровождение по питанию: {{count}}.",
+    "coach_header_tomorrow": "завтра",
+    "coach_header_day_done_next": "На сегодня всё выполнено. Следующая встреча {{date}} в {{time}} с {{client}}.",
+    "coach_habit_open": "Тренировка с {{client}} · {{time}}",
+    "coach_habit_plan": "Запланировать {{client}} · {{time}}",
+    "coach_habit_detected": "Привычка распознана",
+    "coach_mobile_start": "Начать",
+    "coach_mobile_open": "Открыть",
+    "coach_mobile_no_sessions_left": "На сегодня занятий больше нет.",
+    "session_already_planned_title": "Тренировка уже запланирована",
+    "session_already_planned_description": "Эта запись уже существовала, поэтому дубликат не был создан.",
+    "nutrition_last_update": "Последнее обновление: {{date}}",
+    "nutrition_followup_started": "Сопровождение по питанию начато",
+    "add_session_errors": {
+      "timeout_title": "Сохранение занимает слишком много времени",
+      "timeout_description": "Сервер не ответил вовремя. Повторите попытку: защита от дубликатов не позволит создать вторую тренировку.",
+      "save_title": "Тренировка не добавлена",
+      "save_description": "Тренировка не сохранена. Проверьте подключение и повторите попытку."
+    }
+  },
+  "auto": {
+    "Clientdashboard": {
+      "renseigner_repas": "Заполнить: {{meal}}",
+      "progression_programme_actif": "Прогресс активной программы",
+      "commencer_nouvelle_seance": "Начать следующую тренировку",
+      "semaines_terminees_count": "Завершено недель: {{done}}/{{total}}",
+      "journee_de_repos": "День отдыха",
+      "journee_repos_message": "Сегодня главное — восстановление и питание. Продолжим завтра.",
+      "journee_repos_courte": "Восстановитесь сегодня, чтобы завтра вернуться сильнее.",
+      "recuperation": "Восстановление",
+      "ouvrir_journal_nutritionnel": "Открыть дневник питания",
+      "voir_mon_programme": "Посмотреть мою программу",
+      "recuperation_du_jour": "Восстановление",
+      "seance_terminee_courte": "Отличная работа сегодня. Ваше тело прогрессирует и во время восстановления.",
+      "voir_mes_statistiques": "Посмотреть мою статистику"
+    },
+    "ClientNutritionSharedSection": {
+      "choisis_une_rubrique": "Выберите раздел",
+      "ration_quotidienne": "Суточный рацион"
+    },
+    "CoachDashboard": {
+      "voir_le_lien_calendrier": "Посмотреть ссылку календаря",
+      "seances_restantes_aujourdhui": "Сегодня требуют внимания ещё {{count}} тренировок.",
+      "voir_priorites_du_jour": "Приоритеты на сегодня",
+      "suivis_nutrition_a_finaliser": "Нужно завершить сопровождение по питанию: {{count}}.",
+      "voir_suivis_nutrition": "Сопровождение по питанию",
+      "prochain_rendez_vous": "На сегодня всё выполнено. Следующая встреча: {{date}} в {{time}}.",
+      "ouvrir_prochain_creneau": "Открыть следующую встречу",
+      "journee_a_jour_planifier": "На сегодня всё выполнено. Можно подготовить следующие шаги.",
+      "planifier_suivi": "Запланировать сопровождение",
+      "planifier_seance": "Запланировать тренировку"
+    },
+    "NutritionAssessmentEditor": {
+      "age_years": "{{age}} лет",
+      "age_non_renseigne": "Возраст не указан",
+      "valide": "Подтверждено",
+      "bilan_incomplet": "Анкета не заполнена",
+      "complet": "Заполнено",
+      "incomplet": "Не заполнено",
+      "aucune_pathologie_selectionnee": "Патологии не выбраны",
+      "si_aucune_selectionnee_les_autres_choix_sont_desactives": "Если выбрано «Нет», остальные варианты отключаются.",
+      "choix_repris_par_ration_auto_menu": "Эти варианты будут использованы в автоматическом рационе и меню.",
+      "nom_a_completer": "Укажите имя",
+      "missing_bilan": "Анкета",
+      "missing_prenom": "Имя",
+      "missing_nom": "Фамилия",
+      "missing_sexe": "Пол",
+      "missing_date_naissance": "Дата рождения",
+      "missing_objectif": "Цель",
+      "missing_taille": "Рост",
+      "missing_poids": "Вес",
+      "missing_nap": "УФА",
+      "pathology": "Патология"
+    },
+    "NutritionRationPage": {
+      "revue_clinique_indispensable": "НЕОБХОДИМА КЛИНИЧЕСКАЯ ПРОВЕРКА"
+    }
+  },
+  "footer": {
+    "legalSales": "Юридическая информация и условия продажи"
+  }
+}

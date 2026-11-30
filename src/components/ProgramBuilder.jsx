@@ -1,7 +1,12 @@
+import TempoInput from "./TempoInput";
+import { PROGRAM_GOALS } from "../utils/programGoals";
+import { builderControlsCopy } from "../i18n/builderControlsCopy";
+import { CARDIO_OPTION_ALIASES, CARDIO_SET_FIELDS, migrateCardioOptions } from '../utils/builderCardioOptions';
+import { exerciseParameterLabel } from '../i18n/exerciseParameterCopy';
 import { useProgramDraft } from "../hooks/useProgramDraft";
 import { programFingerprint } from "../utils/programFingerprint";
 import { localSessionStorage } from "../utils/privateStorage.js";
-import { EXERCISE_PARAMETER_LABELS, orderExerciseOptions } from "../utils/exerciseParameterOrder";
+import { EXERCISE_PARAMETER_KEYS, EXERCISE_PARAMETER_LABELS, orderExerciseOptions } from "../utils/exerciseParameterOrder";
 import { duplicateBuilderExercise } from "../utils/duplicateBuilderExercise";
 import useSessionDraft, { clearSessionDrafts } from "../hooks/useSessionDraft";
 // src/components/ProgramBuilder.jsx
@@ -19,12 +24,17 @@ import {
   Box,
   Button,
   Input,
+  Select,
   VStack,
   Text,
   HStack,
   Flex,
   Collapse,
   Checkbox,
+  Radio,
+  RadioGroup,
+  FormControl,
+  FormLabel,
   Modal,
   ModalOverlay,
   ModalContent,
@@ -79,6 +89,8 @@ import { awaitWriteConfirmation } from "../utils/awaitWriteConfirmation";
 import { createCycleValidationOperation, cycleValidationLabels } from '../utils/validateCycleDraft';
 import { createProgramAssignmentOperation, createProgramCreationOperation } from "../utils/programWriteOperations";
 import AssignmentPlacement from './client/AssignmentPlacement';
+import { runBuilderPublication } from '../utils/builderPublication';
+import { builderPublicationCopy } from '../i18n/builderPublicationCopy';
 import {
   MdSettings,
   MdContentCopy,
@@ -216,12 +228,13 @@ const defaultOptions = {
 };
 
 const optionAliasesForSave = {
+  ...CARDIO_OPTION_ALIASES,
   "Séries": ["series", "séries", "set", "nb_series", "serie", "série"],
   "Répétitions": ["repetitions", "répétitions", "reps", "rep", "nb_reps", "repetition", "répétition"],
   "Repos (min:sec)": ["repos", "rest", "pause", "recup", "récup", "temps_repos"],
   "Durée (min:sec)": ["duree", "durée", "duration", "time", "temps", "temps_effort"],
   "Inclinaison (%)": ["inclinaison", "incline", "slope", "pente"],
-  Résistance: ["resistance"],
+  Résistance: CARDIO_OPTION_ALIASES.Résistance,
   Watts: ["watt", "watts", "power", "puissance"],
   "Objectif Calories": ["calories", "objectif_calories", "objectif calories", "kcal"],
   "Charge (kg)": ["charge", "poids", "weight", "load", "Charge"],
@@ -232,6 +245,7 @@ const optionAliasesForSave = {
 };
 
 const advancedSetOptions = [
+  ...Object.entries(CARDIO_SET_FIELDS).map(([label, field]) => ({ label, fields: [field, label, ...CARDIO_OPTION_ALIASES[label]] })),
   { label: "Répétitions", fields: ["reps", "repetitions"] },
   { label: "Charge (kg)", fields: ["chargeKg", "charge", "poids", "weight"] },
   { label: "Repos (min:sec)", fields: ["restSec", "rest", "repos"] },
@@ -1166,7 +1180,7 @@ function coerceDurationSeconds(val) {
 }
 
 function migrateAliases(ex = {}) {
-  const out = structuredClone(ex || {});
+  const out = migrateCardioOptions(structuredClone(ex || {}));
 
   const findAliasKey = (aliases = []) => {
     const keys = Object.keys(out || {});
@@ -1264,6 +1278,11 @@ function migrateAliases(ex = {}) {
     }
   }
 
+  if (out.Tempo == null) {
+    const key = findAliasKey(["tempo", "tempo_pattern", "cadence"]);
+    if (key) out.Tempo = out[key];
+  }
+
   const simpleNumberAliases = [
     ["Inclinaison (%)", ["inclinaison", "incline", "slope"]],
     ["Intensité", ["intensite", "intensity"]],
@@ -1332,6 +1351,8 @@ function fillSetsFromGlobalsPure(ex) {
   out.sets = (out.sets || []).map((s, i) => ({
     _id: s._id || uid(),
     ...s,
+    ...Object.fromEntries(Object.entries(CARDIO_SET_FIELDS).map(([label, field]) => [field, out[label] ?? s[field] ?? 0])),
+    tempo: out.Tempo ?? s.tempo ?? 0,
     reps: reps || s.reps || 0,
     chargeKg: kg || s.chargeKg || 0,
     restSec: i < out.sets.length - 1 ? rest || s.restSec || 0 : s.restSec || 0,
@@ -1355,6 +1376,8 @@ const getSeriesDetails = (ex) =>
 function setsFromSeriesDetails(details = []) {
   return (details || []).map((d) => ({
     _id: uid(),
+    ...Object.fromEntries(Object.entries(CARDIO_SET_FIELDS).map(([label, field]) => [field, d?.[label] ?? d?.[field] ?? 0])),
+    tempo: d?.Tempo ?? d?.tempo ?? d?.tempo_pattern ?? d?.cadence ?? 0,
     reps: Number(d?.["Répétitions"] ?? d?.reps ?? 0) || 0,
     chargeKg: Number(d?.["Charge (kg)"] ?? d?.charge ?? d?.poids ?? 0) || 0,
     restSec: toSeconds(d?.["Repos (min:sec)"] ?? d?.repos ?? d?.rest ?? 0) || 0,
@@ -1372,6 +1395,8 @@ function seriesDetailsFromSets(sets = [], optionsOrder = []) {
 
   return (sets || []).map((s) => {
     const out = {};
+    Object.entries(CARDIO_SET_FIELDS).forEach(([label, field]) => { if (include(label)) out[label] = s?.[field] ?? 0; });
+    if (include("Tempo")) out.Tempo = s?.tempo ?? 0;
     if (include("Répétitions")) out["Répétitions"] = Number(s?.reps ?? 0) || 0;
     if (include("Charge (kg)")) out["Charge (kg)"] = Number(s?.chargeKg ?? 0) || 0;
     if (include("Repos (min:sec)")) out["Repos (min:sec)"] = Number(s?.restSec ?? 0) || 0;
@@ -1385,7 +1410,11 @@ function seriesDetailsFromSets(sets = [], optionsOrder = []) {
 function pruneUncheckedOptionsForSave(ex) {
   if (!Array.isArray(ex?.optionsOrder)) return ex;
 
-  const active = new Set(ex.optionsOrder);
+  const active = new Set(orderExerciseOptions(ex.optionsOrder));
+  if (ex.optionsEnabled) {
+    ex.optionsEnabled = { ...ex.optionsEnabled };
+    EXERCISE_PARAMETER_LABELS.forEach((label, index) => { ex.optionsEnabled[EXERCISE_PARAMETER_KEYS[index]] = active.has(label); });
+  }
 
   allOptions.forEach((label) => {
     if (active.has(label)) return;
@@ -1393,6 +1422,7 @@ function pruneUncheckedOptionsForSave(ex) {
       delete ex[label];
     }
     (optionAliasesForSave[label] || []).forEach((alias) => {
+      if (alias === "cadence" && active.has("Cadence (rpm)")) return;
       delete ex[alias];
     });
   });
@@ -1417,6 +1447,7 @@ function pruneUncheckedOptionsForSave(ex) {
         if (active.has(label)) return;
         delete next[label];
         (optionAliasesForSave[label] || []).forEach((alias) => {
+          if (alias === "cadence" && active.has("Cadence (rpm)")) return;
           delete next[alias];
         });
       });
@@ -1596,6 +1627,7 @@ function normalizeExercise(ex) {
       return;
     }
 
+    if (k === "Tempo") { filled[k] = base[k]; return; }
     const n = parseNumberish(base[k]);
     if (n != null) filled[k] = n;
   };
@@ -1606,7 +1638,7 @@ function normalizeExercise(ex) {
     ...structuredClone(base),
     id: stableId,
     tempsParRep: Number(base.tempsParRep) > 1.25 ? Number(base.tempsParRep) : 3,
-    optionsOrder: orderExerciseOptions(Array.isArray(base.optionsOrder) ? base.optionsOrder : opts),
+    optionsOrder: orderExerciseOptions(Array.isArray(base.optionsOrder) ? base.optionsOrder : base.optionsEnabled ? EXERCISE_PARAMETER_LABELS.filter((_, i) => base.optionsEnabled[EXERCISE_PARAMETER_KEYS[i]]) : opts),
     notesEnabled: Boolean(base.notesEnabled) || false,
     notes: typeof base.notes === "string" ? base.notes : "",
     useAdvancedSets: Boolean(base.useAdvancedSets) || false,
@@ -1848,7 +1880,7 @@ const StepperInput = memo(function StepperInput({
         isDisabled={disabled}
         inputMode="decimal"
         placeholder={placeholder}
-        _placeholder={{ color: "green.500", opacity: 0.9, fontWeight: "800" }}
+        _placeholder={{ color: "green.500", opacity: 0.9, fontWeight: "600" }}
       />
       <Flex
         direction="column"
@@ -1972,14 +2004,14 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
       <HStack justify="space-between" gap={3} align="center">
         <VStack align="start" spacing={0} minW={0}>
           <HStack spacing={2}>
-            <Text fontWeight="900" fontSize="sm">
+            <Text fontWeight="600" fontSize="sm">
               {t("sessionPlayer.exerciseTracking", "Suivi")}
             </Text>
             <Badge borderRadius="full" colorScheme={items.length ? "blue" : "gray"}>
               {items.length}
             </Badge>
           </HStack>
-          <Text fontSize="xs" color={textMute} fontWeight="800" noOfLines={1}>
+          <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
             {summary}
           </Text>
         </VStack>
@@ -2030,10 +2062,10 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                 <Box border="1px solid" borderColor={border} borderRadius="16px" overflow="hidden">
                   <HStack justify="space-between" px={3} py={2.5} bg={rowBg} spacing={3}>
                     <VStack align="start" spacing={0} minW={0}>
-                      <Text fontSize="xs" fontWeight="900">
+                      <Text fontSize="xs" fontWeight="600">
                         {t("sessionPlayer.rmEstimates", "Estimations RM")}
                       </Text>
-                      <Text fontSize="xs" color={textMute} fontWeight="800" noOfLines={1}>
+                      <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
                         {prMainLine || t("sessionPlayer.personalRecord", "PR")}
                       </Text>
                     </VStack>
@@ -2058,9 +2090,9 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                       <Tbody>
                         {prRmRows.map((row) => (
                           <Tr key={row.reps} bg={row.reps === 1 ? rowBg : "transparent"}>
-                            <Td fontWeight="900">{row.reps}RM</Td>
+                            <Td fontWeight="600">{row.reps}RM</Td>
                             <Td>{formatHistoryNumber(row.percent, 1)}%</Td>
-                            <Td isNumeric fontWeight="900">{formatHistoryNumber(row.chargeKg)} kg</Td>
+                            <Td isNumeric fontWeight="600">{formatHistoryNumber(row.chargeKg)} kg</Td>
                           </Tr>
                         ))}
                       </Tbody>
@@ -2082,7 +2114,7 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                       <HStack justify="space-between" gap={3} px={3} py={2}>
                         <VStack align="start" spacing={0} minW={0}>
                           <HStack spacing={2} minW={0}>
-                            <Text fontSize="sm" fontWeight="900" noOfLines={1}>
+                            <Text fontSize="sm" fontWeight="600" noOfLines={1}>
                               {mainLine || item.sessionTitle || t("form.session", "Séance")}
                             </Text>
                             {item.rank === 1 && (
@@ -2091,11 +2123,11 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                               </Badge>
                             )}
                           </HStack>
-                          <Text fontSize="xs" color={textMute} fontWeight="700" noOfLines={1}>
+                          <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
                             {item.sessionTitle || t("form.session", "Séance")}
                           </Text>
                         </VStack>
-                        <Text fontSize="xs" color={textMute} fontWeight="800" flexShrink={0}>
+                        <Text fontSize="xs" color={textMute} fontWeight="600" flexShrink={0}>
                           {formatHistoryDate(item.date, language)}
                         </Text>
                       </HStack>
@@ -2114,7 +2146,7 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                             <Tbody>
                               {sets.slice(0, 6).map((set, setIdx) => (
                                 <Tr key={`${item.id}-${set.setIndex || setIdx}`}>
-                                  <Td fontWeight="800">{set.setIndex || "-"}</Td>
+                                  <Td fontWeight="600">{set.setIndex || "-"}</Td>
                                   {columns.map((column) => (
                                     <Td key={column.key}>{column.render(set)}</Td>
                                   ))}
@@ -2125,7 +2157,7 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                         </Box>
                       )}
                       {item?.snapshot?.legacyDetailsUnavailable && (
-                        <Text px={3} pb={2.5} fontSize="xs" color={textMute} fontWeight="700">
+                        <Text px={3} pb={2.5} fontSize="xs" color={textMute} fontWeight="600">
                           {t(
                             "sessionPlayer.legacyHistoryDetailsUnavailable",
                             "Séance effectuée. Les charges et répétitions n’étaient pas encore enregistrées par l’ancienne version du player."
@@ -2160,7 +2192,6 @@ const ExerciseCardRow = memo(
     border,
     subBg,
     textMute,
-    strongShadow,
     onMoveTo,
     onReplaceToggle,
     replaceIndex,
@@ -2221,14 +2252,13 @@ const ExerciseCardRow = memo(
       <Box
         bg={cardBg}
         p={{ base: 4, md: 5 }}
-        borderRadius="28px"
-        boxShadow={strongShadow}
+        borderRadius="22px"
+        boxShadow="sm"
         w="full"
         minW={0}
         border="1px solid"
         borderColor={border}
         overflow="visible"
-        backdropFilter="blur(18px)"
       >
         <Flex
           w="100%"
@@ -2262,7 +2292,7 @@ const ExerciseCardRow = memo(
               >
                 {t("programBuilder.exercise.label", "Exercice")} {displayLabel}
               </Text>
-              <Text fontSize="lg" fontWeight="bold" overflowWrap="anywhere" lineHeight="short">
+              <Text fontSize="lg" fontWeight="600" overflowWrap="anywhere" lineHeight="short">
                 {ex.nom}
               </Text>
               {ex.cycleVariation?.proposed && <Badge colorScheme="blue">{({ fr: 'Nouvel exercice', en: 'New exercise', es: 'Nuevo ejercicio', it: 'Nuovo esercizio', de: 'Neue Übung', ru: 'Новое упражнение', ar: 'تمرين جديد' })[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || 'New exercise'}</Badge>}
@@ -2320,7 +2350,6 @@ const ExerciseCardRow = memo(
             borderRadius="18px"
             border="1px solid"
             borderColor={border}
-            backdropFilter="blur(16px)"
           >
             <Flex
               align="center"
@@ -2344,7 +2373,7 @@ const ExerciseCardRow = memo(
                 >
                   <MdSettings size={18} />
                 </Flex>
-                <Text fontWeight="900" fontSize="sm" lineHeight="1.1">
+                <Text fontWeight="600" fontSize="sm" lineHeight="1.1">
                   {t("programBuilder.options.title", "Options")}
                 </Text>
               </HStack>
@@ -2357,7 +2386,7 @@ const ExerciseCardRow = memo(
                 color="green.700"
                 border="1px solid"
                 borderColor={dragChipActiveBorder}
-                fontWeight="900"
+                fontWeight="600"
               >
                 {activeOptionCount}/{allOptions.length}
               </Badge>
@@ -2393,8 +2422,8 @@ const ExerciseCardRow = memo(
                       },
                     }}
                   >
-                    <Text fontSize="sm" fontWeight={checked ? "700" : "500"} overflowWrap="anywhere">
-                      {opt}
+                    <Text fontSize="sm" fontWeight={checked ? "600" : "500"} overflowWrap="anywhere">
+                      {exerciseParameterLabel(opt, historyLanguage)}
                     </Text>
                   </Checkbox>
                 );
@@ -2432,7 +2461,7 @@ const ExerciseCardRow = memo(
               ? distanceUnit === "m"
                 ? t("programBuilder.labels.distanceM", "Distance (m)")
                 : t("programBuilder.labels.distanceMi", "Distance (miles)")
-              : opt;
+              : exerciseParameterLabel(opt, historyLanguage);
 
             let value = ex[opt] ?? 0;
             if (isWeight) value = displayWeight;
@@ -2449,12 +2478,19 @@ const ExerciseCardRow = memo(
               : null;
 
             return (
-              <Box key={`${opt}-${oIdx}`} minW="180px" flex="1 1 180px">
+              <Box key={`${opt}-${oIdx}`} minW={opt === "Tempo" ? "200px" : "180px"} flex={opt === "Tempo" ? "1 1 200px" : "1 1 180px"}>
                 <Text fontSize="sm" color={textMute} mb={1}>
                   {label}
                 </Text>
 
-                {isRestOrDur ? (
+                {opt === 'Tempo' ? (
+                  <TempoInput value={ex[opt]} disabled={!isCoach} language={historyLanguage} bg={cardBg} borderColor={border}
+                    onChange={value => onGlobalChange(index, opt, false, false, value)} />
+                ) : opt === 'Allure' ? (
+                  <Input value={ex[opt] ?? ''} inputMode="text" aria-label={label}
+                    onChange={(event) => onGlobalChange(index, opt, false, false, event.target.value)}
+                    isReadOnly={!isCoach} bg={cardBg} borderColor={border} />
+                ) : isRestOrDur ? (
                   <StepperInput
                     value={Number(ex[opt] ?? 0)}
                     onChange={(val) => onGlobalChange(index, opt, false, false, val)}
@@ -2591,7 +2627,7 @@ const ExerciseCardRow = memo(
                               ? speedUnit === "kmh"
                                 ? t("programBuilder.labels.speedKmh", "Vitesse (km/h)")
                                 : t("programBuilder.labels.speedMph", "Speed (mph)")
-                              : opt}
+                              : exerciseParameterLabel(opt, historyLanguage)}
                           </Th>
                         ))}
                       <Th></Th>
@@ -2770,6 +2806,23 @@ const ExerciseCardRow = memo(
                                     />
                                   </Td>
                                 );
+                              }
+                              if (opt === 'Tempo') {
+                                return <Td key={`tempo-${s._id}-${cIdx}`} minW="240px">
+                                  <TempoInput value={s.tempo} disabled={!isCoach} language={historyLanguage} bg={cardBg} borderColor={border}
+                                    onChange={value => onSetChange(index, i, 'tempo', value)} />
+                                </Td>;
+                              }
+                              if (CARDIO_SET_FIELDS[opt]) {
+                                const field = CARDIO_SET_FIELDS[opt];
+                                return <Td key={`${field}-${s._id}-${cIdx}`}>
+                                  {opt === 'Allure' ? <Input value={s[field] ?? ''} inputMode="text"
+                                    aria-label={exerciseParameterLabel(opt, historyLanguage)} isReadOnly={!isCoach}
+                                    onChange={(event) => onSetChange(index, i, field, event.target.value)} /> :
+                                    <StepperInput value={Number(s[field] ?? 0)} step={1} precision={0} min={0}
+                                      disabled={!isCoach} bg={cardBg} borderColor={border}
+                                      onChange={(value) => onSetChange(index, i, field, Number(value) || 0)} />}
+                                </Td>;
                               }
                               return <Td key={`noop-${s._id}-${cIdx}`} />;
                             })}
@@ -3125,14 +3178,23 @@ export default function ProgramBuilder({
   const deferredSearch = useDeferredValue(searchTerm);
   const [loadingClients, setLoadingClients] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
-  const [assignmentPlacement, setAssignmentPlacement] = useState('auto');
-  useEffect(() => setAssignmentPlacement('auto'), [selectedClient?.id]);
+  const [assignmentPlacement, setAssignmentPlacement] = useState('separate');
+  const publicationText = builderPublicationCopy[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || builderPublicationCopy.fr;
+  const [publicationMode, setPublicationMode] = useState('library');
+  const [publishingProgram, setPublishingProgram] = useState(false);
+  const [publicationError, setPublicationError] = useState('');
+  const [clientsLoadError, setClientsLoadError] = useState(false);
+  const [createdForPublication, setCreatedForPublication] = useState(false);
+  const publicationBusyRef = useRef(false);
+  const confirmedPublicationRef = useRef(null);
+  const pendingContextClientRef = useRef(null);
   const [completionHistory, setCompletionHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const assignModal = useDisclosure();
   const loadAssignableClients = useCallback(async () => {
     const effectiveCoachUid = isAdminCoachMode ? adminCoachId : user?.uid;
     setLoadingClients(true);
+    setClientsLoadError(false);
     try {
       let snapshots = [];
       if (user?.role === "admin" && !isAdminCoachMode) {
@@ -3168,11 +3230,27 @@ export default function ProgramBuilder({
     } catch (error) {
       console.error("[program-builder] clients load failed", error);
       setClients([]);
+      setClientsLoadError(true);
     } finally {
       setLoadingClients(false);
     }
   }, [adminCoachId, isAdminCoachMode, user?.role, user?.uid]);
   const addClientModal = useDisclosure();
+  const closeAddClientModal = () => {
+    addClientModal.onClose();
+    loadAssignableClients();
+  };
+  useEffect(() => {
+    if (!assignModal.isOpen || loadingClients || !pendingContextClientRef.current) return;
+    const requested = pendingContextClientRef.current;
+    pendingContextClientRef.current = null;
+    const client = clients.find(item => item.id === requested.clientId);
+    if (client) {
+      setSelectedClient(client);
+      setAssignmentPlacement(requested.placement);
+      setPublicationMode('assign');
+    }
+  }, [assignModal.isOpen, clients, loadingClients]);
   const autoProgressionImpactModal = useDisclosure();
   const isFirstLoad = useRef(true);
 
@@ -3353,7 +3431,7 @@ export default function ProgramBuilder({
     const q = deferredSearch.trim().toLowerCase();
     if (!q) return clients;
     return clients.filter((c) =>
-      [c.nom, c.prenom, c.email].some((f) => f?.toLowerCase().includes(q))
+      [c.nom, c.prenom, c.fullName, c.name, c.firstName, c.lastName, c.email].some((f) => typeof f === "string" && f.toLowerCase().includes(q))
     );
   }, [clients, deferredSearch]);
 
@@ -3509,7 +3587,7 @@ export default function ProgramBuilder({
   const saveBuilderDoc = (ref,patch) => updateDoc(ref,patch,undefined,{expectedFingerprint:loadedProgramFingerprint.current});
 
   /* --------- Créer / Enregistrer --------- */
-  const saveProgramme = useCallback(async () => {
+  const saveProgramme = useCallback(async ({ stayInBuilder = false } = {}) => {
     if (savingRef.current) return;
     if (!navigator.onLine || serverDraft.status === 'Conflit à résoudre' || serverDraft.status === 'Accès refusé' || serverDraft.remote) {
       toast({title:'Publication indisponible',description:'Reconnectez-vous et résolvez le brouillon avant de publier.',status:'warning'});return;
@@ -3538,6 +3616,7 @@ export default function ProgramBuilder({
           duration: 1600,
           position: "bottom",
         });
+        if (stayInBuilder) return { id: programId, editVersion: savedEditTime };
         if (returnToAfterSave) navigate(returnToAfterSave, { replace: true });
         else navigate(-1);
       } catch (error) {
@@ -3608,11 +3687,13 @@ export default function ProgramBuilder({
           createProgramCreationOperation({ db, payload, editVersion: savedEditTime })
         );
         setProgramId(created.id);
+        if (stayInBuilder) setCreatedForPublication(true);
         isFirstLoad.current = false;
 
         if (localEditTimeRef.current !== created.editVersion) return;
         setIsSaved(true);
         setHasModifications(false);
+        setActiveWeeksDirty(false);
 
         toast({
           title: t("programBuilder.toasts.createdTitle", "Programme créé"),
@@ -3627,6 +3708,11 @@ export default function ProgramBuilder({
 
         await serverDraft.complete();
         clearSessionDrafts(draftScope);
+        if (localEditTimeRef.current !== created.editVersion) return;
+        if (stayInBuilder) {
+          navigate(`/exercise-bank/program-builder/${created.id}${location.search}`, { replace: true, state: location.state });
+          return { id: created.id, editVersion: created.editVersion };
+        }
         navigate(HOME_PATH, { replace: true });
         return;
       }
@@ -3670,6 +3756,7 @@ export default function ProgramBuilder({
         if (localEditTimeRef.current !== savedEditTime) return;
         setIsSaved(true);
         setHasModifications(false);
+        setActiveWeeksDirty(false);
 
         if (syncResult.pending) return;
         toast({
@@ -3682,6 +3769,7 @@ export default function ProgramBuilder({
           position: "bottom",
         });
 
+        if (stayInBuilder) return { id: programId, editVersion: savedEditTime };
         if (returnToAfterSave) navigate(returnToAfterSave, { replace: true });
         else navigate(-1);
       }
@@ -3728,6 +3816,8 @@ export default function ProgramBuilder({
     navigate,
     HOME_PATH,
     returnToAfterSave,
+    location.search,
+    location.state,
     t,
     toast,
   ]);
@@ -3765,9 +3855,11 @@ export default function ProgramBuilder({
     }
   }
 
-  const handleAssign = useCallback(async () => {
-    if (!selectedClient || !programId || assignmentBusyRef.current) return;
-    if (savingRef.current || hasModifications || activeWeeksDirty) {
+  const handleAssign = useCallback(async (publication) => {
+    const assignmentProgramId = publication?.id || programId;
+    if (!selectedClient || !clients.some(client => client.id === selectedClient.id) || !assignmentProgramId || assignmentBusyRef.current) return false;
+    if (publication && publication.editVersion !== localEditTimeRef.current) return false;
+    if (savingRef.current || (!publication && (hasModifications || activeWeeksDirty))) {
       toast({ title: "Enregistrement requis", description: "Enregistre les dernières modifications du programme avant de l’assigner.", status: "info", duration: 3500 });
       return;
     }
@@ -3777,12 +3869,12 @@ export default function ProgramBuilder({
     // Reuse this read across transaction retries; the template stays transactional.
     let historyPromise;
     try {
-      await confirmOperation(assignmentOperationRef, `${createdByForSave}:${selectedClient.id}:${programId}:${assignmentPlacement}`, () =>
+      await confirmOperation(assignmentOperationRef, `${createdByForSave}:${selectedClient.id}:${assignmentProgramId}:${assignmentPlacement}`, () =>
         createProgramAssignmentOperation({
-          db, clientId: selectedClient.id, programId, coachId: createdByForSave, updateTemplate: true,
+          db, clientId: selectedClient.id, programId: assignmentProgramId, coachId: createdByForSave, updateTemplate: true,
           placement: assignmentPlacement,
           loadProgram: async (transaction) => {
-            const templateSnap = await transaction.get(doc(db, "programmes", programId));
+            const templateSnap = await transaction.get(doc(db, "programmes", assignmentProgramId));
             if (!templateSnap.exists()) throw new Error("Programme introuvable.");
             const template = templateSnap.data();
             historyPromise ||= template.cyclePreparation ? Promise.resolve([]) : loadClientCompletionHistory(selectedClient.id).catch((e) => {
@@ -3804,9 +3896,9 @@ export default function ProgramBuilder({
               ...template,
               nomProgramme: finalName,
               name: finalName,
-              programId,
-              fromTemplateId: programId,
-              templateId: programId,
+              programId: assignmentProgramId,
+              fromTemplateId: assignmentProgramId,
+              templateId: assignmentProgramId,
               origin: "coach-assign",
               origine: "coach-assign",
               assignedAt: serverTimestamp(),
@@ -3849,15 +3941,18 @@ export default function ProgramBuilder({
         position: "bottom",
       });
       navigate(HOME_PATH);
+      return true;
     } catch (error) {
       const previousConfirmed = error?.code === "write-previous-confirmed";
       toast({ title: previousConfirmed ? "Opération précédente confirmée" : t("programBuilder.toasts.errorTitle", "Erreur"), description: error?.message || "L’assignation n’a pas pu être confirmée.", status: previousConfirmed ? "info" : "error", duration: 4000, position: "bottom" });
+      return false;
     } finally {
       assignmentBusyRef.current = false;
       setAssigningProgram(false);
     }
   }, [
     selectedClient,
+    clients,
     assignmentPlacement,
     programId,
     hasModifications,
@@ -3865,6 +3960,7 @@ export default function ProgramBuilder({
     t,
     programName,
     createdByForSave,
+    createdByNameForSave,
     user?.clubId,
     user?.clubName,
     assignModal,
@@ -3872,6 +3968,52 @@ export default function ProgramBuilder({
     navigate,
     HOME_PATH,
   ]);
+
+  const openPublicationDialog = (mode = 'library') => {
+    if (savingRef.current || assignmentBusyRef.current || publicationBusyRef.current) return;
+    const requestedClientId = location.state?.assignmentClientId || location.state?.clientId;
+    const contextClient = requestedClientId ? clients.find(client => client.id === requestedClientId) : null;
+    const requestedPlacement = ['separate', 'current', 'next'].includes(location.state?.assignmentPlacement)
+      ? location.state.assignmentPlacement : 'separate';
+    pendingContextClientRef.current = !programId && requestedClientId && loadingClients && !contextClient
+      ? { clientId: requestedClientId, placement: requestedPlacement } : null;
+    setPublicationMode(contextClient && !programId ? 'assign' : mode);
+    setSelectedClient(contextClient || null);
+    setAssignmentPlacement(contextClient && !programId ? requestedPlacement : 'separate');
+    setSearchTerm('');
+    setPublicationError('');
+    assignModal.onOpen();
+  };
+  const closePublicationDialog = () => {
+    if (!publicationBusyRef.current && !savingRef.current && !assignmentBusyRef.current) assignModal.onClose();
+  };
+  const submitPublication = async () => {
+    if (publicationBusyRef.current || (publicationMode === 'assign' && !selectedClient)) return;
+    pendingContextClientRef.current = null;
+    setPublishingProgram(true);
+    setPublicationError('');
+    try {
+      const result = await runBuilderPublication({
+        lock: publicationBusyRef,
+        saved: confirmedPublicationRef.current || (programId && !hasModifications && !activeWeeksDirty ? { id: programId, editVersion: localEditTimeRef.current } : null),
+        version: () => localEditTimeRef.current,
+        mode: publicationMode,
+        save: () => saveProgramme({ stayInBuilder: true }),
+        onSaved: saved => { confirmedPublicationRef.current = saved; },
+        assign: handleAssign,
+      });
+      if (result.status === 'saved') {
+        assignModal.onClose();
+        navigate(returnToAfterSave || HOME_PATH, { replace: true });
+      } else if (result.status === 'save-unconfirmed') setPublicationError(publicationText.saveFailed);
+      else if (result.status === 'changed') setPublicationError(publicationText.changed);
+      else if (result.status === 'assignment-unconfirmed') setPublicationError(publicationText.savedPending);
+    } catch (error) {
+      setPublicationError(error?.message || publicationText.saveFailed);
+    } finally {
+      setPublishingProgram(false);
+    }
+  };
 
   /* --------- DnD --------- */
   const onDragEndSessions = useCallback(
@@ -3927,7 +4069,7 @@ export default function ProgramBuilder({
   );
 
   /* --------- Handlers stables --------- */
-  const applyGlobalChangeRaf = useRafCallback((eIdx, opt, isWeight, isSpeed, value) => {
+  const applyGlobalChange = (eIdx, opt, isWeight, isSpeed, value) => {
     const listKey = sessions[activeTab]?.useSections ? currentSection : "exercises";
 
     updateExerciseAt(setSessions, activeTab, listKey, eIdx, (item) => {
@@ -3945,20 +4087,22 @@ export default function ProgramBuilder({
           2
         );
       } else {
-        item[opt] = +value;
+        item[opt] = ["Allure", "Tempo"].includes(opt) ? value : +value;
       }
 
       Object.assign(item, ensureSetsLengthPure(item));
     });
 
-    requestAnimationFrame(() => {
+    if (opt === "Tempo") markDirty();
+    else requestAnimationFrame(() => {
       setIsSaved(false);
       setHasModifications(true);
     });
 
     localEditTimeRef.current = Date.now();
     ignoreSnapsUntilRef.current = Date.now() + 1500;
-  });
+  };
+  const applyGlobalChangeRaf = useRafCallback(applyGlobalChange);
 
   const onReplaceToggle = useCallback(
     (eIdx) => {
@@ -4004,7 +4148,7 @@ export default function ProgramBuilder({
         const key = sess.useSections ? currentSection : "exercises";
         const list = [...(sess[key] || [])];
         const ex = { ...list[eIdx] };
-        const arr = ex.optionsOrder ? [...ex.optionsOrder] : [];
+        const arr = orderExerciseOptions(ex.optionsOrder || []);
         ex.optionsOrder = orderExerciseOptions(arr.includes(opt) ? arr.filter((o) => o !== opt) : [...arr, opt]);
         list[eIdx] = ex;
         sess[key] = list;
@@ -4099,7 +4243,7 @@ export default function ProgramBuilder({
     [sessions, activeTab, currentSection, markDirty]
   );
 
-  const onSetChange = useRafCallback((eIdx, i, field, value) => {
+  const applySetChange = (eIdx, i, field, value) => {
     const key = sessions[activeTab]?.useSections ? currentSection : "exercises";
     updateExerciseAt(setSessions, activeTab, key, eIdx, (item) => {
       const sets = Array.isArray(item.sets) ? [...item.sets] : [];
@@ -4111,7 +4255,8 @@ export default function ProgramBuilder({
       if (field === "chargeKg") clearHistoryLoadMeta(item);
     });
     markDirty();
-  });
+  };
+  const onSetChange = useRafCallback(applySetChange);
 
   const onToggleLinkNext = useCallback(
     (eIdx, checked) => {
@@ -4250,6 +4395,8 @@ export default function ProgramBuilder({
   }, [visibleList]);
 
   const historyLanguage = i18n.language || i18n.resolvedLanguage || "fr";
+  const controlsCopy = builderControlsCopy(historyLanguage);
+  const draftDialog = useDisclosure();
   // Retain unchanged exercises' history between keystrokes. A new history
   // snapshot or language invalidates the cache; WeakMap releases old exercises.
   const exerciseHistoryCache = useMemo(() => new WeakMap(), [completionHistory, historyLanguage, t]);
@@ -4320,7 +4467,7 @@ export default function ProgramBuilder({
             expanded={expandedIndex === eIdx}
             onOptionsToggle={onOptionsToggle}
             onGlobalChange={(localEIdx, opt, isW, isS, val) =>
-              applyGlobalChangeRaf(localEIdx, opt, isW, isS, val)
+              opt === "Tempo" ? applyGlobalChange(localEIdx, opt, isW, isS, val) : applyGlobalChangeRaf(localEIdx, opt, isW, isS, val)
             }
             onChangeNotes={onChangeNotes}
             onToggleAdvanced={onToggleAdvanced}
@@ -4329,7 +4476,7 @@ export default function ProgramBuilder({
             onRemoveLastSet={onRemoveLastSet}
             onDeleteSet={onDeleteSet}
             onSetChange={(localEIdx, i, field, value) =>
-              onSetChange(localEIdx, i, field, value)
+              field === "tempo" ? applySetChange(localEIdx, i, field, value) : onSetChange(localEIdx, i, field, value)
             }
             weightStep={weightStep}
             speedStep={speedStep}
@@ -4344,6 +4491,8 @@ export default function ProgramBuilder({
     },
     [
       activeTab,
+      applyGlobalChange,
+      applySetChange,
       applyGlobalChangeRaf,
       border,
       cardBg,
@@ -4469,13 +4618,6 @@ export default function ProgramBuilder({
       gridColumn={{ base: "1 / -1", md: "auto" }}
       gridArea={{ base: "1 / 1 / auto / -1", md: "auto" }}
     >
-      <Box role="status" p={3} borderWidth="1px" borderRadius="md">
-        <Text>{serverDraft.status}</Text>
-        <Text fontSize="sm">Hors ligne, vos modifications restent dans cet onglet. Les modifications non synchronisées peuvent être perdues à la fermeture. Un brouillon synchronisé ne publie pas le programme.</Text>
-        {serverDraft.remote && <Button onClick={serverDraft.restore}>Reprendre le brouillon serveur</Button>}
-        {serverDraft.status === 'Échec de sauvegarde' && <Button onClick={serverDraft.retry}>Réessayer la sauvegarde</Button>}
-        {serverDraft.status === 'Conflit à résoudre' && <Text>Une autre version existe. Vos modifications locales sont conservées. La publication est bloquée pour éviter de l’écraser.</Text>}
-      </Box>
       <Flex as="fieldset" disabled={validatingCycle} border={0} p={0} m={0} minW={0} direction="column" minH="100%" w="100%" maxW="100%">
         <Box
           as="main"
@@ -4489,11 +4631,16 @@ export default function ProgramBuilder({
           <Box
             mb={4}
             bg={cardBg}
-            borderRadius="16px"
-            borderBottom="1px solid"
+            borderRadius="22px"
+            border="1px solid"
             borderColor={border}
             p={{ base: 3, md: 4 }}
           >
+            {(serverDraft.status === 'Échec de sauvegarde' || serverDraft.status === 'Conflit à résoudre') && <Box role="alert" mb={3}>
+              <Text>{serverDraft.status === 'Conflit à résoudre' ? controlsCopy.conflict : controlsCopy.saveError}</Text>
+              {serverDraft.status === 'Échec de sauvegarde' && <Button variant="outline" minH="44px" onClick={serverDraft.retry}>{controlsCopy.retry}</Button>}
+              {serverDraft.status === 'Conflit à résoudre' && <Text fontSize="sm">{controlsCopy.conflictHelp}</Text>}
+            </Box>}
             <Flex data-tour="builder-identity" gap={3} wrap="wrap" align="flex-end" mb={4}>
               <PageBackButton fallbackTo={HOME_PATH} />
               <Box flex="1 1 180px" minW={0}>
@@ -4514,11 +4661,13 @@ export default function ProgramBuilder({
                 minW={0}
                 w="100%"
                 isDisabled={!isCoach}
-                boxShadow="sm"
+                h="44px"
+                boxShadow="none"
               />
 
               </Box>
-              <HStack spacing={2} align="center" flex="0 0 auto" minH="40px" marginInlineStart="auto" role="status" aria-live="polite">
+              {serverDraft.remote && <Button variant="outline" size="sm" minH="44px" onClick={draftDialog.onOpen}>{controlsCopy.draft}</Button>}
+              <HStack spacing={2} align="center" flexWrap="wrap" flex="0 1 auto" minH="44px" marginInlineStart="auto" role="status" aria-live="polite">
                 <Box
                   boxSize={2.5}
                   bg={isSaved && !activeWeeksDirty ? "green.400" : "orange.400"}
@@ -4538,24 +4687,12 @@ export default function ProgramBuilder({
                 <Text as="label" htmlFor="builder-program-goal" display="block" fontSize="sm" fontWeight="semibold" color={textMute} mb={1}>
                   {t("programBuilder.header.goal")}
                 </Text>
-              <Input id="builder-program-goal"
-                placeholder={t(
-                  "programBuilder.placeholders.goal",
-                  "Objectif (ex: Prise de masse)"
-                )}
-                value={programmeGoal}
-                onChange={(e) => {
-                  setProgrammeGoal(e.target.value);
-                  markDirty();
-                }}
-                bg={cardBg}
-                borderRadius="full"
-                borderColor={border}
-                minW={0}
-                w="100%"
-                isDisabled={!isCoach}
-                boxShadow="sm"
-              />
+              <Select id="builder-program-goal" value={programmeGoal} placeholder={controlsCopy.chooseGoal}
+                onChange={event => { setProgrammeGoal(event.target.value); setObjectifUI(event.target.value); markDirty(); }}
+                bg={cardBg} borderRadius="full" borderColor={border} minW={0} w="100%" h="44px" isDisabled={!isCoach}>
+                {programmeGoal && !PROGRAM_GOALS.some(goal => goal.value === programmeGoal) && <option value={programmeGoal}>{programmeGoal}</option>}
+                {PROGRAM_GOALS.map(goal => <option key={goal.value} value={goal.value}>{t(`autoQ.goals.${goal.labelKey}`)}</option>)}
+              </Select>
 
               </Box>
               <Box flex="1 1 170px" minW={0}>
@@ -4594,7 +4731,8 @@ export default function ProgramBuilder({
                   borderRadius="full"
                   borderColor={border}
                   isDisabled={!isCoach}
-                  boxShadow="sm"
+                  h="44px"
+                boxShadow="none"
                 />
               </Box>
             </Flex>
@@ -4712,12 +4850,17 @@ export default function ProgramBuilder({
 
               <Flex gap={2} wrap="wrap" marginInlineStart="auto" maxW="100%">
               {isCoach && preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram && <Button colorScheme="blue" onClick={validateForPreparedClient} isLoading={validatingCycle} isDisabled={saving || assignmentBusyRef.current} size={ctaSize} borderRadius="full" whiteSpace="normal">{validationText[0]}</Button>}
+              {isCoach && programId && !isAssignedClientProgram && !preparedClientId && (
+                <Button variant="outline" onClick={() => openPublicationDialog('assign')} isDisabled={saving || publishingProgram || assigningProgram} minH="44px" borderRadius="full" whiteSpace="normal">
+                  {publicationText.assign}
+                </Button>
+              )}
               {isCoach && (
                 <Button
                   data-tour="builder-save"
                   variant={preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram ? "outline" : "solid"}
                   colorScheme={preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram ? "gray" : "blue"}
-                  onClick={saveProgramme}
+                  onClick={() => !programId && !clientId ? openPublicationDialog('library') : saveProgramme()}
                   isLoading={saving}
                   size={ctaSize}
                   px={ctaPx}
@@ -5032,10 +5175,10 @@ export default function ProgramBuilder({
                   <Box p={3} border="1px solid" borderColor={border} borderRadius="lg" bg={subBg}>
                     <HStack justify="space-between" align="center" spacing={3}>
                       <Box minW={0}>
-                        <Text fontSize="xs" fontWeight="900" color={textMute} textTransform="uppercase">
+                        <Text fontSize="xs" fontWeight="600" color={textMute} textTransform="uppercase">
                           {t("programBuilder.progression.selectedMode", "Mode sélectionné")}
                         </Text>
-                        <Text fontWeight="900" noOfLines={1}>{selectedProgressionStrategy?.label}</Text>
+                        <Text fontWeight="600" noOfLines={1}>{selectedProgressionStrategy?.label}</Text>
                         <Text color={textMute} fontSize="sm" noOfLines={2}>
                           {selectedProgressionStrategy?.detail}
                         </Text>
@@ -5050,7 +5193,7 @@ export default function ProgramBuilder({
 
                   <Box p={3} border="1px solid" borderColor={border} borderRadius="lg">
                     <HStack justify="space-between" mb={2}>
-                      <Text fontSize="sm" fontWeight="900">
+                      <Text fontSize="sm" fontWeight="600">
                         {t("programBuilder.progression.weekPreview", "Aperçu par semaines")}
                       </Text>
                       <Badge borderRadius="full" colorScheme="purple">
@@ -5068,10 +5211,10 @@ export default function ProgramBuilder({
                           borderRadius="md"
                           bg={week.phase === "deload" ? progressionDeloadBg : "transparent"}
                         >
-                          <Text fontSize="xs" color={textMute} fontWeight="900">
+                          <Text fontSize="xs" color={textMute} fontWeight="600">
                             S{week.week}
                           </Text>
-                          <Text fontSize="xs" fontWeight="800" noOfLines={1}>
+                          <Text fontSize="xs" fontWeight="600" noOfLines={1}>
                             {progressionPhaseLabels[week.phase] || week.phase}
                           </Text>
                           <Badge mt={1} borderRadius="full" colorScheme={week.loadDeltaPct < 0 ? "green" : "blue"}>
@@ -5089,7 +5232,7 @@ export default function ProgramBuilder({
                           display="grid"
                           placeItems="center"
                         >
-                          <Text fontSize="xs" fontWeight="900" color={textMute}>
+                          <Text fontSize="xs" fontWeight="600" color={textMute}>
                             +{hiddenProgressionWeeksCount}
                           </Text>
                         </Box>
@@ -5098,7 +5241,7 @@ export default function ProgramBuilder({
                   </Box>
 
                   <Box p={3} border="1px solid" borderColor={border} borderRadius="lg">
-                    <Text fontSize="xs" fontWeight="900" color={textMute} textTransform="uppercase">
+                    <Text fontSize="xs" fontWeight="600" color={textMute} textTransform="uppercase">
                       {t("programBuilder.progression.exampleTitle", "Exemple concret")}
                     </Text>
                     <HStack mt={2} spacing={2} wrap="wrap">
@@ -5124,80 +5267,77 @@ export default function ProgramBuilder({
             </ModalContent>
           </Modal>
 
-          <Modal isOpen={assignModal.isOpen} onClose={assignModal.onClose} isCentered size="lg">
+          <Modal isOpen={assignModal.isOpen} onClose={closePublicationDialog} closeOnOverlayClick={!publishingProgram} closeOnEsc={!publishingProgram} isCentered size="lg" scrollBehavior="inside">
             <ModalOverlay />
-            <ModalContent borderRadius="xl" bg={cardBg}>
-              <ModalHeader>
-                {t("programBuilder.modals.savedTitle", "Programme sauvegardé")}
-              </ModalHeader>
-              <ModalCloseButton />
+            <ModalContent borderRadius="xl" bg={cardBg} mx={3}>
+              <ModalHeader>{!programId || createdForPublication ? publicationText.title : publicationText.existingTitle}</ModalHeader>
+              <ModalCloseButton isDisabled={publishingProgram} />
               <ModalBody>
-                <Text mb={4}>
-                  {t(
-                    "programBuilder.modals.savedBody",
-                    "Tu peux maintenant retrouver ce programme dans la page d'accueil."
-                  )}
-                </Text>
-                <Input
-                  placeholder={t("programBuilder.modals.searchClient", "Rechercher un client...")}
-                  mb={2}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  bg={cardBg}
-                  borderColor={border}
-                />
-                {loadingClients ? (
-                  <Spinner />
-                ) : (
-                  <List maxH="200px" overflowY="auto">
-                    {filtered.map((c) => (
-                      <ListItem
-                        key={c.id}
-                        p={2}
-                        borderBottom="1px solid"
-                        borderColor={border}
-                        cursor="pointer"
-                        _hover={{ bg: hoverRow }}
-                        onClick={() => setSelectedClient(c)}
-                      >
-                        {c.prenom} {c.nom} ({c.email})
-                      </ListItem>
-                    ))}
-                    {!filtered.length && (
-                      <Text>{t("programBuilder.modals.noClient", "Aucun client trouvé.")}</Text>
-                    )}
-                  </List>
+                {!programId && (
+                  <RadioGroup value={publicationMode} onChange={mode => { pendingContextClientRef.current = null; setPublicationMode(mode); }} mb={4} isDisabled={publishingProgram}>
+                    <VStack align="stretch" spacing={3}>
+                      <Box border="1px solid" borderColor={border} borderRadius="lg" p={3}>
+                        <Radio value="library" isDisabled={publishingProgram}>{publicationText.library}</Radio>
+                        <Text fontSize="sm" color={textMute} mt={1}>{publicationText.libraryHelp}</Text>
+                      </Box>
+                      <Box border="1px solid" borderColor={border} borderRadius="lg" p={3}>
+                        <Radio value="assign" isDisabled={publishingProgram}>{publicationText.assignChoice}</Radio>
+                        <Text fontSize="sm" color={textMute} mt={1}>{publicationText.assignHelp}</Text>
+                      </Box>
+                    </VStack>
+                  </RadioGroup>
                 )}
-              <AssignmentPlacement clientId={selectedClient?.id} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={assigningProgram} />
-          </ModalBody>
-              <ModalFooter justifyContent="space-between">
-                <Button leftIcon={<MdPersonAdd />} variant="ghost" onClick={addClientModal.onOpen}>
-                  {t("programBuilder.modals.addClient", "Ajouter un client")}
+                {createdForPublication && <Text role="status" mb={3}>{publicationText.savedPending}</Text>}
+                {publicationMode === 'assign' && <>
+                  <FormControl mb={3} isDisabled={publishingProgram}>
+                    <FormLabel>{publicationText.client}</FormLabel>
+                    <Input placeholder={publicationText.search} value={searchTerm} onChange={e => { pendingContextClientRef.current = null; setSearchTerm(e.target.value); }} bg={cardBg} borderColor={border} />
+                  </FormControl>
+                  {loadingClients ? <Spinner /> : clientsLoadError ? <Box role="alert"><Text>{publicationText.loadFailed}</Text><Button variant="outline" onClick={loadAssignableClients} isDisabled={publishingProgram}>{publicationText.reload}</Button></Box> : (
+                    <List maxH="200px" overflowY="auto" aria-label={publicationText.client}>
+                      {filtered.map(c => <ListItem key={c.id}>
+                        <Button w="full" minH="44px" h="auto" py={2} justifyContent="flex-start" textAlign="start" whiteSpace="normal" variant="ghost" borderRadius="md" aria-pressed={selectedClient?.id === c.id} bg={selectedClient?.id === c.id ? 'actionTint' : undefined} isDisabled={publishingProgram} onClick={() => { pendingContextClientRef.current = null; if (selectedClient?.id !== c.id) setAssignmentPlacement('separate'); setSelectedClient(c); }}>
+                          {[c.prenom || c.firstName, c.nom || c.lastName].filter(Boolean).join(' ') || c.fullName || c.name || c.email}{c.email && (c.prenom || c.nom || c.firstName || c.lastName) ? ` (${c.email})` : ''}
+                        </Button>
+                      </ListItem>)}
+                      {!filtered.length && <Text>{t("programBuilder.modals.noClient", "Aucun client trouvé.")}</Text>}
+                    </List>
+                  )}
+                  <Button mt={2} leftIcon={<MdPersonAdd />} variant="ghost" onClick={addClientModal.onOpen} isDisabled={publishingProgram} minH="44px">{t("programBuilder.modals.addClient", "Ajouter un client")}</Button>
+                  {selectedClient && <Box mt={3} p={3} borderRadius="lg" bg="actionTint">
+                    <Text fontWeight="600">{publicationText.selected} : {[selectedClient.prenom || selectedClient.firstName, selectedClient.nom || selectedClient.lastName].filter(Boolean).join(' ') || selectedClient.fullName || selectedClient.name || selectedClient.email}</Text>
+                    <AssignmentPlacement clientId={selectedClient.id} client={selectedClient} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={publishingProgram} />
+                  </Box>}
+                  {programId && (hasModifications || activeWeeksDirty) && <Text mt={3}>{publicationText.saveFirst}</Text>}
+                </>}
+                {publicationError && <Text role="alert" mt={3}>{publicationError}</Text>}
+              </ModalBody>
+              <ModalFooter gap={3} flexDirection={{ base: 'column', sm: 'row' }} alignItems="stretch">
+                <Button variant="outline" onClick={closePublicationDialog} isDisabled={publishingProgram} minH="44px" whiteSpace="normal" h="auto" py={2}>{createdForPublication ? publicationText.finish : publicationText.cancel}</Button>
+                <Button flex="1" bg="action" color="white" _hover={{ bg: 'actionHover' }} onClick={submitPublication} isLoading={publishingProgram} isDisabled={publicationMode === 'assign' && (!selectedClient || loadingClients || clientsLoadError)} minH="44px" whiteSpace="normal" h="auto" py={2}>
+                  {publicationMode === 'library' ? publicationText.saveLibrary : createdForPublication && !hasModifications && !activeWeeksDirty ? publicationText.retry : !programId || hasModifications || activeWeeksDirty ? publicationText.saveAssign : publicationText.assign}
                 </Button>
-                <HStack spacing={3}>
-                  <Button onClick={handleAssign} colorScheme="blue" isLoading={assigningProgram} isDisabled={!selectedClient}>
-                    {t("programBuilder.modals.assign", "Assigner")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      assignModal.onClose();
-                      navigate(HOME_PATH);
-                    }}
-                  >
-                    {t("programBuilder.modals.home", "Accueil")}
-                  </Button>
-                </HStack>
+              </ModalFooter>
+            </ModalContent>
+          </Modal>
+
+          <Modal isOpen={draftDialog.isOpen} onClose={draftDialog.onClose} isCentered>
+            <ModalOverlay />
+            <ModalContent mx={3} bg={cardBg} borderRadius="22px">
+              <ModalHeader>{controlsCopy.draft}</ModalHeader>
+              <ModalCloseButton aria-label={controlsCopy.close} />
+              <ModalBody><Text>{controlsCopy.draftHelp}</Text></ModalBody>
+              <ModalFooter gap={3} flexWrap="wrap">
+                <Button variant="outline" minH="44px" onClick={draftDialog.onClose}>{controlsCopy.close}</Button>
+                <Button minH="44px" bg="action" color="white" _hover={{bg:'actionHover'}} isDisabled={!serverDraft.remote}
+                  onClick={() => { serverDraft.restore(); draftDialog.onClose(); }}>{controlsCopy.resume}</Button>
               </ModalFooter>
             </ModalContent>
           </Modal>
 
           <Modal
             isOpen={addClientModal.isOpen}
-            onClose={() => {
-              addClientModal.onClose();
-              loadAssignableClients();
-            }}
+            onClose={closeAddClientModal}
             isCentered
           >
             <ModalOverlay />
@@ -5205,7 +5345,7 @@ export default function ProgramBuilder({
               <ModalHeader>{t("programBuilder.modals.newClient", "Nouveau client")}</ModalHeader>
               <ModalCloseButton />
               <ModalBody>
-                <ClientCreation onClose={addClientModal.onClose} />
+                <ClientCreation onClose={closeAddClientModal} />
               </ModalBody>
             </ModalContent>
           </Modal>

@@ -75,7 +75,7 @@ export default function AboutPage() {
             <Trans
               i18nKey="about.intro"
               // on rend <b> en <span> pour éviter du <p> dans <p>
-              components={{ b: <Text as="span" fontWeight="bold" /> }}
+              components={{ b: <Text as="span" fontWeight="600" /> }}
             />
           </Text>
 

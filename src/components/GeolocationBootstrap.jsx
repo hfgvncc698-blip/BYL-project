@@ -61,7 +61,7 @@ export default function GeolocationBootstrap() {
       right={{ base: "12px", md: "24px" }} left={{ base: "12px", md: "auto" }}
       maxW="420px" maxH="50dvh" overflowY="auto" zIndex="toast" bg={background}
       borderWidth="1px" borderRadius="xl" boxShadow="lg" p={4} role="region" aria-label={t("title")}>
-      <Text fontWeight="bold">{t("blocked")}</Text>
+      <Text fontWeight="600">{t("blocked")}</Text>
       <Text fontSize="sm" mt={2}>
         {t("reminderBody")} {t("browserSettings")}
       </Text>

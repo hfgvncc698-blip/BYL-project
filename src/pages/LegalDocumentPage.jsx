@@ -12,7 +12,7 @@ function Section({ section }) {
       <Heading as="h2" size="md" mb={3} color={theme.textColor}>
         {section.title}
       </Heading>
-      <Stack spacing={3} color={theme.mutedText} fontSize={{ base: "sm", md: "md" }} lineHeight="1.75">
+      <Stack spacing={3} color={theme.mutedText} fontSize="md" lineHeight="1.75">
         {(section.paragraphs || []).map((paragraph) => (
           <Text key={paragraph}>{paragraph}</Text>
         ))}
@@ -35,7 +35,7 @@ export default function LegalDocumentPage({ page }) {
 
   return (
     <Box bg={theme.pageBg} minH="100vh" py={{ base: 6, md: 10 }} px={{ base: 4, md: 8 }}>
-      <Box {...theme.cardProps} maxW="920px" mx="auto" p={{ base: 6, md: 10 }}>
+      <Box {...theme.cardProps} maxW="80ch" mx="auto" p={{ base: 6, md: 10 }}>
         <Stack spacing={7}>
           <Box textAlign={{ base: "left", md: "center" }}>
             <Text fontSize="sm" color={theme.mutedText} mb={2}>

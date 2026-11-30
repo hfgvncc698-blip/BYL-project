@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "مقبلات",
+      "role_plat": "طبق رئيسي",
+      "role_accompagnement": "طبق جانبي",
+      "role_assaisonnement": "تتبيلة",
+      "role_produit_laitier": "منتج ألبان",
+      "role_dessert": "حلوى",
+      "role_boisson": "مشروب",
+      "ecart_energetique_important": "يوجد فرق غذائي كبير في اليوم المعروض ({{menu}} سعرة حرارية مقابل هدف {{target}}). أعد إنشاء القائمة ثم راجع البروتينات والدهون والكربوهيدرات قبل الاعتماد.",
+      "associe": "مرتبط"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "اليوم",
+      "menu_a_corriger": "قائمة تحتاج إلى تصحيح قبل المشاركة",
+      "ecarts_energetiques_a_corriger": "يجب إنشاء كل يوم والبقاء ضمن ±15٪ من هدف الطاقة والحفاظ على اتساق المغذيات الكبرى.",
+      "a_corriger_avant_partage": "يجب التصحيح قبل المشاركة",
+      "menus_a_regenerer": "قوائم يجب إعادة إنشائها",
+      "ration_changee_regenerer_avant_partage": "تغيرت الحصة منذ آخر إنشاء. أعد إنشاء القوائم قبل مشاركتها.",
+      "relecture_professionnelle_requise": "المراجعة المهنية مطلوبة",
+      "confirmer_relecture_avant_partage": "أكد المراجعة السريرية والغذائية قبل المشاركة.",
+      "ration_modifiee_menus_a_regenerer": "تم تعديل الحصة — أعد إنشاء القوائم",
+      "menus_conserves_mais_non_synchronises": "تم الاحتفاظ بالقوائم المعروضة، لكنها لم تعد تطابق الحصة الحالية تمامًا. أعد إنشاءها قبل المشاركة.",
+      "menus_synchronises": "تمت مزامنة القوائم مع الحصة الحالية.",
+      "derniere_validation_professionnelle": "آخر اعتماد مهني",
+      "professionnel": "المختص",
+      "menus_obsoletes": "قوائم قديمة",
+      "partage_indisponible_jusqu_a_regeneration": "تم تعديل الحصة. ستبقى المشاركة غير متاحة حتى إعادة إنشاء القوائم.",
+      "points_cliniques_a_relire": "نقاط سريرية للمراجعة",
+      "validation_professionnelle": "الاعتماد المهني",
+      "validation_professionnelle_description": "يبقى الإنشاء متاحًا. يؤكد هذا الإقرار فقط مراجعة الحصة والقوائم والاستبعادات والتنبيهات قبل المشاركة.",
+      "contenu_patient_relu_valide": "راجعت واعتمدت المحتوى المخصص للمريض",
+      "note_professionnelle_facultative": "ملاحظة مهنية أو تبرير التعديلات (اختياري)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "أعلى",
+      "dans_la_cible": "ضمن الهدف",
+      "sous_la_cible": "أقل من الهدف",
+      "sans_cible": "بدون هدف",
+      "ration_a_ajuster": "حصة تحتاج إلى تعديل",
+      "validation_clinique_indispensable": "الاعتماد السريري ضروري",
+      "validation_professionnelle_requise": "الاعتماد المهني مطلوب",
+      "mode_auto_relecture_obligatoire": "يبقى الوضع التلقائي متاحًا، لكن يجب مراجعة نتيجته واعتمادها قبل الاستخدام.",
+      "a_individualiser": "• تخصيص فردي",
+      "save_confirmation_pending": "تأخر تأكيد الخادم. تبقى تعديلاتك في هذه الصفحة. أعد المحاولة للتحقق من الحفظ الجاري."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "بديل نباتي خالٍ من اللاكتوز",
+      "complement_proteine_vegetal": "مكمل بروتيني نباتي",
+      "repasser_quantite_auto": "إعادة هذه الكمية إلى الضبط التلقائي",
+      "fixe": "مثبّت",
+      "reduire": "طي",
+      "developper": "توسيع",
+      "tout_reduire": "طي الكل",
+      "tout_developper": "توسيع الكل",
+      "ajustement_vegan_sans_soja": "وضع نباتي مع استبعاد الصويا: البدائل النباتية العامة معطلة ويجب تخصيصها لكل حالة.",
+      "ajustement_vegan": "وضع نباتي: استبدال تلقائي بالبقوليات والمشروب النباتي والزبادي النباتي والبروتين النباتي.",
+      "ajustement_constipation": "الإمساك: لا تُخفض الخضروات والبقوليات تلقائيًا؛ يجب مراجعة الألياف والترطيب والتحمل.",
+      "ajustement_tca": "اضطراب الأكل: لا يطبق عجز أو فائض تلقائي في السعرات؛ المتابعة المتخصصة ضرورية.",
+      "ajustement_renal": "مرض الكلى: يجب تخصيص الصوديوم والبوتاسيوم والبروتين حسب المرحلة والتحاليل والعلاج.",
+      "ajustement_thyroide": "اضطراب الغدة الدرقية: لا يوجد استبعاد تلقائي؛ راجع العلاج ومواعيد تناوله والسياق السريري.",
+      "a_individualiser": "تخصيص فردي",
+      "repere_value": "مرجع {{value}}",
+      "actual_macro": "الحصة: {{grams}} غ · {{percent}} %",
+      "target_macro": "الهدف: {{grams}} غ",
+      "recommended_macro": "النطاق: {{grams}} · {{percent}}",
+      "no_micro_target": "الهدف غير محدد",
+      "micro_target": "الهدف: {{value}}",
+      "micro_max": "الحد الأقصى: {{value}}"
+    }
+  }
+}

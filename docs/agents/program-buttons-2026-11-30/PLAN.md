@@ -1,0 +1,1 @@
+Petitecorrectionlocale actionsprogrammesassignés : groupehorizontal stable sanswrap, boutons44px etlabelsnoncoupés, aucunhandlerchangé. Branchcodex/firebase-performance-audit arbre salepréservé. QAindépendant. Aucunpushdeploy.

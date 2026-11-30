@@ -1252,23 +1252,23 @@ export default function MenuJournalierManual({
       if (!v)
         return (
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">{label}: —</TagLabel>
+            <TagLabel fontWeight="600">{label}: —</TagLabel>
           </Tag>
         );
       return (
         <HStack spacing={2} flexWrap="wrap">
           <Tag size="sm" variant="subtle" colorScheme="blue">
-            <TagLabel fontWeight="900">
+            <TagLabel fontWeight="600">
               {label}: {r0(v.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">P {r0(v.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">P {r0(v.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">L {r0(v.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">L {r0(v.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
           </Tag>
           <Tag size="sm" variant="subtle">
-            <TagLabel fontWeight="900">G {r0(v.c)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+            <TagLabel fontWeight="600">G {r0(v.c)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
           </Tag>
         </HStack>
       );
@@ -1332,12 +1332,12 @@ export default function MenuJournalierManual({
           <Wrap mt={4} spacing={2}>
             <WrapItem>
               <Tag size="sm" variant="subtle" colorScheme="blue">
-                <TagLabel fontWeight="900">{daysCount}{i18n.t("auto.MenuJournalierManual.jour_s", "jour(s)")}</TagLabel>
+                <TagLabel fontWeight="600">{daysCount}{i18n.t("auto.MenuJournalierManual.jour_s", "jour(s)")}</TagLabel>
               </Tag>
             </WrapItem>
             <WrapItem>
               <Tag size="sm" variant="subtle" colorScheme={mode === "edit" ? "blue" : "gray"}>
-                <TagLabel fontWeight="900">
+                <TagLabel fontWeight="600">
                   {mode === "edit" ? `Jour ${dayIndex} en édition` : "Vue planning"}
                 </TagLabel>
               </Tag>
@@ -1354,28 +1354,28 @@ export default function MenuJournalierManual({
                     : "gray"
                 }
               >
-                <TagLabel fontWeight="900">
+                <TagLabel fontWeight="600">
                   {associationStats.mapped}/{associationStats.total}{i18n.t("auto.MenuJournalierManual.associations", "associations")}</TagLabel>
               </Tag>
             </WrapItem>
             <WrapItem>
               <Tag size="sm" variant="subtle" colorScheme="blue">
-                <TagLabel fontWeight="900">{r0(totals?.day?.kcal)}{i18n.t("auto.MenuJournalierManual.kcal_lus", "kcal lus")}</TagLabel>
+                <TagLabel fontWeight="600">{r0(totals?.day?.kcal)}{i18n.t("auto.MenuJournalierManual.kcal_lus", "kcal lus")}</TagLabel>
               </Tag>
             </WrapItem>
             <WrapItem>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
             </WrapItem>
             <WrapItem>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
             </WrapItem>
             <WrapItem>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">G {r0(totals?.day?.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">G {r0(totals?.day?.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
             </WrapItem>
           </Wrap>
@@ -1421,7 +1421,7 @@ export default function MenuJournalierManual({
                   isDisabled={weekStart <= 1}
                 />
                 <Tag size="sm" variant="subtle">
-                  <TagLabel fontWeight="900">
+                  <TagLabel fontWeight="600">
                     J{weekDays[0]}{i18n.t("auto.MenuJournalierManual.j", "→ J")}{weekDays[weekDays.length - 1]}
                   </TagLabel>
                 </Tag>
@@ -1467,7 +1467,7 @@ export default function MenuJournalierManual({
                         <Heading size="sm">{i18n.t("calendar.day", "Jour")}{d}</Heading>
                         <Spacer />
                         <Tag size="sm" variant="subtle" colorScheme="blue">
-                          <TagLabel fontWeight="900">{r0(t.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
+                          <TagLabel fontWeight="600">{r0(t.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
                         </Tag>
                       </HStack>
 
@@ -1478,7 +1478,7 @@ export default function MenuJournalierManual({
 
                         return (
                           <Box key={mk} mt={2} p={2.5} bg={planningMealBg} border="1px solid" borderColor={borderCol} rounded="lg">
-                            <Text fontWeight="900" fontSize="sm">
+                            <Text fontWeight="600" fontSize="sm">
                               {MEAL_LABEL[mk]}
                             </Text>
 
@@ -1506,7 +1506,7 @@ export default function MenuJournalierManual({
                         );
                       })}
                       {hiddenMealsCount ? (
-                        <Text mt={3} fontSize="xs" fontWeight="800" color={planningMuted}>
+                        <Text mt={3} fontSize="xs" fontWeight="600" color={planningMuted}>
                           {i18n.t("auto.MenuJournalierManual.more_meals_count", "+{{count}} autre(s) repas dans le détail", { count: hiddenMealsCount })}
                         </Text>
                       ) : null}
@@ -1542,7 +1542,7 @@ export default function MenuJournalierManual({
                   isDisabled={dayIndex <= 1}
                 />
                 <Tag variant="solid" colorScheme="blue" size="sm">
-                  <TagLabel fontWeight="900">{i18n.t("calendar.day", "Jour")}{dayIndex}</TagLabel>
+                  <TagLabel fontWeight="600">{i18n.t("calendar.day", "Jour")}{dayIndex}</TagLabel>
                 </Tag>
                 <IconButton
                   aria-label={i18n.t("auto.MenuJournalierManual.jour_suivant", "Jour suivant")}
@@ -1575,24 +1575,24 @@ export default function MenuJournalierManual({
             </HStack>
 
             <HStack spacing={2} justify={{ base: "flex-start", md: "flex-end" }} flexWrap="wrap">
-              <Text fontSize="sm" color={textMuted} fontWeight="700">{i18n.t("auto.MenuJournalierManual.total", "Total")}</Text>
+              <Text fontSize="sm" color={textMuted} fontWeight="600">{i18n.t("auto.MenuJournalierManual.total", "Total")}</Text>
               <Tag size="sm" variant="subtle" colorScheme="blue">
-                <TagLabel fontWeight="900">{r0(totals?.day?.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
+                <TagLabel fontWeight="600">{r0(totals?.day?.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
               </Tag>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">P {r0(totals?.day?.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">L {r0(totals?.day?.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
               <Tag size="sm" variant="subtle">
-                <TagLabel fontWeight="900">G {r0(totals?.day?.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                <TagLabel fontWeight="600">G {r0(totals?.day?.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
               </Tag>
 
               <Spacer />
 
               <HStack spacing={2}>
-                <Text fontSize="sm" color={textMuted} fontWeight="700">{i18n.t("auto.MenuJournalierManual.dupliquer_vers", "Dupliquer vers")}</Text>
+                <Text fontSize="sm" color={textMuted} fontWeight="600">{i18n.t("auto.MenuJournalierManual.dupliquer_vers", "Dupliquer vers")}</Text>
                 <Select
                   size="sm"
                   id="dup_target"
@@ -1630,7 +1630,7 @@ export default function MenuJournalierManual({
                 return (
                   <WrapItem key={`sticky_${k}`}>
                     <Tag size="sm" variant="subtle" colorScheme="purple">
-                      <TagLabel fontWeight="900">
+                      <TagLabel fontWeight="600">
                         {MICRO_LABEL[k]}: {unit === "g" ? r1(v) : r0(v)} {unit}
                       </TagLabel>
                     </Tag>
@@ -1668,23 +1668,23 @@ export default function MenuJournalierManual({
                 <HStack mb={2} flexWrap="wrap" gap={2}>
                   <Heading size="sm">{MEAL_LABEL[mealKey]}</Heading>
                   <Tag size="sm" variant="subtle">
-                    <TagLabel fontWeight="900">{sortedLines.length}{i18n.t("auto.MenuJournalierManual.lignes", "lignes")}</TagLabel>
+                    <TagLabel fontWeight="600">{sortedLines.length}{i18n.t("auto.MenuJournalierManual.lignes", "lignes")}</TagLabel>
                   </Tag>
 
                   <Spacer />
 
                   <HStack spacing={2} flexWrap="wrap">
                     <Tag size="sm" variant="subtle" colorScheme="blue">
-                      <TagLabel fontWeight="900">{r0(mTot.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
+                      <TagLabel fontWeight="600">{r0(mTot.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
                     </Tag>
                     <Tag size="sm" variant="subtle">
-                      <TagLabel fontWeight="900">P {r0(mTot.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                      <TagLabel fontWeight="600">P {r0(mTot.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                     </Tag>
                     <Tag size="sm" variant="subtle">
-                      <TagLabel fontWeight="900">L {r0(mTot.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                      <TagLabel fontWeight="600">L {r0(mTot.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                     </Tag>
                     <Tag size="sm" variant="subtle">
-                      <TagLabel fontWeight="900">G {r0(mTot.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                      <TagLabel fontWeight="600">G {r0(mTot.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                     </Tag>
                   </HStack>
                 </HStack>
@@ -1697,7 +1697,7 @@ export default function MenuJournalierManual({
                       return (
                         <WrapItem key={`${mealKey}_micro_${k}`}>
                           <Tag size="sm" variant="subtle" colorScheme="purple">
-                            <TagLabel fontWeight="900">
+                            <TagLabel fontWeight="600">
                               {MICRO_LABEL[k]}: {unit === "g" ? r1(v) : r0(v)} {unit}
                             </TagLabel>
                           </Tag>
@@ -1748,7 +1748,7 @@ export default function MenuJournalierManual({
                         <Card key={cardId} bg={panelBg} border="1px solid" borderColor={borderCol} rounded="2xl">
                           <CardBody>
                             <HStack mb={1} spacing={2} flexWrap="wrap" align="center">
-                              <Text fontWeight="900" noOfLines={1} flex="1">
+                              <Text fontWeight="600" noOfLines={1} flex="1">
                                 {line.label}
                               </Text>
                               <Badge colorScheme={row ? "green" : "yellow"}>{row ? "Associé" : "À associer"}</Badge>
@@ -1756,7 +1756,7 @@ export default function MenuJournalierManual({
 
                             <HStack mb={2} spacing={2} flexWrap="wrap">
                               <Tag size="sm" variant="subtle">
-                                <TagLabel fontWeight="900">{categoryLabel}</TagLabel>
+                                <TagLabel fontWeight="600">{categoryLabel}</TagLabel>
                               </Tag>
                               <Text fontSize="sm" opacity={0.75}>
                                 {r0(num(line.qty))} {line.unit} → {r0(grams)}{i18n.t("auto.MenuJournalierManual.g", "g")}</Text>
@@ -1764,16 +1764,16 @@ export default function MenuJournalierManual({
 
                             <HStack spacing={2} flexWrap="wrap" mb={2}>
                               <Tag size="sm" variant="subtle" colorScheme="blue">
-                                <TagLabel fontWeight="900">{r0(t.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
+                                <TagLabel fontWeight="600">{r0(t.kcal)}{i18n.t("auto.MenuJournalierManual.kcal", "kcal")}</TagLabel>
                               </Tag>
                               <Tag size="sm" variant="subtle">
-                                <TagLabel fontWeight="900">P {r0(t.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                                <TagLabel fontWeight="600">P {r0(t.p)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                               </Tag>
                               <Tag size="sm" variant="subtle">
-                                <TagLabel fontWeight="900">L {r0(t.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                                <TagLabel fontWeight="600">L {r0(t.f)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                               </Tag>
                               <Tag size="sm" variant="subtle">
-                                <TagLabel fontWeight="900">G {r0(t.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
+                                <TagLabel fontWeight="600">G {r0(t.carbs)}{i18n.t("auto.MenuJournalierManual.g", "g")}</TagLabel>
                               </Tag>
 
                               <Spacer />
@@ -1915,7 +1915,7 @@ export default function MenuJournalierManual({
                                       return (
                                         <WrapItem key={`${mealKey}_${line.key}_${k}`}>
                                           <Tag size="sm" variant="subtle" colorScheme="purple">
-                                            <TagLabel fontWeight="900">
+                                            <TagLabel fontWeight="600">
                                               {MICRO_LABEL[k]}: {unit === "g" ? r1(v) : r0(v)} {unit}
                                             </TagLabel>
                                           </Tag>

@@ -1,0 +1,3 @@
+# DECISIONS
+
+v1 : utiliser le schéma media existant, images depart/arrivee et vidéo par sexe. Chemins Exercices/<id>/<nom normalisé>, correction explicite homme-arriveee.png vers homme-arrivee.png pour prise côté opposé ; originaux inchangés. Pas de doublon de schéma. URLs vides résolues par getDownloadURL, tokens Firebase standard uniquement dans métadonnées Storage. Aucune ACL/règle changée, aucune URL signée longue durée. Ces URL de téléchargement sont utilisables par leur détenteur conformément au mécanisme Firebase existant. Upload create-only, comparaison hash si reprise ; publication Firestore atomique avec lastUpdateTime après vérification 24 fichiers.

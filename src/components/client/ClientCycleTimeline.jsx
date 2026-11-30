@@ -67,7 +67,7 @@ export default function ClientCycleTimeline({profile,programs,clientId,...props}
       {selected.program && <Button size="sm" variant="outline" borderRadius="full" onClick={()=>navigate(`/clients/${clientId}/programmes/${selected.program.id}`)}>{copy[5]}</Button>}
     </Flex>
     <Box ref={resultsRef} overflowAnchor="none" minH={loading?`${reservedHeight.results}px`:undefined}>
-    {!selected.program?<Text color={muted} mt={3}>{t('myPrograms.preparing','Le détail des séances sera disponible lorsque ce programme sera préparé.')}</Text>:loading?<Text role="status" color={muted}>…</Text>:error?<Box role="alert" mt={3}><Text>{labels.error}</Text><Button size="sm" variant="outline" onClick={retry}>{labels.retry}</Button></Box>:<>
+    {!selected.program?<Text color={muted} mt={3}>{t('myPrograms.preparing','Le détail des séances sera disponible lorsque ce programme sera préparé.')}</Text>:loading?<Text role="status" color={muted}>{t("common.loading", "Chargement...")}</Text>:error?<Box role="alert" mt={3}><Text>{labels.error}</Text><Button size="sm" variant="outline" onClick={retry}>{labels.retry}</Button></Box>:<>
       <Text fontSize="xs" color={muted} mt={1}>{labels.done} · {progress.done} / {progress.total}</Text>
       <Box borderTopWidth="1px" mt={4} pt={4}>
         <ClientWeekSessions key={selected.id} embedded clientId={clientId} program={selected.program} records={records} currentWeek={Math.floor(progress.done/Math.max(1,getProgramSessionsPerWeek(selected.program)))+1}/>

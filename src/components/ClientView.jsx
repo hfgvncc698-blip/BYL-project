@@ -11,7 +11,6 @@ import {
   Grid,
   SimpleGrid,
   Text,
-  Stack,
   VStack,
   HStack,
   Table,
@@ -72,6 +71,7 @@ import { continuingCyclePlan, displayedCyclePlan, suggestedCycles } from '../uti
 import { FiEye, FiXCircle, FiCopy } from "react-icons/fi";
 import AppLoading from "./ui/AppLoading";
 import PageBackButton from "./ui/PageBackButton";
+import { AppSurface, AppSectionHeader } from "./ui/AppPrimitives";
 import { notify } from "../utils/notify";
 import { useAppTheme } from "../styles/appTheme";
 import { useAuth } from "../AuthContext";
@@ -508,7 +508,7 @@ class SafeBoundary extends React.Component {
       return (
         this.props.fallback || (
           <Box p={4} border="1px solid" borderColor="red.200" borderRadius="md">
-            <Text fontWeight="bold" color="red.500">{i18n.t("auto.ClientView.une_erreur_empeche_l_affichage_du_comparateur", "Une erreur empêche l’affichage du comparateur.")}</Text>
+            <Text fontWeight="600" color="red.500">{i18n.t("auto.ClientView.une_erreur_empeche_l_affichage_du_comparateur", "Une erreur empêche l’affichage du comparateur.")}</Text>
             <Text fontSize="sm" mt={1}>{i18n.t("auto.ClientView.la_page_reste_utilisable_tu_peux_continuer", "(La page reste utilisable, tu peux continuer.)")}</Text>
           </Box>
         )
@@ -1536,7 +1536,6 @@ function GlobalClientView({ onBack } = {}) {
   const panelBorder = theme.borderColor;
   const subtlePanelBg = theme.surfaceSoft;
   const tableHeaderBg = useColorModeValue("#edf2f7", "#1a2232");
-  const accentSoft = useColorModeValue("rgba(59,130,246,0.08)", "rgba(59,130,246,0.12)");
   const shadow = useColorModeValue(
     "0 22px 70px rgba(15,23,42,0.08)",
     "0 22px 70px rgba(0,0,0,0.28)"
@@ -1553,34 +1552,23 @@ function GlobalClientView({ onBack } = {}) {
   }
 
   return (
-    <Box minH="100vh" bg={pageBg} px={{ base: 3, md: 6 }} py={{ base: 4, md: 6 }} pb={{ base: 28, md: 6 }}>
-      <Box
-        layerStyle="glassPanel"
-        bg={{ base: theme.surfaceGlow, md: panelBg }}
-        p={{ base: 4, md: 6 }}
-        mb={5}
-      >
-        <Flex display={{ base: "flex", md: "none" }} mb={4} align="center" justify="space-between" gap={3}>
+    <Box minH="100vh" bg={pageBg} px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }} pb={{ base: 28, md: 7 }}>
+      <Box maxW="1180px" mx="auto" minW={0} sx={{ '& .chakra-button': { minHeight: '44px', height: 'auto', whiteSpace: 'normal', paddingTop: 2, paddingBottom: 2 }, '& .chakra-select': { minHeight: '44px' }, '& .chakra-modal__footer': { flexWrap: 'wrap', gap: 3 } }}>
+      <AppSurface p={{ base: 4, md: 5 }} mb={5}>
+        <Flex align="flex-start" gap={3}>
           <PageBackButton label={onBack ? "Retour à la gestion du client" : t("common.back", "Retour")} onClick={onBack || (() => navigate(-1))} />
-          <Button size="sm" variant="outline" borderRadius="full" onClick={editClient.onOpen}>
-            {t("clientView.editClient", "Modifier client")}
-          </Button>
+          <AppSectionHeader
+            flex="1" minW={0}
+            headingAs="h1"
+            title={`${client?.prenom || ""} ${client?.nom || ""}`.trim()}
+            action={<Button size="sm" variant="outline" borderRadius="full" onClick={editClient.onOpen}>{t("clientView.editClient", "Modifier client")}</Button>}
+          />
         </Flex>
-
-        <Flex display={{ base: "none", md: "flex" }} mb={4} align="center" justify="space-between" gap={3}>
-          <PageBackButton label={onBack ? "Retour à la gestion du client" : t("common.back", "Retour")} onClick={onBack || (() => navigate(-1))} />
-          <Button size="sm" onClick={editClient.onOpen}>
-            {t("clientView.editClient", "Modifier client")}
-          </Button>
-        </Flex>
-
-        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="900" letterSpacing="0" lineHeight="1.1" noOfLines={2}>
-          {client?.prenom} {client?.nom}
-        </Text>
-
-        <Box mt={3}>
-        <Text fontSize="sm">{t("clientFollowList.details", "Détails")}</Text>
-        <Stack display={{ base: "flex", md: "none" }} mt={4} spacing={0} divider={<Divider borderColor={panelBorder} />}>
+      </AppSurface>
+      <AppSurface p={{ base: 4, md: 5 }} mb={5}>
+        <Box>
+        <Text as="h2" fontWeight="600" fontSize="md">{t("clientFollowList.details", "Détails")}</Text>
+        <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} mt={4} spacing={4}>
           {[
             [t("profile.labels.email", "Email"), client?.email || "—"],
             [t("profile.labels.phone", "Téléphone"), client?.telephone || "—"],
@@ -1589,53 +1577,12 @@ function GlobalClientView({ onBack } = {}) {
             ...(client?.objectifs ? [[t("autoQ.goal", "Objectif"), client.objectifs]] : []),
             ...(client?.sexe ? [[t("clientCreation.gender", "Sexe"), client.sexe]] : []),
           ].map(([label, value]) => (
-            <Flex key={label} py={2.5} align="flex-start" justify="space-between" gap={4}>
-              <Text flexShrink={0} fontSize="xs" color={muted} fontWeight="800">
-                {label}
-              </Text>
-              <Text minW={0} textAlign="right" fontSize="sm" fontWeight="800" overflowWrap="anywhere">
-                {value}
-              </Text>
-            </Flex>
+            <Box key={label} minW={0}>
+              <Text fontSize="xs" color={muted} mb={1}>{label}</Text>
+              <Text fontSize="sm" fontWeight="500" overflowWrap="anywhere">{value}</Text>
+            </Box>
           ))}
-        </Stack>
-
-        <Wrap display={{ base: "none", md: "flex" }} mt={3} spacing="10px">
-          <WrapItem>
-            <Badge px={3} py={1.5} borderRadius="full" bg={accentSoft} color="textPrimary">
-              {t("profile.labels.email", "Email")}: {client?.email || "—"}
-            </Badge>
-          </WrapItem>
-          <WrapItem>
-            <Badge px={3} py={1.5} borderRadius="full" variant="subtle" colorScheme="gray">
-              {t("clientCreation.birthDate", "Date de naissance")}: {client?.dateNaissance || "—"}
-            </Badge>
-          </WrapItem>
-          <WrapItem>
-            <Badge px={3} py={1.5} borderRadius="full" variant="subtle" colorScheme="gray">
-              {t("profile.labels.phone", "Téléphone")}: {client?.telephone || "—"}
-            </Badge>
-          </WrapItem>
-          <WrapItem>
-            <Badge px={3} py={1.5} borderRadius="full" variant="subtle" colorScheme="gray">
-              {t("clientCreation.level", "Niveau")}: {client?.niveauSportif || "—"}
-            </Badge>
-          </WrapItem>
-          {client?.objectifs && (
-            <WrapItem>
-              <Badge px={3} py={1.5} borderRadius="full" variant="subtle" colorScheme="blue">
-                {t("autoQ.goal", "Objectif")}: {client.objectifs}
-              </Badge>
-            </WrapItem>
-          )}
-          {client?.sexe && (
-            <WrapItem>
-              <Badge px={3} py={1.5} borderRadius="full" variant="subtle" colorScheme="gray">
-                {t("clientCreation.gender", "Sexe")}: {client?.sexe}
-              </Badge>
-            </WrapItem>
-          )}
-        </Wrap>
+        </SimpleGrid>
         {(internalNote.text?.trim() || client?.notes?.trim()) && <Box as="details" mt={3}>
           <RightDisclosureSummary display="inline-flex" gap={2} py={1} fontSize="sm" fontWeight="600">{t("clientCreation.notes", "Notes")}</RightDisclosureSummary>
           <Box pt={2} fontSize="sm">
@@ -1650,9 +1597,9 @@ function GlobalClientView({ onBack } = {}) {
           </Box>
         </Box>}
         </Box>
-      </Box>
+      </AppSurface>
 
-      <Box mb={4} display={isNutritionOnlyClient ? 'none' : undefined}>
+      <Box mb={5} display={isNutritionOnlyClient ? 'none' : undefined}>
       <Text color={muted} fontSize="sm" mb={3}>{t('clientView.globalProgress', 'Progression globale')}</Text>
       <Progress
         value={percentDone}
@@ -1662,43 +1609,43 @@ function GlobalClientView({ onBack } = {}) {
         aria-label={t('clientView.globalProgress', 'Progression globale')}
         sx={{ '& > div': { background: 'linear-gradient(90deg, #2563ff, #00b5e2)' } }}
       />
-      <Grid templateColumns={{ base: "1fr 1fr", md: "repeat(4,1fr)" }} gap={{ base: 2, md: 3 }} mb={3}>
-        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} backdropFilter="blur(14px)" textAlign="center">
-          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="800" noOfLines={1}>
+      <Grid templateColumns={{ base: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }} gap={{ base: 2, md: 3 }} mb={3}>
+        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} textAlign="center">
+          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="600" overflowWrap="anywhere">
             {t("clientView.totalPrograms", "Total programmes")}
           </Text>
-          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="900" lineHeight="1.1">
+          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="600" lineHeight="1.1">
             {programmes.length}
           </Text>
         </Box>
 
-        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} backdropFilter="blur(14px)" textAlign="center">
-          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="800" noOfLines={1}>
+        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} textAlign="center">
+          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="600" overflowWrap="anywhere">
             {t("clientView.percentCompleted", "% terminé")}
           </Text>
-          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="900" lineHeight="1.1">
+          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="600" lineHeight="1.1">
             {percentDone} %
           </Text>
         </Box>
 
-        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} backdropFilter="blur(14px)" textAlign="center">
-          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="800" noOfLines={1}>
+        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} textAlign="center">
+          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="600" overflowWrap="anywhere">
             {t("clientView.sessionsPerWeek", "Séances / sem.")}
           </Text>
-          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="900" lineHeight="1.1">
+          <Text fontSize={{ base: "2xl", md: "xl" }} fontWeight="600" lineHeight="1.1">
             {sessWeek}
           </Text>
         </Box>
 
-        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} backdropFilter="blur(14px)" textAlign="center">
-          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="800" noOfLines={1}>
+        <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={{ base: 3, md: 4 }} borderRadius="22px" boxShadow={shadow} textAlign="center">
+          <Text fontSize={{ base: "xs", md: "sm" }} color={muted} fontWeight="600" overflowWrap="anywhere">
             {t("clientView.lastShort", "Dern. séance")}
           </Text>
-          <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="900" lineHeight="1.1">
+          <Text fontSize={{ base: "lg", md: "xl" }} fontWeight="600" lineHeight="1.1">
             {lastGlobal ? lastGlobal.date.toLocaleDateString() : "—"}
           </Text>
           {lastGlobal?.name && (
-            <Text mt={1} fontSize="xs" color={muted} noOfLines={2} title={lastGlobal.name}>
+            <Text mt={1} fontSize="xs" color={muted} overflowWrap="anywhere" title={lastGlobal.name}>
               {lastGlobal.name}
             </Text>
           )}
@@ -1719,11 +1666,10 @@ function GlobalClientView({ onBack } = {}) {
         p={4}
         borderRadius="22px"
         boxShadow={shadow}
-        backdropFilter="blur(14px)"
         mb={6}
       >
         <Flex justify="space-between" align="center" mb={2}>
-          <Text fontWeight="bold">{t("clientView.globalProgress", "Progression globale")}</Text>
+          <Text fontWeight="600">{t("clientView.globalProgress", "Progression globale")}</Text>
           <Text fontSize="sm" color={muted}>
             {nbTerminees}/{nbTotalSessions} {t("dashboard.sessions", "Séances")}
           </Text>
@@ -1739,19 +1685,18 @@ function GlobalClientView({ onBack } = {}) {
         borderColor={panelBorder}
         mb={4}
         p={{ base: 4, md: 6 }}
-        borderRadius="24px"
+        borderRadius="22px"
         boxShadow={shadow}
-        backdropFilter="blur(16px)"
         w="100%"
       >
-        {!programsOnly && <RightDisclosureSummary py={0} fontWeight="bold">{t("clientView.assignedPrograms", "Programmes assignés")} ({programmes.length})</RightDisclosureSummary>}
+        {!programsOnly && <RightDisclosureSummary py={0} fontWeight="600">{t("clientView.assignedPrograms", "Programmes assignés")} ({programmes.length})</RightDisclosureSummary>}
         <Flex justify="space-between" align={{ base: "stretch", md: "center" }} mt={programsOnly ? 0 : 4} mb={4} direction={{ base: "column", md: "row" }} gap={2}>
-          {programsOnly && <Text as="h2" fontWeight="900" fontSize={{ base: "xl", md: "md" }}>{t("clientView.assignedPrograms", "Programmes assignés")} ({programmes.length})</Text>}
+          {programsOnly && <Text as="h2" fontWeight="600" fontSize={{ base: "xl", md: "md" }}>{t("clientView.assignedPrograms", "Programmes assignés")} ({programmes.length})</Text>}
           <HStack spacing={2} wrap="wrap" w={{ base: "full", md: "auto" }} ms="auto">
             <Button size="sm" variant="outline" borderRadius="full" flex={{ base: 1, md: "initial" }} onClick={assignProg.onOpen}>
               {t("clientView.assignProgram", "Assigner un programme")}
             </Button>
-            <Button size="sm" borderRadius="full" flex={{ base: 1, md: "initial" }} onClick={() => navigate("/programmes")}>
+            <Button size="sm" variant="outline" borderRadius="full" flex={{ base: 1, md: "initial" }} onClick={() => navigate("/programmes")}>
               {t("clientView.viewAll", "Voir tous")}
             </Button>
           </HStack>
@@ -1759,7 +1704,7 @@ function GlobalClientView({ onBack } = {}) {
 
         {/* Desktop */}
         <Box
-          display={{ base: "none", md: "block" }}
+          display={{ base: "none", xl: "block" }}
           overflowX="auto"
           overflowY={sortedProgrammes.length > ASSIGNED_PROGRAMS_VISIBLE_COUNT ? "auto" : "visible"}
           maxH={sortedProgrammes.length > ASSIGNED_PROGRAMS_VISIBLE_COUNT ? "450px" : "none"}
@@ -1770,7 +1715,7 @@ function GlobalClientView({ onBack } = {}) {
             "&::-webkit-scrollbar-thumb": { bg: panelBorder, borderRadius: "full" },
           }}
         >
-          <Table variant="simple" size="md" w="100%">
+          <Table variant="simple" size="md" w="100%" sx={{ "th": { whiteSpace: "normal" }, "td": { verticalAlign: "top" } }}>
             <Thead bg={tableHeaderBg} position="sticky" top={0} zIndex={2} sx={{ "& th": { bg: tableHeaderBg } }}>
               <Tr>
                 <Th>{t("dashboard.col_name", "Nom")}</Th>
@@ -1809,9 +1754,9 @@ function GlobalClientView({ onBack } = {}) {
 
                 return (
                   <Tr key={p.id} _hover={{ bg: subtlePanelBg }}>
-                    <Td>
+                    <Td minW="180px">
                       <VStack align="start" spacing={1}>
-                        <Text fontWeight="semibold">{p.nomProgramme || p.name || p.id}</Text>
+                        <Text fontWeight="semibold" overflowWrap="anywhere">{p.nomProgramme || p.name || p.id}</Text>
                         <StarsPreview value={p.__lastRating} tooltip={noteTooltip} />
                       </VStack>
                     </Td>
@@ -1838,7 +1783,7 @@ function GlobalClientView({ onBack } = {}) {
                       <VStack align="start" spacing={0}>
                         <Text>{lastSessObj ? lastSessObj.date.toLocaleDateString() : "—"}</Text>
                         {lastSessObj?.name && (
-                          <Text fontSize="xs" color={muted} noOfLines={2} title={lastSessObj.name}>
+                          <Text fontSize="xs" color={muted} overflowWrap="anywhere" title={lastSessObj.name}>
                             {lastSessObj.name}
                           </Text>
                         )}
@@ -1846,7 +1791,7 @@ function GlobalClientView({ onBack } = {}) {
                     </Td>
 
                     <Td>
-                      <HStack spacing={3}>
+                      <HStack spacing={2} flexWrap="nowrap" w="max-content" sx={{ "& > button": { flexShrink: 0, whiteSpace: "nowrap", minH: "44px" } }}>
                         <Button
                           size="sm"
                           leftIcon={<FiEye />}
@@ -1873,6 +1818,7 @@ function GlobalClientView({ onBack } = {}) {
                         <Button
                           size="sm"
                           colorScheme="red"
+                          variant="outline"
                           leftIcon={<FiXCircle />}
                           onClick={() => {
                             setToRemove(p.id);
@@ -1900,7 +1846,7 @@ function GlobalClientView({ onBack } = {}) {
 
         {/* Mobile cartes */}
         <Box
-          display={{ base: "block", md: "none" }}
+          display={{ base: "block", xl: "none" }}
           overflowY={sortedProgrammes.length > ASSIGNED_PROGRAMS_VISIBLE_COUNT ? "auto" : "visible"}
           maxH={sortedProgrammes.length > ASSIGNED_PROGRAMS_VISIBLE_COUNT ? "1260px" : "none"}
           pr={sortedProgrammes.length > ASSIGNED_PROGRAMS_VISIBLE_COUNT ? 1 : 0}
@@ -1946,10 +1892,9 @@ function GlobalClientView({ onBack } = {}) {
                   borderRadius="22px"
                   p={4}
                   boxShadow={shadow}
-                  backdropFilter="blur(10px)"
                 >
                   <VStack align="start" spacing={1}>
-                    <Text fontWeight="900" fontSize="lg" lineHeight="1.2">
+                    <Text fontWeight="600" fontSize="lg" lineHeight="1.2">
                       {p.nomProgramme || p.name || p.id}
                     </Text>
                     <StarsPreview value={p.__lastRating} tooltip={noteTooltip} />
@@ -1957,38 +1902,38 @@ function GlobalClientView({ onBack } = {}) {
 
                   <SimpleGrid columns={2} spacing={2} mt={3}>
                     <Box bg={panelBg} border="1px solid" borderColor={panelBorder} borderRadius="16px" p={2.5}>
-                      <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                      <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                         {t("dashboard.week", "Semaine")}
                       </Text>
-                      <Text mt={1} fontSize="sm" fontWeight="850" noOfLines={1}>
+                      <Text mt={1} fontSize="sm" fontWeight="600" overflowWrap="anywhere">
                         {weekProgressLabel || "—"}
                       </Text>
                     </Box>
                     <Box bg={panelBg} border="1px solid" borderColor={panelBorder} borderRadius="16px" p={2.5}>
-                      <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                      <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                         {t("dashboard.sessions", "Séances")}
                       </Text>
-                      <Text mt={1} fontSize="sm" fontWeight="850" noOfLines={1}>
+                      <Text mt={1} fontSize="sm" fontWeight="600" overflowWrap="anywhere">
                         {nbSessEff}/{totalPrevues}
                       </Text>
                     </Box>
                     <Box bg={panelBg} border="1px solid" borderColor={panelBorder} borderRadius="16px" p={2.5}>
-                      <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                      <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                         {t("clientView.lastActivity", "Dernière activité")}
                       </Text>
-                      <Text mt={1} fontSize="sm" fontWeight="850" noOfLines={1}>
+                      <Text mt={1} fontSize="sm" fontWeight="600" overflowWrap="anywhere">
                         {lastActivityDate ? lastActivityDate.toLocaleDateString() : "—"}
                       </Text>
                     </Box>
                     <Box bg={panelBg} border="1px solid" borderColor={panelBorder} borderRadius="16px" p={2.5}>
-                      <Text fontSize="10px" color={muted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+                      <Text fontSize="10px" color={muted} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
                         {t("clientView.lastPlayedSession", "Dernière séance jouée")}
                       </Text>
-                      <Text mt={1} fontSize="sm" fontWeight="850" noOfLines={1}>
+                      <Text mt={1} fontSize="sm" fontWeight="600" overflowWrap="anywhere">
                         {lastSessObj?.name || "—"}
                       </Text>
                       {lastSessObj?.date ? (
-                        <Text mt={1} fontSize="xs" color={muted} noOfLines={1}>
+                        <Text mt={1} fontSize="xs" color={muted} overflowWrap="anywhere">
                           {lastSessObj.date.toLocaleDateString()}
                         </Text>
                       ) : null}
@@ -2008,6 +1953,7 @@ function GlobalClientView({ onBack } = {}) {
                   <SimpleGrid columns={2} spacing={2} mt={4}>
                     <Button
                       size="sm"
+                      variant="outline"
                       borderRadius="full"
                       leftIcon={<FiEye />}
                       onPointerEnter={() => warmProgramRoute(clientId, p.id)}
@@ -2061,13 +2007,12 @@ function GlobalClientView({ onBack } = {}) {
             border="1px solid"
             borderColor={panelBorder}
             p={{ base: 4, md: 6 }}
-            borderRadius="24px"
+            borderRadius="22px"
             boxShadow={shadow}
-            backdropFilter="blur(16px)"
             mb={6}
             overflowX="auto"
           >
-            <Text fontWeight="bold" mb={3}>
+            <Text fontWeight="600" mb={3}>
               {t("clientView.compareSession", "Comparer des séances")}
             </Text>
             {secondaryContentReady && programmeDetailsReady && (
@@ -2084,7 +2029,7 @@ function GlobalClientView({ onBack } = {}) {
           </Box>
 
           <Box display={{ base: "block", md: "none" }} mb={6}>
-            <Button w="full" colorScheme="blue" onClick={compareModal.onOpen}>
+            <Button w="full" {...theme.primaryButtonProps} onClick={compareModal.onOpen}>
               {t("clientView.compareSession", "Comparer des séances")}
             </Button>
             <Modal
@@ -2094,11 +2039,11 @@ function GlobalClientView({ onBack } = {}) {
               scrollBehavior="inside"
             >
               <ModalOverlay />
-              <ModalContent bg={pageBg} maxW={{ base: "100vw", md: "95vw" }} maxH={{ base: "100dvh", md: "90vh" }} borderRadius={{ base: 0, md: "24px" }}>
+              <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} bg={pageBg} maxW={{ base: "100vw", md: "95vw" }} maxH={{ base: "100dvh", md: "90vh" }} borderRadius={{ base: 0, md: "24px" }}>
                 <ModalHeader>{t("clientView.compareSession", "Comparer des séances")}</ModalHeader>
                 <ModalCloseButton />
                 <ModalBody overflowY="auto" px={{ base: 3, md: 6 }}>
-                  <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={4} borderRadius="24px" boxShadow={shadow} overflowX="auto">
+                  <Box bg={panelBg} border="1px solid" borderColor={panelBorder} p={4} borderRadius="22px" boxShadow={shadow} overflowX="auto">
                     <SafeBoundary>
                       <Suspense fallback={<Spinner size="sm" />}>
                         <SessionComparator
@@ -2110,8 +2055,8 @@ function GlobalClientView({ onBack } = {}) {
                     </SafeBoundary>
                   </Box>
                 </ModalBody>
-                <ModalFooter>
-                  <Button onClick={compareModal.onClose}>{t("common.close", "Fermer")}</Button>
+                <ModalFooter flexWrap="wrap" gap={3}>
+                  <Button variant="outline" onClick={compareModal.onClose}>{t("common.close", "Fermer")}</Button>
                 </ModalFooter>
               </ModalContent>
             </Modal>
@@ -2120,14 +2065,14 @@ function GlobalClientView({ onBack } = {}) {
       )}
 
       {canManageNutrition && (
-        <Box as={isNutritionOnlyClient ? 'section' : 'details'} bg={panelBg} border="1px solid" borderColor={panelBorder} mb={6} p={{ base: 4, md: 6 }} borderRadius="24px" boxShadow={shadow} backdropFilter="blur(16px)">
-          <Box as={isNutritionOnlyClient ? 'h2' : RightDisclosureSummary} py={0} fontWeight="bold" mb={3}>
+        <Box as={isNutritionOnlyClient ? 'section' : 'details'} bg={panelBg} border="1px solid" borderColor={panelBorder} mb={6} p={{ base: 4, md: 6 }} borderRadius="22px" boxShadow={shadow}>
+          <Box as={isNutritionOnlyClient ? 'h2' : RightDisclosureSummary} py={0} fontWeight="600" mb={3}>
             {t("nutrition.title", "Nutrition")}
           </Box>
           <SafeBoundary
             fallback={
               <Box p={4} border="1px solid" borderColor="red.200" borderRadius="md">
-                <Text fontWeight="bold" color="red.500">{t("auto.ClientView.une_erreur_empeche_l_affichage_de_la_section_nutri", "Une erreur empêche l’affichage de la section Nutrition.")}</Text>
+                <Text fontWeight="600" color="red.500">{t("auto.ClientView.une_erreur_empeche_l_affichage_de_la_section_nutri", "Une erreur empêche l’affichage de la section Nutrition.")}</Text>
                 <Text fontSize="sm" mt={1}>{t("auto.ClientView.la_page_reste_utilisable", "(La page reste utilisable.)")}</Text>
               </Box>
             }
@@ -2146,8 +2091,8 @@ function GlobalClientView({ onBack } = {}) {
       )}
 
       {/* Mesures + graphes */}
-      <Box as="details" bg={panelBg} border="1px solid" borderColor={panelBorder} mb={6} p={4} borderRadius="24px" boxShadow={shadow} backdropFilter="blur(16px)">
-        <RightDisclosureSummary fontWeight="bold" mb={3}>{t("stats.bodyComp", "Composition corporelle")}</RightDisclosureSummary>
+      <Box as="details" bg={panelBg} border="1px solid" borderColor={panelBorder} mb={6} p={4} borderRadius="22px" boxShadow={shadow}>
+        <RightDisclosureSummary fontWeight="600" mb={3}>{t("stats.bodyComp", "Composition corporelle")}</RightDisclosureSummary>
         <Flex
           justify="space-between"
           align={{ base: "stretch", md: "center" }}
@@ -2192,7 +2137,7 @@ function GlobalClientView({ onBack } = {}) {
             </WrapItem>
 
             <WrapItem display={{ base: "none", md: "inline-flex" }}>
-              <Button size="sm" colorScheme="blue" onClick={openNewMeasure}>
+              <Button size="sm" {...theme.primaryButtonProps} onClick={openNewMeasure}>
                 {t("stats.addMeasure", "Ajouter mesure")}
               </Button>
             </WrapItem>
@@ -2200,7 +2145,7 @@ function GlobalClientView({ onBack } = {}) {
         </Flex>
 
         <Box display={{ base: "block", md: "none" }} mb={3}>
-          <Button w="full" size="md" colorScheme="blue" onClick={openNewMeasure}>
+          <Button w="full" size="md" {...theme.primaryButtonProps} onClick={openNewMeasure}>
             {t("stats.addMeasure", "Ajouter mesure")}
           </Button>
         </Box>
@@ -2223,16 +2168,16 @@ function GlobalClientView({ onBack } = {}) {
       </Box>
 
       {/* Modal désassign */}
-      <Modal isOpen={confirmDesassign.isOpen} onClose={confirmDesassign.onClose} isCentered>
+      <Modal isOpen={confirmDesassign.isOpen} onClose={() => { if (!isUnassigning) confirmDesassign.onClose(); }} closeOnEsc={!isUnassigning} closeOnOverlayClick={!isUnassigning} isCentered>
         <ModalOverlay />
-        <ModalContent>
+        <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 } }}>
           <ModalHeader>{t("clientView.unassignConfirmTitle", "Retirer le programme ?")}</ModalHeader>
-          <ModalCloseButton />
+          <ModalCloseButton isDisabled={isUnassigning} />
           <ModalBody>
             {t("clientView.unassignConfirmBody", "Cette action est irréversible.")}
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" onClick={confirmDesassign.onClose}>
+          <ModalFooter flexWrap="wrap" gap={3}>
+            <Button variant="outline" isDisabled={isUnassigning} onClick={confirmDesassign.onClose}>
               {t("common.cancel", "Annuler")}
             </Button>
             <Button colorScheme="red" ml={3} onClick={handleConfirm} isLoading={isUnassigning}>
@@ -2243,11 +2188,11 @@ function GlobalClientView({ onBack } = {}) {
       </Modal>
 
       {/* Modal assign */}
-      <Modal isOpen={assignProg.isOpen} onClose={assignProg.onClose} isCentered>
+      <Modal isOpen={assignProg.isOpen} onClose={() => { if (!assigning) assignProg.onClose(); }} closeOnEsc={!assigning} closeOnOverlayClick={!assigning} isCentered>
         <ModalOverlay />
-        <ModalContent maxW="95vw">
+        <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} maxW="xl" mx={3} borderRadius="22px">
           <ModalHeader>{t("clientView.assignProgram", "Assigner un programme")}</ModalHeader>
-          <ModalCloseButton />
+          <ModalCloseButton isDisabled={assigning} />
           <ModalBody>
             <VStack spacing={4} align="stretch">
               <FormControl>
@@ -2306,11 +2251,11 @@ function GlobalClientView({ onBack } = {}) {
             </VStack>
           </ModalBody>
           <ModalFooter justifyContent="space-between" gap={3} flexWrap="wrap">
-            <Button variant="ghost" onClick={assignProg.onClose}>
+            <Button variant="outline" isDisabled={assigning} onClick={assignProg.onClose}>
               {t("common.cancel", "Annuler")}
             </Button>
             <Button
-              colorScheme="blue"
+              {...theme.primaryButtonProps}
               onClick={handleAssignProgramme}
               isLoading={assigning}
               isDisabled={loadingBaseProgrammes || (assignmentPlacement !== 'separate' && !programmeDetailsReady)}
@@ -2324,7 +2269,7 @@ function GlobalClientView({ onBack } = {}) {
       {/* Modal nouvelle mesure */}
       <Modal isOpen={addMeas.isOpen} onClose={savingMeasure ? () => {} : addMeas.onClose} isCentered scrollBehavior="inside">
         <ModalOverlay />
-        <ModalContent maxW="xl" mx={3} maxH="90dvh" borderRadius="24px">
+        <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} maxW="xl" mx={3} maxH="90dvh" borderRadius="22px">
           <ModalHeader>{t("stats.modal.title", "Nouvelle mesure")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody overflowY="auto">
@@ -2524,11 +2469,11 @@ function GlobalClientView({ onBack } = {}) {
               </Grid>
             </VStack>
           </ModalBody>
-          <ModalFooter justifyContent="space-between">
+          <ModalFooter justifyContent="space-between" flexWrap="wrap" gap={3}>
             <Button variant="outline" borderRadius="full" isDisabled={savingMeasure} onClick={addMeas.onClose}>
               {t("common.cancel", "Annuler")}
             </Button>
-            <Button colorScheme="blue" borderRadius="full" isLoading={savingMeasure} isDisabled={!newMeas.date} onClick={handleAdd}>
+            <Button {...theme.primaryButtonProps} borderRadius="full" isLoading={savingMeasure} isDisabled={!newMeas.date} onClick={handleAdd}>
               {t("stats.addMeasure", "Ajouter mesure")}
             </Button>
           </ModalFooter>
@@ -2536,11 +2481,11 @@ function GlobalClientView({ onBack } = {}) {
       </Modal>
 
       {/* Modal edit client */}
-      <Modal isOpen={editClient.isOpen} onClose={editClient.onClose} isCentered>
+      <Modal isOpen={editClient.isOpen} onClose={() => { if (!isSavingClient) editClient.onClose(); }} closeOnEsc={!isSavingClient} closeOnOverlayClick={!isSavingClient} isCentered>
         <ModalOverlay />
-        <ModalContent maxW="95vw">
+        <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} maxW="3xl" mx={3} borderRadius="22px">
           <ModalHeader>{t("clientView.editClient", "Modifier client")}</ModalHeader>
-          <ModalCloseButton />
+          <ModalCloseButton isDisabled={isSavingClient} />
           <ModalBody>
             <Grid templateColumns={{ base: "1fr", sm: "1fr 1fr" }} gap={4}>
               <FormControl>
@@ -2750,7 +2695,7 @@ function GlobalClientView({ onBack } = {}) {
               </FormControl>
             </Grid>
           </ModalBody>
-          <ModalFooter justifyContent="space-between">
+          <ModalFooter justifyContent="space-between" flexWrap="wrap" gap={3}>
             <Button
               variant="outline"
               onClick={() => handleEdit({ forceEmail: true })}
@@ -2759,17 +2704,18 @@ function GlobalClientView({ onBack } = {}) {
             >
               {t("clientsList.edit.resendAccessEmail", "Renvoyer l’e-mail d’accès")}
             </Button>
-            <HStack>
-              <Button variant="ghost" onClick={editClient.onClose} isDisabled={isSavingClient}>
+            <HStack flexWrap="wrap" spacing={3}>
+              <Button variant="outline" onClick={editClient.onClose} isDisabled={isSavingClient}>
                 {t("common.cancel", "Annuler")}
               </Button>
-              <Button colorScheme="blue" onClick={() => handleEdit()} isLoading={isSavingClient}>
+              <Button {...theme.primaryButtonProps} onClick={() => handleEdit()} isLoading={isSavingClient}>
                 {t("profile.actions.save", "Enregistrer mes infos")}
               </Button>
             </HStack>
           </ModalFooter>
         </ModalContent>
       </Modal>
+      </Box>
     </Box>
   );
 }

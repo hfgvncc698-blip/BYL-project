@@ -1,3 +1,4 @@
+import { observeVideoPlayback } from "../utils/videoPlayback";
 import { localSessionStorage } from "../utils/privateStorage.js";
 // src/components/ExerciseCard.jsx
 import React, {
@@ -349,69 +350,18 @@ function LoopingVideo({
   onError,
 }) {
   const videoRef = useRef(null);
-  const playableMarkedRef = useRef(false);
+  const callbacksRef = useRef({ onPlayable, onError });
+  callbacksRef.current = { onPlayable, onError };
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return;
-
-    let cancelled = false;
-    playableMarkedRef.current = false;
-
-    const markPlayable = () => {
-      if (!cancelled && !playableMarkedRef.current) {
-        playableMarkedRef.current = true;
-        onPlayable?.();
-      }
-    };
-
-    const markError = () => {
-      if (!cancelled) onError?.();
-    };
-
-    const tryPlay = async () => {
-      try {
-        video.muted = true;
-        video.defaultMuted = true;
-        video.playsInline = true;
-        video.loop = true;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.then === "function") {
-          await playPromise;
-        }
-        markPlayable();
-      } catch {
-        markError();
-      }
-    };
-
-    const onLoadedMetadata = () => tryPlay();
-    const onCanPlay = () => {
-      markPlayable();
-      tryPlay();
-    };
-    const onVideoError = () => markError();
-
-    video.addEventListener("loadedmetadata", onLoadedMetadata);
-    video.addEventListener("canplay", onCanPlay);
-    video.addEventListener("error", onVideoError);
-
-    if (video.readyState >= 2) {
-      tryPlay();
-    }
-
-    return () => {
-      cancelled = true;
-      video.removeEventListener("loadedmetadata", onLoadedMetadata);
-      video.removeEventListener("canplay", onCanPlay);
-      video.removeEventListener("error", onVideoError);
-      try {
-        video.pause();
-      } catch {
-        // ignore
-      }
-    };
-  }, [src, onPlayable, onError]);
+    return observeVideoPlayback(video, {
+      controlled: showControls,
+      onPlayable: () => callbacksRef.current.onPlayable?.(),
+      onError: () => callbacksRef.current.onError?.(),
+    });
+  }, [src, showControls]);
 
   if (!src) return null;
 
@@ -433,11 +383,10 @@ function LoopingVideo({
         h="100%"
         style={{ objectFit }}
         muted
-        autoPlay
         loop
         playsInline
         controls={showControls}
-        preload="auto"
+        preload="metadata"
         borderRadius={borderRadius}
         bg="black"
       />
@@ -605,9 +554,9 @@ function ExerciseCardComponent({
   const mediaSurfaceBg = useColorModeValue("white", "rgba(15,23,42,0.94)");
   const dangerText = useColorModeValue("red.600", "red.300");
 
-  const primaryBtnBg = useColorModeValue("gray.900", "white");
-  const primaryBtnHover = useColorModeValue("black", "gray.100");
-  const primaryBtnColor = useColorModeValue("white", "gray.900");
+  const primaryBtnBg = "action";
+  const primaryBtnHover = "actionHover";
+  const primaryBtnColor = "white";
   
   const ghostBtnHover = useColorModeValue("gray.100", "whiteAlpha.100");
   const detailsBtnBg = useColorModeValue("rgba(15,23,42,0.05)", "rgba(255,255,255,0.08)");
@@ -991,7 +940,7 @@ function ExerciseCardComponent({
 
               <Box flex="1" minW={0}>
                 <Text
-                  fontWeight="700"
+                  fontWeight="600"
                   fontSize="md"
                   whiteSpace="normal"
                   wordBreak="break-word"
@@ -1056,7 +1005,7 @@ function ExerciseCardComponent({
                   borderRadius="full"
                   bg={primaryBtnBg}
                   color={primaryBtnColor}
-                  fontWeight="700"
+                  fontWeight="600"
                   fontSize={showSelectionAction ? "xs" : "sm"}
                   _hover={{ bg: primaryBtnHover }}
                   _active={{ transform: "scale(0.99)" }}
@@ -1095,7 +1044,7 @@ function ExerciseCardComponent({
                   border="1px solid"
                   borderColor={detailsBtnBorder}
                   color={detailsBtnColor}
-                  fontWeight="800"
+                  fontWeight="600"
                   fontSize="sm"
                   boxShadow="0 8px 20px rgba(15,23,42,0.06)"
                   _hover={{ bg: detailsBtnHover, transform: "translateY(-1px)" }}
@@ -1136,7 +1085,7 @@ function ExerciseCardComponent({
           backdropFilter="blur(18px)"
         >
           <ModalHeader
-            fontWeight="800"
+            fontWeight="600"
             fontSize={{ base: "xl", md: "2xl" }}
             pr="56px"
             flexShrink={0}
@@ -1177,7 +1126,7 @@ function ExerciseCardComponent({
                           : MdOutlineImage
                       }
                     />
-                    <Text fontWeight="900">
+                    <Text fontWeight="600">
                       {t("exerciseCard.media.title", "Démonstration")}
                     </Text>
                   </HStack>
@@ -1192,7 +1141,7 @@ function ExerciseCardComponent({
                             ? ghostBtnHover
                             : "transparent"
                         }
-                        fontWeight="700"
+                        fontWeight="600"
                         type="button"
                       >
                         {t("exerciseCard.video.button", "Vidéo")}
@@ -1208,7 +1157,7 @@ function ExerciseCardComponent({
                             ? ghostBtnHover
                             : "transparent"
                         }
-                        fontWeight="700"
+                        fontWeight="600"
                         type="button"
                       >
                         {t("exerciseCard.images.button", "Photos")}
@@ -1267,7 +1216,7 @@ function ExerciseCardComponent({
                     >
                       {mediaBlocks.map((media) => (
                         <Box key={media.key}>
-                          <Text fontWeight="800" mb={3}>
+                          <Text fontWeight="600" mb={3}>
                             {media.title}
                           </Text>
 
@@ -1324,7 +1273,7 @@ function ExerciseCardComponent({
                       </Box>
                       <Box>
                         <Text
-                          fontWeight="700"
+                          fontWeight="600"
                           mb={1}
                           color={section.tone === "danger" ? dangerText : text}
                         >
@@ -1346,7 +1295,7 @@ function ExerciseCardComponent({
               >
                 <HStack spacing={3} mb={3}>
                   <Icon as={MdOutlineMenuBook} boxSize={5} color={muted} />
-                  <Text fontWeight="800">
+                  <Text fontWeight="600">
                     {t("exerciseCard.fields.cues", "Consignes d'exécution")}
                   </Text>
                 </HStack>

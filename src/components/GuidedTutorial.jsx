@@ -1096,10 +1096,10 @@ export default function GuidedTutorial() {
           >
             <HStack justify="space-between" align="start" spacing={3}>
               <Box minW={0}>
-                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" fontWeight="900" color={muted}>
+                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.08em" fontWeight="600" color={muted}>
                   {activeTour.label} · {stepIndex + 1}/{activeTour.steps.length}
                 </Text>
-                <Text mt={2} fontSize="lg" fontWeight="900" lineHeight="1.2">
+                <Text mt={2} fontSize="lg" fontWeight="600" lineHeight="1.2">
                   {activeStep.title}
                 </Text>
               </Box>
@@ -1132,9 +1132,9 @@ export default function GuidedTutorial() {
                 </HStack>
                 <Button
                   rightIcon={<Icon as={MdArrowForward} />}
-                  bg="#111827"
+                  bg="action"
                   color="white"
-                  _hover={{ bg: "#1F2937" }}
+                  _hover={{ bg: "actionHover" }}
                   borderRadius="14px"
                   onClick={next}
                 >

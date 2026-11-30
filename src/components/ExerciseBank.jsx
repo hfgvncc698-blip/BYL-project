@@ -11,6 +11,9 @@ import React, {
 } from "react";
 import {
   Box,
+  Heading,
+  FormControl,
+  FormLabel,
   Input,
   Select,
   VStack,
@@ -47,6 +50,8 @@ import {
 import { CloseIcon } from "@chakra-ui/icons";
 import { FaFilter, FaRedo, FaPlus } from "react-icons/fa";
 import AppLoading from "./ui/AppLoading";
+import { AppSurface } from "./ui/AppPrimitives";
+import PageBackButton from "./ui/PageBackButton";
 import { MdOutlineMenuBook } from "react-icons/md";
 import {
   collection,
@@ -1042,10 +1047,10 @@ const FilterSelect = React.memo(function FilterSelect({
   borderColor,
 }) {
   return (
-    <Box>
-      <Text fontSize="sm" opacity={0.8} fontWeight="600" mb={1.5}>
+    <FormControl>
+      <FormLabel fontSize="sm" fontWeight="600" mb={1.5}>
         {label}
-      </Text>
+      </FormLabel>
       <Select
         value={value}
         onChange={onChange}
@@ -1059,7 +1064,7 @@ const FilterSelect = React.memo(function FilterSelect({
           </option>
         ))}
       </Select>
-    </Box>
+    </FormControl>
   );
 });
 
@@ -1162,8 +1167,8 @@ export default function ExerciseBank({
   const subtleBg = useColorModeValue("rgba(248,250,252,0.92)", "rgba(15,23,42,0.88)");
   const hoverBg = useColorModeValue("rgba(15,23,42,0.05)", "rgba(255,255,255,0.06)");
   const mutedText = useColorModeValue("gray.600", "gray.300");
-  const fabBg = useColorModeValue("rgba(15,23,42,0.94)", "rgba(15,23,42,0.94)");
-  const fabHoverBg = useColorModeValue("rgba(30,41,59,0.96)", "rgba(30,41,59,0.96)");
+  const fabBg = "action";
+  const fabHoverBg = "actionHover";
 
   useEffect(() => {
     let alive = true;
@@ -1870,11 +1875,10 @@ export default function ExerciseBank({
       display="flex"
       flexDirection="column"
       bg={panelBg}
-      borderRadius={isBuilder ? 0 : { base: "0", md: "2xl" }}
+      borderRadius={isBuilder ? 0 : "24px"}
       border={isBuilder ? "none" : "1px solid"}
       borderColor={border}
       boxShadow={isBuilder ? "none" : { base: "none", md: "sm" }}
-      backdropFilter="blur(14px)"
       p={4}
       w="100%"
       h="100%"
@@ -1884,11 +1888,14 @@ export default function ExerciseBank({
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
-      <Box position="relative" zIndex={5} flexShrink={0}>
+      <Box position="relative" zIndex={5} flexShrink={0} sx={isBuilder ? undefined : { "input, select, button": { minHeight: "44px" }, ".chakra-input__right-element": { height: "44px", width: "44px" } }}>
+
         <VStack spacing={3} mb={4} align="stretch">
           <HStack spacing={2} align="center" wrap="wrap">
             <InputGroup>
             <Input
+              type="search"
+              aria-label={TXT.search}
               value={searchTermUI}
               onChange={(e) => setSearchTermUI(e.target.value)}
               placeholder={TXT.search}
@@ -1921,6 +1928,7 @@ export default function ExerciseBank({
           <HStack spacing={2}>
             <IconButton
               aria-label={TXT.toggleFilters}
+              aria-expanded={showFilters}
               icon={<FaFilter />}
               onClick={() => setShowFilters((f) => !f)}
               variant="ghost"
@@ -1941,11 +1949,12 @@ export default function ExerciseBank({
               whiteSpace="normal"
               fontWeight="semibold"
               fontSize="md"
-              variant="outline"
-              colorScheme="gray"
-              borderColor={border}
-              bg="transparent"
-              _hover={{ bg: hoverBg }}
+              variant={isBuilder ? "outline" : "solid"}
+              colorScheme={isBuilder ? "gray" : undefined}
+              borderColor={isBuilder ? border : undefined}
+              bg={isBuilder ? "transparent" : "action"}
+              color={isBuilder ? undefined : "white"}
+              _hover={isBuilder ? { bg: hoverBg } : { bg: "actionHover" }}
               type="button"
             >
               {TXT.addExercise}
@@ -2059,7 +2068,7 @@ export default function ExerciseBank({
         >
           {renderedExercises.length > 0 ? (
             <>
-              <SimpleGrid minChildWidth={isBuilder ? undefined : "260px"} columns={isBuilder ? 1 : undefined} spacing={4}>
+              <SimpleGrid columns={isBuilder ? 1 : { base: 1, md: 2, xl: 3 }} spacing={4} minW={isBuilder ? undefined : 0}>
                 {renderedExercises.map((ex) => (
                   <ExerciseCard
                     key={uidFor(ex)}
@@ -2102,13 +2111,14 @@ export default function ExerciseBank({
     >
       <ModalOverlay />
       <ModalContent>
-        <ModalHeader fontSize="2xl" fontWeight="bold" textAlign="center">
+        <ModalHeader fontSize="2xl" fontWeight="600" textAlign="center">
           {TXT.addNewTitle}
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody>
           <VStack spacing={3} align="stretch">
             <Select
+              aria-label={TXT.chooseSection}
               placeholder={TXT.chooseSection}
               value={section}
               onChange={(e) => setSection(e.target.value)}
@@ -2121,6 +2131,7 @@ export default function ExerciseBank({
             </Select>
 
             <Input
+              aria-label={TXT.namePH}
               placeholder={TXT.namePH}
               value={newExercise.nom}
               onChange={(e) =>
@@ -2130,6 +2141,7 @@ export default function ExerciseBank({
             />
 
             <Input
+              aria-label={TXT.groupsPH}
               placeholder={TXT.groupsPH}
               value={
                 Array.isArray(newExercise.groupe_musculaire)
@@ -2152,6 +2164,7 @@ export default function ExerciseBank({
             </Text>
 
             <Input
+              aria-label={TXT.goalsPH}
               placeholder={TXT.goalsPH}
               value={
                 Array.isArray(newExercise.objectifs)
@@ -2167,6 +2180,7 @@ export default function ExerciseBank({
             />
 
             <Input
+              aria-label={TXT.equipPH}
               placeholder={TXT.equipPH}
               value={
                 Array.isArray(newExercise.materiel)
@@ -2182,6 +2196,7 @@ export default function ExerciseBank({
             />
 
             <Input
+              aria-label={TXT.posPH}
               placeholder={TXT.posPH}
               value={
                 Array.isArray(newExercise.position)
@@ -2197,12 +2212,13 @@ export default function ExerciseBank({
             />
 
             <Divider />
-            <Text fontWeight="bold">{TXT.cuesTitle}</Text>
+            <Text fontWeight="600">{TXT.cuesTitle}</Text>
 
             {["Positionnement", "Mouvement", "Retour", "Respiration", "Posture"].map(
               (c) => (
                 <Textarea
                   key={c}
+                  aria-label={c}
                   placeholder={c}
                   value={newExercise.consignes?.[c] || ""}
                   onChange={(e) =>
@@ -2307,7 +2323,17 @@ export default function ExerciseBank({
 
   return (
     <>
-      {renderBank()}
+      {isBuilder ? renderBank() : (
+        <Box w="full" maxW="1180px" mx="auto" px={{ base: 3, md: 5 }} py={{ base: 4, md: 6 }} pb={{ base: 28, md: 6 }}>
+          <AppSurface p={{ base: 4, md: 5 }} mb={5}>
+            <HStack spacing={3} align="center">
+              <PageBackButton label={i18n.t("common.back", "Retour")} fallbackTo="/coach-dashboard" />
+              <Heading as="h1" fontSize={{ base: "xl", md: "2xl" }} overflowWrap="anywhere" minW={0}>{TXT.bankTitle}</Heading>
+            </HStack>
+          </AppSurface>
+          {renderBank()}
+        </Box>
+      )}
       {renderAddModal()}
     </>
   );

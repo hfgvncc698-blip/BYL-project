@@ -78,10 +78,10 @@ function ProgramDetailsModal({ isOpen, onClose, program, onBuy }) {
             {hasPromo && promo ? (
               <>
                 {normal && <Text as="s" color={muted}>{normal}</Text>}
-                <Text fontWeight="bold" fontSize="xl" color="blue.400">{promo}</Text>
+                <Text fontWeight="600" fontSize="xl" color="blue.400">{promo}</Text>
               </>
             ) : (
-              <Text fontWeight="bold" fontSize="xl" color="blue.400">
+              <Text fontWeight="600" fontSize="xl" color="blue.400">
                 {normal || "Prix affiché sur Stripe"}
               </Text>
             )}
@@ -295,10 +295,10 @@ export default function PremiumPrograms() {
                     {hasPromo && promo ? (
                       <HStack spacing={2} align="baseline">
                         {normal && <Text as="s" fontSize="md" color={oldPriceColor}>{normal}</Text>}
-                        <Text fontWeight="bold" fontSize="xl" color="blue.400">{promo}</Text>
+                        <Text fontWeight="600" fontSize="xl" color="blue.400">{promo}</Text>
                       </HStack>
                     ) : (
-                      <Text fontWeight="bold" fontSize="xl" color="blue.400">
+                      <Text fontWeight="600" fontSize="xl" color="blue.400">
                         {normal || "Prix affiché sur Stripe"}
                       </Text>
                     )}

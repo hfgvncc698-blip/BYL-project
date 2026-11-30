@@ -1,0 +1,9 @@
+{
+  "command": "codex --no-daemon -c agents.max_concurrent_threads_per_session=1 exec --ephemeral --sandbox read-only --json",
+  "ephemeral": true,
+  "models_overridden": false,
+  "max_native_children": 1,
+  "turn_completed": true,
+  "wait_completions": 4,
+  "evidence_limit": "JSONL publie quatre attentes et le rapport du parent natif ; les appels spawn sous code-mode ne figurent pas comme événements distincts. Les paramètres agent_type et réponses des enfants sont attestés par le compte rendu du parent natif, pas par une trace JSONL détaillée."
+}

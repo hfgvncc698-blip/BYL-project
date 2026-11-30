@@ -1,0 +1,88 @@
+{
+  "parent_id": "01a21d70-3638-7700-8a94-00f2aed9d505",
+  "parent_path": "/Users/tommarie/.codex/sessions/2026/11/27/rollout-2026-11-27T15-37-02-01a21d70-3638-7700-8a94-00f2aed9d505.jsonl",
+  "spawns": [
+    {
+      "timestamp": "2026-11-27T14:37:10.073Z",
+      "call_id": "call_8724495e3fcd4f569bd82f1efb0f477f",
+      "agent_type": "byl_architect",
+      "task_name": "role_load_architect",
+      "fork_turns": "none",
+      "model_override": null
+    },
+    {
+      "timestamp": "2026-11-27T14:37:18.161Z",
+      "call_id": "call_d3a832a2a9364522bbef6494b8c69ae3",
+      "agent_type": "byl_designer",
+      "task_name": "role_load_designer",
+      "fork_turns": "none",
+      "model_override": null
+    },
+    {
+      "timestamp": "2026-11-27T14:37:27.730Z",
+      "call_id": "call_823442a587b2402ab4a5edddd6f77aed",
+      "agent_type": "byl_developer",
+      "task_name": "role_load_developer",
+      "fork_turns": "none",
+      "model_override": null
+    },
+    {
+      "timestamp": "2026-11-27T14:37:39.621Z",
+      "call_id": "call_1afec5ff1b1d449b91192a54bc4cf29c",
+      "agent_type": "byl_qa",
+      "task_name": "role_load_qa",
+      "fork_turns": "none",
+      "model_override": null
+    }
+  ],
+  "children": [
+    {
+      "role": "byl_architect",
+      "id": "01a21d70-523f-73c3-9ec3-261e5b1b305b",
+      "path": "/Users/tommarie/.codex/sessions/2026/11/27/rollout-2026-11-27T15-37-10-01a21d70-523f-73c3-9ec3-261e5b1b305b.jsonl",
+      "started": "2026-11-27T14:37:10.106Z",
+      "completed": [
+        "2026-11-27T14:37:15.150Z"
+      ],
+      "instructions_exact_match_in_developer_message": true,
+      "profile_sha256": "29e9639de6db974597cc22b7631d655c25887d37a9ef9dd68fd6a2a95fb59b34",
+      "tools_used": 0
+    },
+    {
+      "role": "byl_designer",
+      "id": "01a21d70-71d5-7533-a17c-9b7187644a5a",
+      "path": "/Users/tommarie/.codex/sessions/2026/11/27/rollout-2026-11-27T15-37-18-01a21d70-71d5-7533-a17c-9b7187644a5a.jsonl",
+      "started": "2026-11-27T14:37:18.178Z",
+      "completed": [
+        "2026-11-27T14:37:24.290Z"
+      ],
+      "instructions_exact_match_in_developer_message": true,
+      "profile_sha256": "4a157cbe179c3b6cbb37c3ad198ab19d9256478c0502a9fac5db79370d05d712",
+      "tools_used": 0
+    },
+    {
+      "role": "byl_developer",
+      "id": "01a21d70-9739-7f10-90f6-8f4794f546a5",
+      "path": "/Users/tommarie/.codex/sessions/2026/11/27/rollout-2026-11-27T15-37-27-01a21d70-9739-7f10-90f6-8f4794f546a5.jsonl",
+      "started": "2026-11-27T14:37:27.756Z",
+      "completed": [
+        "2026-11-27T14:37:35.955Z"
+      ],
+      "instructions_exact_match_in_developer_message": true,
+      "profile_sha256": "f08bcb7a53435f97190d272fe2aa594eb97c2619f6a535bee86e0e41d3959317",
+      "tools_used": 0
+    },
+    {
+      "role": "byl_qa",
+      "id": "01a21d70-c5b0-7560-a0cd-df4b11c69cb6",
+      "path": "/Users/tommarie/.codex/sessions/2026/11/27/rollout-2026-11-27T15-37-39-01a21d70-c5b0-7560-a0cd-df4b11c69cb6.jsonl",
+      "started": "2026-11-27T14:37:39.658Z",
+      "completed": [
+        "2026-11-27T14:37:45.271Z"
+      ],
+      "instructions_exact_match_in_developer_message": true,
+      "profile_sha256": "6dc8e0b97c10ec0bf3d9d13d18bbe43b8aa3da54af933828203691d3fda5f95a",
+      "tools_used": 0
+    }
+  ]
+}

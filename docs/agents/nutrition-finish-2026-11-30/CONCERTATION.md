@@ -1,0 +1,3 @@
+Propositionsindépendantes puisrevueroottousaccord. Designer objectioncompressionactionslongues : accepté colonnestructuréedesktop et hauteurautomobile. QAconditioninvariants+capturessynthétiques.
+
+Recette : designerPASS D2 captures360/768/1280. QA préliminairePASSstatique hors breakpointmd→xl,22attributscomportementauxidentiques. Rootréalisebrowserfixture3bilans, aucunemutationapp.

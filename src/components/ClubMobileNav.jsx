@@ -1,6 +1,6 @@
-import { Box, Button, Icon, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
+import { Box, Button, Icon, SimpleGrid, Text, useColorModeValue, usePrefersReducedMotion } from "@chakra-ui/react";
 import { AddIcon } from "@chakra-ui/icons";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MdOutlineHome, MdOutlineCalendarMonth, MdOutlineNoteAdd, MdOutlinePeopleAlt } from "react-icons/md";
 export { CLUB_MOBILE_NAV_PREFIXES } from "./mobileNavPaths.js";
@@ -23,6 +23,7 @@ function preserveClubQuery(path, search) {
 
 export default function ClubMobileNav() {
   const { t } = useTranslation();
+  const reducedMotion = usePrefersReducedMotion();
   const location = useLocation();
   const navigate = useNavigate();
   const bg = useColorModeValue("rgba(255,255,255,0.94)", "rgba(8,13,26,0.94)");
@@ -34,7 +35,7 @@ export default function ClubMobileNav() {
   const shadow = useColorModeValue("0 18px 44px rgba(15,23,42,0.16)", "0 18px 44px rgba(0,0,0,0.44)");
   const fabBorder = useColorModeValue("rgba(255,255,255,0.95)", "rgba(147,197,253,0.36)");
   const fabShadow = useColorModeValue("0 16px 32px rgba(37,99,235,0.34)", "0 18px 34px rgba(0,0,0,0.48)");
-  const actionGradient = "linear-gradient(90deg, #1F5EFF 0%, #257CFF 52%, #00B8FF 100%)";
+  const actionGradient = "action";
   const items = [
     {label:t("auto.Clientdashboard.accueil", "Accueil"), icon:MdOutlineHome, path:"/club-dashboard"},
     {label:t("clubDashboard.actions.calendar", "Calendrier"), icon:MdOutlineCalendarMonth, path:"/club-dashboard/calendrier"},
@@ -42,15 +43,17 @@ export default function ClubMobileNav() {
     {label:t("clubDashboard.tools.management", "Gestion"), icon:MdOutlineNoteAdd, path:"/club-dashboard/actions-groupees"},
     {label:t("auto.CoachMobileNav.clients", "Clients"), icon:MdOutlinePeopleAlt, path:"/club-dashboard/clients"},
   ];
-  return <Box data-tour="club-mobile-nav" as="nav" aria-label={t("nav.menu", "Menu")} display={{base:"block", md:"none"}} position="fixed" left={3} right={3} bottom={3} zIndex={1200} bg={bg} border="1px solid" borderColor={border} borderRadius="24px" boxShadow={shadow} backdropFilter="blur(18px)" p={2} data-testid="club-mobile-nav">
+  return <Box data-tour="club-mobile-nav" as="nav" aria-label={t("nav.menu", "Menu")} display={{base:"block", md:"none"}} position="fixed" left={{ base: 1, sm: 3 }} right={{ base: 1, sm: 3 }} bottom="calc(0.75rem + env(safe-area-inset-bottom, 0px))" zIndex={1200} bg={bg} border="1px solid" borderColor={border} borderRadius="24px" boxShadow={shadow} backdropFilter="blur(18px)" p={2} data-testid="club-mobile-nav">
     <SimpleGrid columns={5} spacing={1}>{items.map(item => {
       const selected = item.path === location.pathname || (item.path === '/club-dashboard/actions-groupees' && ['offres','journal','audit','alertes','exports','objectifs'].some(path => location.pathname === `/club-dashboard/${path}`));
-      return <Button key={item.label} aria-label={item.label} aria-current={selected ? 'page' : undefined} variant={selected ? "solid" : "ghost"} size="sm" h={item.path ? "54px" : "60px"} minW={0} px={1} borderRadius={item.path ? "18px" : "20px"} flexDirection="column" gap={1} bg={!item.path ? actionGradient : selected ? active : 'transparent'} boxShadow={!item.path ? fabShadow : 'none'} border={!item.path ? '1px solid' : '0'} borderColor={!item.path ? fabBorder : 'transparent'} color={selected || !item.path ? 'white' : text} _hover={{bg: !item.path ? actionGradient : selected ? activeHover : ghostHover, filter: !item.path ? 'brightness(1.08)' : 'none'}} onClick={() => {
+      return <Button as={item.path ? RouterLink : "button"} to={item.path ? preserveClubQuery(item.path, location.search) : undefined} key={item.label} aria-label={item.label} aria-current={selected ? 'page' : undefined} variant={selected ? "solid" : "ghost"} size="sm" minH="60px" h="auto" py={2} minW={0} px={1} borderRadius={item.path ? "18px" : "20px"} flexDirection="column" gap={1} bg={!item.path ? actionGradient : selected ? active : 'transparent'} boxShadow={!item.path ? fabShadow : 'none'} border={!item.path ? '1px solid' : '0'} borderColor={!item.path ? fabBorder : 'transparent'} color={selected || !item.path ? 'white' : text} _hover={{bg: !item.path ? actionGradient : selected ? activeHover : ghostHover, filter: !item.path ? 'brightness(1.08)' : 'none'}} onClick={(event) => {
         if (!item.path) { window.dispatchEvent(new Event('club-open-new')); return; }
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
         const target = preserveClubQuery(item.path, location.search);
-        if (`${location.pathname}${location.search}` === target) window.scrollTo({top:0, behavior:'smooth'});
+        if (`${location.pathname}${location.search}` === target) window.scrollTo({top:0, behavior:reducedMotion ? 'auto' : 'smooth'});
         else navigate(target);
-      }}><Icon as={item.icon} boxSize={item.path ? '18px' : '24px'} /><Text as="span" fontSize={item.path ? "9px" : "10px"} fontWeight="850" lineHeight="1" noOfLines={1}>{item.label}</Text></Button>;
+      }}><Icon as={item.icon} boxSize={item.path ? '18px' : '24px'} /><Text as="span" fontSize="clamp(0.6875rem, 3vw, 0.75rem)" fontWeight="600" lineHeight="1.2" noOfLines={1} textAlign="center">{item.label}</Text></Button>;
     })}</SimpleGrid>
   </Box>;
 }

@@ -1,30 +1,10 @@
 import { useColorModeValue } from "@chakra-ui/react";
 
 export function useAppTheme() {
-  const pageBg = useColorModeValue("#F5F7FB", "#070B14");
-  const surfaceBg = useColorModeValue(
-    [
-      "radial-gradient(circle at 88% 14%, rgba(59,130,246,0.14), transparent 28%)",
-      "radial-gradient(circle at 12% 100%, rgba(16,185,129,0.10), transparent 30%)",
-      "linear-gradient(135deg, rgba(255,255,255,0.94), rgba(248,250,252,0.82))",
-    ].join(", "),
-    [
-      "radial-gradient(circle at 88% 18%, rgba(59,130,246,0.18), transparent 30%)",
-      "radial-gradient(circle at 10% 105%, rgba(16,185,129,0.14), transparent 34%)",
-      "linear-gradient(135deg, rgba(15,21,35,0.92), rgba(11,16,27,0.86))",
-    ].join(", ")
-  );
+  const pageBg = useColorModeValue("#F6F9FC", "#0B1120");
+  const surfaceBg = useColorModeValue("#FFFFFF", "#111827");
   const surfaceBgStrong = useColorModeValue("#FFFFFF", "#111827");
-  const surfaceSoft = useColorModeValue(
-    [
-      "radial-gradient(circle at 100% 100%, rgba(59,130,246,0.09), transparent 30%)",
-      "linear-gradient(135deg, rgba(248,250,252,0.96), rgba(255,255,255,0.82))",
-    ].join(", "),
-    [
-      "radial-gradient(circle at 100% 100%, rgba(59,130,246,0.10), transparent 32%)",
-      "linear-gradient(135deg, rgba(255,255,255,0.055), rgba(255,255,255,0.025))",
-    ].join(", ")
-  );
+  const surfaceSoft = useColorModeValue("#F3F6FA", "#1B2535");
   const surfaceGlow = useColorModeValue(
     [
       "radial-gradient(circle at 18% 26%, rgba(16,185,129,0.13), transparent 28%)",
@@ -42,12 +22,12 @@ export function useAppTheme() {
   const borderColor = useColorModeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.08)");
   const borderStrong = useColorModeValue("rgba(15,23,42,0.13)", "rgba(255,255,255,0.14)");
   const textColor = useColorModeValue("#111827", "white");
-  const mutedText = useColorModeValue("#64748B", "rgba(255,255,255,0.64)");
-  const subtleText = useColorModeValue("#94A3B8", "rgba(255,255,255,0.42)");
-  const primary = useColorModeValue("#111827", "rgba(255,255,255,0.16)");
-  const primaryHover = useColorModeValue("#1F2937", "rgba(255,255,255,0.22)");
-  const accentBlue = "#3B82F6";
-  const accentGreen = "#10B981";
+  const mutedText = useColorModeValue("#526176", "#B8C4D4");
+  const subtleText = useColorModeValue("#526176", "#B8C4D4");
+  const primary = "action";
+  const primaryHover = "actionHover";
+  const accentBlue = useColorModeValue("#1D4ED8", "#93C5FD");
+  const accentGreen = useColorModeValue("#047857", "#6EE7B7");
 
   const cardProps = {
     bg: surfaceBgStrong,
@@ -56,8 +36,8 @@ export function useAppTheme() {
     borderRadius: "22px",
     position: "relative",
     overflow: "hidden",
-    boxShadow: useColorModeValue("0 22px 70px rgba(15,23,42,0.08)", "0 22px 70px rgba(0,0,0,0.28)"),
-    backdropFilter: "blur(18px)",
+    boxShadow: useColorModeValue("0 4px 20px rgba(15,23,42,0.045)", "0 4px 20px rgba(0,0,0,0.18)"),
+    backdropFilter: "none",
   };
 
   const tileProps = {
@@ -74,15 +54,15 @@ export function useAppTheme() {
     color: "white",
     borderRadius: "16px",
     _hover: { bg: primaryHover },
-    _active: { bg: primaryHover },
+    _active: { bg: "actionPressed" },
   };
 
   const inputProps = {
     bg: surfaceSoft,
-    borderColor,
-    borderRadius: "16px",
+    borderColor: "controlBorder",
+    borderRadius: "14px",
     color: textColor,
-    _hover: { borderColor: borderStrong },
+    _hover: { borderColor: accentBlue },
     _focusVisible: {
       borderColor: accentBlue,
       boxShadow: "0 0 0 1px rgba(59,130,246,0.35)",

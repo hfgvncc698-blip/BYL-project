@@ -96,6 +96,7 @@ function routeLoaderKeyForPath(pathname = "/") {
     "/": "HomePage",
     "/about": "AboutPage",
     "/contact": "ContactPage",
+    "/legal": "SalesPolicyPage",
     "/privacy": "PrivacyPolicyPage",
     "/terms": "TermsOfServicePage",
     "/sales-policy": "SalesPolicyPage",
@@ -757,7 +758,7 @@ function AppContent() {
   if(!isAccountActivationRoute&&user?.role==='coach'&&!isAdmin&&!hasCoachAccess&&!needsEmailVerification(user)){
     const billingPaths=['/plans/professionnel','/success','/cancel','/payment-success','/payment-cancel'];
     if(!billingPaths.includes(location.pathname)&&!/^\/checkout\/[^/]+$/.test(location.pathname))return <Navigate to="/plans/professionnel" replace/>;
-    return <><Flex as="header" justify="flex-end" p={3}><Button variant="ghost" onClick={()=>logout()}>{t('nav.logout','Se déconnecter')}</Button></Flex><Box as="main" flex="1"><Suspense fallback={<AppLoading label={t('common.loading_page','Chargement de la page...')}/>}><Routes><Route path="/plans/professionnel" element={<PlanProfessionnel/>}/><Route path="/checkout/:productId" element={<Checkout/>}/><Route path="/success" element={<Success/>}/><Route path="/payment-success" element={<Success/>}/><Route path="/cancel" element={<Cancel/>}/><Route path="/payment-cancel" element={<Cancel/>}/></Routes></Suspense></Box></>;
+    return <><Flex as="header" justify="flex-end" p={3}><Button variant="ghost" onClick={()=>logout()}>{t('nav.logout','Se déconnecter')}</Button></Flex><Box as="main" id="main-content" tabIndex={-1} flex="1"><Suspense fallback={<AppLoading label={t('common.loading_page','Chargement de la page...')}/>}><Routes><Route path="/plans/professionnel" element={<PlanProfessionnel/>}/><Route path="/checkout/:productId" element={<Checkout/>}/><Route path="/success" element={<Success/>}/><Route path="/payment-success" element={<Success/>}/><Route path="/cancel" element={<Cancel/>}/><Route path="/payment-cancel" element={<Cancel/>}/></Routes></Suspense></Box></>;
   }
 
   return (
@@ -774,6 +775,11 @@ function AppContent() {
         </IdleMount>
       )}
 
+      <Box as="a" href="#main-content" position="fixed" top="-100px" left={4} zIndex={2001}
+        bg="surfaceStrong" color="textPrimary" px={4} py={3} borderRadius="control"
+        _focus={{ top: 3, outline: "2px solid", outlineColor: "focusRing" }}>
+        {t("common.skip_to_content", "Aller au contenu")}
+      </Box>
       {!isSessionPlayerRoute && !isAccountActivationRoute && <Suspense fallback={<Box h="68px" />}><Navbar /></Suspense>}
       {user && !isAccountActivationRoute && (
         <IdleMount delay={1200}>
@@ -791,7 +797,7 @@ function AppContent() {
         </IdleMount>
       )}
 
-      <Box as="main" flex="1" minH="0" pb={showBottomMobileNav ? { base: 24, md: 0 } : 0}>
+      <Box as="main" id="main-content" tabIndex={-1} flex="1" minH="0" pb={showBottomMobileNav ? { base: "calc(7rem + env(safe-area-inset-bottom, 0px))", md: 0 } : 0}>
         <Suspense fallback={<AppLoading label={t("common.loading_page", "Chargement de la page...")} />}>
           <Routes>
             <Route path="/" element={<HomeRoute />} />
@@ -842,6 +848,7 @@ function AppContent() {
           {/* Légal */}
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/legal" element={<Navigate to={`/sales-policy/${location.search}`} replace />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/terms" element={<TermsOfServicePage />} />
           <Route path="/sales-policy" element={<SalesPolicyPage />} />

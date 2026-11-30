@@ -1,0 +1,430 @@
+--- baseline/ProgramBuilder.jsx
++++ src/components/ProgramBuilder.jsx
+@@ -25,6 +25,10 @@
+   Flex,
+   Collapse,
+   Checkbox,
++  Radio,
++  RadioGroup,
++  FormControl,
++  FormLabel,
+   Modal,
+   ModalOverlay,
+   ModalContent,
+@@ -79,6 +83,8 @@
+ import { createCycleValidationOperation, cycleValidationLabels } from '../utils/validateCycleDraft';
+ import { createProgramAssignmentOperation, createProgramCreationOperation } from "../utils/programWriteOperations";
+ import AssignmentPlacement from './client/AssignmentPlacement';
++import { runBuilderPublication } from '../utils/builderPublication';
++import { builderPublicationCopy } from '../i18n/builderPublicationCopy';
+ import {
+   MdSettings,
+   MdContentCopy,
+@@ -3123,14 +3129,24 @@
+   const deferredSearch = useDeferredValue(searchTerm);
+   const [loadingClients, setLoadingClients] = useState(false);
+   const [selectedClient, setSelectedClient] = useState(null);
+-  const [assignmentPlacement, setAssignmentPlacement] = useState('auto');
+-  useEffect(() => setAssignmentPlacement('auto'), [selectedClient?.id]);
++  const [assignmentPlacement, setAssignmentPlacement] = useState('separate');
++  useEffect(() => setAssignmentPlacement('separate'), [selectedClient?.id]);
++  const publicationText = builderPublicationCopy[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || builderPublicationCopy.fr;
++  const [publicationMode, setPublicationMode] = useState('library');
++  const [publishingProgram, setPublishingProgram] = useState(false);
++  const [publicationError, setPublicationError] = useState('');
++  const [clientsLoadError, setClientsLoadError] = useState(false);
++  const [createdForPublication, setCreatedForPublication] = useState(false);
++  const publicationBusyRef = useRef(false);
++  const confirmedPublicationRef = useRef(null);
++  const pendingContextClientRef = useRef(null);
+   const [completionHistory, setCompletionHistory] = useState([]);
+   const [historyLoading, setHistoryLoading] = useState(false);
+   const assignModal = useDisclosure();
+   const loadAssignableClients = useCallback(async () => {
+     const effectiveCoachUid = isAdminCoachMode ? adminCoachId : user?.uid;
+     setLoadingClients(true);
++    setClientsLoadError(false);
+     try {
+       let snapshots = [];
+       if (user?.role === "admin" && !isAdminCoachMode) {
+@@ -3166,11 +3182,26 @@
+     } catch (error) {
+       console.error("[program-builder] clients load failed", error);
+       setClients([]);
++      setClientsLoadError(true);
+     } finally {
+       setLoadingClients(false);
+     }
+   }, [adminCoachId, isAdminCoachMode, user?.role, user?.uid]);
+   const addClientModal = useDisclosure();
++  const closeAddClientModal = () => {
++    addClientModal.onClose();
++    loadAssignableClients();
++  };
++  useEffect(() => {
++    if (!assignModal.isOpen || loadingClients || !pendingContextClientRef.current) return;
++    const requested = pendingContextClientRef.current;
++    pendingContextClientRef.current = null;
++    const client = clients.find(item => item.id === requested);
++    if (client) {
++      setSelectedClient(client);
++      setPublicationMode('assign');
++    }
++  }, [assignModal.isOpen, clients, loadingClients]);
+   const autoProgressionImpactModal = useDisclosure();
+   const isFirstLoad = useRef(true);
+ 
+@@ -3351,7 +3382,7 @@
+     const q = deferredSearch.trim().toLowerCase();
+     if (!q) return clients;
+     return clients.filter((c) =>
+-      [c.nom, c.prenom, c.email].some((f) => f?.toLowerCase().includes(q))
++      [c.nom, c.prenom, c.fullName, c.name, c.firstName, c.lastName, c.email].some((f) => typeof f === "string" && f.toLowerCase().includes(q))
+     );
+   }, [clients, deferredSearch]);
+ 
+@@ -3507,7 +3538,7 @@
+   const saveBuilderDoc = (ref,patch) => updateDoc(ref,patch,undefined,{expectedFingerprint:loadedProgramFingerprint.current});
+ 
+   /* --------- Créer / Enregistrer --------- */
+-  const saveProgramme = useCallback(async () => {
++  const saveProgramme = useCallback(async ({ stayInBuilder = false } = {}) => {
+     if (savingRef.current) return;
+     if (!navigator.onLine || serverDraft.status === 'Conflit à résoudre' || serverDraft.status === 'Accès refusé' || serverDraft.remote) {
+       toast({title:'Publication indisponible',description:'Reconnectez-vous et résolvez le brouillon avant de publier.',status:'warning'});return;
+@@ -3536,6 +3567,7 @@
+           duration: 1600,
+           position: "bottom",
+         });
++        if (stayInBuilder) return { id: programId, editVersion: savedEditTime };
+         if (returnToAfterSave) navigate(returnToAfterSave, { replace: true });
+         else navigate(-1);
+       } catch (error) {
+@@ -3606,11 +3638,13 @@
+           createProgramCreationOperation({ db, payload, editVersion: savedEditTime })
+         );
+         setProgramId(created.id);
++        if (stayInBuilder) setCreatedForPublication(true);
+         isFirstLoad.current = false;
+ 
+         if (localEditTimeRef.current !== created.editVersion) return;
+         setIsSaved(true);
+         setHasModifications(false);
++        setActiveWeeksDirty(false);
+ 
+         toast({
+           title: t("programBuilder.toasts.createdTitle", "Programme créé"),
+@@ -3625,6 +3659,11 @@
+ 
+         await serverDraft.complete();
+         clearSessionDrafts(draftScope);
++        if (localEditTimeRef.current !== created.editVersion) return;
++        if (stayInBuilder) {
++          navigate(`/exercise-bank/program-builder/${created.id}${location.search}`, { replace: true, state: location.state });
++          return { id: created.id, editVersion: created.editVersion };
++        }
+         navigate(HOME_PATH, { replace: true });
+         return;
+       }
+@@ -3668,6 +3707,7 @@
+         if (localEditTimeRef.current !== savedEditTime) return;
+         setIsSaved(true);
+         setHasModifications(false);
++        setActiveWeeksDirty(false);
+ 
+         if (syncResult.pending) return;
+         toast({
+@@ -3680,6 +3720,7 @@
+           position: "bottom",
+         });
+ 
++        if (stayInBuilder) return { id: programId, editVersion: savedEditTime };
+         if (returnToAfterSave) navigate(returnToAfterSave, { replace: true });
+         else navigate(-1);
+       }
+@@ -3726,6 +3767,8 @@
+     navigate,
+     HOME_PATH,
+     returnToAfterSave,
++    location.search,
++    location.state,
+     t,
+     toast,
+   ]);
+@@ -3763,9 +3806,11 @@
+     }
+   }
+ 
+-  const handleAssign = useCallback(async () => {
+-    if (!selectedClient || !programId || assignmentBusyRef.current) return;
+-    if (savingRef.current || hasModifications || activeWeeksDirty) {
++  const handleAssign = useCallback(async (publication) => {
++    const assignmentProgramId = publication?.id || programId;
++    if (!selectedClient || !clients.some(client => client.id === selectedClient.id) || !assignmentProgramId || assignmentBusyRef.current) return false;
++    if (publication && publication.editVersion !== localEditTimeRef.current) return false;
++    if (savingRef.current || (!publication && (hasModifications || activeWeeksDirty))) {
+       toast({ title: "Enregistrement requis", description: "Enregistre les dernières modifications du programme avant de l’assigner.", status: "info", duration: 3500 });
+       return;
+     }
+@@ -3775,12 +3820,12 @@
+     // Reuse this read across transaction retries; the template stays transactional.
+     let historyPromise;
+     try {
+-      await confirmOperation(assignmentOperationRef, `${createdByForSave}:${selectedClient.id}:${programId}:${assignmentPlacement}`, () =>
++      await confirmOperation(assignmentOperationRef, `${createdByForSave}:${selectedClient.id}:${assignmentProgramId}:${assignmentPlacement}`, () =>
+         createProgramAssignmentOperation({
+-          db, clientId: selectedClient.id, programId, coachId: createdByForSave, updateTemplate: true,
++          db, clientId: selectedClient.id, programId: assignmentProgramId, coachId: createdByForSave, updateTemplate: true,
+           placement: assignmentPlacement,
+           loadProgram: async (transaction) => {
+-            const templateSnap = await transaction.get(doc(db, "programmes", programId));
++            const templateSnap = await transaction.get(doc(db, "programmes", assignmentProgramId));
+             if (!templateSnap.exists()) throw new Error("Programme introuvable.");
+             const template = templateSnap.data();
+             historyPromise ||= template.cyclePreparation ? Promise.resolve([]) : loadClientCompletionHistory(selectedClient.id).catch((e) => {
+@@ -3802,9 +3847,9 @@
+               ...template,
+               nomProgramme: finalName,
+               name: finalName,
+-              programId,
+-              fromTemplateId: programId,
+-              templateId: programId,
++              programId: assignmentProgramId,
++              fromTemplateId: assignmentProgramId,
++              templateId: assignmentProgramId,
+               origin: "coach-assign",
+               origine: "coach-assign",
+               assignedAt: serverTimestamp(),
+@@ -3847,15 +3892,18 @@
+         position: "bottom",
+       });
+       navigate(HOME_PATH);
++      return true;
+     } catch (error) {
+       const previousConfirmed = error?.code === "write-previous-confirmed";
+       toast({ title: previousConfirmed ? "Opération précédente confirmée" : t("programBuilder.toasts.errorTitle", "Erreur"), description: error?.message || "L’assignation n’a pas pu être confirmée.", status: previousConfirmed ? "info" : "error", duration: 4000, position: "bottom" });
++      return false;
+     } finally {
+       assignmentBusyRef.current = false;
+       setAssigningProgram(false);
+     }
+   }, [
+     selectedClient,
++    clients,
+     assignmentPlacement,
+     programId,
+     hasModifications,
+@@ -3863,6 +3911,7 @@
+     t,
+     programName,
+     createdByForSave,
++    createdByNameForSave,
+     user?.clubId,
+     user?.clubName,
+     assignModal,
+@@ -3870,6 +3919,49 @@
+     navigate,
+     HOME_PATH,
+   ]);
++
++  const openPublicationDialog = (mode = 'library') => {
++    if (savingRef.current || assignmentBusyRef.current || publicationBusyRef.current) return;
++    const requestedClientId = location.state?.assignmentClientId || location.state?.clientId;
++    const contextClient = requestedClientId ? clients.find(client => client.id === requestedClientId) : null;
++    pendingContextClientRef.current = !programId && requestedClientId && loadingClients && !contextClient ? requestedClientId : null;
++    setPublicationMode(contextClient && !programId ? 'assign' : mode);
++    setSelectedClient(contextClient || null);
++    setAssignmentPlacement('separate');
++    setSearchTerm('');
++    setPublicationError('');
++    assignModal.onOpen();
++  };
++  const closePublicationDialog = () => {
++    if (!publicationBusyRef.current && !savingRef.current && !assignmentBusyRef.current) assignModal.onClose();
++  };
++  const submitPublication = async () => {
++    if (publicationBusyRef.current || (publicationMode === 'assign' && !selectedClient)) return;
++    pendingContextClientRef.current = null;
++    setPublishingProgram(true);
++    setPublicationError('');
++    try {
++      const result = await runBuilderPublication({
++        lock: publicationBusyRef,
++        saved: confirmedPublicationRef.current || (programId && !hasModifications && !activeWeeksDirty ? { id: programId, editVersion: localEditTimeRef.current } : null),
++        version: () => localEditTimeRef.current,
++        mode: publicationMode,
++        save: () => saveProgramme({ stayInBuilder: true }),
++        onSaved: saved => { confirmedPublicationRef.current = saved; },
++        assign: handleAssign,
++      });
++      if (result.status === 'saved') {
++        assignModal.onClose();
++        navigate(returnToAfterSave || HOME_PATH, { replace: true });
++      } else if (result.status === 'save-unconfirmed') setPublicationError(publicationText.saveFailed);
++      else if (result.status === 'changed') setPublicationError(publicationText.changed);
++      else if (result.status === 'assignment-unconfirmed') setPublicationError(publicationText.savedPending);
++    } catch (error) {
++      setPublicationError(error?.message || publicationText.saveFailed);
++    } finally {
++      setPublishingProgram(false);
++    }
++  };
+ 
+   /* --------- DnD --------- */
+   const onDragEndSessions = useCallback(
+@@ -4709,12 +4801,17 @@
+ 
+               <Flex gap={2} wrap="wrap" marginInlineStart="auto" maxW="100%">
+               {isCoach && preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram && <Button colorScheme="blue" onClick={validateForPreparedClient} isLoading={validatingCycle} isDisabled={saving || assignmentBusyRef.current} size={ctaSize} borderRadius="full" whiteSpace="normal">{validationText[0]}</Button>}
++              {isCoach && programId && !isAssignedClientProgram && !preparedClientId && (
++                <Button variant="outline" onClick={() => openPublicationDialog('assign')} isDisabled={saving || publishingProgram || assigningProgram} minH="44px" borderRadius="full" whiteSpace="normal">
++                  {publicationText.assign}
++                </Button>
++              )}
+               {isCoach && (
+                 <Button
+                   data-tour="builder-save"
+                   variant={preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram ? "outline" : "solid"}
+                   colorScheme={preparedClientId && !preparedAlreadyValidated && !isAssignedClientProgram ? "gray" : "blue"}
+-                  onClick={saveProgramme}
++                  onClick={() => !programId && !clientId ? openPublicationDialog('library') : saveProgramme()}
+                   isLoading={saving}
+                   size={ctaSize}
+                   px={ctaPx}
+@@ -5121,80 +5218,63 @@
+             </ModalContent>
+           </Modal>
+ 
+-          <Modal isOpen={assignModal.isOpen} onClose={assignModal.onClose} isCentered size="lg">
++          <Modal isOpen={assignModal.isOpen} onClose={closePublicationDialog} closeOnOverlayClick={!publishingProgram} closeOnEsc={!publishingProgram} isCentered size="lg" scrollBehavior="inside">
+             <ModalOverlay />
+-            <ModalContent borderRadius="xl" bg={cardBg}>
+-              <ModalHeader>
+-                {t("programBuilder.modals.savedTitle", "Programme sauvegardé")}
+-              </ModalHeader>
+-              <ModalCloseButton />
++            <ModalContent borderRadius="xl" bg={cardBg} mx={3}>
++              <ModalHeader>{!programId || createdForPublication ? publicationText.title : publicationText.existingTitle}</ModalHeader>
++              <ModalCloseButton isDisabled={publishingProgram} />
+               <ModalBody>
+-                <Text mb={4}>
+-                  {t(
+-                    "programBuilder.modals.savedBody",
+-                    "Tu peux maintenant retrouver ce programme dans la page d'accueil."
++                {!programId && (
++                  <RadioGroup value={publicationMode} onChange={mode => { pendingContextClientRef.current = null; setPublicationMode(mode); }} mb={4} isDisabled={publishingProgram}>
++                    <VStack align="stretch" spacing={3}>
++                      <Box border="1px solid" borderColor={border} borderRadius="lg" p={3}>
++                        <Radio value="library" isDisabled={publishingProgram}>{publicationText.library}</Radio>
++                        <Text fontSize="sm" color={textMute} mt={1}>{publicationText.libraryHelp}</Text>
++                      </Box>
++                      <Box border="1px solid" borderColor={border} borderRadius="lg" p={3}>
++                        <Radio value="assign" isDisabled={publishingProgram}>{publicationText.assignChoice}</Radio>
++                        <Text fontSize="sm" color={textMute} mt={1}>{publicationText.assignHelp}</Text>
++                      </Box>
++                    </VStack>
++                  </RadioGroup>
++                )}
++                {createdForPublication && <Text role="status" mb={3}>{publicationText.savedPending}</Text>}
++                {publicationMode === 'assign' && <>
++                  <FormControl mb={3} isDisabled={publishingProgram}>
++                    <FormLabel>{publicationText.client}</FormLabel>
++                    <Input placeholder={publicationText.search} value={searchTerm} onChange={e => { pendingContextClientRef.current = null; setSearchTerm(e.target.value); }} bg={cardBg} borderColor={border} />
++                  </FormControl>
++                  {loadingClients ? <Spinner /> : clientsLoadError ? <Box role="alert"><Text>{publicationText.loadFailed}</Text><Button variant="outline" onClick={loadAssignableClients} isDisabled={publishingProgram}>{publicationText.reload}</Button></Box> : (
++                    <List maxH="200px" overflowY="auto" aria-label={publicationText.client}>
++                      {filtered.map(c => <ListItem key={c.id}>
++                        <Button w="full" minH="44px" h="auto" py={2} justifyContent="flex-start" textAlign="start" whiteSpace="normal" variant="ghost" borderRadius="md" aria-pressed={selectedClient?.id === c.id} bg={selectedClient?.id === c.id ? 'actionTint' : undefined} isDisabled={publishingProgram} onClick={() => { pendingContextClientRef.current = null; setSelectedClient(c); }}>
++                          {[c.prenom || c.firstName, c.nom || c.lastName].filter(Boolean).join(' ') || c.fullName || c.name || c.email}{c.email && (c.prenom || c.nom || c.firstName || c.lastName) ? ` (${c.email})` : ''}
++                        </Button>
++                      </ListItem>)}
++                      {!filtered.length && <Text>{t("programBuilder.modals.noClient", "Aucun client trouvé.")}</Text>}
++                    </List>
+                   )}
+-                </Text>
+-                <Input
+-                  placeholder={t("programBuilder.modals.searchClient", "Rechercher un client...")}
+-                  mb={2}
+-                  value={searchTerm}
+-                  onChange={(e) => setSearchTerm(e.target.value)}
+-                  bg={cardBg}
+-                  borderColor={border}
+-                />
+-                {loadingClients ? (
+-                  <Spinner />
+-                ) : (
+-                  <List maxH="200px" overflowY="auto">
+-                    {filtered.map((c) => (
+-                      <ListItem
+-                        key={c.id}
+-                        p={2}
+-                        borderBottom="1px solid"
+-                        borderColor={border}
+-                        cursor="pointer"
+-                        _hover={{ bg: hoverRow }}
+-                        onClick={() => setSelectedClient(c)}
+-                      >
+-                        {c.prenom} {c.nom} ({c.email})
+-                      </ListItem>
+-                    ))}
+-                    {!filtered.length && (
+-                      <Text>{t("programBuilder.modals.noClient", "Aucun client trouvé.")}</Text>
+-                    )}
+-                  </List>
+-                )}
+-              <AssignmentPlacement clientId={selectedClient?.id} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={assigningProgram} />
+-          </ModalBody>
+-              <ModalFooter justifyContent="space-between">
+-                <Button leftIcon={<MdPersonAdd />} variant="ghost" onClick={addClientModal.onOpen}>
+-                  {t("programBuilder.modals.addClient", "Ajouter un client")}
++                  <Button mt={2} leftIcon={<MdPersonAdd />} variant="ghost" onClick={addClientModal.onOpen} isDisabled={publishingProgram} minH="44px">{t("programBuilder.modals.addClient", "Ajouter un client")}</Button>
++                  {selectedClient && <Box mt={3} p={3} borderRadius="lg" bg="actionTint">
++                    <Text fontWeight="600">{publicationText.selected} : {[selectedClient.prenom || selectedClient.firstName, selectedClient.nom || selectedClient.lastName].filter(Boolean).join(' ') || selectedClient.fullName || selectedClient.name || selectedClient.email}</Text>
++                    <AssignmentPlacement clientId={selectedClient.id} client={selectedClient} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={publishingProgram} />
++                  </Box>}
++                  {programId && (hasModifications || activeWeeksDirty) && <Text mt={3}>{publicationText.saveFirst}</Text>}
++                </>}
++                {publicationError && <Text role="alert" mt={3}>{publicationError}</Text>}
++              </ModalBody>
++              <ModalFooter gap={3} flexDirection={{ base: 'column', sm: 'row' }} alignItems="stretch">
++                <Button variant="outline" onClick={closePublicationDialog} isDisabled={publishingProgram} minH="44px" whiteSpace="normal" h="auto" py={2}>{createdForPublication ? publicationText.finish : publicationText.cancel}</Button>
++                <Button flex="1" bg="action" color="white" _hover={{ bg: 'actionHover' }} onClick={submitPublication} isLoading={publishingProgram} isDisabled={publicationMode === 'assign' && (!selectedClient || loadingClients || clientsLoadError)} minH="44px" whiteSpace="normal" h="auto" py={2}>
++                  {publicationMode === 'library' ? publicationText.saveLibrary : createdForPublication && !hasModifications && !activeWeeksDirty ? publicationText.retry : !programId || hasModifications || activeWeeksDirty ? publicationText.saveAssign : publicationText.assign}
+                 </Button>
+-                <HStack spacing={3}>
+-                  <Button onClick={handleAssign} colorScheme="blue" isLoading={assigningProgram} isDisabled={!selectedClient}>
+-                    {t("programBuilder.modals.assign", "Assigner")}
+-                  </Button>
+-                  <Button
+-                    variant="ghost"
+-                    onClick={() => {
+-                      assignModal.onClose();
+-                      navigate(HOME_PATH);
+-                    }}
+-                  >
+-                    {t("programBuilder.modals.home", "Accueil")}
+-                  </Button>
+-                </HStack>
+               </ModalFooter>
+             </ModalContent>
+           </Modal>
+ 
+           <Modal
+             isOpen={addClientModal.isOpen}
+-            onClose={() => {
+-              addClientModal.onClose();
+-              loadAssignableClients();
+-            }}
++            onClose={closeAddClientModal}
+             isCentered
+           >
+             <ModalOverlay />
+@@ -5202,7 +5282,7 @@
+               <ModalHeader>{t("programBuilder.modals.newClient", "Nouveau client")}</ModalHeader>
+               <ModalCloseButton />
+               <ModalBody>
+-                <ClientCreation onClose={addClientModal.onClose} />
++                <ClientCreation onClose={closeAddClientModal} />
+               </ModalBody>
+             </ModalContent>
+           </Modal>

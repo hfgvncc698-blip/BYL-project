@@ -1,0 +1,170 @@
+{
+  "auth": {
+    "requires_recent_login": "For your security, sign in again and retry the change.",
+    "register": {
+      "role": "Account type"
+    }
+  },
+  "profile": {
+    "toasts": {
+      "client_link_missing": "Your client record could not be identified. Contact your coach before trying again."
+    }
+  },
+  "common": {
+    "saving": "Saving…",
+    "skip_to_content": "Skip to content"
+  },
+  "messaging": {
+    "openFull": "Open all messages",
+    "unread": "unread message(s)",
+    "loadPrevious": "Load previous messages"
+  },
+  "settings": {
+    "email": {
+      "save_timeout_description": "The server is taking too long to respond. Your preference was not changed."
+    },
+    "accountDeletionSupport": "To request account deletion, contact our team. Your account remains active until your request has been processed.",
+    "contactSupport": "Contact support"
+  },
+  "nutritionCoach": {
+    "searchResults": "{{count}} result(s)"
+  },
+  "clientNutritionJournal": {
+    "viewPlan": "View my plan",
+    "saved": "Saved",
+    "completionPercent": "{{value}}% logged"
+  },
+  "sessionPlayer": {
+    "scheduleSuggestionTitle": "Schedule the next session?",
+    "scheduleSuggestionCoachDescription": "You regularly coach {{client}} at this rhythm. Would you like to schedule the next coaching session?",
+    "scheduleSuggestionClientDescription": "This slot matches your usual rhythm. Would you like to add the next session to your calendar?",
+    "scheduleSuggestionLater": "Not now",
+    "scheduleSuggestionConfirm": "Add to calendar",
+    "scheduleSuggestionSaved": "Next session added to the calendar",
+    "scheduleSuggestionError": "The session could not be added to the calendar."
+  },
+  "calendar": {
+    "this_week": "This week",
+    "recurrence": {
+      "label": "Repeat",
+      "none": "Does not repeat",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year",
+      "ends": "Ends",
+      "after_count": "After a number",
+      "on_date": "On a date",
+      "until": "Until",
+      "occurrences": "Occurrences",
+      "summary": "{{count}} appointments will be created",
+      "invalid_end": "Choose an end after the first appointment.",
+      "invalid_title": "Invalid recurrence",
+      "created": "{{count}} appointments were added to the calendar.",
+      "partial_title": "Series partially created",
+      "partial_description": "{{created}} of {{total}} appointments were created. You can retry without creating duplicates.",
+      "all_duplicates": "All these appointments are already in the calendar.",
+      "save_error_title": "Sessions not added",
+      "save_error_description": "The series could not be saved. Check your connection and try again."
+    }
+  },
+  "programs": {
+    "activeDuration": "Active duration",
+    "activeWeeksValue": "{{count}} week",
+    "activeWeeksValue_one": "{{count}} week",
+    "activeWeeksValue_other": "{{count}} weeks",
+    "searchResults": "{{count}} result",
+    "searchResults_one": "{{count}} result",
+    "searchResults_other": "{{count}} results"
+  },
+  "dashboard": {
+    "coach_header_sessions_validated": "{{count}} sessions validated today. Everything is up to date.",
+    "coach_header_sessions_validated_one": "1 session validated today. Everything is up to date.",
+    "coach_header_sessions_validated_other": "{{count}} sessions validated today. Everything is up to date.",
+    "coach_header_sessions_remaining": "{{count}} sessions still need your attention today.",
+    "coach_header_sessions_remaining_one": "1 session still needs your attention today.",
+    "coach_header_sessions_remaining_other": "{{count}} sessions still need your attention today.",
+    "coach_header_nutrition_pending": "{{count}} nutrition follow-ups are waiting to be finalized.",
+    "coach_header_nutrition_pending_one": "1 nutrition follow-up is waiting to be finalized.",
+    "coach_header_nutrition_pending_other": "{{count}} nutrition follow-ups are waiting to be finalized.",
+    "coach_header_tomorrow": "tomorrow",
+    "coach_header_day_done_next": "You’re up to date today. Next appointment {{date}} at {{time}} with {{client}}.",
+    "coach_habit_open": "Coach {{client}} · {{time}}",
+    "coach_habit_plan": "Schedule {{client}} · {{time}}",
+    "coach_habit_detected": "Habit detected",
+    "coach_mobile_start": "Start",
+    "coach_mobile_open": "Open",
+    "coach_mobile_no_sessions_left": "No sessions left today.",
+    "session_already_planned_title": "Session already scheduled",
+    "session_already_planned_description": "This appointment already existed, so no duplicate was created.",
+    "nutrition_last_update": "Last updated: {{date}}",
+    "nutrition_followup_started": "Nutrition follow-up started",
+    "add_session_errors": {
+      "timeout_title": "Saving is taking too long",
+      "timeout_description": "The server did not respond in time. Try again: duplicate protection will prevent a second session.",
+      "save_title": "Session not added",
+      "save_description": "The session was not saved. Check your connection and try again."
+    }
+  },
+  "auto": {
+    "Clientdashboard": {
+      "renseigner_repas": "Log {{meal}}",
+      "progression_programme_actif": "Active program progress",
+      "commencer_nouvelle_seance": "Start the next session",
+      "semaines_terminees_count": "{{done}}/{{total}} weeks completed",
+      "journee_de_repos": "Rest day",
+      "journee_repos_message": "Today, focus on recovery and nutrition. We’ll resume tomorrow.",
+      "journee_repos_courte": "Recover today so you can come back stronger tomorrow.",
+      "recuperation": "Recovery",
+      "ouvrir_journal_nutritionnel": "Open nutrition journal",
+      "voir_mon_programme": "View my program",
+      "recuperation_du_jour": "Recovery",
+      "seance_terminee_courte": "Great work today. Your body also progresses while it recovers.",
+      "voir_mes_statistiques": "View my statistics"
+    },
+    "ClientNutritionSharedSection": {
+      "choisis_une_rubrique": "Choose a section",
+      "ration_quotidienne": "Daily ration"
+    },
+    "CoachDashboard": {
+      "voir_le_lien_calendrier": "View calendar link",
+      "seances_restantes_aujourdhui": "{{count}} session(s) still need your attention today.",
+      "voir_priorites_du_jour": "View today’s priorities",
+      "suivis_nutrition_a_finaliser": "{{count}} nutrition follow-up(s) are waiting to be finalized.",
+      "voir_suivis_nutrition": "View nutrition follow-ups",
+      "prochain_rendez_vous": "You’re up to date today. Next appointment: {{date}} at {{time}}.",
+      "ouvrir_prochain_creneau": "Open the next appointment",
+      "journee_a_jour_planifier": "You’re up to date today. Use the time to prepare what’s next.",
+      "planifier_suivi": "Schedule a follow-up",
+      "planifier_seance": "Schedule a session"
+    },
+    "NutritionAssessmentEditor": {
+      "age_years": "{{age}} years old",
+      "age_non_renseigne": "Age not provided",
+      "valide": "Validated",
+      "bilan_incomplet": "Incomplete assessment",
+      "complet": "Complete",
+      "incomplet": "Incomplete",
+      "aucune_pathologie_selectionnee": "No condition selected",
+      "si_aucune_selectionnee_les_autres_choix_sont_desactives": "If ‘None’ is selected, the other choices are disabled.",
+      "choix_repris_par_ration_auto_menu": "These choices will be used in the automatic ration and menu.",
+      "nom_a_completer": "Name to complete",
+      "missing_bilan": "Assessment",
+      "missing_prenom": "First name",
+      "missing_nom": "Last name",
+      "missing_sexe": "Sex",
+      "missing_date_naissance": "Date of birth",
+      "missing_objectif": "Goal",
+      "missing_taille": "Height",
+      "missing_poids": "Weight",
+      "missing_nap": "PAL",
+      "pathology": "Condition"
+    },
+    "NutritionRationPage": {
+      "revue_clinique_indispensable": "CLINICAL REVIEW REQUIRED"
+    }
+  },
+  "footer": {
+    "legalSales": "Legal notice and terms of sale"
+  }
+}

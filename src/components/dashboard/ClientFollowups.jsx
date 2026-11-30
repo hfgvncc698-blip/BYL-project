@@ -31,7 +31,7 @@ export default function ClientFollowups({settings=false,compact=false,onVisibili
           <HStack spacing={compact?2:3} textAlign="start"><Circle size={compact?"24px":"36px"} fontSize={compact?"xs":"sm"} bg={color} color="white" flexShrink={0} aria-hidden="true">
             {f.personal ? '•' : (f.coachName || '?').split(' ').map(n=>n[0]).slice(0,2).join('')}
           </Circle><VStack align="start" spacing={1}>
-            <Text fontWeight="bold" fontSize={compact?"sm":undefined}>{f.personal ? clubText('Espace personnel') : f.coachName || clubText('Non attribué')}</Text>
+            <Text fontWeight="600" fontSize={compact?"sm":undefined}>{f.personal ? clubText('Espace personnel') : f.coachName || clubText('Non attribué')}</Text>
             {!f.personal && <Text fontSize={compact?"xs":"sm"} fontWeight="normal">{f.clubName || clubText('Suivi indépendant')}</Text>}
           </VStack>{settings&&<Switch ml="auto" aria-label={clubText('Afficher {{name}} sur l’accueil',{name:f.coachName||clubText('Espace personnel')})} isChecked={!f.hidden} isDisabled={busy} onChange={e=>changeVisibility(f,e.target.checked)}/>}</HStack>
         </Box>;

@@ -592,7 +592,7 @@ export default function ClientNutritionDailyJournal({
   const rationFoodPicker = (mealKey = "") =>
     rationFoodOptions.length ? (
       <Box>
-        <Text fontSize="sm" fontWeight="900">{t("clientNutritionJournal.rationQuickChoices")}</Text>
+        <Text fontSize="sm" fontWeight="600">{t("clientNutritionJournal.rationQuickChoices")}</Text>
         <Text fontSize="xs" color={theme.mutedText} mt={0.5}>{t("clientNutritionJournal.rationQuickChoicesHelp")}</Text>
         <SimpleGrid columns={{ base: 2, md: 5 }} spacing={1.5} mt={2}>
           {rationFoodOptions.map((option) => {
@@ -661,13 +661,13 @@ export default function ClientNutritionDailyJournal({
         <Box borderTopWidth="1px" borderColor={theme.borderColor} pt={3}>
           <HStack justify="space-between" align="center" gap={3}>
             <Box minW={0}>
-              <Text fontWeight="900">{t("clientNutritionJournal.today")}</Text>
+              <Text fontWeight="600">{t("clientNutritionJournal.today")}</Text>
             </Box>
             <VStack spacing={0} align="flex-end" flexShrink={0}>
               <Text fontSize="xs" color={theme.mutedText}>
                 {saving ? t("clientNutritionJournal.saving") : savedAt ? t("clientNutritionJournal.saved") : t("clientNutritionJournal.toComplete")}
               </Text>
-              <Text fontSize="xs" color={theme.textColor} fontWeight="850">
+              <Text fontSize="xs" color={theme.textColor} fontWeight="600">
                 {t("clientNutritionJournal.completionPercent", { value: completionPercent })}
               </Text>
             </VStack>
@@ -678,7 +678,7 @@ export default function ClientNutritionDailyJournal({
               <Grid templateColumns={{ base: "1fr", md: "1.25fr 1fr" }} gap={{ base: 3, md: 5 }} mt={3}>
                 <Box>
                   <HStack justify="space-between" mb={1}>
-                    <Text fontSize="sm" fontWeight="800">{t("coachNutritionJournal.calories")}</Text>
+                    <Text fontSize="sm" fontWeight="600">{t("coachNutritionJournal.calories")}</Text>
                     <Text fontSize="xs" color={theme.mutedText}>
                       {compactTargets.kcal
                         ? `${formatRoundedNumber(totals.kcal)} / ${formatRoundedNumber(compactTargets.kcal)} kcal`
@@ -694,7 +694,7 @@ export default function ClientNutritionDailyJournal({
                     [t("coachNutritionJournal.macroShort.carbs"), totals.c, compactTargets.c],
                   ].map(([label, value, target]) => (
                     <Box key={label}>
-                      <HStack justify="space-between" mb={1}><Text fontSize="xs" fontWeight="900">{label}</Text><Text fontSize="xs" color={theme.mutedText}>{Math.round(value)}/{Math.round(target || 0)}g</Text></HStack>
+                      <HStack justify="space-between" mb={1}><Text fontSize="xs" fontWeight="600">{label}</Text><Text fontSize="xs" color={theme.mutedText}>{Math.round(value)}/{Math.round(target || 0)}g</Text></HStack>
                       <Progress value={progressFor(value, target)} size="xs" borderRadius="full" colorScheme="blue" />
                     </Box>
                   ))}
@@ -713,7 +713,7 @@ export default function ClientNutritionDailyJournal({
                   w={{ base: "full", md: "auto" }}
                   px={{ base: 1.5, sm: 3 }}
                   fontSize={{ base: "13px", sm: "sm" }}
-                  fontWeight="800"
+                  fontWeight="600"
                   whiteSpace="nowrap"
                   variant="outline"
                   borderRadius="full"
@@ -726,7 +726,7 @@ export default function ClientNutritionDailyJournal({
                   w={{ base: "full", md: "auto" }}
                   px={{ base: 1.5, sm: 3 }}
                   fontSize={{ base: "13px", sm: "sm" }}
-                  fontWeight="800"
+                  fontWeight="600"
                   whiteSpace="nowrap"
                   variant="outline"
                   borderRadius="full"
@@ -741,7 +741,7 @@ export default function ClientNutritionDailyJournal({
                   w={{ base: "full", md: "auto" }}
                   px={{ base: 1.5, sm: 3 }}
                   fontSize={{ base: "13px", sm: "sm" }}
-                  fontWeight="850"
+                  fontWeight="600"
                   whiteSpace="nowrap"
                   colorScheme="blue"
                   borderRadius="full"
@@ -778,7 +778,7 @@ export default function ClientNutritionDailyJournal({
                           colorScheme="blue"
                           isChecked={entry.eaten}
                           onChange={(event) => replaceEntry(entry.id, { eaten: event.target.checked }, true)}
-                          fontWeight="700"
+                          fontWeight="600"
                           minW={0}
                         >
                           <HStack spacing={2}>
@@ -798,7 +798,7 @@ export default function ClientNutritionDailyJournal({
                 <Stack spacing={2}>
                   <Text fontSize="sm" color={theme.mutedText}>{t("clientNutritionJournal.willAddToMeal", { meal: currentMeal ? translatedMealLabel(currentMeal.key, currentMeal.label).toLocaleLowerCase(locale) : t("clientNutritionJournal.thisMeal") })}</Text>
                   {rationFoodPicker(currentMeal?.key)}
-                  {rationFoodOptions.length ? <Text fontSize="xs" fontWeight="900" color={theme.subtleText} textTransform="uppercase">{t("clientNutritionJournal.orSearchSpecificFood")}</Text> : null}
+                  {rationFoodOptions.length ? <Text fontSize="xs" fontWeight="600" color={theme.subtleText} textTransform="uppercase">{t("clientNutritionJournal.orSearchSpecificFood")}</Text> : null}
                   <Grid templateColumns={{ base: "1fr", md: "minmax(0, 1fr) 140px" }} gap={2.5} alignItems="end">
                     <FormControl>
                       <FormLabel fontSize="xs" mb={1}>{t("clientNutritionJournal.searchFood")}</FormLabel>
@@ -830,17 +830,17 @@ export default function ClientNutritionDailyJournal({
                         const per100 = ciqualNutritionPer100(row);
                         return (
                           <Box as="button" type="button" key={row.code} w="full" textAlign="left" px={3} py={2} borderBottomWidth="1px" borderBottomColor={theme.borderColor} _hover={{ bg: theme.surfaceBg }} onClick={() => selectCiqualFood(row, currentMeal?.key)}>
-                            <Text fontWeight="800" fontSize="sm">{foodLabel(row)}</Text>
+                            <Text fontWeight="600" fontSize="sm">{foodLabel(row)}</Text>
                             <Text fontSize="xs" color={theme.mutedText}>{Math.round(per100.kcal)} kcal · {t("coachNutritionJournal.macroShort.protein")} {per100.p.toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {per100.f.toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {per100.c.toFixed(1)} g / 100 g</Text>
                           </Box>
                         );
                       })}
                     </Box>
                   ) : null}
-                  {hasSelectedFood ? <HStack borderWidth="1px" borderColor={theme.borderColor} borderRadius="12px" py={2} px={3} justify="space-between" gap={3}><Box minW={0}><Text fontWeight="900" fontSize="sm" noOfLines={1}>{foodLabel(extra)}</Text><Text fontSize="xs" color={theme.mutedText}>{extra.rationFoodKey ? t("clientNutritionJournal.fromManualRation") : t("clientNutritionJournal.selectedFood")}</Text></Box></HStack> : null}
+                  {hasSelectedFood ? <HStack borderWidth="1px" borderColor={theme.borderColor} borderRadius="12px" py={2} px={3} justify="space-between" gap={3}><Box minW={0}><Text fontWeight="600" fontSize="sm" noOfLines={1}>{foodLabel(extra)}</Text><Text fontSize="xs" color={theme.mutedText}>{extra.rationFoodKey ? t("clientNutritionJournal.fromManualRation") : t("clientNutritionJournal.selectedFood")}</Text></Box></HStack> : null}
                   {extra.nutritionPer100 ? (() => {
                     const factor = safeNumber(extra.actualQuantity) / 100;
-                    return <Text fontSize="sm" color={theme.mutedText}>{t("clientNutritionJournal.forThisQuantity")} <Text as="span" fontWeight="900" color={theme.textColor}>{Math.round(extra.nutritionPer100.kcal * factor)} kcal · {t("coachNutritionJournal.macroShort.protein")} {(extra.nutritionPer100.p * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {(extra.nutritionPer100.f * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {(extra.nutritionPer100.c * factor).toFixed(1)} g</Text></Text>;
+                    return <Text fontSize="sm" color={theme.mutedText}>{t("clientNutritionJournal.forThisQuantity")} <Text as="span" fontWeight="600" color={theme.textColor}>{Math.round(extra.nutritionPer100.kcal * factor)} kcal · {t("coachNutritionJournal.macroShort.protein")} {(extra.nutritionPer100.p * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {(extra.nutritionPer100.f * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {(extra.nutritionPer100.c * factor).toFixed(1)} g</Text></Text>;
                   })() : null}
                 </Stack>
               )}
@@ -856,8 +856,7 @@ export default function ClientNutritionDailyJournal({
               {quickModalView === "meal" ? (
                 <>
                   <Button w="full" minW={0} h="44px" px={{ base: 2, sm: 4 }} fontSize={{ base: "13px", sm: "sm" }} whiteSpace="nowrap" variant="outline" borderRadius="full" onClick={() => {
-                    quickMealModal.onClose();
-                    onOpenFull?.();
+                    setQuickModalView("add");
                   }}>{t("clientNutritionJournal.editWhatIAte")}</Button>
                   <Button w="full" minW={0} h="44px" px={{ base: 2, sm: 4 }} fontSize={{ base: "13px", sm: "sm" }} whiteSpace="nowrap" colorScheme="blue" borderRadius="full" onClick={() => { if (currentMeal) markMealEaten(currentMeal.key); quickMealModal.onClose(); }}>
                     <Icon as={CheckIcon} display={{ base: "none", sm: "block" }} mr={{ base: 0, sm: 2 }} />
@@ -897,7 +896,7 @@ export default function ClientNutritionDailyJournal({
             <HStack spacing={2}>
               <Icon as={MdOutlineRestaurantMenu} boxSize="18px" color="#257CFF" />
               <Heading size="sm">{t("clientNutritionJournal.pageTitle")}</Heading>
-              <Text fontSize="xs" color={theme.mutedText}>{saving ? t("clientNutritionJournal.saving") : savedAt ? t("clientNutritionJournal.saved") : t("clientNutritionJournal.toComplete")}</Text>
+              <Text role="status" aria-live="polite" aria-atomic="true" fontSize="xs" color={theme.mutedText}>{saving ? t("clientNutritionJournal.saving") : savedAt ? t("clientNutritionJournal.saved") : t("clientNutritionJournal.toComplete")}</Text>
             </HStack>
             <Text fontSize="sm" color={theme.mutedText} mt={0.5}>{t("clientNutritionJournal.journalInstructions")}</Text>
           </Box>
@@ -917,7 +916,7 @@ export default function ClientNutritionDailyJournal({
                 _hover={{ bg: "rgba(37,124,255,0.08)" }}
                 _focusWithin={{ outline: "2px solid", outlineColor: "blue.500", outlineOffset: "2px" }}
               >
-                <Text fontSize="sm" fontWeight="900" textTransform="capitalize">{formatDate(dateKey, locale)}</Text>
+                <Text fontSize="sm" fontWeight="600" textTransform="capitalize">{formatDate(dateKey, locale)}</Text>
                 <CalendarIcon boxSize="14px" aria-hidden="true" />
                 <Input type="date" value={dateKey} max={nutritionDateKey()} aria-label={t("clientNutritionJournal.selectDate")} onChange={(event) => selectJournalDate(event.target.value)}
                   position="absolute" inset={0} w="full" h="full" opacity={0} cursor="pointer"
@@ -935,31 +934,31 @@ export default function ClientNutritionDailyJournal({
         </HStack>
 
         <HStack spacing={{ base: 3, md: 5 }} flexWrap="wrap" borderTopWidth="1px" borderBottomWidth="1px" borderColor={theme.borderColor} py={2}>
-          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.energy")}</Text> <Text as="span" fontWeight="900">{totals.kcal} kcal</Text></Text>
-          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.protein")}</Text> <Text as="span" fontWeight="900">{totals.p} g</Text></Text>
-          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.fat")}</Text> <Text as="span" fontWeight="900">{totals.f} g</Text></Text>
-          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.carbs")}</Text> <Text as="span" fontWeight="900">{totals.c} g</Text></Text>
+          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.energy")}</Text> <Text as="span" fontWeight="600">{totals.kcal} kcal</Text></Text>
+          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.protein")}</Text> <Text as="span" fontWeight="600">{totals.p} g</Text></Text>
+          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.fat")}</Text> <Text as="span" fontWeight="600">{totals.f} g</Text></Text>
+          <Text fontSize="sm"><Text as="span" color={theme.mutedText}>{t("coachNutritionJournal.macroShort.carbs")}</Text> <Text as="span" fontWeight="600">{totals.c} g</Text></Text>
         </HStack>
         {effectiveTarget ? (
           <Box>
             <HStack justify="space-between" mb={1}><Text fontSize="xs" color={theme.mutedText}>{t("clientNutritionJournal.dailyTarget")}</Text><Text fontSize="xs" color={theme.mutedText}>{totals.kcal} / {Math.round(effectiveTarget)} kcal</Text></HStack>
-            <Progress value={progress} size="sm" borderRadius="full" colorScheme={progress > 115 ? "orange" : "blue"} />
+            <Progress aria-label={t("clientNutritionJournal.dailyTarget")} value={progress} size="sm" borderRadius="full" colorScheme={progress > 115 ? "orange" : "blue"} />
           </Box>
         ) : null}
 
-        {loading ? <Text color={theme.mutedText}>{t("clientNutritionJournal.journalLoading")}</Text> : groupedEntries.length ? (
+        {loading ? <Text role="status" color={theme.mutedText}>{t("clientNutritionJournal.journalLoading")}</Text> : groupedEntries.length ? (
           <Accordion allowToggle defaultIndex={0} borderTopWidth="1px" borderColor={theme.borderColor}>
             {groupedEntries.map((meal) => (
               <AccordionItem key={meal.key} border="0" borderBottomWidth="1px" borderColor={theme.borderColor}>
-                <HStack gap={1}>
-                  <AccordionButton px={1} py={2.5} _hover={{ bg: "transparent" }}>
+                <HStack gap={1} align="center" flexWrap={{ base: "wrap", sm: "nowrap" }}>
+                  <AccordionButton flex="1" minW="140px" px={1} py={2.5} _hover={{ bg: "transparent" }}>
                     <Box flex="1" textAlign="left">
-                      <Text fontWeight="900" fontSize="sm">{translatedMealLabel(meal.key, meal.label)}</Text>
+                      <Text fontWeight="600" fontSize="sm">{translatedMealLabel(meal.key, meal.label)}</Text>
                       <Text fontSize="xs" color={theme.mutedText}>{t("clientNutritionJournal.checked", { eaten: meal.entries.filter((entry) => entry.eaten).length, total: meal.entries.length })}</Text>
                     </Box>
                     <AccordionIcon />
                   </AccordionButton>
-                  <Button size="xs" h="30px" px={3} borderRadius="full" borderWidth="1px" borderColor={theme.borderColor} leftIcon={<CheckIcon />} variant="outline" bg={theme.surfaceBgStrong} onClick={() => markMealEaten(meal.key)} flexShrink={0}>{t("clientNutritionJournal.checkAll")}</Button>
+                  <Button size="sm" minH="44px" h="auto" whiteSpace="normal" px={3} borderRadius="full" borderWidth="1px" borderColor={theme.borderColor} leftIcon={<CheckIcon />} variant="outline" bg={theme.surfaceBgStrong} onClick={() => markMealEaten(meal.key)} flexShrink={0}>{t("clientNutritionJournal.checkAll")}</Button>
                 </HStack>
                 <AccordionPanel px={1} pt={0} pb={2}>
                   <Stack spacing={0}>
@@ -979,7 +978,7 @@ export default function ClientNutritionDailyJournal({
                         colorScheme="blue"
                         isChecked={entry.eaten}
                         onChange={(event) => replaceEntry(entry.id, { eaten: event.target.checked }, true)}
-                        fontWeight="700"
+                        fontWeight="600"
                         fontSize="sm"
                         minW={0}
                       >
@@ -997,7 +996,7 @@ export default function ClientNutritionDailyJournal({
             ))}
           </Accordion>
         ) : (
-          <Box {...panelProps} p={4}><Text fontWeight="800">{t("clientNutritionJournal.noDetailedMeal")}</Text><Text fontSize="sm" color={theme.mutedText} mt={1}>{t("clientNutritionJournal.noDetailedMealHelp")}</Text></Box>
+          <Box {...panelProps} p={4}><Text fontWeight="600">{t("clientNutritionJournal.noDetailedMeal")}</Text><Text fontSize="sm" color={theme.mutedText} mt={1}>{t("clientNutritionJournal.noDetailedMealHelp")}</Text></Box>
         )}
 
         <Box
@@ -1022,7 +1021,7 @@ export default function ClientNutritionDailyJournal({
             <ModalBody pb={4}>
               <Text fontSize="sm" color={theme.mutedText}>{t("clientNutritionJournal.modalSubtitle")}</Text>
               <Box mt={4}>{rationFoodPicker(extra.mealKey)}</Box>
-              {rationFoodOptions.length ? <Text mt={4} fontSize="xs" fontWeight="900" color={theme.subtleText} textTransform="uppercase">{t("clientNutritionJournal.orSearchSpecificFood")}</Text> : null}
+              {rationFoodOptions.length ? <Text mt={4} fontSize="xs" fontWeight="600" color={theme.subtleText} textTransform="uppercase">{t("clientNutritionJournal.orSearchSpecificFood")}</Text> : null}
               <Box position="relative" mt={4}>
             <FormControl>
               <FormLabel fontSize="sm">{t("clientNutritionJournal.foodConsumed")}</FormLabel>
@@ -1058,7 +1057,7 @@ export default function ClientNutritionDailyJournal({
                   const per100 = ciqualNutritionPer100(row);
                   return (
                     <Box as="button" type="button" key={row.code} w="full" textAlign="left" px={3} py={2.5} bg={theme.surfaceBgStrong} borderBottomWidth="1px" borderBottomColor={theme.borderColor} _hover={{ bg: "rgba(37,124,255,0.08)" }} onClick={() => selectCiqualFood(row, extra.mealKey)}>
-                      <Text fontWeight="800" fontSize="sm">{foodLabel(row)}</Text>
+                      <Text fontWeight="600" fontSize="sm">{foodLabel(row)}</Text>
                       <Text fontSize="xs" color={theme.mutedText}>{Math.round(per100.kcal)} kcal · {t("coachNutritionJournal.macroShort.protein")} {per100.p.toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {per100.f.toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {per100.c.toFixed(1)} g / 100 g</Text>
                     </Box>
                   );
@@ -1069,7 +1068,7 @@ export default function ClientNutritionDailyJournal({
           {hasSelectedFood ? (
             <Box mt={3} borderWidth="1px" borderColor="rgba(37,124,255,0.35)" bg="rgba(37,124,255,0.06)" borderRadius="16px" p={3}>
               <HStack justify="space-between" align="start" gap={3}>
-                <Box><Text fontWeight="900">{foodLabel(extra)}</Text><Text fontSize="xs" color={theme.mutedText}>{extra.rationFoodKey ? t("clientNutritionJournal.fromManualRation") : t("clientNutritionJournal.ciqualReference", { code: extra.ciqualCode })}</Text></Box>
+                <Box><Text fontWeight="600">{foodLabel(extra)}</Text><Text fontSize="xs" color={theme.mutedText}>{extra.rationFoodKey ? t("clientNutritionJournal.fromManualRation") : t("clientNutritionJournal.ciqualReference", { code: extra.ciqualCode })}</Text></Box>
                 <Button size="xs" variant="ghost" onClick={() => { setExtra(emptyExtra); setFoodQuery(""); }}>{t("clientNutritionJournal.change")}</Button>
               </HStack>
             </Box>
@@ -1080,7 +1079,7 @@ export default function ClientNutritionDailyJournal({
           </SimpleGrid>
           {extra.nutritionPer100 ? (() => {
             const factor = safeNumber(extra.actualQuantity) / 100;
-            return <Text fontSize="sm" color={theme.mutedText} mt={3}>{t("clientNutritionJournal.forThisQuantity")} <Text as="span" fontWeight="900" color={theme.textColor}>{Math.round(extra.nutritionPer100.kcal * factor)} kcal · {t("coachNutritionJournal.macroShort.protein")} {(extra.nutritionPer100.p * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {(extra.nutritionPer100.f * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {(extra.nutritionPer100.c * factor).toFixed(1)} g</Text></Text>;
+            return <Text fontSize="sm" color={theme.mutedText} mt={3}>{t("clientNutritionJournal.forThisQuantity")} <Text as="span" fontWeight="600" color={theme.textColor}>{Math.round(extra.nutritionPer100.kcal * factor)} kcal · {t("coachNutritionJournal.macroShort.protein")} {(extra.nutritionPer100.p * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.fat")} {(extra.nutritionPer100.f * factor).toFixed(1)} g · {t("coachNutritionJournal.macroShort.carbs")} {(extra.nutritionPer100.c * factor).toFixed(1)} g</Text></Text>;
           })() : null}
             </ModalBody>
             <ModalFooter gap={2}>
@@ -1106,7 +1105,7 @@ export default function ClientNutritionDailyJournal({
               _focusVisible={{ outline: "2px solid #257CFF", outlineOffset: "3px" }}
             >
               <HStack justify="space-between" gap={3}>
-                <Text fontSize="xs" fontWeight="900" color="#257CFF" textTransform="uppercase">{t("clientNutritionJournal.coachFeedback")}</Text>
+                <Text fontSize="xs" fontWeight="600" color="#257CFF" textTransform="uppercase">{t("clientNutritionJournal.coachFeedback")}</Text>
                 {!coachFeedback?.clientReadAt ? <Badge colorScheme="blue" borderRadius="full">{t("clientNutritionJournal.newFeedback")}</Badge> : null}
               </HStack>
               <Text mt={2} fontSize="sm" whiteSpace="pre-wrap">{coachFeedback.comment}</Text>
@@ -1319,7 +1318,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
             {latestLog ? (
               <VStack spacing={0} align="flex-end" minW="92px">
                 <Text fontSize="xs" color={theme.mutedText}>{t("clientNutritionJournal.saved")}</Text>
-                <Text fontSize="xs" fontWeight="900">
+                <Text fontSize="xs" fontWeight="600">
                   {t("clientNutritionJournal.completionPercent", { value: safeNumber(latestSummary.adherence) })}
                 </Text>
               </VStack>
@@ -1334,7 +1333,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
           <Box mt={3} borderTopWidth="1px" borderColor={theme.borderColor} pt={3}>
             <HStack justify="space-between" align="center" gap={3}>
               <Box>
-                <Text fontWeight="900">{new Date(`${latestLog.dateKey}T12:00:00`).toLocaleDateString(locale)}</Text>
+                <Text fontWeight="600">{new Date(`${latestLog.dateKey}T12:00:00`).toLocaleDateString(locale)}</Text>
                 <Text fontSize="xs" color={theme.mutedText}>{latestLog?.menuDayLabel || t("coachNutritionJournal.loggedDay")}</Text>
               </Box>
             </HStack>
@@ -1342,7 +1341,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
             <Grid templateColumns={{ base: "1fr", md: "1.2fr 1fr" }} gap={4} mt={3} alignItems="end">
               <Box>
                 <HStack justify="space-between" mb={1.5} gap={3}>
-                  <Text fontSize="sm" fontWeight="900">{t("coachNutritionJournal.calories")}</Text>
+                  <Text fontSize="sm" fontWeight="600">{t("coachNutritionJournal.calories")}</Text>
                   <Text fontSize="xs" color={theme.mutedText} textAlign="right">
                     {latestTargetKcal
                       ? `${formatRoundedNumber(latestSummary.kcal)} / ${formatRoundedNumber(latestTargetKcal)} kcal`
@@ -1359,7 +1358,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                 ].map(([label, value, target]) => (
                   <Box key={label}>
                     <HStack justify="space-between" gap={1} mb={1}>
-                      <Text fontSize="xs" color={theme.subtleText} fontWeight="900">{label}</Text>
+                      <Text fontSize="xs" color={theme.subtleText} fontWeight="600">{label}</Text>
                       <Text fontSize="xs" color={theme.mutedText} whiteSpace="nowrap">
                         {target ? `${formatMacroValue(value)} / ${formatMacroValue(target)} g` : `${formatMacroValue(value)} g`}
                       </Text>
@@ -1372,7 +1371,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
 
             {reflectionSummary || reflection.note ? (
               <Text mt={3} pt={3} borderTopWidth="1px" borderColor={theme.borderColor} fontSize="sm" color={theme.mutedText} noOfLines={2}>
-                <Text as="span" fontWeight="900" color={theme.textColor}>{t("coachNutritionJournal.lastReflection")} </Text>
+                <Text as="span" fontWeight="600" color={theme.textColor}>{t("coachNutritionJournal.lastReflection")} </Text>
                 {[reflectionSummary, reflection.note].filter(Boolean).join(" — ")}
               </Text>
             ) : null}
@@ -1414,7 +1413,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
           <Box key={label} {...panelProps} p={3}>
             <Flex align="center" justify="space-between" gap={2} minH="38px">
               <Text minW={0} fontSize="xs" color={theme.mutedText}>{label}</Text>
-              <Text flexShrink={0} textAlign="right" fontSize="lg" fontWeight="900">{value}</Text>
+              <Text flexShrink={0} textAlign="right" fontSize="lg" fontWeight="600">{value}</Text>
             </Flex>
           </Box>
         ))}
@@ -1443,7 +1442,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                   <Box flex="1" textAlign="left" minW={0}>
                     <HStack justify="space-between" align="center" gap={3}>
                       <Box minW={0}>
-                        <Text fontWeight="900">{new Date(`${log.dateKey}T12:00:00`).toLocaleDateString(locale)}</Text>
+                        <Text fontWeight="600">{new Date(`${log.dateKey}T12:00:00`).toLocaleDateString(locale)}</Text>
                         <Text fontSize="xs" color={theme.mutedText} noOfLines={1}>{log?.menuDayLabel || t("coachNutritionJournal.loggedDay")} · {formatRoundedNumber(summary.kcal)}{targetKcal ? ` / ${formatRoundedNumber(targetKcal)}` : ""} kcal</Text>
                       </Box>
                       <HStack flexShrink={0} spacing={2}>
@@ -1466,8 +1465,8 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                       { key: "c", label: t("coachNutritionJournal.carbs"), value: summary.c, target: logMacroTargets.c, unit: "g", progress: progressFor(summary.c, logMacroTargets.c) },
                     ].map((metric) => (
                       <Box key={metric.key} {...panelProps} p={3} borderColor={metric.key === "kcal" ? "rgba(37,124,255,0.35)" : theme.borderColor}>
-                        <Text fontSize="xs" color={theme.subtleText} fontWeight="800">{metric.label}</Text>
-                        <Text fontWeight="900" fontSize={{ base: "md", md: "lg" }} mt={1} whiteSpace="nowrap">
+                        <Text fontSize="xs" color={theme.subtleText} fontWeight="600">{metric.label}</Text>
+                        <Text fontWeight="600" fontSize={{ base: "md", md: "lg" }} mt={1} whiteSpace="nowrap">
                           {metric.key === "kcal" ? formatRoundedNumber(metric.value) : formatMacroValue(metric.value)}{metric.target ? ` / ${metric.key === "kcal" ? formatRoundedNumber(metric.target) : formatMacroValue(metric.target)}` : ""} {metric.unit}
                         </Text>
                         {metric.target ? <Progress mt={2} value={metric.progress} size="xs" borderRadius="full" colorScheme="blue" /> : null}
@@ -1477,7 +1476,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
 
                   {mealGroups.length ? (
                     <Stack spacing={2.5} mt={4}>
-                      <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.mealDetails")}</Text>
+                      <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.mealDetails")}</Text>
                       <Accordion allowMultiple defaultIndex={[0]} display="grid" gap={2.5}>
                         {mealGroups.map((meal) => {
                           const eatenCount = meal.entries.filter((entry) => entry.eaten).length;
@@ -1486,7 +1485,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                               <AccordionButton px={3} py={3} _hover={{ bg: "rgba(37,124,255,0.06)" }}>
                                 <HStack flex="1" justify="space-between" gap={3} textAlign="left">
                                   <Box minW={0}>
-                                    <Text fontWeight="900">{translatedMealLabel(meal.key, meal.label)}</Text>
+                                    <Text fontWeight="600">{translatedMealLabel(meal.key, meal.label)}</Text>
                                     <Text fontSize="xs" color={theme.mutedText}>
                                       {t("clientNutritionJournal.checked", { eaten: eatenCount, total: meal.entries.length })}
                                     </Text>
@@ -1507,11 +1506,11 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                                             <Badge colorScheme={entry.eaten ? "green" : "gray"} borderRadius="full">{entry.eaten ? t("coachNutritionJournal.eaten") : t("coachNutritionJournal.notEaten")}</Badge>
                                             {entry.source === "extra" ? <Badge colorScheme="purple" borderRadius="full">{t("coachNutritionJournal.clientAddition")}</Badge> : null}
                                           </HStack>
-                                          <Text mt={1} fontWeight="800" fontSize="sm">{foodLabel(entry)}</Text>
+                                          <Text mt={1} fontWeight="600" fontSize="sm">{foodLabel(entry)}</Text>
                                           {entry.source === "extra" && entry.ciqualCode ? <Text fontSize="xs" color={theme.mutedText}>CIQUAL {entry.ciqualCode}</Text> : null}
                                         </Box>
                                         <Box textAlign="right" flexShrink={0}>
-                                          <Text fontSize="sm" fontWeight="900">{entry.eaten ? actualQuantity : plannedQuantity} {entry.unit || "g"}</Text>
+                                          <Text fontSize="sm" fontWeight="600">{entry.eaten ? actualQuantity : plannedQuantity} {entry.unit || "g"}</Text>
                                           <Text fontSize="xs" color={theme.mutedText}>
                                             {entry.eaten ? (entryKcal == null ? t("coachNutritionJournal.declaredQuantity") : `${Math.round(entryKcal)} kcal`) : t("coachNutritionJournal.planned")}
                                             {entry.eaten && entry.source !== "extra" && actualQuantity !== plannedQuantity ? ` · ${t("coachNutritionJournal.plannedQuantity", { quantity: plannedQuantity, unit: entry.unit || "g" })}` : ""}
@@ -1531,11 +1530,11 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
 
                   {hasReflection ? (
                     <Box {...panelProps} p={3} mt={3}>
-                      <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.clientFeedback")}</Text>
+                      <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.clientFeedback")}</Text>
                       <SimpleGrid columns={{ base: 1, sm: 3 }} spacing={2} mt={2}>
-                        <Text fontSize="sm"><Text as="span" fontWeight="800">{t("coachNutritionJournal.hunger")}:</Text> {reflectionLabels.hunger[reflection.hunger] || t("coachNutritionJournal.notProvided")}</Text>
-                        <Text fontSize="sm"><Text as="span" fontWeight="800">{t("coachNutritionJournal.energy")}:</Text> {reflectionLabels.energy[reflection.energy] || t("coachNutritionJournal.notProvided")}</Text>
-                        <Text fontSize="sm"><Text as="span" fontWeight="800">{t("coachNutritionJournal.digestion")}:</Text> {reflectionLabels.digestion[reflection.digestion] || t("coachNutritionJournal.notProvided")}</Text>
+                        <Text fontSize="sm"><Text as="span" fontWeight="600">{t("coachNutritionJournal.hunger")}:</Text> {reflectionLabels.hunger[reflection.hunger] || t("coachNutritionJournal.notProvided")}</Text>
+                        <Text fontSize="sm"><Text as="span" fontWeight="600">{t("coachNutritionJournal.energy")}:</Text> {reflectionLabels.energy[reflection.energy] || t("coachNutritionJournal.notProvided")}</Text>
+                        <Text fontSize="sm"><Text as="span" fontWeight="600">{t("coachNutritionJournal.digestion")}:</Text> {reflectionLabels.digestion[reflection.digestion] || t("coachNutritionJournal.notProvided")}</Text>
                       </SimpleGrid>
                       {reflection.note ? <Text fontSize="sm" mt={2} whiteSpace="pre-wrap">“{reflection.note}”</Text> : null}
                     </Box>
@@ -1544,7 +1543,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                   <Box {...panelProps} p={3} mt={3}>
                     <HStack justify="space-between" align="center" gap={3}>
                       <Box>
-                        <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.coachFeedback")}</Text>
+                        <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{t("coachNutritionJournal.coachFeedback")}</Text>
                         <Text fontSize="xs" color={theme.mutedText}>{t("coachNutritionJournal.coachFeedbackHelp")}</Text>
                       </Box>
                       {coachFeedback?.clientReadAt ? <Badge colorScheme="green" borderRadius="full">{t("coachNutritionJournal.readByClient")}</Badge> : coachFeedback?.comment ? <Badge colorScheme="blue" borderRadius="full">{t("coachNutritionJournal.sent")}</Badge> : null}

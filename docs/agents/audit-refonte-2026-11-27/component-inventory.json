@@ -1,0 +1,5406 @@
+{
+  "rows": [
+    {
+      "file": "src/pages/AboutPage.jsx",
+      "lines": 163,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 6,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/AccountBilling.jsx",
+      "lines": 71,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "../styles/appTheme",
+        "../utils/notify",
+        "../utils/api",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/ActivateAccount.jsx",
+      "lines": 796,
+      "imports": [
+        "../utils/accountActionError.js",
+        "react",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "firebase/auth",
+        "firebase/functions",
+        "../firebaseConfig",
+        "../AuthContext",
+        "../i18n",
+        "../utils/api",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 5,
+        "Alert": 6,
+        "AlertIcon": 6,
+        "Button": 8,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Input": 3,
+        "InputGroup": 1,
+        "InputRightElement": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/AdminClient.jsx",
+      "lines": 1885,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-icons/md",
+        "../components/admin/AdminAccessSummary",
+        "../components/admin/AdminClientDiagnostics",
+        "../components/admin/AdminLocationSummary",
+        "../components/admin/AdminProfileActions",
+        "../components/ui/AppLoading",
+        "../components/admin/AdminClientLocationSettings",
+        "../styles/appTheme",
+        "../utils/authHeaders",
+        "../utils/apiBase",
+        "../i18n/index",
+        "../utils/geoVisitDisplay"
+      ],
+      "controls": {
+        "AppLoading": 2,
+        "Button": 23,
+        "Alert": 6,
+        "AlertIcon": 6,
+        "Heading": 10,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 5,
+        "TabPanels": 1,
+        "TabPanel": 5,
+        "Table": 5,
+        "FormControl": 7,
+        "FormLabel": 7,
+        "Select": 4,
+        "Input": 4,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/AdminCoach.jsx",
+      "lines": 1731,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-icons/md",
+        "../components/admin/AdminAccessSummary",
+        "../components/admin/AdminLocationSummary",
+        "../components/admin/AdminProfileActions",
+        "../components/ui/AppLoading",
+        "../styles/appTheme",
+        "../utils/authHeaders",
+        "../utils/apiBase",
+        "../utils/proPlanAccess",
+        "../i18n/index"
+      ],
+      "controls": {
+        "AppLoading": 2,
+        "Button": 26,
+        "Alert": 5,
+        "AlertIcon": 5,
+        "Heading": 11,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 8,
+        "TabPanels": 1,
+        "TabPanel": 8,
+        "Table": 6,
+        "FormControl": 12,
+        "FormLabel": 12,
+        "Input": 7,
+        "Select": 5,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/AdminEmails.jsx",
+      "lines": 416,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-icons/md",
+        "../utils/apiBase",
+        "../utils/authHeaders",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Button": 6,
+        "Heading": 2,
+        "Alert": 2,
+        "AlertIcon": 2,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Input": 1,
+        "Select": 2,
+        "Table": 1,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/AdminGeo.jsx",
+      "lines": 1554,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/browserMetrics",
+        "../components/admin/VisitAddress",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "leaflet/dist/leaflet.css",
+        "react-leaflet",
+        "firebase/firestore",
+        "../utils/firestoreMetrics.js",
+        "../components/ui/AppLoading",
+        "../styles/appTheme",
+        "react-icons/md",
+        "../utils/apiBase",
+        "../utils/authHeaders",
+        "../AuthContext",
+        "../firebase",
+        "../i18n/index",
+        "../utils/geoMapViewport",
+        "../utils/geoVisitDisplay"
+      ],
+      "controls": {
+        "Button": 14,
+        "AppLoading": 1,
+        "Heading": 6,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "Select": 4,
+        "Input": 2,
+        "FormControl": 4,
+        "FormLabel": 4,
+        "Table": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/pages/AdminGeoGlobe.jsx",
+      "lines": 94,
+      "imports": [
+        "react",
+        "react-globe.gl",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../components/ui/AppLoading",
+        "../styles/appTheme",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Heading": 1,
+        "AppLoading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/pages/BuilderWithBankPage.jsx",
+      "lines": 138,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "../components/ProgramBuilder",
+        "../components/ExerciseBank",
+        "../i18n/index"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Drawer": 1,
+        "DrawerOverlay": 1,
+        "DrawerContent": 1,
+        "DrawerCloseButton": 1,
+        "DrawerHeader": 1,
+        "DrawerBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Cancel.jsx",
+      "lines": 31,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react",
+        "../components/PaymentResultModal",
+        "react-router-dom",
+        "react-i18next"
+      ],
+      "controls": {
+        "PaymentResultModal": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Checkout.jsx",
+      "lines": 28,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/ClientNutritionJournalPage.jsx",
+      "lines": 104,
+      "imports": [
+        "../utils/api",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "react-router-dom",
+        "../AuthContext.jsx",
+        "../components/ClientNutritionSharedSection.jsx",
+        "../components/ui/AppLoading.jsx",
+        "../components/ui/AppPrimitives",
+        "../components/ui/PageBackButton",
+        "../utils/clientResolver",
+        "../styles/appTheme",
+        "../styles/nutritionTheme"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "Button": 1,
+        "PageBackButton": 1,
+        "Heading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/ClientNutritionPage.jsx",
+      "lines": 122,
+      "imports": [
+        "../utils/api",
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext.jsx",
+        "../utils/clientResolver",
+        "../styles/appTheme",
+        "../styles/nutritionTheme",
+        "../components/ui/AppLoading.jsx",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../components/ClientNutritionSharedSection.jsx",
+        "react-i18next",
+        "react-router-dom"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "Button": 1,
+        "PageBackButton": 1,
+        "Heading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/pages/ClientPacksPage.jsx",
+      "lines": 6,
+      "imports": [
+        "react",
+        "react-router-dom"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/ClubDashboard.jsx",
+      "lines": 3643,
+      "imports": [
+        "../utils/resilientLazy.jsx",
+        "../utils/privateStorage.js",
+        "../utils/useClubCalendarPeriod",
+        "../components/dashboard/SessionCancellationRequests",
+        "../components/messaging/useClubUnreadCount",
+        "../utils/lastPackSession.mjs",
+        "../components/calendar/StableCalendar",
+        "../components/dashboard/ClubCalendarConnect",
+        "../components/dashboard/ClubAppointmentDialog",
+        "../i18n/clubText",
+        "../components/dashboard/ClubSubscriptions",
+        "../components/calendar/CalendarValidationMark",
+        "../utils/calendarEventAppearance.mjs",
+        "../components/dashboard/ClubPlanningDownload",
+        "../hooks/useSessionDraft",
+        "../components/dashboard/ClubCalendarSlotHint",
+        "../components/dashboard/ClubCalendarEventPreview",
+        "../components/dashboard/ClubGroupFields",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "firebase/firestore",
+        "@chakra-ui/icons",
+        "react-big-calendar",
+        "react-big-calendar/lib/addons/dragAndDrop",
+        "moment",
+        "moment/locale/fr",
+        "moment/locale/de",
+        "moment/locale/it",
+        "moment/locale/es",
+        "moment/locale/ru",
+        "moment/locale/ar",
+        "react-big-calendar/lib/css/react-big-calendar.css",
+        "react-big-calendar/lib/addons/dragAndDrop/styles.css",
+        "../utils/api",
+        "../firebaseConfig",
+        "../i18n/index",
+        "../utils/clubCalendarColors.mjs",
+        "../utils/calendarLocale",
+        "../styles/appTheme",
+        "../components/ui/AppLoading",
+        "../components/dashboard/ClubActivityTrend",
+        "../components/dashboard/ClubLogo",
+        "../components/dashboard/ClubMobileCalendar",
+        "../components/EmailNotificationPreferenceCard",
+        "../AuthContext",
+        "react-icons/md",
+        "../utils/reactBigCalendarDnd"
+      ],
+      "controls": {
+        "MenuButton": 3,
+        "Input": 13,
+        "Button": 48,
+        "CalendarValidationMark": 1,
+        "ClubCalendarEventPreview": 1,
+        "AppLoading": 5,
+        "ClubCalendarSlotHint": 1,
+        "IconButton": 3,
+        "Modal": 5,
+        "ModalContent": 5,
+        "ModalHeader": 5,
+        "ModalCloseButton": 4,
+        "ModalBody": 5,
+        "Heading": 18,
+        "ClubCalendarConnect": 2,
+        "ClubMobileCalendar": 2,
+        "DnDCalendar": 2,
+        "FormControl": 19,
+        "FormLabel": 19,
+        "Select": 11,
+        "Alert": 2,
+        "AlertIcon": 2,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 1,
+        "TabPanels": 1,
+        "TabPanel": 2,
+        "Table": 6,
+        "FormerClubClients": 1,
+        "ModalOverlay": 4,
+        "ModalFooter": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/pages/CoachNutritionJournalPage.jsx",
+      "lines": 35,
+      "imports": [
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "../components/ClientNutritionDailyJournal.jsx",
+        "../components/ui/AppPrimitives.jsx",
+        "../components/ui/PageBackButton.jsx",
+        "../styles/nutritionTheme"
+      ],
+      "controls": {
+        "PageBackButton": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/CoachNutritionPage.jsx",
+      "lines": 692,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "firebase/firestore",
+        "react-router-dom",
+        "../utils/api",
+        "../firebaseConfig",
+        "../styles/nutritionTheme",
+        "../components/ui/AppLoading.jsx",
+        "react",
+        "../AuthContext.jsx",
+        "../components/NutritionQuickCreateModal.jsx",
+        "../components/ui/PageBackButton.jsx",
+        "../components/ui/PageLoadingStatus.jsx",
+        "../hooks/usePageLoading.js",
+        "../components/ui/AppPrimitives.jsx",
+        "react-i18next",
+        "../utils/pageDataCache.js"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageLoadingStatus": 1,
+        "PageBackButton": 1,
+        "Button": 10,
+        "InputGroup": 1,
+        "InputLeftElement": 1,
+        "Input": 1,
+        "InputRightElement": 1,
+        "IconButton": 3,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "AlertTitle": 1,
+        "AlertDescription": 1,
+        "Table": 1,
+        "NutritionQuickCreateModal": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 5
+    },
+    {
+      "file": "src/pages/CoachOffersPage.jsx",
+      "lines": 155,
+      "imports": [
+        "../i18n/clubText",
+        "../components/offers/EditContractModal",
+        "../components/dashboard/SessionCancellationRequests",
+        "../utils/offerDeletion",
+        "../utils/coachOfferSchedule",
+        "react-router-dom",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../components/offers/OfferClientSummary",
+        "react",
+        "react-i18next",
+        "@chakra-ui/react",
+        "react-icons/fi",
+        "../AuthContext",
+        "../utils/proPlanAccess",
+        "../../backend/utils/clubCurrencies.json",
+        "../utils/clubMoney",
+        "../components/offers/OfferClientCard",
+        "../components/offers/AssignOfferModal",
+        "../components/offers/OfferPaymentPreview",
+        "../components/offers/OfferPreviewStore",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "PageBackButton": 1,
+        "Button": 11,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 1,
+        "TabPanels": 1,
+        "TabPanel": 3,
+        "Heading": 4,
+        "Select": 6,
+        "IconButton": 1,
+        "FormControl": 8,
+        "FormLabel": 8,
+        "Input": 4,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1,
+        "EditContractModal": 1,
+        "AssignOfferModal": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/pages/ContactPage.jsx",
+      "lines": 159,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../styles/appTheme",
+        "../utils/notify",
+        "../utils/api"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Input": 2,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Dashboard.jsx",
+      "lines": 15,
+      "imports": [
+        "react-router-dom",
+        "../i18n/index"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Exercises.jsx",
+      "lines": 15,
+      "imports": [
+        "../components/ProgramBuilder",
+        "../i18n/index"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/LegalDocumentPage.jsx",
+      "lines": 78,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../styles/appTheme",
+        "./legalPageCopy"
+      ],
+      "controls": {
+        "Heading": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Login.jsx",
+      "lines": 369,
+      "imports": [
+        "react",
+        "../AuthContext",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/fc",
+        "react-i18next",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Alert": 2,
+        "AlertIcon": 2,
+        "FormControl": 2,
+        "FormLabel": 2,
+        "InputGroup": 2,
+        "InputLeftElement": 2,
+        "Input": 2,
+        "InputRightElement": 1,
+        "Button": 5
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/MessagingPage.jsx",
+      "lines": 169,
+      "imports": [
+        "../components/messaging/messagingFeed",
+        "../AuthContext",
+        "../components/PlanInclusionBadge",
+        "../utils/proPlanAccess",
+        "../components/messaging/useMemberClubContacts",
+        "../i18n/clubText",
+        "../components/messaging/ClubMessagingPanel",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "../components/messaging/MessagingContactList",
+        "../components/messaging/MessagingThread",
+        "../components/messaging/useMessagingContacts",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "PageBackButton": 1,
+        "Heading": 2,
+        "InputGroup": 1,
+        "InputLeftElement": 1,
+        "Input": 1,
+        "IconButton": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/MyPrograms.jsx",
+      "lines": 833,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/clientResolver",
+        "react-i18next",
+        "../styles/appTheme",
+        "../components/ui/AppLoading",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../utils/api",
+        "../utils/programDuration",
+        "../utils/pageDataCache",
+        "../components/ui/PageLoadingStatus",
+        "../hooks/usePageLoading",
+        "../utils/sessionCompletion"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageLoadingStatus": 2,
+        "PageBackButton": 2,
+        "Button": 4,
+        "Table": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/PlanProfessionnel.jsx",
+      "lines": 698,
+      "imports": [
+        "../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "../AuthContext",
+        "../utils/api",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 3,
+        "Button": 9,
+        "Alert": 4,
+        "AlertIcon": 4
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/PremiumPrograms.jsx",
+      "lines": 678,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext",
+        "react-i18next",
+        "react-icons/md",
+        "../styles/appTheme",
+        "../components/ui/PageBackButton",
+        "../utils/programDuration",
+        "../utils/trainingEngine",
+        "../utils/api"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1,
+        "Button": 6,
+        "PageBackButton": 1,
+        "Heading": 2,
+        "PremiumDetailsModal": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/pages/PrivacyPolicyPage.jsx",
+      "lines": 8,
+      "imports": [
+        "react",
+        "./LegalDocumentPage"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/ProfilePageClient.jsx",
+      "lines": 1060,
+      "imports": [
+        "../components/offers/ClientCoachingPacks",
+        "../components/dashboard/ClientClubSubscriptions",
+        "../i18n/clubText",
+        "react-router-dom",
+        "../components/dashboard/ClientMemberships",
+        "../components/dashboard/ClientFollowups",
+        "../components/dashboard/ClubSessionPacks",
+        "../hooks/useSessionDraft",
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-i18next",
+        "firebase/auth",
+        "react-icons/md",
+        "../components/ui/AppLoading",
+        "../components/ui/PageBackButton",
+        "../utils/notify",
+        "../i18n",
+        "../utils/clientResolver",
+        "../utils/api"
+      ],
+      "controls": {
+        "Heading": 3,
+        "AppLoading": 1,
+        "PageBackButton": 1,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 2,
+        "TabPanels": 1,
+        "TabPanel": 2,
+        "FormControl": 12,
+        "FormLabel": 12,
+        "Input": 9,
+        "Select": 7,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 6
+    },
+    {
+      "file": "src/pages/ProfilePageCoach.jsx",
+      "lines": 994,
+      "imports": [
+        "../components/PlanInclusionBadge",
+        "../components/NavbarBrandProfileCard",
+        "../components/dashboard/ClubLogo",
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "firebase/storage",
+        "react-i18next",
+        "react-icons/md",
+        "../components/ui/AppLoading",
+        "../utils/notify",
+        "../utils/proPlanAccess",
+        "../utils/api",
+        "firebase/auth"
+      ],
+      "controls": {
+        "Heading": 2,
+        "AppLoading": 1,
+        "FormControl": 5,
+        "FormLabel": 5,
+        "Input": 6,
+        "Button": 6,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 7
+    },
+    {
+      "file": "src/pages/ProgramBuilderPage.jsx",
+      "lines": 61,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../components/ExerciseBank.jsx",
+        "../components/ProgramBuilder.jsx",
+        "../styles/appTheme"
+      ],
+      "controls": {},
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/Register.jsx",
+      "lines": 520,
+      "imports": [
+        "react",
+        "../AuthContext",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/fc",
+        "react-i18next",
+        "../i18n",
+        "../utils/registrationErrors",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "FormControl": 9,
+        "FormLabel": 9,
+        "Input": 8,
+        "Select": 1,
+        "InputGroup": 2,
+        "InputLeftElement": 2,
+        "InputRightElement": 2,
+        "IconButton": 2,
+        "Button": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/SalesPolicyPage.jsx",
+      "lines": 8,
+      "imports": [
+        "react",
+        "./LegalDocumentPage"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/SeoLandingPage.jsx",
+      "lines": 641,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "react-icons/md",
+        "../styles/appTheme",
+        "../components/ui/PageBackButton",
+        "../seo/seoConfig"
+      ],
+      "controls": {
+        "PageBackButton": 1,
+        "Heading": 5,
+        "Button": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 8
+    },
+    {
+      "file": "src/pages/SettingsPageClient.jsx",
+      "lines": 458,
+      "imports": [
+        "react-router-dom",
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-i18next",
+        "../utils/api",
+        "react-icons/md",
+        "../components/ui/AppLoading",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../components/TutorialSettingsPanel",
+        "../components/EmailNotificationPreferenceCard",
+        "../components/LocationPreferenceCard",
+        "../utils/notify",
+        "../styles/appTheme",
+        "../i18n"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageBackButton": 1,
+        "Heading": 4,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 1,
+        "Button": 5,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 6
+    },
+    {
+      "file": "src/pages/SettingsPageCoach.jsx",
+      "lines": 556,
+      "imports": [
+        "react-router-dom",
+        "../components/dashboard/ClubDeparture",
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-i18next",
+        "react-icons/md",
+        "../components/ui/AppLoading",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../components/TutorialSettingsPanel",
+        "../components/EmailNotificationPreferenceCard",
+        "../components/LocationPreferenceCard",
+        "../utils/notify",
+        "../styles/appTheme",
+        "../utils/apiBase",
+        "../utils/authHeaders",
+        "../utils/proPlanAccess",
+        "../i18n"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageBackButton": 1,
+        "Heading": 4,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 1,
+        "Button": 5,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 6
+    },
+    {
+      "file": "src/pages/StatisticsPageClient.jsx",
+      "lines": 657,
+      "imports": [
+        "../utils/clientProgramFeed",
+        "../utils/measurementOrder",
+        "react",
+        "../AuthContext",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "react-i18next",
+        "../styles/appTheme",
+        "../components/ui/AppLoading",
+        "../components/ui/PageBackButton",
+        "../components/ui/AppPrimitives",
+        "../utils/clientResolver",
+        "../utils/clientJourney",
+        "../i18n/clientStats",
+        "@chakra-ui/icons",
+        "../utils/measurementEntry",
+        "../components/stats/MeasurementHelp",
+        "../components/stats/FeetInchesInput",
+        "../components/stats/MeasurementUnitMenu",
+        "../utils/imperialHeight",
+        "../utils/measurementLabel",
+        "react-icons/md"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageBackButton": 1,
+        "Button": 5,
+        "Heading": 1,
+        "FormControl": 6,
+        "FormLabel": 6,
+        "Select": 2,
+        "MenuButton": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Input": 4,
+        "FeetInchesInput": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/pages/StatisticsPageCoach.jsx",
+      "lines": 921,
+      "imports": [
+        "react",
+        "firebase/firestore",
+        "react-router-dom",
+        "../firebaseConfig",
+        "../AuthContext",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "react-i18next",
+        "../components/ui/AppLoading",
+        "../components/ui/AppPrimitives.jsx",
+        "../styles/appTheme",
+        "../utils/proPlanAccess",
+        "../utils/pageDataCache",
+        "../utils/coachDashboardLoading",
+        "../components/ui/PageLoadingStatus",
+        "../hooks/usePageLoading",
+        "../utils/sessionCompletion"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageLoadingStatus": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/pages/Success.jsx",
+      "lines": 114,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../AuthContext",
+        "react-router-dom",
+        "react-i18next",
+        "../utils/api",
+        "../styles/appTheme",
+        "../utils/paymentReturn"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 4
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/TermsOfServicePage.jsx",
+      "lines": 8,
+      "imports": [
+        "react",
+        "./LegalDocumentPage"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/TikTokOAuthRelay.jsx",
+      "lines": 44,
+      "imports": [
+        "react",
+        "@chakra-ui/react"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/pages/legalIdentity.js",
+      "lines": 56,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/pages/legalPageCopy.js",
+      "lines": 965,
+      "imports": [
+        "./legalIdentity.js"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/AdminDashboard.jsx",
+      "lines": 4846,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/adminExerciseQueue",
+        "../AuthContext",
+        "recharts",
+        "react-icons/md",
+        "./ui/AppLoading",
+        "../styles/appTheme",
+        "../i18n/index",
+        "../utils/api"
+      ],
+      "controls": {
+        "IconButton": 8,
+        "ClientPreviewButton": 4,
+        "Heading": 27,
+        "AppLoading": 1,
+        "Button": 43,
+        "Input": 24,
+        "Table": 12,
+        "Select": 1,
+        "Modal": 3,
+        "ModalOverlay": 3,
+        "ModalContent": 3,
+        "ModalHeader": 3,
+        "ModalCloseButton": 3,
+        "ModalBody": 3,
+        "ModalFooter": 3,
+        "Drawer": 1,
+        "DrawerOverlay": 1,
+        "DrawerContent": 1,
+        "DrawerCloseButton": 1,
+        "DrawerHeader": 1,
+        "DrawerBody": 1,
+        "FormControl": 24,
+        "FormLabel": 24,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 2,
+        "TabPanels": 1,
+        "TabPanel": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/AssignProgram.jsx",
+      "lines": 171,
+      "imports": [
+        "react",
+        "../firebaseConfig",
+        "firebase/firestore",
+        "antd",
+        "react-i18next"
+      ],
+      "controls": {
+        "Modal": 1,
+        "Select": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/Auth.jsx",
+      "lines": 149,
+      "imports": [
+        "react",
+        "../firebaseConfig",
+        "firebase/auth",
+        "firebase/firestore",
+        "../i18n/index",
+        "@chakra-ui/react"
+      ],
+      "controls": {
+        "Button": 3,
+        "Input": 2,
+        "Select": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/AutoProgramPreview.jsx",
+      "lines": 3569,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/exerciseParameterOrder",
+        "../utils/programPdfLogos.js",
+        "../utils/downloadPdfFile",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-i18next",
+        "../AuthContext",
+        "./ui/AppLoading",
+        "./ui/PageBackButton",
+        "../utils/notify",
+        "../utils/exerciseI18n",
+        "../utils/exerciseNotes",
+        "../styles/appTheme",
+        "../utils/trainingEngine",
+        "../utils/programPdfTitle",
+        "../utils/asyncTimeout",
+        "../utils/api",
+        "./ui/PageLoadingStatus",
+        "../utils/clientProgramFeed",
+        "../hooks/useProgrammeDocument",
+        "../firebaseConfig",
+        "firebase/storage",
+        "firebase/firestore",
+        "../utils/safeProgramWrite"
+      ],
+      "controls": {
+        "Heading": 4,
+        "AppLoading": 1,
+        "PageBackButton": 2,
+        "Button": 9,
+        "PageLoadingStatus": 1,
+        "Table": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Select": 2,
+        "IconButton": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 14
+    },
+    {
+      "file": "src/components/AutoProgramQuestionnaire.jsx",
+      "lines": 927,
+      "imports": [
+        "../hooks/useSessionDraft",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "../AuthContext",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../utils/api",
+        "../firebaseConfig",
+        "firebase/firestore",
+        "../styles/appTheme",
+        "./ui/PageBackButton"
+      ],
+      "controls": {
+        "Button": 5,
+        "PageBackButton": 1,
+        "Heading": 1,
+        "FormControl": 9,
+        "FormLabel": 9,
+        "Select": 9
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 17
+    },
+    {
+      "file": "src/components/CiqualFoodPicker.jsx",
+      "lines": 1243,
+      "imports": [
+        "react-i18next",
+        "../utils/nutritionFoodI18n",
+        "../utils/ciqualLoader",
+        "./NutritionMicroPanel",
+        "../utils/rationMicroTargets",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../utils/nutritionContext",
+        "../styles/nutritionTheme",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Button": 3,
+        "Input": 3,
+        "IconButton": 3,
+        "Select": 4,
+        "Table": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ClientCreation.jsx",
+      "lines": 733,
+      "imports": [
+        "../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext",
+        "react-router-dom",
+        "react-i18next",
+        "../utils/api",
+        "../utils/notify"
+      ],
+      "controls": {
+        "Heading": 1,
+        "FormControl": 12,
+        "FormLabel": 12,
+        "Input": 9,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "Select": 7,
+        "Button": 6,
+        "Modal": 3,
+        "ModalOverlay": 3,
+        "ModalContent": 3,
+        "ModalHeader": 3,
+        "ModalCloseButton": 3,
+        "ModalBody": 3,
+        "ModalFooter": 3
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ClientMobileNav.jsx",
+      "lines": 101,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "react-icons/md",
+        "./mobileNavPaths.js"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/components/ClientNutritionDailyJournal.jsx",
+      "lines": 1580,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-i18next",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext.jsx",
+        "../styles/nutritionTheme",
+        "../utils/nutritionDailyLog",
+        "../utils/nutritionFoodI18n",
+        "../utils/ciqualLoader",
+        "../i18n/index",
+        "../utils/manualRationNutrition",
+        "../utils/nutritionReflectionDrafts",
+        "../utils/nutritionMealTiming"
+      ],
+      "controls": {
+        "Button": 16,
+        "Modal": 2,
+        "ModalOverlay": 2,
+        "ModalContent": 2,
+        "ModalHeader": 2,
+        "ModalCloseButton": 2,
+        "ModalBody": 2,
+        "InputGroup": 5,
+        "Input": 7,
+        "InputRightElement": 5,
+        "FormControl": 8,
+        "FormLabel": 8,
+        "IconButton": 4,
+        "ModalFooter": 2,
+        "Heading": 5,
+        "CalendarIcon": 1,
+        "AccordionButton": 3,
+        "Select": 5
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 5
+    },
+    {
+      "file": "src/components/ClientNutritionSection.jsx",
+      "lines": 465,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/nutritionPrefill",
+        "../AuthContext.jsx",
+        "../styles/nutritionTheme",
+        "./ui/AppLoading",
+        "./ClientNutritionDailyJournal.jsx",
+        "../utils/notify",
+        "../i18n/index",
+        "../utils/proPlanAccess",
+        "../utils/nutritionLoading.js"
+      ],
+      "controls": {
+        "Button": 5,
+        "AppLoading": 1,
+        "IconButton": 2,
+        "Table": 1,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/ClientNutritionSharedSection.jsx",
+      "lines": 1885,
+      "imports": [
+        "../utils/sharedNutritionSummary",
+        "../utils/nutritionHydration",
+        "../utils/rationMenu",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "firebase/firestore",
+        "react-router-dom",
+        "../firebaseConfig",
+        "@react-pdf/renderer",
+        "../utils/nutritionContext",
+        "../utils/rationMenu",
+        "../utils/nutritionFoodI18n",
+        "../utils/manualRationNutrition",
+        "../styles/nutritionTheme",
+        "./ui/AppLoading",
+        "./ClientNutritionDailyJournal.jsx",
+        "../i18n/index"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "Button": 5,
+        "Heading": 8,
+        "IconButton": 5
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 28
+    },
+    {
+      "file": "src/components/ClientView.jsx",
+      "lines": 2802,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/measurementOrder",
+        "./offers/ClientOfferOverview",
+        "./dashboard/ClubSessionPacks",
+        "../utils/safeProgramWrite",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "../i18n",
+        "../firebaseConfig",
+        "firebase/firestore",
+        "./client/AssignmentPlacement",
+        "./client/SportViewPreference",
+        "../utils/cycleAssignment",
+        "../utils/trainingCycles",
+        "react-icons/fi",
+        "./ui/AppLoading",
+        "./ui/PageBackButton",
+        "../utils/notify",
+        "../styles/appTheme",
+        "../AuthContext",
+        "../utils/api",
+        "../hooks/useInternalClientNote",
+        "../utils/programDuration",
+        "../utils/clientResolver",
+        "../utils/proPlanAccess",
+        "../utils/measurementEntry",
+        "./ui/RightDisclosureSummary"
+      ],
+      "controls": {
+        "AppLoading": 2,
+        "PageBackButton": 2,
+        "Button": 23,
+        "Table": 1,
+        "Modal": 5,
+        "ModalOverlay": 5,
+        "ModalContent": 5,
+        "ModalHeader": 5,
+        "ModalCloseButton": 5,
+        "ModalBody": 5,
+        "ModalFooter": 5,
+        "Select": 11,
+        "FormControl": 25,
+        "FormLabel": 25,
+        "Input": 26
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 6
+    },
+    {
+      "file": "src/components/Clientdashboard.jsx",
+      "lines": 4443,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/calendarWindow.mjs",
+        "../utils/sharedNutritionSummary",
+        "./calendar/CalendarCancellationDetails",
+        "../utils/followupColor",
+        "./calendar/LastPackSessionBadge",
+        "../utils/lastPackSession.mjs",
+        "./calendar/CalendarDifficulty",
+        "./dashboard/ClubCalendarEventPreview",
+        "../i18n/clubText",
+        "./calendar/CalendarValidationMark",
+        "../utils/calendarEventAppearance.mjs",
+        "./dashboard/ClientMemberships",
+        "./dashboard/useClientClubClasses",
+        "./dashboard/ClubLogo",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../utils/dashboardWeek",
+        "../i18n/dashboardWeek",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/clientProgramFeed",
+        "../AuthContext",
+        "../utils/dashboardCycle",
+        "../i18n/dashboardCycle",
+        "../i18n/subscriptionCycle",
+        "react-i18next",
+        "../utils/calendarLocale",
+        "react-icons/fa",
+        "../utils/storageUrls",
+        "../utils/clientResolver",
+        "../utils/trainingEngine",
+        "../utils/programDuration",
+        "../utils/firestoreAccessDiagnostics",
+        "react-icons/md",
+        "../styles/appTheme",
+        "./ui/AppLoading",
+        "./ui/DeferredViewport.jsx",
+        "../utils/apiBase",
+        "../utils/authHeaders",
+        "../utils/api",
+        "../utils/pageDataCache",
+        "../utils/sessionCompletion",
+        "../utils/nutritionMealTiming",
+        "../utils/calendarRecurrence",
+        "./dashboard/ClubSessionPacks"
+      ],
+      "controls": {
+        "Heading": 5,
+        "Modal": 4,
+        "ModalOverlay": 4,
+        "ModalContent": 4,
+        "ModalHeader": 4,
+        "ModalCloseButton": 4,
+        "ModalBody": 4,
+        "ModalFooter": 4,
+        "Button": 54,
+        "ClubCalendarEventPreview": 1,
+        "CalendarValidationMark": 2,
+        "AppLoading": 2,
+        "MdOutlineCalendarMonth": 3,
+        "Table": 1,
+        "ClientDashboardCalendar": 1,
+        "ClientAddSessionModal": 1,
+        "CalendarDifficulty": 1,
+        "CalendarCancellationDetails": 1,
+        "ClientCancellationForm": 1,
+        "FormControl": 2,
+        "FormLabel": 2,
+        "CalendarStatusSelect": 1,
+        "IconButton": 1,
+        "Input": 2,
+        "PremiumDetailsModal": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 13
+    },
+    {
+      "file": "src/components/Clients.jsx",
+      "lines": 1574,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "react-router-dom",
+        "../i18n/clubText",
+        "../AuthContext",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/coachPageSource",
+        "./dashboard/CoachPageAccess",
+        "../utils/useCoachPageViewer",
+        "../utils/coachListRows",
+        "../utils/clientVisibleMetrics",
+        "../utils/firestoreMetrics.js",
+        "../utils/browserMetrics.js",
+        "react-icons/fi",
+        "./ui/PageBackButton",
+        "./ui/PageLoadingStatus",
+        "../hooks/usePageLoading",
+        "../utils/confirmedOperation",
+        "../utils/programWriteOperations",
+        "./client/AssignmentPlacement",
+        "./ui/AppPrimitives.jsx",
+        "../utils/api",
+        "../utils/notify",
+        "../styles/appTheme",
+        "../utils/proPlanAccess",
+        "../utils/programDuration",
+        "../utils/pageDataCache"
+      ],
+      "controls": {
+        "PageLoadingStatus": 1,
+        "PageBackButton": 1,
+        "Button": 21,
+        "Heading": 3,
+        "InputGroup": 1,
+        "InputLeftElement": 1,
+        "Input": 8,
+        "Table": 1,
+        "ButtonGroup": 1,
+        "IconButton": 2,
+        "Modal": 4,
+        "ModalOverlay": 4,
+        "ModalContent": 4,
+        "ModalHeader": 4,
+        "ModalCloseButton": 4,
+        "ModalBody": 4,
+        "Alert": 2,
+        "AlertIcon": 2,
+        "Select": 4,
+        "ModalFooter": 3,
+        "FormControl": 10,
+        "FormLabel": 10
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/ClubMobileNav.jsx",
+      "lines": 60,
+      "imports": [
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "react-icons/md"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/components/CoachDashboard.jsx",
+      "lines": 12498,
+      "imports": [
+        "../styles/appTheme",
+        "../utils/resilientLazy.jsx",
+        "../utils/privateStorage.js",
+        "../utils/calendarWindow.mjs",
+        "./PlanInclusionBadge",
+        "../utils/messaging",
+        "../utils/nutritionCalendarHistory",
+        "./offers/BookingCredits",
+        "./offers/OfferPreviewStore",
+        "react-icons/md",
+        "../utils/coachCalendarMove.mjs",
+        "../utils/dedupeCalendarCompletions.mjs",
+        "../utils/coachSessionCalendarStatus.mjs",
+        "../utils/coachFollowupActivity.mjs",
+        "../i18n/clubText",
+        "./dashboard/CoachClubEventWrapper",
+        "../utils/coachUpcomingSessions.mjs",
+        "./calendar/CalendarValidationMark",
+        "../utils/calendarEventAppearance.mjs",
+        "./dashboard/ClubLogo",
+        "../utils/currentCoachProgram",
+        "react",
+        "../hooks/useDashboardTiming.js",
+        "../utils/coachDashboardLoading.js",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../AuthContext",
+        "./ui/AppLoading",
+        "./ui/DeferredViewport.jsx",
+        "./ui/DeferredWidgetBoundary.jsx",
+        "./ui/AppPrimitives.jsx",
+        "../utils/notify",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/coachPageSource",
+        "./dashboard/CoachPageAccess",
+        "../utils/useCoachPageViewer",
+        "../utils/firestoreMetrics",
+        "../utils/firestoreMetrics.js",
+        "../utils/browserMetrics.js",
+        "../utils/storageUrls",
+        "../utils/proPlanAccess",
+        "../utils/api",
+        "../utils/programDuration",
+        "react-i18next",
+        "../i18n",
+        "../utils/calendarLocale",
+        "../utils/sessionResume",
+        "../utils/pageDataCache",
+        "../utils/dashboardTemplates",
+        "../utils/confirmedCalendarEvent",
+        "../utils/confirmedOperation",
+        "../utils/programWriteOperations",
+        "./client/AssignmentPlacement",
+        "../utils/coachScheduleHabits",
+        "../utils/calendarRecurrence",
+        "./calendar/CalendarRecurrenceFields.jsx",
+        "./calendar/CalendarClientPicker.jsx",
+        "../utils/trainingEngine",
+        "react-icons/md"
+      ],
+      "controls": {
+        "Heading": 6,
+        "CalendarValidationMark": 1,
+        "CoachDashboardCalendar": 1,
+        "Button": 88,
+        "IconButton": 12,
+        "DashboardOfferAlerts": 1,
+        "AppLoading": 1,
+        "MenuButton": 1,
+        "CalendarIcon": 3,
+        "Modal": 18,
+        "ModalOverlay": 18,
+        "ModalContent": 18,
+        "ModalHeader": 18,
+        "ModalCloseButton": 18,
+        "ModalBody": 18,
+        "ModalFooter": 13,
+        "FormControl": 21,
+        "FormLabel": 21,
+        "Select": 15,
+        "CyclePreparationModal": 1,
+        "Input": 3,
+        "CalendarClientPicker": 1,
+        "CalendarRecurrenceFields": 1,
+        "CoachCalendarLinkModal": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 25
+    },
+    {
+      "file": "src/components/CoachGreetingCard.jsx",
+      "lines": 140,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/CoachMobileNav.jsx",
+      "lines": 333,
+      "imports": [
+        "./PlanInclusionBadge",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "react-icons/md",
+        "@chakra-ui/icons",
+        "../AuthContext",
+        "../utils/proPlanAccess",
+        "./mobileNavPaths.js"
+      ],
+      "controls": {
+        "Button": 2,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/CookieConsentBanner.jsx",
+      "lines": 85,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../consent/ConsentContext",
+        "react-i18next"
+      ],
+      "controls": {
+        "Button": 3
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/EmailNotificationPreferenceCard.jsx",
+      "lines": 336,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "react-i18next",
+        "../AuthContext",
+        "../utils/api",
+        "./ui/AppPrimitives"
+      ],
+      "controls": {
+        "Heading": 2,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/ExerciseBank.jsx",
+      "lines": 2328,
+      "imports": [
+        "../utils/exerciseVariantLabels",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/fa",
+        "./ui/AppLoading",
+        "react-icons/md",
+        "firebase/firestore",
+        "firebase/auth",
+        "../firebase",
+        "./ExerciseCard",
+        "react-router-dom",
+        "react-i18next",
+        "../data/exerciseTranslationAliases.json",
+        "../utils/exerciseSearchRanking"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 2,
+        "Heading": 1,
+        "InputGroup": 1,
+        "Input": 6,
+        "InputRightElement": 1,
+        "IconButton": 4,
+        "Button": 3,
+        "FilterSelect": 6,
+        "AppLoading": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1,
+        "Drawer": 1,
+        "DrawerOverlay": 1,
+        "DrawerContent": 1,
+        "DrawerCloseButton": 1,
+        "DrawerHeader": 1,
+        "DrawerBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ExerciseCard.jsx",
+      "lines": 1386,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-icons/fa",
+        "react-icons/gi",
+        "react-i18next",
+        "react-router-dom",
+        "firebase/storage",
+        "../utils/exerciseI18n",
+        "../utils/exerciseVariantLabels"
+      ],
+      "controls": {
+        "Button": 4,
+        "IconButton": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ButtonGroup": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ExerciseList.jsx",
+      "lines": 128,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react",
+        "@chakra-ui/react",
+        "react-beautiful-dnd",
+        "react-icons/fa",
+        "jspdf",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Input": 1,
+        "Button": 3,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/FoodSurvey.jsx",
+      "lines": 1398,
+      "imports": [
+        "./NutritionMicroCards",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext.jsx",
+        "../utils/nutritionContext",
+        "../utils/rationMenu",
+        "./ui/AppLoading",
+        "../utils/notify",
+        "./RationSpontaneeExcel.jsx",
+        "./CiqualFoodPicker.jsx",
+        "../styles/nutritionTheme",
+        "./nutrition/NutritionWorkflowBar.jsx",
+        "../i18n/index",
+        "../utils/navigationFallback",
+        "../utils/nutritionFoodI18n",
+        "../utils/proPlanAccess"
+      ],
+      "controls": {
+        "Button": 6,
+        "Heading": 10,
+        "AppLoading": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/Footer.jsx",
+      "lines": 132,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "../styles/appTheme",
+        "../seo/seoConfig"
+      ],
+      "controls": {},
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/GeolocationBootstrap.jsx",
+      "lines": 83,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../hooks/useGeolocation",
+        "../firebaseConfig",
+        "../utils/geolocationSession",
+        "../AuthContext",
+        "../consent/ConsentContext",
+        "../hooks/useLocationPreference",
+        "../hooks/useLocationSettingsReport",
+        "react-i18next"
+      ],
+      "controls": {
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/GuidedTutorial.jsx",
+      "lines": 1153,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react-i18next",
+        "../i18n/clubText",
+        "../utils/tutorialVariants",
+        "../utils/tutorialEligibility",
+        "react",
+        "react-router-dom",
+        "firebase/firestore",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "../AuthContext",
+        "../firebaseConfig",
+        "../i18n/index",
+        "../utils/proPlanAccess"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Button": 3
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/Home.jsx",
+      "lines": 45,
+      "imports": [
+        "react",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "@chakra-ui/react",
+        "./ProgramCard"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/HomePage.jsx",
+      "lines": 721,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "framer-motion",
+        "@chakra-ui/icons",
+        "../AuthContext",
+        "react-i18next",
+        "react-icons/md"
+      ],
+      "controls": {
+        "Heading": 14,
+        "Button": 6,
+        "AccordionButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 14
+    },
+    {
+      "file": "src/components/LanguageRouteSync.jsx",
+      "lines": 62,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "react-i18next",
+        "../i18n"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/LanguageSwitcher.jsx",
+      "lines": 103,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext",
+        "../i18n"
+      ],
+      "controls": {
+        "MenuButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/LocationPreferenceCard.jsx",
+      "lines": 56,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../AuthContext",
+        "../consent/ConsentContext",
+        "../hooks/useLocationPreference",
+        "react-i18next"
+      ],
+      "controls": {
+        "Heading": 1,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/MenuJournalierAuto.jsx",
+      "lines": 4636,
+      "imports": [
+        "./NutritionMicroPanel",
+        "../utils/balanceMenuChoices",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "firebase/firestore",
+        "../utils/rationMenu",
+        "../utils/nutritionContext",
+        "../utils/nutritionRules",
+        "../styles/nutritionTheme",
+        "../utils/nutritionFoodI18n",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Alert": 4,
+        "AlertIcon": 4,
+        "Heading": 4,
+        "Select": 2,
+        "Button": 5,
+        "IconButton": 6
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/components/MenuJournalierFromRation.jsx",
+      "lines": 2268,
+      "imports": [
+        "../utils/ciqualLoader",
+        "../utils/privateStorage.js",
+        "../utils/nutritionHydration",
+        "../utils/rationMenu",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext.jsx",
+        "../utils/nutritionContext",
+        "../utils/rationMenu",
+        "../utils/nutritionShare",
+        "./MenuJournalierManual.jsx",
+        "./MenuJournalierAuto.jsx",
+        "./NutritionAdviceSheetsPanel.jsx",
+        "../styles/nutritionTheme",
+        "./nutrition/NutritionWorkflowBar.jsx",
+        "./ui/AppLoading",
+        "../utils/notify",
+        "../utils/nutritionAdviceSheets",
+        "../utils/shoppingListService",
+        "../utils/recipeGenerationService",
+        "../utils/proPlanAccess",
+        "../utils/api",
+        "../utils/nutritionFoodI18n",
+        "../i18n/index",
+        "../utils/navigationFallback",
+        "@react-pdf/renderer"
+      ],
+      "controls": {
+        "Heading": 9,
+        "AppLoading": 1,
+        "Button": 7,
+        "IconButton": 2,
+        "Alert": 7,
+        "AlertIcon": 7,
+        "AlertTitle": 6,
+        "AlertDescription": 7,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Input": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 31
+    },
+    {
+      "file": "src/components/MenuJournalierManual.jsx",
+      "lines": 1944,
+      "imports": [
+        "./NutritionMicroPanel",
+        "../utils/nutritionContext",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "firebase/firestore",
+        "../utils/rationMenu",
+        "../styles/nutritionTheme",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Alert": 3,
+        "AlertIcon": 3,
+        "Heading": 4,
+        "Select": 5,
+        "Button": 5,
+        "IconButton": 4,
+        "Input": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/components/Navbar.jsx",
+      "lines": 1520,
+      "imports": [
+        "../utils/resilientLazy.jsx",
+        "./PlanInclusionBadge",
+        "react",
+        "../utils/api",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "../AuthContext",
+        "react-i18next",
+        "./LanguageSwitcher",
+        "../hooks/useAutoRevertColorMode",
+        "./messaging/useMessagingContacts",
+        "../utils/proPlanAccess"
+      ],
+      "controls": {
+        "Button": 18,
+        "FormControl": 2,
+        "FormLabel": 2,
+        "MenuButton": 1,
+        "IconButton": 1,
+        "Drawer": 1,
+        "DrawerOverlay": 1,
+        "DrawerContent": 1,
+        "DrawerCloseButton": 1,
+        "DrawerHeader": 1,
+        "DrawerBody": 1,
+        "Modal": 2,
+        "ModalOverlay": 2,
+        "ModalContent": 2,
+        "ModalHeader": 2,
+        "ModalCloseButton": 2,
+        "ModalBody": 2,
+        "NutritionQuickCreateModal": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 3
+    },
+    {
+      "file": "src/components/NavbarBrandProfileCard.jsx",
+      "lines": 170,
+      "imports": [
+        "./PlanInclusionBadge",
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "react-i18next",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext",
+        "../hooks/useSessionDraft",
+        "../utils/proPlanAccess",
+        "../utils/notify",
+        "../styles/appTheme",
+        "./ui/AppPrimitives"
+      ],
+      "controls": {
+        "Heading": 1,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Input": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/NutritionAdviceSheetsPanel.jsx",
+      "lines": 255,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../utils/nutritionAdviceSheets",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Heading": 5,
+        "Button": 4,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/NutritionAssessmentEditor.jsx",
+      "lines": 1815,
+      "imports": [
+        "../utils/nutritionHydration",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/nutritionPrefill",
+        "../AuthContext.jsx",
+        "../styles/nutritionTheme",
+        "./nutrition/NutritionWorkflowBar.jsx",
+        "./ui/PageBackButton.jsx",
+        "../i18n/index",
+        "../utils/navigationFallback",
+        "../utils/proPlanAccess"
+      ],
+      "controls": {
+        "Input": 26,
+        "InputGroup": 1,
+        "InputRightElement": 1,
+        "IconButton": 1,
+        "TagCloseButton": 1,
+        "Heading": 9,
+        "PageBackButton": 1,
+        "FormControl": 34,
+        "FormLabel": 37,
+        "Select": 16,
+        "MultiSelectTags": 3,
+        "WaterQuantityInput": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 6
+    },
+    {
+      "file": "src/components/NutritionMicroCards.jsx",
+      "lines": 33,
+      "imports": [
+        "@chakra-ui/react",
+        "../styles/nutritionTheme",
+        "../i18n/index"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/NutritionMicroPanel.jsx",
+      "lines": 41,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "./NutritionMicroCards",
+        "../styles/nutritionTheme",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Button": 5
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/NutritionQuickCreateModal.jsx",
+      "lines": 379,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../utils/nutritionPrefill",
+        "../utils/api",
+        "../utils/nutritionLoading.js",
+        "../utils/notify",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Modal": 2,
+        "ModalOverlay": 2,
+        "ModalContent": 2,
+        "ModalHeader": 2,
+        "ModalCloseButton": 2,
+        "ModalBody": 2,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "AlertDescription": 1,
+        "FormControl": 10,
+        "FormLabel": 10,
+        "Input": 7,
+        "Select": 3,
+        "ModalFooter": 2,
+        "Button": 4
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/NutritionRationPage.jsx",
+      "lines": 1638,
+      "imports": [
+        "../utils/rationSave",
+        "../utils/nutritionLoading",
+        "../hooks/useNavigationSave",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../AuthContext.jsx",
+        "../utils/nutritionContext",
+        "../utils/rationMenu",
+        "./ui/AppLoading",
+        "../utils/notify",
+        "../utils/nutritionAiService",
+        "../utils/nutritionFeedbackService",
+        "../utils/proPlanAccess",
+        "./RationManualEditor.jsx",
+        "./RationAutoGenerator.jsx",
+        "../styles/nutritionTheme",
+        "./nutrition/NutritionWorkflowBar.jsx",
+        "../i18n/index",
+        "../utils/navigationFallback",
+        "../utils/nutritionFoodI18n"
+      ],
+      "controls": {
+        "Heading": 7,
+        "AppLoading": 1,
+        "Button": 4,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "AlertTitle": 1,
+        "AlertDescription": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/PaymentResultModal.jsx",
+      "lines": 102,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "react-i18next",
+        "../styles/appTheme"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalBody": 1,
+        "ModalHeader": 1,
+        "ModalFooter": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/PlanInclusionBadge.jsx",
+      "lines": 14,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramBuilder.jsx",
+      "lines": 5214,
+      "imports": [
+        "../hooks/useProgramDraft",
+        "../utils/programFingerprint",
+        "../utils/privateStorage.js",
+        "../utils/exerciseParameterOrder",
+        "../utils/duplicateBuilderExercise",
+        "../hooks/useSessionDraft",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebase",
+        "../utils/safeProgramWrite",
+        "../utils/confirmedOperation",
+        "../utils/awaitWriteConfirmation",
+        "../utils/validateCycleDraft",
+        "../utils/programWriteOperations",
+        "./client/AssignmentPlacement",
+        "react-icons/md",
+        "react-icons/fi",
+        "@hello-pangea/dnd",
+        "react-icons/rx",
+        "./ClientCreation",
+        "../AuthContext",
+        "react-i18next",
+        "../i18n",
+        "../styles/appTheme",
+        "../utils/trainingEngine",
+        "../utils/exerciseHistoryIdentity",
+        "../utils/exerciseModificationHistory",
+        "../utils/playerBuilderSync",
+        "../utils/playerProgramSync",
+        "../utils/api",
+        "./ui/PageBackButton"
+      ],
+      "controls": {
+        "Input": 6,
+        "IconButton": 13,
+        "Button": 19,
+        "Table": 3,
+        "MenuButton": 1,
+        "StepperInput": 11,
+        "PageBackButton": 1,
+        "Modal": 3,
+        "ModalOverlay": 3,
+        "ModalContent": 3,
+        "ModalHeader": 3,
+        "ModalCloseButton": 3,
+        "ModalBody": 3,
+        "ModalFooter": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramBuilderPage.jsx",
+      "lines": 93,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "./ExerciseBank",
+        "./ProgramBuilder"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramCard.jsx",
+      "lines": 31,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "./ProgramModal",
+        "../i18n/index",
+        "../utils/programDuration"
+      ],
+      "controls": {
+        "Button": 1,
+        "ProgramModal": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramCreator.jsx",
+      "lines": 102,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../utils/safeProgramWrite",
+        "../firebaseConfig",
+        "uuid",
+        "react-router-dom",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Button": 3,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 2,
+        "FormLabel": 2,
+        "Input": 1,
+        "Select": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramModal.jsx",
+      "lines": 32,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ProgramView.jsx",
+      "lines": 3974,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/exerciseParameterOrder",
+        "../utils/programPdfLogos.js",
+        "../utils/downloadPdfFile",
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-i18next",
+        "../AuthContext",
+        "./ui/AppLoading",
+        "./ui/PageLoadingStatus",
+        "../hooks/useProgrammeDocument",
+        "./ui/PageBackButton",
+        "../utils/notify",
+        "../utils/exerciseI18n",
+        "../utils/exerciseNotes",
+        "../styles/appTheme",
+        "../utils/trainingEngine",
+        "../utils/programDuration",
+        "../utils/exerciseHistoryIdentity",
+        "../utils/playerBuilderSync",
+        "../utils/programPdfTitle",
+        "../utils/asyncTimeout",
+        "../utils/programDisplayMetrics",
+        "../firebaseConfig",
+        "../utils/clientProgramFeed",
+        "firebase/storage",
+        "firebase/firestore",
+        "../utils/safeProgramWrite"
+      ],
+      "controls": {
+        "Heading": 4,
+        "Button": 9,
+        "AppLoading": 1,
+        "PageBackButton": 2,
+        "PageLoadingStatus": 1,
+        "Table": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Select": 2,
+        "IconButton": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 14
+    },
+    {
+      "file": "src/components/ProgramsPage.jsx",
+      "lines": 1367,
+      "imports": [
+        "./PlanInclusionBadge",
+        "../utils/api",
+        "../utils/dashboardTemplates.js",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-router-dom",
+        "./ui/AppLoading",
+        "firebase/firestore",
+        "../firebase",
+        "../utils/safeProgramWrite",
+        "../utils/programReadDeadline",
+        "../utils/confirmedOperation",
+        "../utils/programWriteOperations",
+        "./client/AssignmentPlacement",
+        "../AuthContext",
+        "react-i18next",
+        "../utils/notify",
+        "../styles/appTheme",
+        "../utils/proPlanAccess",
+        "../utils/programDuration",
+        "./ui/PageBackButton",
+        "./ui/PageLoadingStatus",
+        "../hooks/usePageLoading",
+        "./ui/AppPrimitives.jsx",
+        "../utils/pageDataCache",
+        "../utils/programDuplication",
+        "../utils/programLibrary"
+      ],
+      "controls": {
+        "AppLoading": 1,
+        "PageLoadingStatus": 1,
+        "Button": 17,
+        "PageBackButton": 1,
+        "Modal": 4,
+        "ModalOverlay": 4,
+        "ModalContent": 4,
+        "ModalHeader": 4,
+        "ModalCloseButton": 4,
+        "ModalBody": 4,
+        "ModalFooter": 3,
+        "Select": 2,
+        "InputGroup": 1,
+        "InputLeftElement": 1,
+        "Input": 1,
+        "InputRightElement": 1,
+        "IconButton": 3,
+        "Table": 1,
+        "MenuButton": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/RationAutoGenerator.jsx",
+      "lines": 3929,
+      "imports": [
+        "../utils/rationFoodNutrition.js",
+        "./nutrition/MealSelectionMenu",
+        "../utils/rationMealSelection",
+        "./NutritionMicroPanel",
+        "../utils/rationMicroTargets",
+        "react",
+        "../i18n/index",
+        "@chakra-ui/react",
+        "../utils/nutritionContext",
+        "../utils/nutritionRules",
+        "../utils/rationAutoOverrides"
+      ],
+      "controls": {
+        "Button": 7,
+        "Select": 2,
+        "Heading": 1,
+        "MealSelectionMenu": 1,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/RationManualEditor.jsx",
+      "lines": 1330,
+      "imports": [
+        "./nutrition/MealSelectionMenu",
+        "../utils/rationMealSelection",
+        "./NutritionMicroPanel",
+        "../utils/foodSurveyCatalog",
+        "../utils/rationPortions",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../utils/nutritionContext",
+        "../styles/nutritionTheme",
+        "../i18n/index",
+        "../utils/manualRationNutrition"
+      ],
+      "controls": {
+        "Input": 3,
+        "Select": 2,
+        "Button": 6,
+        "MealSelectionMenu": 1,
+        "Heading": 1,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/RationSpontaneeExcel.jsx",
+      "lines": 1565,
+      "imports": [
+        "./NutritionMicroPanel",
+        "../utils/rationPortions",
+        "../utils/foodSurveyCatalog",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "./ciqualClient.js",
+        "../utils/nutritionContext",
+        "../utils/nutritionRules",
+        "../styles/nutritionTheme",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Input": 2,
+        "Select": 2,
+        "Button": 5,
+        "IconButton": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/RouteAnalyticsListener.jsx",
+      "lines": 198,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react",
+        "react-router-dom",
+        "../AuthContext",
+        "../utils/analytics",
+        "../utils/geolocationSession"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/SeoManager.jsx",
+      "lines": 176,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../seo/seoConfig"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/SessionComparator.jsx",
+      "lines": 811,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../i18n/index",
+        "../utils/exerciseModificationHistory",
+        "../utils/exerciseHistoryIdentity"
+      ],
+      "controls": {
+        "Select": 4,
+        "Button": 1,
+        "Table": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/SessionPlayer.jsx",
+      "lines": 7249,
+      "imports": [
+        "../utils/privateStorage.js",
+        "../utils/exerciseParameterOrder",
+        "../utils/commitSessionFeedback",
+        "../utils/api",
+        "react",
+        "./SessionPlayerSettings.css",
+        "../utils/safeProgramWrite",
+        "../utils/playerRequestDeadline",
+        "react-router-dom",
+        "firebase/firestore",
+        "../firebaseConfig",
+        "../utils/clientProgramFeed",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "framer-motion",
+        "../utils/feedback",
+        "react-i18next",
+        "../i18n",
+        "../AuthContext",
+        "./ui/AppLoading",
+        "./ui/PageBackButton",
+        "../styles/appTheme",
+        "../utils/exerciseI18n",
+        "../utils/exerciseNotes",
+        "../data/exerciseTranslationAliases.json",
+        "../utils/exerciseHistoryIdentity",
+        "../utils/exerciseModificationHistory",
+        "../utils/playerBuilderSync",
+        "../utils/playerProgramSync",
+        "../utils/sessionTimingCalibration",
+        "../utils/proPlanAccess",
+        "../utils/programDuration",
+        "../utils/playerExerciseEditing",
+        "../utils/playerTimerEditing",
+        "../utils/trainingEngine",
+        "../utils/sessionResume"
+      ],
+      "controls": {
+        "IconButton": 5,
+        "Input": 2,
+        "Heading": 11,
+        "Button": 28,
+        "Table": 4,
+        "AppLoading": 2,
+        "PageBackButton": 1,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Modal": 3,
+        "ModalOverlay": 3,
+        "ModalContent": 3,
+        "ModalHeader": 3,
+        "ModalCloseButton": 3,
+        "ModalBody": 3,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1,
+        "ModalFooter": 2,
+        "Select": 2,
+        "SessionScheduleSuggestionModal": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/SunColorModeSync.jsx",
+      "lines": 126,
+      "imports": [
+        "../utils/privateStorage.js",
+        "react",
+        "@chakra-ui/react",
+        "../utils/sunTimes"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/TutorialSettingsPanel.jsx",
+      "lines": 99,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "react-i18next",
+        "react-icons/md",
+        "./GuidedTutorial"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/UnavailablePlanModule.jsx",
+      "lines": 30,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "./PlanInclusionBadge"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/UserDashboard.jsx",
+      "lines": 13,
+      "imports": [
+        "../i18n/index"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminAccessSummary.jsx",
+      "lines": 54,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme",
+        "../../utils/authHeaders",
+        "../../utils/apiBase",
+        "../../utils/adminDiagnostics"
+      ],
+      "controls": {
+        "Button": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminClientDiagnostics.jsx",
+      "lines": 68,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme",
+        "react-router-dom",
+        "firebase/firestore",
+        "../../firebaseConfig",
+        "../../utils/adminDiagnostics"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 2,
+        "Alert": 3,
+        "AlertIcon": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminClientEmailPanel.jsx",
+      "lines": 924,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "../../utils/authHeaders",
+        "../../utils/apiBase",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 7,
+        "Button": 16,
+        "Alert": 3,
+        "AlertIcon": 3,
+        "FormControl": 5,
+        "FormLabel": 5,
+        "Input": 2,
+        "Select": 2,
+        "Table": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminClientLocationSettings.jsx",
+      "lines": 33,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "../../firebaseConfig"
+      ],
+      "controls": {
+        "Heading": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminLocationSummary.jsx",
+      "lines": 25,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "react-router-dom",
+        "react-i18next",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/AdminProfileActions.jsx",
+      "lines": 23,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/admin/VisitAddress.jsx",
+      "lines": 48,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../utils/apiBase",
+        "../../utils/authHeaders",
+        "../../utils/geoMapViewport"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarCancellationDetails.jsx",
+      "lines": 28,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../utils/calendarEventAppearance.mjs"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarClientPicker.jsx",
+      "lines": 48,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons"
+      ],
+      "controls": {
+        "Button": 2,
+        "Input": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarDifficulty.jsx",
+      "lines": 17,
+      "imports": [
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../../i18n/clubText"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarRecurrenceFields.jsx",
+      "lines": 81,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../utils/calendarRecurrence",
+        "../PlanInclusionBadge"
+      ],
+      "controls": {
+        "FormControl": 4,
+        "FormLabel": 4,
+        "Select": 2,
+        "Input": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarStatusSelect.jsx",
+      "lines": 14,
+      "imports": [
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/calendarEventAppearance.mjs"
+      ],
+      "controls": {
+        "Select": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/CalendarValidationMark.jsx",
+      "lines": 23,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../../utils/calendarEventAppearance.mjs"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/LastPackSessionBadge.jsx",
+      "lines": 9,
+      "imports": [
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/calendar/StableCalendar.jsx",
+      "lines": 14,
+      "imports": [
+        "react",
+        "react-big-calendar"
+      ],
+      "controls": {
+        "Calendar": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ciqualClient.js",
+      "lines": 211,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/AssignmentPlacement.jsx",
+      "lines": 36,
+      "imports": [
+        "react",
+        "firebase/firestore",
+        "../../firebaseConfig",
+        "../../utils/cycleAssignment",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/ClientCurrentProgress.jsx",
+      "lines": 29,
+      "imports": [
+        "react",
+        "../../styles/appTheme",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../hooks/useJourneyRecords",
+        "../../utils/clientJourney",
+        "../../i18n/clientJourney"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/ClientCycleTimeline.jsx",
+      "lines": 80,
+      "imports": [
+        "react",
+        "../../hooks/useCenteredCycle",
+        "./ClientWeekSessions",
+        "@chakra-ui/react",
+        "react-i18next",
+        "react-router-dom",
+        "../../utils/clientCycleTimeline",
+        "../../utils/clientJourney",
+        "../../i18n/clientJourney",
+        "../../hooks/useJourneyRecords",
+        "../../utils/programDuration"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 4
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/client/ClientJourneyHistory.jsx",
+      "lines": 69,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../i18n/clientJourney",
+        "../../utils/clientJourney",
+        "../../hooks/useJourneyRecords",
+        "../ui/RightDisclosureSummary"
+      ],
+      "controls": {
+        "Button": 3,
+        "Heading": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/ClientJourneyPage.jsx",
+      "lines": 138,
+      "imports": [
+        "../../utils/privateStorage.js",
+        "../../i18n/clubText",
+        "../../utils/api",
+        "./ClientCycleTimeline",
+        "../../styles/appTheme",
+        "../ui/AppLoading",
+        "../ui/PageBackButton",
+        "../ui/AppPrimitives",
+        "react",
+        "@chakra-ui/react",
+        "react-icons/md",
+        "firebase/firestore",
+        "react-router-dom",
+        "react-i18next",
+        "../../AuthContext",
+        "../../firebaseConfig",
+        "../../utils/clientResolver",
+        "../../i18n/clientJourney",
+        "../../i18n/subscriptionCycle",
+        "../../utils/clientJourney",
+        "../../utils/programDuration",
+        "../../hooks/useJourneyRecords"
+      ],
+      "controls": {
+        "PageBackButton": 1,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 2,
+        "TabPanels": 1,
+        "TabPanel": 2,
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 1,
+        "Heading": 2,
+        "Button": 4,
+        "AppLoading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/client/ClientMeasurementCharts.jsx",
+      "lines": 69,
+      "imports": [
+        "../../utils/measurementOrder",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../stats/BodyMeasureChart",
+        "../stats/MeasurementHelp",
+        "../../i18n/clientStats",
+        "../../utils/measurementEntry",
+        "../../utils/imperialHeight"
+      ],
+      "controls": {
+        "Button": 1,
+        "MenuButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/ClientWeekSessions.jsx",
+      "lines": 47,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "./CycleSessionList",
+        "../../i18n/cycleTranslations",
+        "../../utils/trainingCycles",
+        "../../utils/programDuration"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/client/CyclePreparationNotice.jsx",
+      "lines": 34,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next"
+      ],
+      "controls": {
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/CyclePreview.jsx",
+      "lines": 41,
+      "imports": [
+        "../ui/RightDisclosureSummary",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/CycleSessionList.jsx",
+      "lines": 104,
+      "imports": [
+        "../ui/RightDisclosureSummary",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/cycleSessionWeeks",
+        "../../utils/sessionCompletion",
+        "../../utils/cycleSessionComparison"
+      ],
+      "controls": {
+        "Button": 2,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/client/SportViewPreference.jsx",
+      "lines": 41,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "firebase/firestore",
+        "react-i18next",
+        "../../firebaseConfig"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/client/TrainingCycles.jsx",
+      "lines": 280,
+      "imports": [
+        "../ui/RightDisclosureSummary",
+        "../../utils/reconcileStartedCycle",
+        "react",
+        "@chakra-ui/react",
+        "@hello-pangea/dnd",
+        "../../utils/reorderTrainingCycles",
+        "../../utils/coachCycleHistory",
+        "../../hooks/useCenteredCycle",
+        "firebase/firestore",
+        "react-router-dom",
+        "react-i18next",
+        "../../firebaseConfig",
+        "../../utils/trainingCycles",
+        "./CyclePreview",
+        "./CycleSessionList",
+        "./CyclePreparationNotice",
+        "../../utils/cyclePreviews",
+        "../../utils/cycleVariation",
+        "../../utils/programLibrary",
+        "../../utils/programDuration",
+        "../../i18n/cycleTranslations"
+      ],
+      "controls": {
+        "ThemeButton": 1,
+        "Button": 14,
+        "Heading": 2,
+        "FormControl": 5,
+        "FormLabel": 5,
+        "Input": 2,
+        "Select": 3
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientAddSessionModal.jsx",
+      "lines": 71,
+      "imports": [
+        "@chakra-ui/react",
+        "react-i18next",
+        "../calendar/CalendarRecurrenceFields",
+        "../../utils/calendarRecurrence"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Select": 2,
+        "Input": 1,
+        "CalendarRecurrenceFields": 1,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientCancellationForm.jsx",
+      "lines": 13,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientCancellationUpdates.jsx",
+      "lines": 16,
+      "imports": [
+        "@chakra-ui/icons",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Heading": 1,
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientClubSubscriptions.jsx",
+      "lines": 53,
+      "imports": [
+        "../../utils/clientClubOfferGroups.mjs",
+        "../offers/ClientPaymentSchedule",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText",
+        "../../utils/clubMoney",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 3,
+        "Button": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientDashboardCalendar.jsx",
+      "lines": 8,
+      "imports": [
+        "react",
+        "./CoachDashboardCalendar"
+      ],
+      "controls": {
+        "CoachDashboardCalendar": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClientFollowups.jsx",
+      "lines": 45,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../AuthContext",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 5
+    },
+    {
+      "file": "src/components/dashboard/ClientMemberships.jsx",
+      "lines": 52,
+      "imports": [
+        "./ClubTerminationModal",
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 4,
+        "ClubTerminationModal": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubActivityTrend.jsx",
+      "lines": 46,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "recharts",
+        "react-i18next",
+        "../../utils/clubActivityTrend.mjs"
+      ],
+      "controls": {
+        "Heading": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/dashboard/ClubAppointmentDialog.jsx",
+      "lines": 116,
+      "imports": [
+        "../calendar/CalendarCancellationDetails",
+        "../../utils/calendarEventAppearance.mjs",
+        "../calendar/CalendarDifficulty",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../../i18n/clubText",
+        "./ClubGroupFields"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Button": 3,
+        "CalendarDifficulty": 1,
+        "CalendarCancellationDetails": 1,
+        "FormControl": 6,
+        "FormLabel": 6,
+        "Select": 3,
+        "Input": 2,
+        "ModalFooter": 1,
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubCalendarConnect.jsx",
+      "lines": 45,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Button": 3,
+        "Input": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubCalendarEventPreview.jsx",
+      "lines": 79,
+      "imports": [
+        "../calendar/CalendarCancellationDetails",
+        "../../utils/calendarEventAppearance.mjs",
+        "../calendar/LastPackSessionBadge",
+        "../../utils/lastPackSession.mjs",
+        "../calendar/CalendarDifficulty",
+        "./ClubParticipantPacks",
+        "../../i18n/clubText",
+        "react-i18next",
+        "react",
+        "@chakra-ui/react"
+      ],
+      "controls": {
+        "CalendarDifficulty": 1,
+        "CalendarCancellationDetails": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/dashboard/ClubCalendarSlotHint.jsx",
+      "lines": 63,
+      "imports": [
+        "react",
+        "@chakra-ui/react"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubClientAdministration.jsx",
+      "lines": 263,
+      "imports": [
+        "../../styles/appTheme",
+        "./ClubClientSummary",
+        "./ClubPhoneInput",
+        "./ClubReferents",
+        "./ClubSessionPacks",
+        "../../utils/clubMoney",
+        "react-i18next",
+        "../../i18n/clubText",
+        "./ClubSubscriptions",
+        "@chakra-ui/icons",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api",
+        "../../AuthContext",
+        "../../../backend/utils/clubCurrencies.json"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Button": 16,
+        "Select": 9,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1,
+        "IconButton": 2,
+        "Heading": 4,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 4,
+        "TabPanels": 1,
+        "TabPanel": 4,
+        "ClubPhoneInput": 1,
+        "Input": 9,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/dashboard/ClubClientImport.jsx",
+      "lines": 116,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../i18n/clubText",
+        "../../utils/api",
+        "../../utils/clientImportFile"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Input": 1,
+        "Button": 10,
+        "Heading": 3,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Select": 3,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubClientPicker.jsx",
+      "lines": 65,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "InputGroup": 1,
+        "Input": 1,
+        "InputRightElement": 1,
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubClientSummary.jsx",
+      "lines": 23,
+      "imports": [
+        "react",
+        "react-i18next",
+        "@chakra-ui/react",
+        "../../i18n/clubText",
+        "../../utils/api",
+        "../../utils/clubMoney",
+        "../../utils/clubClientSummary"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Button": 2,
+        "Heading": 4,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubDeparture.jsx",
+      "lines": 57,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 4,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubGroupFields.jsx",
+      "lines": 58,
+      "imports": [
+        "./ClubParticipantPacks",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {
+        "FormControl": 2,
+        "FormLabel": 2,
+        "Select": 1,
+        "Input": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubLogo.jsx",
+      "lines": 34,
+      "imports": [
+        "react",
+        "@chakra-ui/react"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/dashboard/ClubMobileCalendar.jsx",
+      "lines": 76,
+      "imports": [
+        "../../utils/calendarWindow.mjs",
+        "../calendar/LastPackSessionBadge",
+        "../calendar/CalendarValidationMark",
+        "../../utils/calendarEventAppearance.mjs",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme",
+        "../../utils/clubCalendarColors.mjs"
+      ],
+      "controls": {
+        "Button": 3,
+        "CalendarValidationMark": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/dashboard/ClubParticipantPacks.jsx",
+      "lines": 13,
+      "imports": [
+        "../calendar/LastPackSessionBadge",
+        "../../utils/lastPackSession.mjs",
+        "react",
+        "@chakra-ui/react",
+        "../../i18n/clubText",
+        "../../utils/clubParticipantPacks.mjs"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubPhoneInput.jsx",
+      "lines": 20,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "libphonenumber-js",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Select": 1,
+        "Input": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubPlanningDownload.jsx",
+      "lines": 56,
+      "imports": [
+        "../../utils/useClubCalendarPeriod",
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "../../utils/clubPlanningPdf.mjs"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Input": 1,
+        "Select": 2,
+        "Alert": 1,
+        "AlertIcon": 1,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubReferents.jsx",
+      "lines": 55,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Input": 1,
+        "Select": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubRegistrationSettings.jsx",
+      "lines": 60,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "../../hooks/useSessionDraft",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api"
+      ],
+      "controls": {
+        "Heading": 1,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Select": 3,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubSessionPacks.jsx",
+      "lines": 96,
+      "imports": [
+        "../offers/ClientPaymentSchedule",
+        "../../styles/appTheme",
+        "./ClubSubscriptions",
+        "../../utils/clubMoney",
+        "../../../backend/utils/clubCurrencies.json",
+        "../../utils/lastPackSession.mjs",
+        "../calendar/LastPackSessionBadge",
+        "react-router-dom",
+        "react-icons/fi",
+        "react",
+        "react-i18next",
+        "@chakra-ui/react",
+        "../../i18n/clubText",
+        "../../utils/api"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Heading": 5,
+        "Button": 17,
+        "IconButton": 1,
+        "Modal": 6,
+        "ModalOverlay": 6,
+        "ModalContent": 6,
+        "ModalHeader": 6,
+        "ModalBody": 6,
+        "ModalFooter": 6,
+        "ModalCloseButton": 1,
+        "Input": 5,
+        "InputGroup": 1,
+        "InputRightElement": 1,
+        "MenuButton": 1,
+        "Select": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubSubscriptions.jsx",
+      "lines": 157,
+      "imports": [
+        "../../utils/clubPaymentProgress.mjs",
+        "./ClubClientPicker",
+        "../../AuthContext",
+        "../../utils/offerReminder",
+        "../../styles/appTheme",
+        "./ClubClientSummary",
+        "react-router-dom",
+        "../../utils/clubMoney",
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api",
+        "react-icons/fi",
+        "../../../backend/utils/clubCurrencies.json"
+      ],
+      "controls": {
+        "FormControl": 2,
+        "FormLabel": 2,
+        "Heading": 8,
+        "Button": 23,
+        "Select": 11,
+        "IconButton": 1,
+        "Modal": 5,
+        "ModalOverlay": 5,
+        "ModalContent": 5,
+        "ModalHeader": 5,
+        "ModalCloseButton": 5,
+        "ModalBody": 5,
+        "Input": 13,
+        "ModalFooter": 4,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/ClubTerminationModal.jsx",
+      "lines": 27,
+      "imports": [
+        "react",
+        "react-i18next",
+        "@chakra-ui/react",
+        "../../utils/api",
+        "../../i18n/clubText",
+        "../../utils/clubMoney"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 3,
+        "FormLabel": 3,
+        "Select": 1,
+        "Input": 1,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachCalendarLinkModal.jsx",
+      "lines": 102,
+      "imports": [
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Button": 4,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachClubAppointment.jsx",
+      "lines": 39,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "./ClubAppointmentDialog",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachClubEventWrapper.jsx",
+      "lines": 52,
+      "imports": [
+        "../../utils/lastPackSession.mjs",
+        "react",
+        "../../utils/calendarEventAppearance.mjs",
+        "@chakra-ui/react",
+        "./ClubCalendarEventPreview",
+        "../../utils/api",
+        "../../i18n/clubText",
+        "react-i18next"
+      ],
+      "controls": {
+        "ClubCalendarEventPreview": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachClubRoster.jsx",
+      "lines": 26,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Heading": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachDashboardCalendar.jsx",
+      "lines": 58,
+      "imports": [
+        "../../utils/calendarWindow.mjs",
+        "../../utils/calendarLocale",
+        "react",
+        "./ClubCalendarSlotHint",
+        "../calendar/StableCalendar",
+        "react-big-calendar",
+        "react-big-calendar/lib/addons/dragAndDrop",
+        "moment",
+        "moment/locale/fr",
+        "moment/locale/de",
+        "moment/locale/it",
+        "moment/locale/es",
+        "moment/locale/ru",
+        "moment/locale/ar",
+        "react-big-calendar/lib/css/react-big-calendar.css",
+        "react-big-calendar/lib/addons/dragAndDrop/styles.css",
+        "../../utils/reactBigCalendarDnd"
+      ],
+      "controls": {
+        "ClubCalendarSlotHint": 1,
+        "DnDCalendar": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CoachPageAccess.jsx",
+      "lines": 12,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/CyclePreparationModal.jsx",
+      "lines": 38,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Tabs": 1,
+        "TabList": 1,
+        "Tab": 4,
+        "Button": 2,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/FormerClubClients.jsx",
+      "lines": 47,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 5,
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/SessionCancellationRequests.jsx",
+      "lines": 17,
+      "imports": [
+        "../messaging/CancellationReviewActions",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/api",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "Button": 1,
+        "Heading": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/dashboard/useClientClubClasses.jsx",
+      "lines": 96,
+      "imports": [
+        "../../utils/calendarWindow.mjs",
+        "react-router-dom",
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1,
+        "Button": 4
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/CancellationMessage.jsx",
+      "lines": 13,
+      "imports": [
+        "./CancellationReviewActions",
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../i18n/clubText",
+        "../../utils/api"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/CancellationReviewActions.jsx",
+      "lines": 9,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../i18n/clubText"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Button": 4
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/ClubMessagingPanel.jsx",
+      "lines": 127,
+      "imports": [
+        "./CancellationMessage",
+        "../dashboard/ClubTerminationModal",
+        "../../i18n/clubText",
+        "../../hooks/useSuggestedMessage",
+        "../../hooks/useSessionDraft",
+        "../../AuthContext",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "react-router-dom",
+        "../../firebaseConfig",
+        "./useClubThread",
+        "./useVisibleReceipt",
+        "./messagingFeed",
+        "./useMemberClubContacts",
+        "./clubMessagingApi",
+        "../ui/AppPrimitives",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Button": 10,
+        "ClubTerminationModal": 1,
+        "IconButton": 1,
+        "Heading": 2,
+        "Input": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/DashboardMessagingBubble.jsx",
+      "lines": 292,
+      "imports": [
+        "../../utils/privateStorage.js",
+        "./messagingFeed",
+        "../../components/PlanInclusionBadge",
+        "../../utils/proPlanAccess",
+        "./useMemberClubContacts",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-icons/md",
+        "react-router-dom",
+        "react-i18next",
+        "./MessagingContactList",
+        "./MessagingThread",
+        "./useMessagingContacts",
+        "../../AuthContext",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Button": 1,
+        "IconButton": 3,
+        "InputGroup": 1,
+        "InputLeftElement": 1,
+        "Input": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 1
+    },
+    {
+      "file": "src/components/messaging/MessagingContactList.jsx",
+      "lines": 230,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Button": 3,
+        "AlertDialog": 1,
+        "AlertDialogOverlay": 1,
+        "AlertDialogContent": 1,
+        "AlertDialogHeader": 1,
+        "AlertDialogBody": 1,
+        "AlertDialogFooter": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/MessagingThread.jsx",
+      "lines": 340,
+      "imports": [
+        "./CancellationMessage",
+        "./useMessagingPlanAccess",
+        "../PlanInclusionBadge",
+        "../../i18n/clubText",
+        "../../hooks/useSuggestedMessage",
+        "../../hooks/useSessionDraft",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "firebase/firestore",
+        "react-i18next",
+        "../../firebaseConfig",
+        "./useVisibleReceipt",
+        "./useClubThread",
+        "../../firebaseConfig",
+        "../../AuthContext",
+        "../../utils/messaging",
+        "./clubMessagingApi",
+        "../../utils/firestoreMetrics",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/clubMessagingApi.js",
+      "lines": 31,
+      "imports": [
+        "../../utils/browserMetrics",
+        "../../utils/apiBase",
+        "../../firebaseConfig"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/messagingFeed.js",
+      "lines": 260,
+      "imports": [
+        "../../utils/privateStorage.js",
+        "react",
+        "firebase/auth",
+        "../../firebaseConfig",
+        "../../hooks/useSessionDraft",
+        "../../i18n/index",
+        "../../AuthContext",
+        "../../utils/messaging",
+        "./clubMessagingApi"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useClubThread.js",
+      "lines": 198,
+      "imports": [
+        "react",
+        "../../firebaseConfig",
+        "./messagingFeed",
+        "./clubMessagingApi"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useClubUnreadCount.js",
+      "lines": 5,
+      "imports": [
+        "./messagingFeed"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useMemberClubContacts.js",
+      "lines": 23,
+      "imports": [
+        "react",
+        "react-i18next",
+        "../../i18n/clubText",
+        "./messagingFeed"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useMessagingContacts.js",
+      "lines": 33,
+      "imports": [
+        "react",
+        "react-i18next",
+        "firebase/firestore",
+        "react-router-dom",
+        "../../firebaseConfig",
+        "../../AuthContext",
+        "../../i18n/clubText",
+        "../../utils/cancellationPreview.mjs",
+        "./messagingFeed",
+        "./useMemberClubContacts"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useMessagingPlanAccess.js",
+      "lines": 24,
+      "imports": [
+        "react",
+        "../../AuthContext",
+        "../../utils/proPlanAccess",
+        "../../utils/api"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/messaging/useVisibleReceipt.js",
+      "lines": 80,
+      "imports": [
+        "react",
+        "./clubMessagingApi",
+        "./useClubThread"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/mobileNavPaths.js",
+      "lines": 20,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/nutrition/MealSelectionMenu.jsx",
+      "lines": 61,
+      "imports": [
+        "../../utils/rationMealSelection",
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-i18next"
+      ],
+      "controls": {
+        "MenuButton": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/nutrition/NutritionWorkflowBar.jsx",
+      "lines": 262,
+      "imports": [
+        "../../hooks/useNavigationSave",
+        "@chakra-ui/icons",
+        "@chakra-ui/react",
+        "../../i18n/index",
+        "../../styles/nutritionTheme"
+      ],
+      "controls": {
+        "IconButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 13
+    },
+    {
+      "file": "src/components/nutrition/RationMealsPdf.js",
+      "lines": 69,
+      "imports": [
+        "react",
+        "@react-pdf/renderer",
+        "../../utils/rationMacroSummary.js"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 9
+    },
+    {
+      "file": "src/components/offers/AssignOfferModal.jsx",
+      "lines": 44,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "firebase/firestore",
+        "../../firebaseConfig",
+        "@chakra-ui/react",
+        "../../utils/clubMoney",
+        "../../utils/coachOfferSchedule",
+        "./OfferPreviewStore"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 10,
+        "FormLabel": 10,
+        "Select": 3,
+        "Input": 7,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/BookingCredits.jsx",
+      "lines": 20,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api"
+      ],
+      "controls": {
+        "FormControl": 1,
+        "FormLabel": 1,
+        "Select": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/ClientCoachingPacks.jsx",
+      "lines": 50,
+      "imports": [
+        "react-router-dom",
+        "react-i18next",
+        "../../i18n/clubText",
+        "./ClientPaymentSchedule",
+        "../../utils/clubMoney",
+        "../../utils/clientProfessionalOffers.mjs",
+        "../../utils/followupColor",
+        "react",
+        "@chakra-ui/react",
+        "../../utils/api",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Heading": 3,
+        "Button": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/ClientOfferOverview.jsx",
+      "lines": 21,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "./OfferPreviewStore",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Button": 2,
+        "Heading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/ClientPaymentSchedule.jsx",
+      "lines": 42,
+      "imports": [
+        "react",
+        "react-i18next",
+        "../../i18n/clubText",
+        "@chakra-ui/react",
+        "../../utils/clubMoney",
+        "../../utils/coachOfferSchedule",
+        "../../utils/clubPaymentProgress.mjs"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/DashboardOfferAlerts.jsx",
+      "lines": 15,
+      "imports": [
+        "@chakra-ui/react",
+        "../../AuthContext",
+        "./OfferPaymentPreview",
+        "./OfferRenewalAlerts"
+      ],
+      "controls": {
+        "OfferRenewalAlerts": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/EditContractModal.jsx",
+      "lines": 13,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "./OfferPreviewStore"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "FormControl": 2,
+        "FormLabel": 2,
+        "Input": 2,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/OfferClientCard.jsx",
+      "lines": 35,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "react",
+        "@chakra-ui/react",
+        "react-icons/fi",
+        "../../utils/coachOfferSchedule",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Button": 3
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/OfferClientSummary.jsx",
+      "lines": 24,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "@chakra-ui/react",
+        "./OfferPreviewStore",
+        "../../utils/offerClientSummary",
+        "../../utils/coachOfferSchedule",
+        "../../utils/clubMoney"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Heading": 5,
+        "ModalFooter": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/OfferPaymentPreview.jsx",
+      "lines": 90,
+      "imports": [
+        "../../i18n/clubText",
+        "react-i18next",
+        "../../AuthContext",
+        "../../utils/offerReminder",
+        "./OfferClientSummary",
+        "react-icons/fi",
+        "react",
+        "react-router-dom",
+        "@chakra-ui/react",
+        "./OfferPreviewStore",
+        "../../utils/coachOfferSchedule",
+        "../../utils/clubMoney"
+      ],
+      "controls": {
+        "Button": 9,
+        "Heading": 1,
+        "Modal": 2,
+        "ModalOverlay": 2,
+        "ModalContent": 2,
+        "ModalHeader": 2,
+        "ModalCloseButton": 2,
+        "ModalBody": 2,
+        "FormControl": 4,
+        "FormLabel": 4,
+        "Input": 3,
+        "ModalFooter": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/OfferPreviewStore.js",
+      "lines": 267,
+      "imports": [
+        "../../utils/privateStorage.js",
+        "react",
+        "firebase/auth",
+        "../../firebaseConfig",
+        "../../AuthContext",
+        "../../utils/browserMetrics",
+        "../../utils/api"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/offers/OfferRenewalAlerts.jsx",
+      "lines": 14,
+      "imports": [
+        "react-i18next",
+        "../../i18n/clubText",
+        "@chakra-ui/react",
+        "react-router-dom",
+        "./OfferPreviewStore",
+        "../../utils/offerRenewals",
+        "../../utils/coachOfferSchedule"
+      ],
+      "controls": {
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/privacy/CacheMigrationNotice.jsx",
+      "lines": 45,
+      "imports": [
+        "react-i18next",
+        "react",
+        "../../utils/cacheMigration"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 2
+    },
+    {
+      "file": "src/components/session/SessionScheduleSuggestionModal.jsx",
+      "lines": 90,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "ModalFooter": 1,
+        "Button": 2
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/stats/BodyMeasureChart.jsx",
+      "lines": 48,
+      "imports": [
+        "react",
+        "recharts"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 4
+    },
+    {
+      "file": "src/components/stats/FeetInchesInput.jsx",
+      "lines": 17,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../utils/imperialHeight"
+      ],
+      "controls": {
+        "Input": 2
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/stats/FfmiHelp.jsx",
+      "lines": 12,
+      "imports": [
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/stats/MeasurementHelp.jsx",
+      "lines": 27,
+      "imports": [
+        "react",
+        "./FfmiHelp",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../ui/RightDisclosureSummary",
+        "../../i18n/measurementHelp",
+        "./MeasurementReference"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/stats/MeasurementReference.jsx",
+      "lines": 54,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next",
+        "../../utils/measurementReference",
+        "../../i18n/measurementReference"
+      ],
+      "controls": {
+        "Table": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/stats/MeasurementUnitMenu.jsx",
+      "lines": 19,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons"
+      ],
+      "controls": {
+        "MenuButton": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/AppErrorBoundary.jsx",
+      "lines": 62,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "../../i18n"
+      ],
+      "controls": {
+        "Heading": 1,
+        "Button": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/AppLoading.jsx",
+      "lines": 21,
+      "imports": [
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/AppPrimitives.jsx",
+      "lines": 216,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "IconButton": 1,
+        "Heading": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/AppResume.jsx",
+      "lines": 55,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../../utils/appResume"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/DeferredViewport.jsx",
+      "lines": 45,
+      "imports": [
+        "react",
+        "@chakra-ui/react"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/DeferredWidgetBoundary.jsx",
+      "lines": 22,
+      "imports": [
+        "react"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/PageBackButton.jsx",
+      "lines": 51,
+      "imports": [
+        "../../hooks/useNavigationSave",
+        "@chakra-ui/react",
+        "@chakra-ui/icons",
+        "react-router-dom",
+        "../../styles/appTheme"
+      ],
+      "controls": {
+        "IconButton": 1
+      },
+      "usesSharedTheme": true,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/PageLoadingStatus.jsx",
+      "lines": 21,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "react-i18next"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/PullToRefresh.jsx",
+      "lines": 89,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "react-i18next",
+        "@chakra-ui/react",
+        "../../utils/appResume",
+        "../../utils/pullToRefresh"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/RightDisclosureSummary.jsx",
+      "lines": 13,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/icons"
+      ],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/button.jsx",
+      "lines": 9,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/card.jsx",
+      "lines": 6,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/ui/dialog.jsx",
+      "lines": 17,
+      "imports": [],
+      "controls": {},
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    },
+    {
+      "file": "src/components/updatePremiumPrograms.jsx",
+      "lines": 344,
+      "imports": [
+        "react",
+        "@chakra-ui/react",
+        "@chakra-ui/react",
+        "../firebaseConfig",
+        "firebase/firestore",
+        "react-icons/md",
+        "../i18n/index"
+      ],
+      "controls": {
+        "Modal": 1,
+        "ModalOverlay": 1,
+        "ModalContent": 1,
+        "ModalHeader": 1,
+        "ModalCloseButton": 1,
+        "ModalBody": 1,
+        "Heading": 5,
+        "ModalFooter": 1,
+        "Button": 4,
+        "ProgramDetailsModal": 1
+      },
+      "usesSharedTheme": false,
+      "colorLiterals": 0
+    }
+  ],
+  "errors": []
+}

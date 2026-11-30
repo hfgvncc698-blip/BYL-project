@@ -1435,16 +1435,6 @@ function createEmailTrackingId() {
   return db.collection("email_events").doc().id;
 }
 
-function emailTrackingPixelUrl(eventId) {
-  const origin = getBaseUrlFromSecret().replace(/\/+$/, "").replace(/\/api$/, "");
-  return `${origin}/api/email-tracking/open/${encodeURIComponent(eventId)}.gif`;
-}
-
-function withEmailTrackingPixel(html, eventId) {
-  if (!eventId) return html;
-  return `${html}<img src="${emailTrackingPixelUrl(eventId)}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;opacity:0" />`;
-}
-
 function emailDeliveryEvent(info, to) {
   const accepted = Array.isArray(info?.accepted)
     ? info.accepted.map((value) => safeTrim(value).toLowerCase()).filter(Boolean)
@@ -1483,7 +1473,7 @@ async function sendTrackedTemplateEmail({ to, subject, text, html, trackingId, m
       to,
       subject,
       text,
-      html: withEmailTrackingPixel(html, trackingEventId),
+      html,
       replyTo: SMTP_USER.value(),
       ...(messageId ? { messageId } : {}),
     });
@@ -1507,7 +1497,7 @@ async function sendLifecycleEmail({ to, subject, title, intro, cta, url, detail,
       to,
       subject: message.subject,
       text: message.text,
-      html: withEmailTrackingPixel(message.html, trackingEventId),
+      html: message.html,
       replyTo: SMTP_USER.value(),
     });
     return { ...info, trackingEventId };

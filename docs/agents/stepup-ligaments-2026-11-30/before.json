@@ -1,0 +1,1074 @@
+[
+  {
+    "path": "training/step_up_poulie",
+    "data": {
+      "id": "step_up_poulie",
+      "nom": "Step-Up Poulie",
+      "nom_normalized": "step-up poulie",
+      "family_key": "step-up",
+      "categorie": "training",
+      "categorie_utilisation": [
+        "training"
+      ],
+      "groupe_musculaire": [
+        "Quadriceps",
+        "Fessiers"
+      ],
+      "muscles_secondaires": [
+        "Mollets",
+        "Abdominaux"
+      ],
+      "articulations_sollicitees": [
+        "Hanches",
+        "Genoux",
+        "Chevilles"
+      ],
+      "tendons_sollicites": [],
+      "type": "Polyarticulaire",
+      "niveau": "Intermédiaire",
+      "materiel": [
+        "Poulie",
+        "Banc"
+      ],
+      "position": [
+        "Debout"
+      ],
+      "objectifs": [
+        "Force",
+        "Hypertrophie",
+        "Équilibre"
+      ],
+      "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+      "consignes": {
+        "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Se placer face aux deux poulies basses, un pied sur le support, une poignée dans chaque main et les bras le long du corps.",
+        "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+        "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+        "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+        "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+      },
+      "translations": {
+        "fr": {
+          "nom": "Step-Up Poulie",
+          "consignes": {
+            "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Se placer face aux deux poulies basses, un pied sur le support, une poignée dans chaque main et les bras le long du corps.",
+            "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+            "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+            "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+            "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+          },
+          "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+          "type": "Polyarticulaire"
+        },
+        "en": {
+          "nom": "Cable Step-Up",
+          "consignes": {
+            "Positionnement": "Use a stable step or bench low enough to place the entire foot on it while controlling the pelvis. Set the pulley low and keep the cable path clear of your feet. Face two low pulleys with one foot on the platform, a handle in each hand and your arms by your sides.",
+            "Mouvement": "Press through the entire foot on the platform to stand up. Minimise assistance from the leg on the floor and keep your arms passive. Finish balanced without forcefully locking the knee.",
+            "Retour": "Lower slowly by bending the supporting leg until the free foot lightly touches the floor. Control the load, then repeat before switching sides.",
+            "Respiration": "Exhale as you rise and inhale as you lower, without prolonged breath-holding.",
+            "Posture": "Brace the trunk, keep the pelvis stable and let the knee track in line with the foot. Do not pull with the arm, lean sideways or let the weight stack drop."
+          },
+          "contraintes": "Start light. Reduce platform height or load if balance or alignment deteriorates. Stop if painful. Make sure the platform cannot slide or be moved by the cable.",
+          "type": "Compound"
+        },
+        "es": {
+          "nom": "Step-up en polea",
+          "consignes": {
+            "Positionnement": "Utiliza un step o banco estable, suficientemente bajo para apoyar todo el pie y controlar la pelvis. Coloca la polea abajo y mantén el recorrido del cable alejado de los pies. Colócate frente a dos poleas bajas, con un pie sobre el soporte, una empuñadura en cada mano y los brazos junto al cuerpo.",
+            "Mouvement": "Empuja con todo el pie apoyado para incorporarte. Reduce la ayuda de la pierna que está en el suelo y mantén los brazos pasivos. Termina en equilibrio sin bloquear bruscamente la rodilla.",
+            "Retour": "Baja despacio flexionando la pierna de apoyo hasta que el pie libre toque suavemente el suelo. Controla la carga y repite antes de cambiar de lado.",
+            "Respiration": "Espira al subir e inspira al bajar, sin mantener la respiración bloqueada.",
+            "Posture": "Mantén el tronco firme, la pelvis estable y la rodilla alineada con el pie. No tires con el brazo, no te inclines de lado ni dejes caer las placas."
+          },
+          "contraintes": "Empieza con poca carga. Reduce la altura o el peso si pierdes equilibrio o alineación. Para si aparece dolor. Comprueba que el soporte no resbale ni se desplace por el cable.",
+          "type": "Multiarticular"
+        },
+        "it": {
+          "nom": "Step-up al cavo",
+          "consignes": {
+            "Positionnement": "Usa uno step o una panca stabile, abbastanza bassa da appoggiare tutto il piede controllando il bacino. Regola la carrucola in basso e tieni il cavo lontano dai piedi. Posizionati di fronte a due carrucole basse con un piede sul supporto, una maniglia in ogni mano e le braccia lungo il corpo.",
+            "Mouvement": "Spingi con tutto il piede sul supporto per sollevarti. Limita la spinta della gamba a terra e mantieni le braccia passive. Termina in equilibrio senza bloccare bruscamente il ginocchio.",
+            "Retour": "Scendi lentamente piegando la gamba di appoggio, fino a sfiorare il pavimento con il piede libero. Controlla il carico e ripeti prima di cambiare lato.",
+            "Respiration": "Espira durante la salita e inspira durante la discesa, senza trattenere a lungo il respiro.",
+            "Posture": "Mantieni il tronco attivo, il bacino stabile e il ginocchio allineato al piede. Non tirare con il braccio, non inclinarti lateralmente e non lasciare cadere i pesi."
+          },
+          "contraintes": "Inizia con un carico leggero. Riduci altezza o peso se perdi equilibrio o allineamento. Fermati in caso di dolore. Verifica che il supporto non scivoli e non venga spostato dal cavo.",
+          "type": "Multiarticolare"
+        },
+        "de": {
+          "nom": "Step-up am Kabelzug",
+          "consignes": {
+            "Positionnement": "Verwende eine stabile Stufe oder Bank, auf der der ganze Fuß bei kontrolliertem Becken stehen kann. Stelle die Rolle tief ein und halte den Kabelweg von den Füßen frei. Stehe vor zwei tiefen Kabelzügen mit einem Fuß auf der Plattform, einem Griff in jeder Hand und den Armen neben dem Körper.",
+            "Mouvement": "Drücke dich über den ganzen Fuß auf der Plattform nach oben. Nutze das Bein am Boden möglichst wenig und halte die Arme passiv. Beende die Bewegung im Gleichgewicht, ohne das Knie ruckartig durchzudrücken.",
+            "Retour": "Senke dich durch Beugen des Standbeins langsam ab, bis der freie Fuß den Boden leicht berührt. Kontrolliere das Gewicht und wiederhole die Bewegung vor dem Seitenwechsel.",
+            "Respiration": "Atme beim Aufsteigen aus und beim Absenken ein. Halte die Luft nicht länger an.",
+            "Posture": "Spanne den Rumpf an, halte das Becken stabil und führe das Knie in Richtung des Fußes. Ziehe nicht mit dem Arm, kippe nicht zur Seite und lasse die Gewichtsplatten nicht fallen."
+          },
+          "contraintes": "Beginne leicht. Verringere Höhe oder Last, wenn Gleichgewicht oder Ausrichtung nachlassen. Stoppe bei Schmerzen. Die Plattform darf weder rutschen noch vom Kabel verschoben werden.",
+          "type": "Mehrgelenkig"
+        },
+        "ru": {
+          "nom": "Зашагивание с нижним блоком",
+          "consignes": {
+            "Positionnement": "Используйте устойчивую платформу или скамью такой высоты, чтобы вся стопа помещалась на ней, а таз оставался под контролем. Опустите блок вниз и уберите трос с пути стоп. Встаньте лицом к двум нижним блокам, поставьте одну стопу на платформу, возьмите по рукояти в каждую руку и держите руки вдоль тела.",
+            "Mouvement": "Поднимитесь, давя всей стопой на платформу. Минимизируйте толчок ногой с пола и не тяните руками. Завершите подъем в устойчивом положении без резкого выпрямления колена.",
+            "Retour": "Медленно опуститесь, сгибая опорную ногу, пока свободная стопа слегка не коснется пола. Контролируйте вес и повторите перед сменой стороны.",
+            "Respiration": "Выдыхайте при подъеме и вдыхайте при опускании, не задерживая дыхание надолго.",
+            "Posture": "Удерживайте корпус напряженным, таз стабильным, а колено направленным вдоль стопы. Не тяните рукой, не наклоняйтесь вбок и не бросайте груз."
+          },
+          "contraintes": "Начните с небольшого веса. Уменьшите высоту или нагрузку при потере равновесия или положения тела. При боли остановитесь. Убедитесь, что платформа не скользит и трос не сдвигает ее.",
+          "type": "Многосуставное"
+        },
+        "ar": {
+          "nom": "الصعود على منصة بالكابل",
+          "consignes": {
+            "Positionnement": "استخدم منصة أو مقعداً ثابتاً بارتفاع يسمح بوضع القدم كاملة مع التحكم بالحوض. اضبط البكرة في الأسفل وأبق مسار الكابل بعيداً عن القدمين. قف أمام بكرتين منخفضتين، وضع قدماً على المنصة وأمسك مقبضاً في كل يد مع إبقاء الذراعين بجانب الجسم.",
+            "Mouvement": "ادفع بكامل القدم الموجودة على المنصة حتى تنهض. قلل الدفع بالساق الملامسة للأرض وأبق الذراعين دون سحب. أنه الحركة بتوازن دون قفل الركبة بعنف.",
+            "Retour": "انزل ببطء بثني الساق المرتكزة حتى تلمس القدم الحرة الأرض بخفة. تحكم بالحمل وكرر الحركة قبل تبديل الجهة.",
+            "Respiration": "ازفر أثناء الصعود واستنشق أثناء النزول دون حبس النفس لفترة طويلة.",
+            "Posture": "ثبت الجذع والحوض واجعل الركبة تتحرك في اتجاه القدم. لا تسحب بالذراع ولا تمل جانبياً ولا تترك الأوزان تسقط."
+          },
+          "contraintes": "ابدأ بحمل خفيف. خفف الارتفاع أو الحمل إذا فقدت التوازن أو المحاذاة. توقف عند الشعور بالألم. تأكد من أن المنصة لا تنزلق وأن الكابل لا يحركها.",
+          "type": "متعدد المفاصل"
+        }
+      },
+      "variantes": [
+        {
+          "id": "step_up_poulie_prise_meme_cote",
+          "docId": "step_up_poulie_prise_meme_cote",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du même côté"
+        },
+        {
+          "id": "step_up_poulie_prise_cote_oppose",
+          "docId": "step_up_poulie_prise_cote_oppose",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du côté opposé"
+        },
+        {
+          "id": "step_up_poulie_lateral",
+          "docId": "step_up_poulie_lateral",
+          "collection": "training",
+          "nom": "Step-Up Poulie Latéral"
+        },
+        {
+          "id": "T011",
+          "docId": "Step-Up",
+          "collection": "training",
+          "nom": "Step-Up"
+        }
+      ],
+      "image": "",
+      "video": "",
+      "mode_pro": true,
+      "status": "pending",
+      "validatedAt": null,
+      "validatedBy": null,
+      "createdBy": null,
+      "createdByName": "Maintenance catalogue BYL — ajout demandé par le propriétaire",
+      "parametres_objectif": {
+        "endurance": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "force": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "hypertrophie": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "prise_de_masse": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "postural": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "remise_au_sport": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "maintien_en_forme": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        }
+      },
+      "createdAt": {
+        "_seconds": 1795794971,
+        "_nanoseconds": 844000000
+      },
+      "image_homme": "Exercices/step_up_poulie/homme-depart.png",
+      "image_femme": "Exercices/step_up_poulie/femme-depart.png",
+      "media": {
+        "homme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie/homme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie/homme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie/homme.mp4",
+            "url": ""
+          }
+        },
+        "femme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie/femme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie/femme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie/femme.mp4",
+            "url": ""
+          }
+        }
+      },
+      "updatedAt": {
+        "_seconds": 1795796934,
+        "_nanoseconds": 634000000
+      }
+    }
+  },
+  {
+    "path": "training/step_up_poulie_prise_meme_cote",
+    "data": {
+      "id": "step_up_poulie_prise_meme_cote",
+      "nom": "Step-Up Poulie — Prise du même côté",
+      "nom_normalized": "step-up poulie prise du meme cote",
+      "family_key": "step-up",
+      "categorie": "training",
+      "categorie_utilisation": [
+        "training"
+      ],
+      "groupe_musculaire": [
+        "Quadriceps",
+        "Fessiers"
+      ],
+      "muscles_secondaires": [
+        "Mollets",
+        "Abdominaux"
+      ],
+      "articulations_sollicitees": [
+        "Hanches",
+        "Genoux",
+        "Chevilles"
+      ],
+      "tendons_sollicites": [],
+      "type": "Polyarticulaire",
+      "niveau": "Intermédiaire",
+      "materiel": [
+        "Poulie",
+        "Banc"
+      ],
+      "position": [
+        "Debout"
+      ],
+      "objectifs": [
+        "Force",
+        "Hypertrophie",
+        "Équilibre"
+      ],
+      "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+      "consignes": {
+        "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Poser un pied sur le support devant soi. Tenir une poignée dans la main du même côté que cette jambe (prise ipsilatérale), câble aligné avec la main.",
+        "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+        "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+        "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+        "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+      },
+      "translations": {
+        "fr": {
+          "nom": "Step-Up Poulie — Prise du même côté",
+          "consignes": {
+            "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Poser un pied sur le support devant soi. Tenir une poignée dans la main du même côté que cette jambe (prise ipsilatérale), câble aligné avec la main.",
+            "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+            "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+            "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+            "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+          },
+          "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+          "type": "Polyarticulaire"
+        },
+        "en": {
+          "nom": "Cable Step-Up — Same-Side Grip",
+          "consignes": {
+            "Positionnement": "Use a stable step or bench low enough to place the entire foot on it while controlling the pelvis. Set the pulley low and keep the cable path clear of your feet. Place one foot on the platform in front of you. Hold one handle in the hand on the same side as that leg (ipsilateral grip), with the cable aligned with the hand.",
+            "Mouvement": "Press through the entire foot on the platform to stand up. Minimise assistance from the leg on the floor and keep your arms passive. Finish balanced without forcefully locking the knee.",
+            "Retour": "Lower slowly by bending the supporting leg until the free foot lightly touches the floor. Control the load, then repeat before switching sides.",
+            "Respiration": "Exhale as you rise and inhale as you lower, without prolonged breath-holding.",
+            "Posture": "Brace the trunk, keep the pelvis stable and let the knee track in line with the foot. Do not pull with the arm, lean sideways or let the weight stack drop."
+          },
+          "contraintes": "Start light. Reduce platform height or load if balance or alignment deteriorates. Stop if painful. Make sure the platform cannot slide or be moved by the cable.",
+          "type": "Compound"
+        },
+        "es": {
+          "nom": "Step-up en polea — Agarre del mismo lado",
+          "consignes": {
+            "Positionnement": "Utiliza un step o banco estable, suficientemente bajo para apoyar todo el pie y controlar la pelvis. Coloca la polea abajo y mantén el recorrido del cable alejado de los pies. Coloca un pie sobre el soporte situado delante. Sujeta una empuñadura con la mano del mismo lado que esa pierna (agarre ipsilateral), con el cable alineado con la mano.",
+            "Mouvement": "Empuja con todo el pie apoyado para incorporarte. Reduce la ayuda de la pierna que está en el suelo y mantén los brazos pasivos. Termina en equilibrio sin bloquear bruscamente la rodilla.",
+            "Retour": "Baja despacio flexionando la pierna de apoyo hasta que el pie libre toque suavemente el suelo. Controla la carga y repite antes de cambiar de lado.",
+            "Respiration": "Espira al subir e inspira al bajar, sin mantener la respiración bloqueada.",
+            "Posture": "Mantén el tronco firme, la pelvis estable y la rodilla alineada con el pie. No tires con el brazo, no te inclines de lado ni dejes caer las placas."
+          },
+          "contraintes": "Empieza con poca carga. Reduce la altura o el peso si pierdes equilibrio o alineación. Para si aparece dolor. Comprueba que el soporte no resbale ni se desplace por el cable.",
+          "type": "Multiarticular"
+        },
+        "it": {
+          "nom": "Step-up al cavo — Presa sullo stesso lato",
+          "consignes": {
+            "Positionnement": "Usa uno step o una panca stabile, abbastanza bassa da appoggiare tutto il piede controllando il bacino. Regola la carrucola in basso e tieni il cavo lontano dai piedi. Metti un piede sul supporto davanti a te. Tieni una maniglia nella mano dello stesso lato della gamba (presa ipsilaterale), con il cavo allineato alla mano.",
+            "Mouvement": "Spingi con tutto il piede sul supporto per sollevarti. Limita la spinta della gamba a terra e mantieni le braccia passive. Termina in equilibrio senza bloccare bruscamente il ginocchio.",
+            "Retour": "Scendi lentamente piegando la gamba di appoggio, fino a sfiorare il pavimento con il piede libero. Controlla il carico e ripeti prima di cambiare lato.",
+            "Respiration": "Espira durante la salita e inspira durante la discesa, senza trattenere a lungo il respiro.",
+            "Posture": "Mantieni il tronco attivo, il bacino stabile e il ginocchio allineato al piede. Non tirare con il braccio, non inclinarti lateralmente e non lasciare cadere i pesi."
+          },
+          "contraintes": "Inizia con un carico leggero. Riduci altezza o peso se perdi equilibrio o allineamento. Fermati in caso di dolore. Verifica che il supporto non scivoli e non venga spostato dal cavo.",
+          "type": "Multiarticolare"
+        },
+        "de": {
+          "nom": "Step-up am Kabelzug — Gleichseitiger Griff",
+          "consignes": {
+            "Positionnement": "Verwende eine stabile Stufe oder Bank, auf der der ganze Fuß bei kontrolliertem Becken stehen kann. Stelle die Rolle tief ein und halte den Kabelweg von den Füßen frei. Stelle einen Fuß auf die Plattform vor dir. Halte einen Griff auf derselben Seite wie dieses Bein (ipsilateraler Griff); das Kabel verläuft zur haltenden Hand.",
+            "Mouvement": "Drücke dich über den ganzen Fuß auf der Plattform nach oben. Nutze das Bein am Boden möglichst wenig und halte die Arme passiv. Beende die Bewegung im Gleichgewicht, ohne das Knie ruckartig durchzudrücken.",
+            "Retour": "Senke dich durch Beugen des Standbeins langsam ab, bis der freie Fuß den Boden leicht berührt. Kontrolliere das Gewicht und wiederhole die Bewegung vor dem Seitenwechsel.",
+            "Respiration": "Atme beim Aufsteigen aus und beim Absenken ein. Halte die Luft nicht länger an.",
+            "Posture": "Spanne den Rumpf an, halte das Becken stabil und führe das Knie in Richtung des Fußes. Ziehe nicht mit dem Arm, kippe nicht zur Seite und lasse die Gewichtsplatten nicht fallen."
+          },
+          "contraintes": "Beginne leicht. Verringere Höhe oder Last, wenn Gleichgewicht oder Ausrichtung nachlassen. Stoppe bei Schmerzen. Die Plattform darf weder rutschen noch vom Kabel verschoben werden.",
+          "type": "Mehrgelenkig"
+        },
+        "ru": {
+          "nom": "Зашагивание с блоком — Рукоять на стороне рабочей ноги",
+          "consignes": {
+            "Positionnement": "Используйте устойчивую платформу или скамью такой высоты, чтобы вся стопа помещалась на ней, а таз оставался под контролем. Опустите блок вниз и уберите трос с пути стоп. Поставьте одну стопу на платформу перед собой. Держите рукоять в руке со стороны этой ноги; трос должен быть направлен к удерживающей его руке.",
+            "Mouvement": "Поднимитесь, давя всей стопой на платформу. Минимизируйте толчок ногой с пола и не тяните руками. Завершите подъем в устойчивом положении без резкого выпрямления колена.",
+            "Retour": "Медленно опуститесь, сгибая опорную ногу, пока свободная стопа слегка не коснется пола. Контролируйте вес и повторите перед сменой стороны.",
+            "Respiration": "Выдыхайте при подъеме и вдыхайте при опускании, не задерживая дыхание надолго.",
+            "Posture": "Удерживайте корпус напряженным, таз стабильным, а колено направленным вдоль стопы. Не тяните рукой, не наклоняйтесь вбок и не бросайте груз."
+          },
+          "contraintes": "Начните с небольшого веса. Уменьшите высоту или нагрузку при потере равновесия или положения тела. При боли остановитесь. Убедитесь, что платформа не скользит и трос не сдвигает ее.",
+          "type": "Многосуставное"
+        },
+        "ar": {
+          "nom": "الصعود بالكابل — قبضة من جهة الساق العاملة",
+          "consignes": {
+            "Positionnement": "استخدم منصة أو مقعداً ثابتاً بارتفاع يسمح بوضع القدم كاملة مع التحكم بالحوض. اضبط البكرة في الأسفل وأبق مسار الكابل بعيداً عن القدمين. ضع قدماً على المنصة أمامك. أمسك مقبضاً باليد الموجودة في جهة الساق نفسها، مع توجيه الكابل نحو اليد الممسكة به.",
+            "Mouvement": "ادفع بكامل القدم الموجودة على المنصة حتى تنهض. قلل الدفع بالساق الملامسة للأرض وأبق الذراعين دون سحب. أنه الحركة بتوازن دون قفل الركبة بعنف.",
+            "Retour": "انزل ببطء بثني الساق المرتكزة حتى تلمس القدم الحرة الأرض بخفة. تحكم بالحمل وكرر الحركة قبل تبديل الجهة.",
+            "Respiration": "ازفر أثناء الصعود واستنشق أثناء النزول دون حبس النفس لفترة طويلة.",
+            "Posture": "ثبت الجذع والحوض واجعل الركبة تتحرك في اتجاه القدم. لا تسحب بالذراع ولا تمل جانبياً ولا تترك الأوزان تسقط."
+          },
+          "contraintes": "ابدأ بحمل خفيف. خفف الارتفاع أو الحمل إذا فقدت التوازن أو المحاذاة. توقف عند الشعور بالألم. تأكد من أن المنصة لا تنزلق وأن الكابل لا يحركها.",
+          "type": "متعدد المفاصل"
+        }
+      },
+      "variantes": [
+        {
+          "id": "step_up_poulie",
+          "docId": "step_up_poulie",
+          "collection": "training",
+          "nom": "Step-Up Poulie"
+        },
+        {
+          "id": "step_up_poulie_prise_cote_oppose",
+          "docId": "step_up_poulie_prise_cote_oppose",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du côté opposé"
+        },
+        {
+          "id": "step_up_poulie_lateral",
+          "docId": "step_up_poulie_lateral",
+          "collection": "training",
+          "nom": "Step-Up Poulie Latéral"
+        },
+        {
+          "id": "T011",
+          "docId": "Step-Up",
+          "collection": "training",
+          "nom": "Step-Up"
+        }
+      ],
+      "image": "",
+      "video": "",
+      "mode_pro": true,
+      "status": "pending",
+      "validatedAt": null,
+      "validatedBy": null,
+      "createdBy": null,
+      "createdByName": "Maintenance catalogue BYL — ajout demandé par le propriétaire",
+      "parametres_objectif": {
+        "endurance": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "force": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "hypertrophie": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "prise_de_masse": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "postural": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "remise_au_sport": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "maintien_en_forme": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        }
+      },
+      "createdAt": {
+        "_seconds": 1795794971,
+        "_nanoseconds": 844000000
+      },
+      "image_homme": "Exercices/step_up_poulie_prise_meme_cote/homme-depart.png",
+      "image_femme": "Exercices/step_up_poulie_prise_meme_cote/femme-depart.png",
+      "media": {
+        "homme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_prise_meme_cote/homme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_prise_meme_cote/homme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_prise_meme_cote/homme.mp4",
+            "url": ""
+          }
+        },
+        "femme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_prise_meme_cote/femme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_prise_meme_cote/femme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_prise_meme_cote/femme.mp4",
+            "url": ""
+          }
+        }
+      },
+      "updatedAt": {
+        "_seconds": 1795796934,
+        "_nanoseconds": 634000000
+      }
+    }
+  },
+  {
+    "path": "training/step_up_poulie_prise_cote_oppose",
+    "data": {
+      "id": "step_up_poulie_prise_cote_oppose",
+      "nom": "Step-Up Poulie — Prise du côté opposé",
+      "nom_normalized": "step-up poulie prise du cote oppose",
+      "family_key": "step-up",
+      "categorie": "training",
+      "categorie_utilisation": [
+        "training"
+      ],
+      "groupe_musculaire": [
+        "Quadriceps",
+        "Fessiers"
+      ],
+      "muscles_secondaires": [
+        "Mollets",
+        "Abdominaux"
+      ],
+      "articulations_sollicitees": [
+        "Hanches",
+        "Genoux",
+        "Chevilles"
+      ],
+      "tendons_sollicites": [],
+      "type": "Polyarticulaire",
+      "niveau": "Intermédiaire",
+      "materiel": [
+        "Poulie",
+        "Banc"
+      ],
+      "position": [
+        "Debout"
+      ],
+      "objectifs": [
+        "Force",
+        "Hypertrophie",
+        "Équilibre"
+      ],
+      "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+      "consignes": {
+        "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Poser un pied sur le support devant soi. Tenir une poignée dans la main opposée à cette jambe (prise contralatérale), sans faire passer le câble sous les pieds.",
+        "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+        "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+        "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+        "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+      },
+      "translations": {
+        "fr": {
+          "nom": "Step-Up Poulie — Prise du côté opposé",
+          "consignes": {
+            "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Poser un pied sur le support devant soi. Tenir une poignée dans la main opposée à cette jambe (prise contralatérale), sans faire passer le câble sous les pieds.",
+            "Mouvement": "Pousser avec tout le pied posé sur le support pour se redresser. Limiter la poussée de la jambe au sol et garder les bras passifs. Terminer équilibré, sans verrouiller brutalement le genou.",
+            "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+            "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+            "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+          },
+          "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+          "type": "Polyarticulaire"
+        },
+        "en": {
+          "nom": "Cable Step-Up — Opposite-Side Grip",
+          "consignes": {
+            "Positionnement": "Use a stable step or bench low enough to place the entire foot on it while controlling the pelvis. Set the pulley low and keep the cable path clear of your feet. Place one foot on the platform in front of you. Hold one handle in the opposite hand (contralateral grip), keeping the cable away from under your feet.",
+            "Mouvement": "Press through the entire foot on the platform to stand up. Minimise assistance from the leg on the floor and keep your arms passive. Finish balanced without forcefully locking the knee.",
+            "Retour": "Lower slowly by bending the supporting leg until the free foot lightly touches the floor. Control the load, then repeat before switching sides.",
+            "Respiration": "Exhale as you rise and inhale as you lower, without prolonged breath-holding.",
+            "Posture": "Brace the trunk, keep the pelvis stable and let the knee track in line with the foot. Do not pull with the arm, lean sideways or let the weight stack drop."
+          },
+          "contraintes": "Start light. Reduce platform height or load if balance or alignment deteriorates. Stop if painful. Make sure the platform cannot slide or be moved by the cable.",
+          "type": "Compound"
+        },
+        "es": {
+          "nom": "Step-up en polea — Agarre del lado contrario",
+          "consignes": {
+            "Positionnement": "Utiliza un step o banco estable, suficientemente bajo para apoyar todo el pie y controlar la pelvis. Coloca la polea abajo y mantén el recorrido del cable alejado de los pies. Coloca un pie sobre el soporte situado delante. Sujeta una empuñadura con la mano contraria a esa pierna (agarre contralateral), sin pasar el cable bajo los pies.",
+            "Mouvement": "Empuja con todo el pie apoyado para incorporarte. Reduce la ayuda de la pierna que está en el suelo y mantén los brazos pasivos. Termina en equilibrio sin bloquear bruscamente la rodilla.",
+            "Retour": "Baja despacio flexionando la pierna de apoyo hasta que el pie libre toque suavemente el suelo. Controla la carga y repite antes de cambiar de lado.",
+            "Respiration": "Espira al subir e inspira al bajar, sin mantener la respiración bloqueada.",
+            "Posture": "Mantén el tronco firme, la pelvis estable y la rodilla alineada con el pie. No tires con el brazo, no te inclines de lado ni dejes caer las placas."
+          },
+          "contraintes": "Empieza con poca carga. Reduce la altura o el peso si pierdes equilibrio o alineación. Para si aparece dolor. Comprueba que el soporte no resbale ni se desplace por el cable.",
+          "type": "Multiarticular"
+        },
+        "it": {
+          "nom": "Step-up al cavo — Presa sul lato opposto",
+          "consignes": {
+            "Positionnement": "Usa uno step o una panca stabile, abbastanza bassa da appoggiare tutto il piede controllando il bacino. Regola la carrucola in basso e tieni il cavo lontano dai piedi. Metti un piede sul supporto davanti a te. Tieni una maniglia nella mano opposta alla gamba (presa controlaterale), evitando che il cavo passi sotto i piedi.",
+            "Mouvement": "Spingi con tutto il piede sul supporto per sollevarti. Limita la spinta della gamba a terra e mantieni le braccia passive. Termina in equilibrio senza bloccare bruscamente il ginocchio.",
+            "Retour": "Scendi lentamente piegando la gamba di appoggio, fino a sfiorare il pavimento con il piede libero. Controlla il carico e ripeti prima di cambiare lato.",
+            "Respiration": "Espira durante la salita e inspira durante la discesa, senza trattenere a lungo il respiro.",
+            "Posture": "Mantieni il tronco attivo, il bacino stabile e il ginocchio allineato al piede. Non tirare con il braccio, non inclinarti lateralmente e non lasciare cadere i pesi."
+          },
+          "contraintes": "Inizia con un carico leggero. Riduci altezza o peso se perdi equilibrio o allineamento. Fermati in caso di dolore. Verifica che il supporto non scivoli e non venga spostato dal cavo.",
+          "type": "Multiarticolare"
+        },
+        "de": {
+          "nom": "Step-up am Kabelzug — Gegenseitiger Griff",
+          "consignes": {
+            "Positionnement": "Verwende eine stabile Stufe oder Bank, auf der der ganze Fuß bei kontrolliertem Becken stehen kann. Stelle die Rolle tief ein und halte den Kabelweg von den Füßen frei. Stelle einen Fuß auf die Plattform vor dir. Halte einen Griff in der gegenüberliegenden Hand (kontralateraler Griff), ohne das Kabel unter den Füßen entlangzuführen.",
+            "Mouvement": "Drücke dich über den ganzen Fuß auf der Plattform nach oben. Nutze das Bein am Boden möglichst wenig und halte die Arme passiv. Beende die Bewegung im Gleichgewicht, ohne das Knie ruckartig durchzudrücken.",
+            "Retour": "Senke dich durch Beugen des Standbeins langsam ab, bis der freie Fuß den Boden leicht berührt. Kontrolliere das Gewicht und wiederhole die Bewegung vor dem Seitenwechsel.",
+            "Respiration": "Atme beim Aufsteigen aus und beim Absenken ein. Halte die Luft nicht länger an.",
+            "Posture": "Spanne den Rumpf an, halte das Becken stabil und führe das Knie in Richtung des Fußes. Ziehe nicht mit dem Arm, kippe nicht zur Seite und lasse die Gewichtsplatten nicht fallen."
+          },
+          "contraintes": "Beginne leicht. Verringere Höhe oder Last, wenn Gleichgewicht oder Ausrichtung nachlassen. Stoppe bei Schmerzen. Die Plattform darf weder rutschen noch vom Kabel verschoben werden.",
+          "type": "Mehrgelenkig"
+        },
+        "ru": {
+          "nom": "Зашагивание с блоком — Рукоять в противоположной руке",
+          "consignes": {
+            "Positionnement": "Используйте устойчивую платформу или скамью такой высоты, чтобы вся стопа помещалась на ней, а таз оставался под контролем. Опустите блок вниз и уберите трос с пути стоп. Поставьте одну стопу на платформу перед собой. Держите рукоять в противоположной руке; трос не должен проходить под стопами.",
+            "Mouvement": "Поднимитесь, давя всей стопой на платформу. Минимизируйте толчок ногой с пола и не тяните руками. Завершите подъем в устойчивом положении без резкого выпрямления колена.",
+            "Retour": "Медленно опуститесь, сгибая опорную ногу, пока свободная стопа слегка не коснется пола. Контролируйте вес и повторите перед сменой стороны.",
+            "Respiration": "Выдыхайте при подъеме и вдыхайте при опускании, не задерживая дыхание надолго.",
+            "Posture": "Удерживайте корпус напряженным, таз стабильным, а колено направленным вдоль стопы. Не тяните рукой, не наклоняйтесь вбок и не бросайте груз."
+          },
+          "contraintes": "Начните с небольшого веса. Уменьшите высоту или нагрузку при потере равновесия или положения тела. При боли остановитесь. Убедитесь, что платформа не скользит и трос не сдвигает ее.",
+          "type": "Многосуставное"
+        },
+        "ar": {
+          "nom": "الصعود بالكابل — قبضة باليد المقابلة",
+          "consignes": {
+            "Positionnement": "استخدم منصة أو مقعداً ثابتاً بارتفاع يسمح بوضع القدم كاملة مع التحكم بالحوض. اضبط البكرة في الأسفل وأبق مسار الكابل بعيداً عن القدمين. ضع قدماً على المنصة أمامك. أمسك مقبضاً باليد المقابلة لهذه الساق، ولا تدع الكابل يمر تحت القدمين.",
+            "Mouvement": "ادفع بكامل القدم الموجودة على المنصة حتى تنهض. قلل الدفع بالساق الملامسة للأرض وأبق الذراعين دون سحب. أنه الحركة بتوازن دون قفل الركبة بعنف.",
+            "Retour": "انزل ببطء بثني الساق المرتكزة حتى تلمس القدم الحرة الأرض بخفة. تحكم بالحمل وكرر الحركة قبل تبديل الجهة.",
+            "Respiration": "ازفر أثناء الصعود واستنشق أثناء النزول دون حبس النفس لفترة طويلة.",
+            "Posture": "ثبت الجذع والحوض واجعل الركبة تتحرك في اتجاه القدم. لا تسحب بالذراع ولا تمل جانبياً ولا تترك الأوزان تسقط."
+          },
+          "contraintes": "ابدأ بحمل خفيف. خفف الارتفاع أو الحمل إذا فقدت التوازن أو المحاذاة. توقف عند الشعور بالألم. تأكد من أن المنصة لا تنزلق وأن الكابل لا يحركها.",
+          "type": "متعدد المفاصل"
+        }
+      },
+      "variantes": [
+        {
+          "id": "step_up_poulie",
+          "docId": "step_up_poulie",
+          "collection": "training",
+          "nom": "Step-Up Poulie"
+        },
+        {
+          "id": "step_up_poulie_prise_meme_cote",
+          "docId": "step_up_poulie_prise_meme_cote",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du même côté"
+        },
+        {
+          "id": "step_up_poulie_lateral",
+          "docId": "step_up_poulie_lateral",
+          "collection": "training",
+          "nom": "Step-Up Poulie Latéral"
+        },
+        {
+          "id": "T011",
+          "docId": "Step-Up",
+          "collection": "training",
+          "nom": "Step-Up"
+        }
+      ],
+      "image": "",
+      "video": "",
+      "mode_pro": true,
+      "status": "pending",
+      "validatedAt": null,
+      "validatedBy": null,
+      "createdBy": null,
+      "createdByName": "Maintenance catalogue BYL — ajout demandé par le propriétaire",
+      "parametres_objectif": {
+        "endurance": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "force": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "hypertrophie": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "prise_de_masse": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "postural": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "remise_au_sport": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "maintien_en_forme": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        }
+      },
+      "createdAt": {
+        "_seconds": 1795794971,
+        "_nanoseconds": 844000000
+      },
+      "image_homme": "Exercices/step_up_poulie_prise_cote_oppose/homme-depart.png",
+      "image_femme": "Exercices/step_up_poulie_prise_cote_oppose/femme-depart.png",
+      "media": {
+        "homme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_prise_cote_oppose/homme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_prise_cote_oppose/homme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_prise_cote_oppose/homme.mp4",
+            "url": ""
+          }
+        },
+        "femme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_prise_cote_oppose/femme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_prise_cote_oppose/femme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_prise_cote_oppose/femme.mp4",
+            "url": ""
+          }
+        }
+      },
+      "updatedAt": {
+        "_seconds": 1795796934,
+        "_nanoseconds": 634000000
+      }
+    }
+  },
+  {
+    "path": "training/step_up_poulie_lateral",
+    "data": {
+      "id": "step_up_poulie_lateral",
+      "nom": "Step-Up Poulie Latéral",
+      "nom_normalized": "step-up poulie lateral",
+      "family_key": "step-up",
+      "categorie": "training",
+      "categorie_utilisation": [
+        "training"
+      ],
+      "groupe_musculaire": [
+        "Quadriceps",
+        "Fessiers"
+      ],
+      "muscles_secondaires": [
+        "Mollets",
+        "Abdominaux"
+      ],
+      "articulations_sollicitees": [
+        "Hanches",
+        "Genoux",
+        "Chevilles"
+      ],
+      "tendons_sollicites": [],
+      "type": "Polyarticulaire",
+      "niveau": "Intermédiaire",
+      "materiel": [
+        "Poulie",
+        "Banc"
+      ],
+      "position": [
+        "Debout"
+      ],
+      "objectifs": [
+        "Force",
+        "Hypertrophie",
+        "Équilibre"
+      ],
+      "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+      "consignes": {
+        "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Se placer de côté, le support près de la jambe qui travaille. Poser ce pied dessus et tenir une poignée du même côté, avec le câble hors de la trajectoire de montée.",
+        "Mouvement": "Monter latéralement en poussant avec le pied sur le support. Garder le bassin de face et éviter de tourner le genou ou de bondir avec la jambe au sol.",
+        "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+        "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+        "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+      },
+      "translations": {
+        "fr": {
+          "nom": "Step-Up Poulie Latéral",
+          "consignes": {
+            "Positionnement": "Utiliser un step ou un banc stable, assez bas pour poser tout le pied et garder le bassin contrôlé. Régler la poulie en bas et laisser le trajet du câble libre, à l’écart des pieds. Se placer de côté, le support près de la jambe qui travaille. Poser ce pied dessus et tenir une poignée du même côté, avec le câble hors de la trajectoire de montée.",
+            "Mouvement": "Monter latéralement en poussant avec le pied sur le support. Garder le bassin de face et éviter de tourner le genou ou de bondir avec la jambe au sol.",
+            "Retour": "Redescendre lentement en fléchissant la jambe d’appui ; le pied libre touche légèrement le sol. Garder le contrôle de la charge, puis répéter avant de changer de côté.",
+            "Respiration": "Expirer pendant la montée et inspirer pendant la descente, sans bloquer durablement la respiration.",
+            "Posture": "Garder le tronc gainé, le bassin stable et le genou orienté dans la direction du pied. Ne pas tirer avec le bras, se pencher sur le côté ou laisser la pile de poids retomber."
+          },
+          "contraintes": "Commencer léger. Réduire la hauteur ou la charge si l’équilibre ou l’alignement se dégrade. Arrêter en cas de douleur. Vérifier que le support ne glisse pas et que le câble ne le déplace pas.",
+          "type": "Polyarticulaire"
+        },
+        "en": {
+          "nom": "Lateral Cable Step-Up",
+          "consignes": {
+            "Positionnement": "Use a stable step or bench low enough to place the entire foot on it while controlling the pelvis. Set the pulley low and keep the cable path clear of your feet. Stand sideways with the platform beside the working leg. Place that foot on it and hold a handle on the same side, keeping the cable clear of the stepping path.",
+            "Mouvement": "Step up sideways by pressing through the foot on the platform. Keep the pelvis facing forward and avoid twisting the knee or jumping off the leg on the floor.",
+            "Retour": "Lower slowly by bending the supporting leg until the free foot lightly touches the floor. Control the load, then repeat before switching sides.",
+            "Respiration": "Exhale as you rise and inhale as you lower, without prolonged breath-holding.",
+            "Posture": "Brace the trunk, keep the pelvis stable and let the knee track in line with the foot. Do not pull with the arm, lean sideways or let the weight stack drop."
+          },
+          "contraintes": "Start light. Reduce platform height or load if balance or alignment deteriorates. Stop if painful. Make sure the platform cannot slide or be moved by the cable.",
+          "type": "Compound"
+        },
+        "es": {
+          "nom": "Step-up lateral en polea",
+          "consignes": {
+            "Positionnement": "Utiliza un step o banco estable, suficientemente bajo para apoyar todo el pie y controlar la pelvis. Coloca la polea abajo y mantén el recorrido del cable alejado de los pies. Colócate de lado, con el soporte junto a la pierna que trabaja. Apoya ese pie y sujeta una empuñadura del mismo lado, sin que el cable cruce el recorrido de subida.",
+            "Mouvement": "Sube lateralmente empujando con el pie que está sobre el soporte. Mantén la pelvis orientada al frente y evita girar la rodilla o impulsarte con un salto desde el suelo.",
+            "Retour": "Baja despacio flexionando la pierna de apoyo hasta que el pie libre toque suavemente el suelo. Controla la carga y repite antes de cambiar de lado.",
+            "Respiration": "Espira al subir e inspira al bajar, sin mantener la respiración bloqueada.",
+            "Posture": "Mantén el tronco firme, la pelvis estable y la rodilla alineada con el pie. No tires con el brazo, no te inclines de lado ni dejes caer las placas."
+          },
+          "contraintes": "Empieza con poca carga. Reduce la altura o el peso si pierdes equilibrio o alineación. Para si aparece dolor. Comprueba que el soporte no resbale ni se desplace por el cable.",
+          "type": "Multiarticular"
+        },
+        "it": {
+          "nom": "Step-up laterale al cavo",
+          "consignes": {
+            "Positionnement": "Usa uno step o una panca stabile, abbastanza bassa da appoggiare tutto il piede controllando il bacino. Regola la carrucola in basso e tieni il cavo lontano dai piedi. Mettiti di lato con il supporto accanto alla gamba che lavora. Appoggia quel piede e tieni una maniglia sullo stesso lato, lasciando libero il percorso di salita.",
+            "Mouvement": "Sali lateralmente spingendo con il piede sul supporto. Mantieni il bacino rivolto in avanti e non ruotare il ginocchio né saltare con la gamba a terra.",
+            "Retour": "Scendi lentamente piegando la gamba di appoggio, fino a sfiorare il pavimento con il piede libero. Controlla il carico e ripeti prima di cambiare lato.",
+            "Respiration": "Espira durante la salita e inspira durante la discesa, senza trattenere a lungo il respiro.",
+            "Posture": "Mantieni il tronco attivo, il bacino stabile e il ginocchio allineato al piede. Non tirare con il braccio, non inclinarti lateralmente e non lasciare cadere i pesi."
+          },
+          "contraintes": "Inizia con un carico leggero. Riduci altezza o peso se perdi equilibrio o allineamento. Fermati in caso di dolore. Verifica che il supporto non scivoli e non venga spostato dal cavo.",
+          "type": "Multiarticolare"
+        },
+        "de": {
+          "nom": "Seitlicher Step-up am Kabelzug",
+          "consignes": {
+            "Positionnement": "Verwende eine stabile Stufe oder Bank, auf der der ganze Fuß bei kontrolliertem Becken stehen kann. Stelle die Rolle tief ein und halte den Kabelweg von den Füßen frei. Stehe seitlich neben der Plattform, sodass das arbeitende Bein ihr zugewandt ist. Stelle diesen Fuß darauf und halte den Griff auf derselben Seite; der Kabelweg bleibt außerhalb des Aufstiegs.",
+            "Mouvement": "Steige seitlich auf, indem du über den Fuß auf der Plattform drückst. Halte das Becken nach vorn ausgerichtet; verdrehe das Knie nicht und springe nicht mit dem unteren Bein ab.",
+            "Retour": "Senke dich durch Beugen des Standbeins langsam ab, bis der freie Fuß den Boden leicht berührt. Kontrolliere das Gewicht und wiederhole die Bewegung vor dem Seitenwechsel.",
+            "Respiration": "Atme beim Aufsteigen aus und beim Absenken ein. Halte die Luft nicht länger an.",
+            "Posture": "Spanne den Rumpf an, halte das Becken stabil und führe das Knie in Richtung des Fußes. Ziehe nicht mit dem Arm, kippe nicht zur Seite und lasse die Gewichtsplatten nicht fallen."
+          },
+          "contraintes": "Beginne leicht. Verringere Höhe oder Last, wenn Gleichgewicht oder Ausrichtung nachlassen. Stoppe bei Schmerzen. Die Plattform darf weder rutschen noch vom Kabel verschoben werden.",
+          "type": "Mehrgelenkig"
+        },
+        "ru": {
+          "nom": "Боковое зашагивание с блоком",
+          "consignes": {
+            "Positionnement": "Используйте устойчивую платформу или скамью такой высоты, чтобы вся стопа помещалась на ней, а таз оставался под контролем. Опустите блок вниз и уберите трос с пути стоп. Встаньте боком к платформе со стороны рабочей ноги. Поставьте эту стопу на платформу и держите рукоять с той же стороны, оставляя путь подъема свободным от троса.",
+            "Mouvement": "Поднимитесь боком, отталкиваясь стопой на платформе. Сохраняйте направление таза вперед; не скручивайте колено и не подпрыгивайте нижней ногой.",
+            "Retour": "Медленно опуститесь, сгибая опорную ногу, пока свободная стопа слегка не коснется пола. Контролируйте вес и повторите перед сменой стороны.",
+            "Respiration": "Выдыхайте при подъеме и вдыхайте при опускании, не задерживая дыхание надолго.",
+            "Posture": "Удерживайте корпус напряженным, таз стабильным, а колено направленным вдоль стопы. Не тяните рукой, не наклоняйтесь вбок и не бросайте груз."
+          },
+          "contraintes": "Начните с небольшого веса. Уменьшите высоту или нагрузку при потере равновесия или положения тела. При боли остановитесь. Убедитесь, что платформа не скользит и трос не сдвигает ее.",
+          "type": "Многосуставное"
+        },
+        "ar": {
+          "nom": "الصعود الجانبي على منصة بالكابل",
+          "consignes": {
+            "Positionnement": "استخدم منصة أو مقعداً ثابتاً بارتفاع يسمح بوضع القدم كاملة مع التحكم بالحوض. اضبط البكرة في الأسفل وأبق مسار الكابل بعيداً عن القدمين. قف جانبياً بحيث تكون المنصة بجوار الساق العاملة. ضع قدم هذه الساق عليها وأمسك مقبضاً من الجهة نفسها مع إبقاء الكابل خارج مسار الصعود.",
+            "Mouvement": "اصعد جانبياً بالدفع بالقدم الموجودة على المنصة. حافظ على اتجاه الحوض إلى الأمام وتجنب لف الركبة أو القفز بالساق الموجودة على الأرض.",
+            "Retour": "انزل ببطء بثني الساق المرتكزة حتى تلمس القدم الحرة الأرض بخفة. تحكم بالحمل وكرر الحركة قبل تبديل الجهة.",
+            "Respiration": "ازفر أثناء الصعود واستنشق أثناء النزول دون حبس النفس لفترة طويلة.",
+            "Posture": "ثبت الجذع والحوض واجعل الركبة تتحرك في اتجاه القدم. لا تسحب بالذراع ولا تمل جانبياً ولا تترك الأوزان تسقط."
+          },
+          "contraintes": "ابدأ بحمل خفيف. خفف الارتفاع أو الحمل إذا فقدت التوازن أو المحاذاة. توقف عند الشعور بالألم. تأكد من أن المنصة لا تنزلق وأن الكابل لا يحركها.",
+          "type": "متعدد المفاصل"
+        }
+      },
+      "variantes": [
+        {
+          "id": "step_up_poulie",
+          "docId": "step_up_poulie",
+          "collection": "training",
+          "nom": "Step-Up Poulie"
+        },
+        {
+          "id": "step_up_poulie_prise_meme_cote",
+          "docId": "step_up_poulie_prise_meme_cote",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du même côté"
+        },
+        {
+          "id": "step_up_poulie_prise_cote_oppose",
+          "docId": "step_up_poulie_prise_cote_oppose",
+          "collection": "training",
+          "nom": "Step-Up Poulie — Prise du côté opposé"
+        },
+        {
+          "id": "T011",
+          "docId": "Step-Up",
+          "collection": "training",
+          "nom": "Step-Up"
+        }
+      ],
+      "image": "",
+      "video": "",
+      "mode_pro": true,
+      "status": "pending",
+      "validatedAt": null,
+      "validatedBy": null,
+      "createdBy": null,
+      "createdByName": "Maintenance catalogue BYL — ajout demandé par le propriétaire",
+      "parametres_objectif": {
+        "endurance": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "force": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "hypertrophie": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "prise_de_masse": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "postural": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "remise_au_sport": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        },
+        "maintien_en_forme": {
+          "repetitions": [],
+          "series": [],
+          "repos": [],
+          "temps_effort": [],
+          "temps_par_repetition": null
+        }
+      },
+      "createdAt": {
+        "_seconds": 1795794971,
+        "_nanoseconds": 844000000
+      },
+      "image_homme": "Exercices/step_up_poulie_lateral/homme-depart.png",
+      "image_femme": "Exercices/step_up_poulie_lateral/femme-depart.png",
+      "media": {
+        "homme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_lateral/homme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_lateral/homme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_lateral/homme.mp4",
+            "url": ""
+          }
+        },
+        "femme": {
+          "images": [
+            {
+              "key": "depart",
+              "path": "Exercices/step_up_poulie_lateral/femme-depart.png",
+              "url": ""
+            },
+            {
+              "key": "arrivee",
+              "path": "Exercices/step_up_poulie_lateral/femme-arrivee.png",
+              "url": ""
+            }
+          ],
+          "video": {
+            "path": "Exercices/step_up_poulie_lateral/femme.mp4",
+            "url": ""
+          }
+        }
+      },
+      "updatedAt": {
+        "_seconds": 1795796934,
+        "_nanoseconds": 634000000
+      }
+    }
+  }
+]

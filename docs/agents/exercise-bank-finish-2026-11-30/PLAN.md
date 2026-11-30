@@ -1,0 +1,1 @@
+Harmonisation banque autonome uniquement. Préserver builder, handlers, catalogue, filtres, permissions, médias. Branche codex/firebase-performance-audit HEAD5719c9c arbre sale. SHA 7f3947fdcc1068794bf7fc7f04f9babe7ac608c414b5f762a1b34c48db108cf5. Aucun push/merge/deploy.

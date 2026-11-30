@@ -425,6 +425,7 @@
     "cta_client": "Für Einzelpersonen"
   },
   "dashboard": {
+    "create_new_program": "Neues Programm erstellen",
     "offers_payments_hint": "Pakete, Abonnements und Zahlungen",
     "coach_title": "Coach-Dashboard",
     "client_title": "Mein Dashboard",
@@ -501,7 +502,7 @@
     "readonly_completed": "Diese Sitzung ist bereits validiert und kann hier nicht mehr geändert werden.",
     "session_completed": "Validierte Sitzung",
     "session_planned": "Geplante Sitzung",
-    "stats_active_30": "Aktiv (30 Tage)",
+    "stats_active_30": "Aktive Kunden",
     "stats_active_30_hint": "{{count}} betreute Kund:innen",
     "stats_nutrition_to_finalize": "Abzuschließende Betreuungen",
     "stats_nutrition_total_hint": "{{count}} Ernährungsbetreuung(en)",
@@ -1020,7 +1021,13 @@
     "nutrition_active_patients": "Aktive Patienten (30 T.)",
     "nutrition_active_hint": "Kürzlich aktualisierte Betreuung",
     "nutrition_inactive_hint": "Seit 30 Tagen inaktiv oder ohne Betreuung",
-    "nutrition_create_hint": "Neue Ernährungsanalyse starten"
+    "nutrition_create_hint": "Neue Ernährungsanalyse starten",
+    "active_period_hint": "Aktivität in den letzten 30 Tagen",
+    "all_clients_label": "Alle Kunden",
+    "all_clients_hint": "Alle von Ihnen betreuten Kunden",
+    "view_section": "{{section}} ansehen",
+    "nutrition_records_hint": "Gespeicherte Ernährungsbetreuungen",
+    "program_library_hint": "Programme in Ihrer Bibliothek"
   },
   "calendar": {
     "pack_session": "Einheit {{number}} von {{total}}",
@@ -1522,7 +1529,7 @@
       "retry": "Wiederholen Sie die Zahlung",
       "successTitle": "Zahlung bestätigt, vielen Dank für Ihren Einkauf!",
       "cancelTitle": "Zahlung storniert",
-      "successDescription": "Sie werden in Kürze zu Ihrem Bereich weitergeleitet.",
+      "successDescription": "Ihr Bereich ist bereit. Verwenden Sie die Schaltfläche unten, um fortzufahren.",
       "cancelDescription": "Bitte überprüfen Sie Ihre Angaben und versuchen Sie es erneut."
     }
   },

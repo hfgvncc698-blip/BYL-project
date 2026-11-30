@@ -95,7 +95,7 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
   if (!contacts.length) {
     return (
       <Box px={4} py={8} textAlign="center">
-        <Text fontWeight="900">{t("messaging.noContactsTitle")}</Text>
+        <Text fontWeight="600">{t("messaging.noContactsTitle")}</Text>
         <Text mt={1} fontSize="sm" color={theme.mutedText}>{t("messaging.noContactsBody")}</Text>
       </Box>
     );
@@ -116,21 +116,21 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
                 insetEnd={0}
                 top={0}
                 bottom={0}
-                display={{ base: isOpen ? "inline-flex" : "none", md: "inline-flex" }}
+                display="inline-flex"
                 align="center"
                 justify="center"
-                w={{ base: `${SWIPE_WIDTH}px`, md: "48px" }}
-                bg={{ base: "rgba(229,62,62,0.12)", md: "transparent" }}
+                w={{ base: isOpen ? `${SWIPE_WIDTH}px` : "48px", md: "48px" }}
+                bg={{ base: isOpen ? "rgba(229,62,62,0.12)" : "transparent", md: "transparent" }}
                 zIndex={3}
               >
                 <IconButton
-                  w={{ base: "42px", md: "36px" }}
-                  h={{ base: "42px", md: "36px" }}
-                  minW={{ base: "42px", md: "36px" }}
+                  w="44px"
+                  h="44px"
+                  minW="44px"
                   borderRadius="full"
                   colorScheme="red"
-                  variant={{ base: "solid", md: "ghost" }}
-                  boxShadow={{ base: "0 8px 18px rgba(229,62,62,0.28)", md: "none" }}
+                  variant={isOpen ? "solid" : "ghost"}
+                  boxShadow="none"
                   aria-label={t("messaging.deleteConversationAria")}
                   title={t("messaging.deleteConversation")}
                   icon={<DeleteIcon boxSize="16px" />}
@@ -150,7 +150,8 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
               w="full"
               textAlign="left"
               p={compact ? 2.5 : 3}
-              pe={{ base: compact ? 2.5 : 3, md: canDelete ? 12 : (compact ? 2.5 : 3) }}
+              pe={canDelete ? 12 : (compact ? 2.5 : 3)}
+              aria-pressed={selectedId === contact.id}
               borderRadius="16px"
               border="1px solid"
               borderColor={selectedId === contact.id ? "blue.400" : theme.borderColor}
@@ -162,6 +163,7 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
               onTouchStart={(event) => startSwipe(event, contact.id)}
               onTouchMove={(event) => moveSwipe(event, contact.id)}
               onTouchEnd={() => endSwipe(contact.id)}
+              onTouchCancel={() => { setOpenId(""); setDragOffset(0); activeSwipeRef.current = ""; dragOffsetRef.current = 0; draggedRef.current = false; }}
               onClick={() => {
                 if (draggedRef.current) {
                   draggedRef.current = false;
@@ -178,7 +180,7 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
                 <Avatar size={compact ? "sm" : "md"} name={contact.title} />
                 <Box minW={0} flex="1">
                   <HStack justify="space-between" gap={2}>
-                    <Text fontWeight="900" noOfLines={1}>{contact.title}</Text>
+                    <Text fontWeight="600" noOfLines={1}>{contact.title}</Text>
                     {contact.unread ? <Badge bg="red.500" color="white" borderRadius="full">{t("messaging.new")}</Badge> : null}
                   </HStack>
                   {(!contact.clubContact || contact.lastMessage) && <Text mt={0.5} fontSize="xs" color={theme.mutedText} noOfLines={1}>
@@ -205,7 +207,7 @@ export default function MessagingContactList({ contacts, selectedId = "", onSele
       >
         <AlertDialogOverlay>
           <AlertDialogContent mx={4} bg={theme.surfaceBgStrong} color={theme.textColor} borderRadius="20px">
-            <AlertDialogHeader fontWeight="900">{t("messaging.deleteConversationTitle")}</AlertDialogHeader>
+            <AlertDialogHeader fontWeight="600">{t("messaging.deleteConversationTitle")}</AlertDialogHeader>
             <AlertDialogBody color={theme.mutedText}>{t("messaging.deleteConversationBody")}</AlertDialogBody>
             <AlertDialogFooter gap={2}>
               <Button ref={cancelDeleteRef} variant="ghost" onClick={() => setPendingDelete(null)} isDisabled={Boolean(deletingId)}>

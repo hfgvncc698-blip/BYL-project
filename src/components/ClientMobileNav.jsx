@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Button, Icon, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   MdOutlineHome,
@@ -22,7 +22,6 @@ const ROUTE_PRELOADS = {
 export default function ClientMobileNav() {
   const { t } = useTranslation();
   const location = useLocation();
-  const navigate = useNavigate();
   const activeBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.14)");
   const activeHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.20)");
   const textColor = useColorModeValue("#0F172A", "white");
@@ -46,12 +45,12 @@ export default function ClientMobileNav() {
   }, []);
 
   return (
-    <Box data-tour="client-mobile-nav"
+    <Box as="nav" aria-label={t("nav.menu", "Menu")} data-tour="client-mobile-nav"
       display={{ base: "block", md: "none" }}
       position="fixed"
-      left={3}
-      right={3}
-      bottom={3}
+      left={{ base: 1, sm: 3 }}
+      right={{ base: 1, sm: 3 }}
+      bottom="calc(0.75rem + env(safe-area-inset-bottom, 0px))"
       zIndex={1200}
       bg={bg}
       border="1px solid"
@@ -65,13 +64,17 @@ export default function ClientMobileNav() {
     >
       <SimpleGrid columns={4} spacing={1}>
         {items.map((item) => {
-          const isActive = location.pathname === item.path || (item.path === "/nutrition" && location.pathname.startsWith("/nutrition/"));
+          const isActive = location.pathname === item.path || (item.path === "/user-dashboard" && location.pathname === "/client-dashboard") || (item.path === "/nutrition" && location.pathname.startsWith("/nutrition/"));
           return (
             <Button
+              as={RouterLink}
+              to={item.path}
+              aria-current={isActive ? "page" : undefined}
+              aria-label={item.label}
               key={item.path}
               variant={isActive ? "solid" : "ghost"}
               size="sm"
-              h="54px"
+              minH="60px" h="auto" py={2}
               borderRadius="18px"
               px={1}
               flexDirection="column"
@@ -83,10 +86,9 @@ export default function ClientMobileNav() {
               onTouchStart={() => preloadPath(item.path)}
               onPointerDown={() => preloadPath(item.path)}
               onFocus={() => preloadPath(item.path)}
-              onClick={() => navigate(item.path)}
             >
               <Icon as={item.icon} boxSize="18px" />
-              <Text as="span" fontSize="10px" fontWeight="850" lineHeight="1" noOfLines={1}>
+              <Text as="span" fontSize="clamp(0.6875rem, 3vw, 0.75rem)" fontWeight="600" lineHeight="1.2" noOfLines={1} textAlign="center">
                 {item.label}
               </Text>
             </Button>

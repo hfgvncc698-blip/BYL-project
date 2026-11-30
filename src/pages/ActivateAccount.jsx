@@ -1,3 +1,4 @@
+import { accountActionErrorStatus, ACCOUNT_ACTION_RETRY_COPY } from "../utils/accountActionError.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -15,7 +16,6 @@ import {
   Spinner,
   Text,
   VStack,
-  useColorModeValue,
 } from "@chakra-ui/react";
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 import {
@@ -29,6 +29,7 @@ import { auth } from "../firebaseConfig";
 import { useAuth } from "../AuthContext";
 import i18n from "../i18n";
 import { apiFetch } from "../utils/api";
+import { useAppTheme } from "../styles/appTheme";
 
 const SUPPORTED_LANGUAGES = new Set(["fr", "en", "es", "de", "it", "ru", "ar"]);
 
@@ -404,6 +405,8 @@ export default function ActivateAccount() {
   const isPendingPreview = previewMode === "pending";
   const verificationAttempt = useRef(null);
   const [status, setStatus] = useState("checking");
+  const [verificationRetry, setVerificationRetry] = useState(0);
+  const retryCopy = ACCOUNT_ACTION_RETRY_COPY[lang] || ACCOUNT_ACTION_RETRY_COPY.fr;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -411,8 +414,9 @@ export default function ActivateAccount() {
   const [message, setMessage] = useState("");
   const [noticeStatus, setNoticeStatus] = useState("info");
   const [pendingAction, setPendingAction] = useState("");
-  const cardBg = useColorModeValue("white", "gray.800");
-  const pageBg = useColorModeValue("gray.50", "gray.900");
+  const theme = useAppTheme();
+  const cardBg = theme.surfaceBgStrong;
+  const pageBg = theme.pageBg;
 
   useEffect(() => {
     void i18n.changeLanguage(lang);
@@ -475,13 +479,13 @@ export default function ActivateAccount() {
         setEmail(verifiedEmail);
         setStatus("ready");
       })
-      .catch(() => {
-        if (!cancelled) setStatus("invalid");
+      .catch((error) => {
+        if (!cancelled) setStatus(accountActionErrorStatus(error));
       });
     return () => {
       cancelled = true;
     };
-  }, [isEmailVerification, isLocalPreview, isPendingPreview, oobCode, params, user?.emailVerified]);
+  }, [isEmailVerification, isLocalPreview, isPendingPreview, oobCode, params, user?.emailVerified, verificationRetry]);
 
   const finishActivation = async (event) => {
     event.preventDefault();
@@ -547,6 +551,7 @@ export default function ActivateAccount() {
   };
 
   const handleVerificationCheck = async () => {
+    if (pendingAction) return;
     setMessage("");
     setPendingAction("check");
     if (isPendingPreview) {
@@ -573,6 +578,7 @@ export default function ActivateAccount() {
   };
 
   const handleVerificationResend = async () => {
+    if (pendingAction) return;
     setMessage("");
     setPendingAction("resend");
     if (isPendingPreview) {
@@ -595,6 +601,7 @@ export default function ActivateAccount() {
   };
 
   const handleVerifiedContinue = async () => {
+    if (pendingAction) return;
     if (!auth.currentUser) {
       navigate("/login", { replace: true });
       return;
@@ -619,21 +626,32 @@ export default function ActivateAccount() {
   return (
     <Box minH="calc(100vh - 72px)" bg={pageBg} py={{ base: 8, md: 16 }} dir={isRtl ? "rtl" : "ltr"}>
       <Container maxW="lg">
-        <Box bg={cardBg} borderWidth="1px" borderRadius="2xl" boxShadow="xl" p={{ base: 6, md: 10 }}>
-          <Text color="blue.600" fontWeight="800" fontSize="xl" mb={7}>
+        <Box {...theme.cardProps} bg={cardBg} p={{ base: 6, md: 10 }}>
+          <Text color={theme.accentBlue} fontWeight="600" fontSize="xl" mb={7}>
             BoostYourLife.coach
           </Text>
 
           {status === "checking" && (
-            <VStack spacing={5} py={10}>
+            <VStack role="status" aria-live="polite" spacing={5} py={10}>
               <Spinner size="xl" color="blue.500" />
               <Text>{copy.loading}</Text>
             </VStack>
           )}
 
+          {status === "verification-error" && (
+            <VStack align="stretch" spacing={5}>
+              <Heading as="h1" size="lg">{retryCopy[0]}</Heading>
+              <Alert status="warning" borderRadius="xl"><AlertIcon />{retryCopy[1]}</Alert>
+              <Button colorScheme="blue" onClick={() => {
+                setStatus("checking");
+                setVerificationRetry((attempt) => attempt + 1);
+              }}>{retryCopy[2]}</Button>
+            </VStack>
+          )}
+
           {status === "invalid" && (
             <VStack align="stretch" spacing={5}>
-              <Heading size="lg">{copy.invalidTitle}</Heading>
+              <Heading as="h1" size="lg">{copy.invalidTitle}</Heading>
               <Alert status="warning" borderRadius="xl">
                 <AlertIcon />
                 {copy.invalidText}
@@ -646,12 +664,12 @@ export default function ActivateAccount() {
 
           {status === "pending" && (
             <VStack align="stretch" spacing={5}>
-              <Heading size="lg">{copy.pendingTitle}</Heading>
-              <Text color="gray.500">{copy.pendingText}</Text>
+              <Heading as="h1" size="lg">{copy.pendingTitle}</Heading>
+              <Text color={theme.mutedText}>{copy.pendingText}</Text>
               {(isPendingPreview || user?.email || auth.currentUser?.email) && (
                 <Box borderWidth="1px" borderRadius="xl" px={4} py={3}>
-                  <Text fontSize="sm" color="gray.500">{copy.email}</Text>
-                  <Text fontWeight="700">
+                  <Text fontSize="sm" color={theme.mutedText}>{copy.email}</Text>
+                  <Text fontWeight="600">
                     {isPendingPreview ? "coach@exemple.fr" : user?.email || auth.currentUser?.email}
                   </Text>
                 </Box>
@@ -669,6 +687,7 @@ export default function ActivateAccount() {
                     size="lg"
                     onClick={handleVerificationCheck}
                     isLoading={pendingAction === "check"}
+                    isDisabled={!!pendingAction}
                     loadingText={copy.checking}
                   >
                     {copy.check}
@@ -677,6 +696,7 @@ export default function ActivateAccount() {
                     variant="outline"
                     onClick={handleVerificationResend}
                     isLoading={pendingAction === "resend"}
+                    isDisabled={!!pendingAction}
                   >
                     {copy.resend}
                   </Button>
@@ -691,7 +711,7 @@ export default function ActivateAccount() {
 
           {status === "success" && (
             <VStack align="stretch" spacing={5}>
-              <Heading size="lg">{copy.successTitle}</Heading>
+              <Heading as="h1" size="lg">{copy.successTitle}</Heading>
               <Alert status="success" borderRadius="xl">
                 <AlertIcon />
                 {copy.successText}
@@ -713,10 +733,10 @@ export default function ActivateAccount() {
           )}
 
           {!isEmailVerification && (status === "ready" || status === "saving") && (
-            <Box as="form" onSubmit={finishActivation}>
-              <Heading size="lg" mb={3}>{copy.title}</Heading>
-              <Text color="gray.500" mb={7}>{copy.subtitle}</Text>
-              <VStack spacing={5} align="stretch">
+            <Box as="form" onSubmit={finishActivation} aria-busy={status === "saving"}>
+              <Heading as="h1" size="lg" mb={3}>{copy.title}</Heading>
+              <Text color={theme.mutedText} mb={7}>{copy.subtitle}</Text>
+              <VStack as="fieldset" disabled={status === "saving"} border={0} p={0} minW={0} spacing={5} align="stretch">
                 <FormControl>
                   <FormLabel>{copy.email}</FormLabel>
                   <Input value={email} isReadOnly />
@@ -726,27 +746,31 @@ export default function ActivateAccount() {
                   <InputGroup>
                     <Input
                       type={showPassword ? "text" : "password"}
+                      pe="48px"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       autoComplete="new-password"
                     />
-                    <InputRightElement>
+                    <InputRightElement h="44px" w="44px">
                       <Button
                         variant="ghost"
-                        size="sm"
+                        type="button"
+                        minW="44px"
+                        minH="44px"
                         onClick={() => setShowPassword((value) => !value)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={i18n.t(showPassword ? "auth.login.hidePassword" : "auth.login.showPassword")}
                       >
                         {showPassword ? <ViewOffIcon /> : <ViewIcon />}
                       </Button>
                     </InputRightElement>
                   </InputGroup>
-                  <Text mt={2} fontSize="sm" color="gray.500">{copy.hint}</Text>
+                  <Text mt={2} fontSize="sm" color={theme.mutedText}>{copy.hint}</Text>
                 </FormControl>
                 <FormControl isRequired>
                   <FormLabel>{copy.confirmation}</FormLabel>
                   <Input
                     type={showPassword ? "text" : "password"}
+                      pe="48px"
                     value={confirmation}
                     onChange={(event) => setConfirmation(event.target.value)}
                     autoComplete="new-password"

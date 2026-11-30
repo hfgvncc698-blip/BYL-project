@@ -1,0 +1,1 @@
+Harmoniser ficheclient ClientView selonProfil/Stats/Mesclients validés. Préserver toutesfonctions/logiquepermissions/cachelisteners/routes. Branchecodex/firebase-performance-audit HEAD5719c9c arbresalepréservé SHA49ff878f75c5c326591ef832a17072e343417a4d8cc671fd1a6403e12adaf228. Dashboardintouché paspushmerge déploiement. Concertation3spécialistes etQAindépendant.

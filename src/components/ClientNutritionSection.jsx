@@ -247,7 +247,7 @@ export default function ClientNutritionSection({
     <Box>
       <HStack justify="space-between" mb={5} align="center" gap={4} flexWrap="wrap">
         <Box>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.12em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSection.suivi_client", "SUIVI CLIENT")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.12em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSection.suivi_client", "SUIVI CLIENT")}</Text>
           <Text fontSize="sm" color={theme.mutedText} mt={1}>{i18n.t("auto.ClientNutritionSection.bilans_enquete_alimentaire_ration_et_menu_journali", "Bilans, enquête alimentaire, ration et menu journalier au même endroit.")}</Text>
         </Box>
         <Button
@@ -291,23 +291,23 @@ export default function ClientNutritionSection({
             bg={theme.surfaceSoft}
           >
             <Box px={4} py={3} borderRightWidth={{ base: 0, sm: "1px" }} borderBottomWidth={{ base: "1px", sm: 0 }} borderColor={theme.borderColor}>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={theme.subtleText}>{t("nutritionCoach.stats.assessments", "BILANS")}</Text>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{t("nutritionCoach.stats.assessments", "BILANS")}</Text>
               <HStack align="baseline" spacing={2} mt={1}>
-                <Text fontSize="xl" fontWeight="900">{assessments.length}</Text>
+                <Text fontSize="xl" fontWeight="600">{assessments.length}</Text>
                 <Text fontSize="xs" color={theme.mutedText}>{i18n.t("auto.ClientNutritionSection.dossier_s_nutrition", "dossier(s) nutrition")}</Text>
               </HStack>
             </Box>
             <Box px={4} py={3} borderRightWidth={{ base: 0, sm: "1px" }} borderBottomWidth={{ base: "1px", sm: 0 }} borderColor={theme.borderColor}>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSection.partages", "PARTAGÉS")}</Text>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSection.partages", "PARTAGÉS")}</Text>
               <HStack align="baseline" spacing={2} mt={1}>
-                <Text fontSize="xl" fontWeight="900">{sharedCount}</Text>
+                <Text fontSize="xl" fontWeight="600">{sharedCount}</Text>
                 <Text fontSize="xs" color={theme.mutedText}>{i18n.t("auto.ClientNutritionSection.visible_s_cote_client", "visible(s) côté client")}</Text>
               </HStack>
             </Box>
             <Box px={4} py={3}>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={theme.subtleText}>{i18n.t("nutritionCoach.table.status", "Statut").toUpperCase()}</Text>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{i18n.t("nutritionCoach.table.status", "Statut").toUpperCase()}</Text>
               <HStack align="baseline" spacing={2} mt={1}>
-                <Text fontSize="lg" fontWeight="900">{statusSummary}</Text>
+                <Text fontSize="lg" fontWeight="600">{statusSummary}</Text>
                 <Text fontSize="xs" color={theme.mutedText}>{i18n.t("auto.ClientNutritionSection.avancement_global", "avancement global")}</Text>
               </HStack>
             </Box>
@@ -322,7 +322,7 @@ export default function ClientNutritionSection({
                 <Box key={a.id} {...theme.tileProps} p={3}>
                   <HStack justify="space-between" align="start" gap={3}>
                     <Box minW={0}>
-                      <Text fontWeight="900">{formatDate(a.updatedAt || a.createdAt) || t("nutritionCoach.defaultObjective", "Bilan nutrition")}</Text>
+                      <Text fontWeight="600">{formatDate(a.updatedAt || a.createdAt) || t("nutritionCoach.defaultObjective", "Bilan nutrition")}</Text>
                       <Text fontSize="sm" color={theme.mutedText} noOfLines={2}>{objective}</Text>
                       <HStack mt={2} spacing={2} flexWrap="wrap">
                         <Badge colorScheme={status.colorScheme} borderRadius="full" px={2}>{status.label}</Badge>
@@ -438,7 +438,7 @@ export default function ClientNutritionSection({
       >
         <AlertDialogOverlay />
         <AlertDialogContent borderRadius="24px">
-          <AlertDialogHeader fontSize="lg" fontWeight="900">
+          <AlertDialogHeader fontSize="lg" fontWeight="600">
             Supprimer ce bilan nutrition ?
           </AlertDialogHeader>
           <AlertDialogBody color={theme.mutedText}>

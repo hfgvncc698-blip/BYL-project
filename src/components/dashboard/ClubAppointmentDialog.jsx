@@ -22,7 +22,7 @@ return (
               <Box {...theme.tileProps} p={4}>
                 <HStack justify="space-between" gap={3} align="start">
                   <Box minW={0}>
-                    <Text fontWeight="900" noOfLines={2}>{selectedAppointment?.title || t("auto.ClubDashboard.rendez_vous", "Rendez-vous")}</Text>
+                    <Text fontWeight="600" noOfLines={2}>{selectedAppointment?.title || t("auto.ClubDashboard.rendez_vous", "Rendez-vous")}</Text>
                     <Text color={theme.mutedText} fontSize="sm" mt={1}>
                       {formatShortDateTime(selectedAppointment?.start)} · {selectedAppointment?.durationMin || 60} {clubText("min")} </Text>
                     <Text color={theme.mutedText} fontSize="sm" mt={1}>

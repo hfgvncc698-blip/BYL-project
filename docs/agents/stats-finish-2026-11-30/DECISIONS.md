@@ -1,0 +1,1 @@
+D1 convergence3avis: header AppSurface/AppSectionHeader+retourcompactcommeProfil avecsubtitle/badgeconservés. KPIs1mobile/2md/3xl, textescomplets via overrideSXlocal AppMetricTile pasnouveaucomposant partagé. Headerssections wrap44px, noms/datesclientsnontronqués. Données/routes/branchesnutrition/cache/hooks/loaders inchangés.

@@ -425,6 +425,7 @@
     "cta_client": "Para individuos"
   },
   "dashboard": {
+    "create_new_program": "Crear un nuevo programa",
     "offers_payments_hint": "Packs, suscripciones y pagos",
     "coach_title": "Panel de control del entrenador",
     "client_title": "mi tablero",
@@ -501,7 +502,7 @@
     "readonly_completed": "Esta sesión ya está validada y ya no se puede modificar aquí.",
     "session_completed": "Sesión validada",
     "session_planned": "Sesión programada",
-    "stats_active_30": "Activo (30 días)",
+    "stats_active_30": "Clientes activos",
     "stats_active_30_hint": "{{count}} cliente(s) atendido(s)",
     "stats_nutrition_to_finalize": "Seguimientos por finalizar",
     "stats_nutrition_total_hint": "{{count}} seguimiento(s) nutricional(es)",
@@ -1021,7 +1022,13 @@
     "nutrition_active_patients": "Pacientes activos (30 días)",
     "nutrition_active_hint": "Seguimiento actualizado recientemente",
     "nutrition_inactive_hint": "Sin actividad en 30 días o sin seguimiento",
-    "nutrition_create_hint": "Iniciar una nueva evaluación"
+    "nutrition_create_hint": "Iniciar una nueva evaluación",
+    "active_period_hint": "Actividad en los últimos 30 días",
+    "all_clients_label": "Todos los clientes",
+    "all_clients_hint": "Todos los clientes que acompañas",
+    "view_section": "Ver {{section}}",
+    "nutrition_records_hint": "Seguimientos nutricionales guardados",
+    "program_library_hint": "Programas de tu biblioteca"
   },
   "calendar": {
     "pack_session": "Sesión {{number}} de {{total}}",
@@ -1523,7 +1530,7 @@
       "retry": "Reintentar pago",
       "successTitle": "Pago validado, ¡gracias por tu compra!",
       "cancelTitle": "Pago cancelado",
-      "successDescription": "Serás redirigido a tu espacio en un momento.",
+      "successDescription": "Tu espacio está listo. Usa el botón de abajo para continuar.",
       "cancelDescription": "Por favor verifique su información y vuelva a intentarlo."
     }
   },

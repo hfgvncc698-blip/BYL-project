@@ -9,7 +9,7 @@ const ProgramCard = ({ program }) => {
 
   return (
     <Box p={4} bg="gray.900" color="white" borderRadius="lg" boxShadow="xl">
-      <Text fontSize="xl" fontWeight="bold">{program.nomProgramme}</Text>
+      <Text fontSize="xl" fontWeight="600">{program.nomProgramme}</Text>
       <Text fontSize="md">{program.exercises ? program.exercises.length : 0}{i18n.t("auto.ProgramCard.exercices", "exercices")}</Text>
       {formatProgramActiveWeeks(program, i18n.t.bind(i18n)) && (
         <HStack mt={2}>

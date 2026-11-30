@@ -1,0 +1,4 @@
+# PASS ciblé
+QA indépendant : scripts/testBuilderAssignmentContext.mjs créé et exécuté PASS. HandlersASTréels contexte immédiat/différé, whitelist, clientnonautorisé, modalfermé, programmeexistant, busyguards, clientmanuel etreclicmêmeclient. scripts/testBuilderPublication.mjs PASS. Lint0erreur5warningspréexistants. BuildPASS budgetsrespectés (avantdernierguardreclic, validélint/testensuite).
+Navigateur root fictif : Préparerbloc → nouveau → constructeurvierge → confirmationclientSynthetic0007/placementnext conservés ; choisir0003 resetseparate ; annuler puisretourDashboard. Aucunenregistrement niassignationeffectué. Traductions7langues. Pasmerge/push/déploiement.
+CorrectionQA : resetmanuel seulementsi IDchange, préserveplacement aureclic. Sourcebaseline /tmp/byl-block-dashboard-before.jsx et /tmp/byl-block-builder-before.jsx.

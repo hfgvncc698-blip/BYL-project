@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "Starter",
+      "role_plat": "Main course",
+      "role_accompagnement": "Side dish",
+      "role_assaisonnement": "Seasoning",
+      "role_produit_laitier": "Dairy product",
+      "role_dessert": "Dessert",
+      "role_boisson": "Drink",
+      "ecart_energetique_important": "Significant nutritional gap on the displayed day ({{menu}} kcal versus a {{target}} kcal target). Regenerate, then review protein, fat and carbohydrates before validation.",
+      "associe": "Matched"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "Day",
+      "menu_a_corriger": "Menu to correct before sharing",
+      "ecarts_energetiques_a_corriger": "Each day must be generated, stay within ±15% of the energy target and maintain consistent macronutrients.",
+      "a_corriger_avant_partage": "Correct before sharing",
+      "menus_a_regenerer": "Menus to regenerate",
+      "ration_changee_regenerer_avant_partage": "The ration has changed since the last generation. Regenerate the menus before sharing them.",
+      "relecture_professionnelle_requise": "Professional review required",
+      "confirmer_relecture_avant_partage": "Confirm the clinical and dietary review before sharing.",
+      "ration_modifiee_menus_a_regenerer": "Ration changed — regenerate menus",
+      "menus_conserves_mais_non_synchronises": "The displayed menus have been kept, but they no longer exactly match the current ration. Regenerate them before sharing.",
+      "menus_synchronises": "Menus synced with the current ration.",
+      "derniere_validation_professionnelle": "Latest professional validation",
+      "professionnel": "Professional",
+      "menus_obsoletes": "Outdated menus",
+      "partage_indisponible_jusqu_a_regeneration": "The ration has changed. Sharing will remain unavailable until the menus are regenerated.",
+      "points_cliniques_a_relire": "Clinical points to review",
+      "validation_professionnelle": "Professional validation",
+      "validation_professionnelle_description": "Generation remains available. This confirmation only certifies that the ration, menus, exclusions and alerts were reviewed before sharing.",
+      "contenu_patient_relu_valide": "I have reviewed and approved the content intended for the patient",
+      "note_professionnelle_facultative": "Professional note or reason for adaptations (optional)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "Above",
+      "dans_la_cible": "Within target",
+      "sous_la_cible": "Below target",
+      "sans_cible": "No target",
+      "ration_a_ajuster": "RATION TO ADJUST",
+      "validation_clinique_indispensable": "Clinical validation required",
+      "validation_professionnelle_requise": "Professional validation required",
+      "mode_auto_relecture_obligatoire": "Automatic mode remains available, but its result must be reviewed and validated before use.",
+      "a_individualiser": "• individualise",
+      "save_confirmation_pending": "Server confirmation is taking longer than expected. Your changes remain on this page. Retry to check the pending save."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "Lactose-free plant-based alternative",
+      "complement_proteine_vegetal": "Plant-based protein supplement",
+      "repasser_quantite_auto": "Return this quantity to automatic adjustment",
+      "fixe": "Fixed",
+      "reduire": "Collapse",
+      "developper": "Expand",
+      "tout_reduire": "Collapse all",
+      "tout_developper": "Expand all",
+      "ajustement_vegan_sans_soja": "Vegan mode with soy avoidance: generic plant substitutes are disabled and must be individualised.",
+      "ajustement_vegan": "Vegan mode: automatic replacement with legumes, plant-based milk, plant-based yoghurt and vegan protein powder.",
+      "ajustement_constipation": "Constipation: vegetables and legumes are not automatically reduced; fibre, hydration and tolerance still need review.",
+      "ajustement_tca": "Eating disorder: no automatic calorie deficit or surplus is applied; specialist support is essential.",
+      "ajustement_renal": "Kidney disease: sodium, potassium and protein must be individualised according to stage, lab results and treatment.",
+      "ajustement_thyroide": "Thyroid condition: no automatic exclusion; review treatment, dosing times and clinical context.",
+      "a_individualiser": "individualise",
+      "repere_value": "reference {{value}}",
+      "actual_macro": "Actual: {{grams}} g · {{percent}} %",
+      "target_macro": "Target: {{grams}} g",
+      "recommended_macro": "Range: {{grams}} · {{percent}}",
+      "no_micro_target": "Target not defined",
+      "micro_target": "Target: {{value}}",
+      "micro_max": "Maximum: {{value}}"
+    }
+  }
+}

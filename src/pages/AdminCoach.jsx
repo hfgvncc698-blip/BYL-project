@@ -323,7 +323,7 @@ export default function AdminCoach() {
       borderColor: theme.borderColor,
     },
     ".chakra-tabs__tablist": { border: 0, bg: theme.surfaceSoft, borderRadius: 'full', p: 1, gap: 1 },
-    ".chakra-tabs__tab": { border: 0, borderRadius: 'full', fontWeight: 700, px: 5 },
+    ".chakra-tabs__tab": { border: 0, borderRadius: 'full', fontWeight: 600, px: 5 },
     ".chakra-tabs__tab[aria-selected=true]": {
       bg: theme.surfaceBg,
       borderColor: theme.borderColor,
@@ -1012,7 +1012,7 @@ export default function AdminCoach() {
               </Text>
 
               <Wrap mt={2} spacing={2} align="center" sx={{
-                '& .chakra-badge': { display: 'inline-flex', alignItems: 'center', minHeight: '32px', px: 3, py: 1, borderRadius: 'full', fontSize: 'xs', fontWeight: 700, lineHeight: 'short', textTransform: 'none' },
+                '& .chakra-badge': { display: 'inline-flex', alignItems: 'center', minHeight: '32px', px: 3, py: 1, borderRadius: 'full', fontSize: 'xs', fontWeight: 600, lineHeight: 'short', textTransform: 'none' },
               }}>
                 <WrapItem>
                   <Badge colorScheme="cyan">{i18n.t("auto.AdminCoach.role", "rôle:")} {role || "coach"}</Badge>
@@ -1045,12 +1045,12 @@ export default function AdminCoach() {
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("clientView.createdOn", "Créé le")}</Text>
-              <Text fontWeight="700">{toLocale(userData?.createdAt || coachData?.createdAt)}</Text>
+              <Text fontWeight="600">{toLocale(userData?.createdAt || coachData?.createdAt)}</Text>
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("clientView.lastActivity", "Dernière activité")}</Text>
-              <Text fontWeight="700">{toLocale(lastActivityValue)}</Text>
+              <Text fontWeight="600">{toLocale(lastActivityValue)}</Text>
               {lastActivityLocation !== "—" && (
                 <Text fontSize="sm" color={muted}>
                   {lastActivityLocation}
@@ -1060,7 +1060,7 @@ export default function AdminCoach() {
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
               <Text fontSize="sm" color={muted}>{i18n.t("auto.AdminCoach.essai_facturation", "Essai / Facturation")}</Text>
-              <Text fontWeight="700">{userData ? `Essai fin: ${toLocale(userData.trialEndsAt)}` : "—"}</Text>
+              <Text fontWeight="600">{userData ? `Essai fin: ${toLocale(userData.trialEndsAt)}` : "—"}</Text>
               <Text fontSize="sm" color={muted}>
                 {userData ? `Prochaine facture: ${toLocale(userData.nextInvoiceAt)}` : ""}
               </Text>
@@ -1096,7 +1096,7 @@ export default function AdminCoach() {
       ]} />
       <AdminAccessSummary uid={id} account={userData} profile={coachData} onEmails={() => openAdminProfileTab(setAdminTab, 5)} onAccess={() => openAdminProfileTab(setAdminTab, 3)} />
       {clients.length > 0 && <Box as="details" {...theme.cardProps} p={5}>
-        <Box as="summary" cursor="pointer" fontWeight="800">{i18n.t('adminSupport.consistency')} · {clients.length}</Box>
+        <Box as="summary" cursor="pointer" fontWeight="600">{i18n.t('adminSupport.consistency')} · {clients.length}</Box>
         <Text fontSize="sm" my={2}>{i18n.t('adminSupport.chooseClient')}</Text>
         <Wrap>{clients.map(client => <WrapItem key={client.id}><Button size="sm" variant="outline" onClick={() => navigate(`/admin/client/${encodeURIComponent(client.id)}#admin-consistency`)}>{`${client.prenom || client.firstName || ''} ${client.nom || client.lastName || ''}`.trim() || client.email || client.id}</Button></WrapItem>)}</Wrap>
       </Box>}
@@ -1124,7 +1124,7 @@ export default function AdminCoach() {
                         <Tr>
                           <Th>{i18n.t("auto.ClubDashboard.derniere_visite", "Dernière visite")}</Th>
                           <Td>
-                            <Text fontWeight="700">{toLocale(lastActivityValue)}</Text>
+                            <Text fontWeight="600">{toLocale(lastActivityValue)}</Text>
                             {lastActivityLocation !== "—" && (
                               <Text fontSize="sm" color={muted}>{lastActivityLocation}</Text>
                             )}
@@ -1183,7 +1183,7 @@ export default function AdminCoach() {
                         {clients.map((c) => (
                           <Tr key={c.id} _hover={{ bg: softBg }}>
                             <Td maxW={{ base: "240px", md: "520px" }}>
-                              <Text fontWeight="700" noOfLines={1}>{pickName(c, c.id)}</Text>
+                              <Text fontWeight="600" noOfLines={1}>{pickName(c, c.id)}</Text>
                               <Text fontSize="sm" color={muted} noOfLines={1}>
                                 {c.email || "—"}{i18n.t("auto.AdminCoach.cree", "• Créé:")}{toLocale(c.createdAt)}
                               </Text>
@@ -1243,7 +1243,7 @@ export default function AdminCoach() {
                           return (
                             <Tr key={p.id} _hover={{ bg: softBg }}>
                               <Td maxW={{ base: "240px", md: "520px" }}>
-                                <Text fontWeight="700" noOfLines={1}>{String(pname)}</Text>
+                                <Text fontWeight="600" noOfLines={1}>{String(pname)}</Text>
                                 <Text fontSize="sm" color={muted} noOfLines={2}>{i18n.t("auto.AdminCoach.cree_2", "Créé:")}{toLocale(p.createdAt)}{i18n.t("auto.AdminCoach.origine", "• Origine:")}{originLabel}
                                 </Text>
                                 <Text fontSize="xs" color={muted} noOfLines={1}>{i18n.t("auto.AdminCoach.id", "ID:")}{p.id}</Text>
@@ -1329,7 +1329,7 @@ export default function AdminCoach() {
                           <ModalHeader>{deletionReport ? "Résultat de la suppression" : "Confirmer la suppression définitive"}</ModalHeader>
                           <ModalBody>
                             <VStack align="stretch" spacing={3}>
-                              <Text fontWeight="bold">{deletionPlan?.email} — {deletionPlan?.uid}</Text>
+                              <Text fontWeight="600">{deletionPlan?.email} — {deletionPlan?.uid}</Text>
                               {deletionReport ? <>
                                 <Alert status={deletionReport.status === "completed" ? "success" : "error"}><AlertIcon />
                                   {deletionReport.status === "completed" ? "Suppression terminée pour les éléments ci-dessous." : "Suppression incomplète. Consultez le détail avant de réessayer."}
@@ -1405,16 +1405,16 @@ export default function AdminCoach() {
                   </HStack>
 
                   <VStack align="stretch" spacing={1} color={muted} fontSize="sm">
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminCoach.portail_stripe", "Portail Stripe")}</Text>{i18n.t("auto.AdminCoach.ouvre_le_portail_stripe_du_customer_pour_consulter", "ouvre le portail Stripe du customer pour consulter/gérer côté Stripe.")}</Text>
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminCoach.rafraichir", "Rafraîchir")}</Text>{i18n.t("auto.AdminCoach.relit_stripe_sans_modifier_les_donnees", "relit Stripe sans modifier les données.")}</Text>
-                    <Text><Text as="span" fontWeight="700">{i18n.t("auto.AdminCoach.reconcile", "Reconcile")}</Text>{i18n.t("auto.AdminCoach.resynchronise_firestore_avec_stripe_pour_remettre_", "resynchronise Firestore avec Stripe pour remettre le statut, l’abonnement et les dates à jour.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminCoach.portail_stripe", "Portail Stripe")}</Text>{i18n.t("auto.AdminCoach.ouvre_le_portail_stripe_du_customer_pour_consulter", "ouvre le portail Stripe du customer pour consulter/gérer côté Stripe.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminCoach.rafraichir", "Rafraîchir")}</Text>{i18n.t("auto.AdminCoach.relit_stripe_sans_modifier_les_donnees", "relit Stripe sans modifier les données.")}</Text>
+                    <Text><Text as="span" fontWeight="600">{i18n.t("auto.AdminCoach.reconcile", "Reconcile")}</Text>{i18n.t("auto.AdminCoach.resynchronise_firestore_avec_stripe_pour_remettre_", "resynchronise Firestore avec Stripe pour remettre le statut, l’abonnement et les dates à jour.")}</Text>
                   </VStack>
 
                   {stripeInfo?.fallbackReason || stripeInfo?.stripeAvailable === false ? (
                     <Alert status="warning" borderRadius="lg" mt={4}>
                       <AlertIcon />
                       <Box>
-                        <Text fontWeight="700">{i18n.t("auto.AdminCoach.stripe_n_a_pas_repondu_pour_ce_profil", "Stripe n’a pas répondu pour ce profil.")}</Text>
+                        <Text fontWeight="600">{i18n.t("auto.AdminCoach.stripe_n_a_pas_repondu_pour_ce_profil", "Stripe n’a pas répondu pour ce profil.")}</Text>
                         <Text fontSize="sm">{i18n.t("auto.AdminCoach.les_valeurs_affichees_viennent_de_firestore_les_fa", "Les valeurs affichées viennent de Firestore. Les factures, paiements et retards réels apparaîtront quand le backend Stripe sera joignable.")}</Text>
                       </Box>
                     </Alert>
@@ -1470,7 +1470,7 @@ export default function AdminCoach() {
                               return (
                                 <Tr key={invoice.id}>
                                   <Td minW="240px">
-                                    <Text fontWeight="700">{invoice.number || invoice.id}</Text>
+                                    <Text fontWeight="600">{invoice.number || invoice.id}</Text>
                                     <Text fontSize="xs" color={muted}>{i18n.t("auto.AdminCoach.creee", "Créée:")}{toLocale(invoice.created)}{i18n.t("auto.AdminCoach.echeance", "• Échéance:")}{toLocale(invoice.dueDate)}
                                     </Text>
                                   </Td>

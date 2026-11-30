@@ -1645,10 +1645,10 @@ export default function MenuJournalierFromRation() {
 
             <SimpleGrid display={{ base: "none", md: "grid" }} columns={{ md: 1, lg: 3 }} spacing={2.5} mt={4}>
               <Box p={3} borderWidth="1px" borderColor={menuAccentCards.dossier.border} borderRadius="md" bg={menuAccentCards.dossier.bg} color={menuAccentCards.dossier.text}>
-                <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={menuAccentCards.dossier.label}>
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={menuAccentCards.dossier.label}>
                   {i18n.t("auto.MenuJournalierFromRation.dossier", "DOSSIER")}
                 </Text>
-                <Text mt={1} fontSize="lg" fontWeight="900" noOfLines={1}>
+                <Text mt={1} fontSize="lg" fontWeight="600" noOfLines={1}>
                   {patientName}
                 </Text>
                 <Text fontSize="sm" color={menuAccentCards.dossier.muted}>
@@ -1657,8 +1657,8 @@ export default function MenuJournalierFromRation() {
               </Box>
 
               <Box p={3} borderWidth="1px" borderColor={menuAccentCards.nutrition.border} borderRadius="md" bg={menuAccentCards.nutrition.bg} color={menuAccentCards.nutrition.text}>
-                <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={menuAccentCards.nutrition.label}>{i18n.t("auto.MenuJournalierFromRation.cadre_nutrition", "CADRE NUTRITION")}</Text>
-                <Text mt={1} fontSize="lg" fontWeight="800">
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={menuAccentCards.nutrition.label}>{i18n.t("auto.MenuJournalierFromRation.cadre_nutrition", "CADRE NUTRITION")}</Text>
+                <Text mt={1} fontSize="lg" fontWeight="600">
                   {translatedObjectiveRaw || i18n.t("auto.MenuJournalierFromRation.objectif_a_preciser", "Objectif à préciser")}
                 </Text>
                 <Text fontSize="sm" color={menuAccentCards.nutrition.muted} noOfLines={2}>
@@ -1670,8 +1670,8 @@ export default function MenuJournalierFromRation() {
               </Box>
 
               <Box p={3} borderWidth="1px" borderColor={menuAccentCards.ration.border} borderRadius="md" bg={menuAccentCards.ration.bg} color={menuAccentCards.ration.text}>
-                <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={menuAccentCards.ration.label}>{i18n.t("auto.MenuJournalierFromRation.ration_et_donnees", "RATION ET DONNÉES")}</Text>
-                <Text mt={1} fontSize="lg" fontWeight="800">
+                <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={menuAccentCards.ration.label}>{i18n.t("auto.MenuJournalierFromRation.ration_et_donnees", "RATION ET DONNÉES")}</Text>
+                <Text mt={1} fontSize="lg" fontWeight="600">
                   {sourceLabel}
                 </Text>
                 <HStack mt={2} spacing={2} flexWrap="wrap">
@@ -1697,10 +1697,10 @@ export default function MenuJournalierFromRation() {
             <Box display={{ base: "block", md: "none" }} mt={4} borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={nutritionTheme.surfaceSoft} p={3}>
               <HStack justify="space-between" align="start" gap={3}>
                 <Box minW={0}>
-                  <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={textMuted}>
+                  <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>
                     {i18n.t("auto.MenuJournalierFromRation.dossier", "DOSSIER")}
                   </Text>
-                  <Text fontSize="lg" fontWeight="900" noOfLines={1}>{patientName}</Text>
+                  <Text fontSize="lg" fontWeight="600" noOfLines={1}>{patientName}</Text>
                   <Text fontSize="sm" color={textMuted} noOfLines={2}>
                     {[translatedObjectiveRaw || i18n.t("auto.MenuJournalierFromRation.objectif_a_preciser", "Objectif à préciser"), sourceLabel].filter(Boolean).join(" • ")}
                   </Text>
@@ -1716,7 +1716,7 @@ export default function MenuJournalierFromRation() {
             <Box mt={4} borderWidth="1px" borderColor={borderCol} borderRadius="lg" bg={nutritionTheme.surfaceSoft} p={4}>
               <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={3}>
                 <Box>
-                  <Text fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={textMuted}>
+                  <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>
                     {i18n.t("auto.MenuJournalierFromRation.synthese_rapide", "SYNTHÈSE RAPIDE")}
                   </Text>
                   <Heading size="sm" mt={1}>{i18n.t("auto.MenuJournalierFromRation.pilotage_du_menu", "Pilotage du menu")}</Heading>
@@ -1730,10 +1730,10 @@ export default function MenuJournalierFromRation() {
 
               <SimpleGrid columns={{ base: 2, lg: 4 }} spacing={3}>
                 <Box p={{ base: 3, md: 3 }} minH={{ base: "118px", md: "auto" }} borderWidth="1px" borderColor={menuAccentCards.dossier.border} borderRadius="md" bg={menuAccentCards.dossier.bg} color={menuAccentCards.dossier.text}>
-                  <Text fontSize="xs" fontWeight="900" color={menuAccentCards.dossier.label} textTransform="uppercase">
+                  <Text fontSize="xs" fontWeight="600" color={menuAccentCards.dossier.label} textTransform="uppercase">
                     {i18n.t("auto.MenuJournalierFromRation.jours", "Jours")}
                   </Text>
-                  <Text mt={2} fontSize="2xl" fontWeight="900" lineHeight="1">
+                  <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
                     {pdfDays.length || "—"}
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.dossier.muted}>
@@ -1742,10 +1742,10 @@ export default function MenuJournalierFromRation() {
                 </Box>
 
                 <Box p={{ base: 3, md: 3 }} minH={{ base: "118px", md: "auto" }} borderWidth="1px" borderColor={menuAccentCards.nutrition.border} borderRadius="md" bg={menuAccentCards.nutrition.bg} color={menuAccentCards.nutrition.text}>
-                  <Text fontSize="xs" fontWeight="900" color={menuAccentCards.nutrition.label} textTransform="uppercase">
+                  <Text fontSize="xs" fontWeight="600" color={menuAccentCards.nutrition.label} textTransform="uppercase">
                     {i18n.t("auto.MenuJournalierFromRation.repas_de_reference", "Repas de référence")}
                   </Text>
-                  <Text mt={2} fontSize="2xl" fontWeight="900" lineHeight="1">
+                  <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
                     {coveredMealsCount}
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.nutrition.muted}>
@@ -1754,20 +1754,20 @@ export default function MenuJournalierFromRation() {
                 </Box>
 
                 <Box p={{ base: 3, md: 3 }} minH={{ base: "118px", md: "auto" }} borderWidth="1px" borderColor={menuAccentCards.ration.border} borderRadius="md" bg={menuAccentCards.ration.bg} color={menuAccentCards.ration.text}>
-                  <Text fontSize="xs" fontWeight="900" color={menuAccentCards.ration.label} textTransform="uppercase">
+                  <Text fontSize="xs" fontWeight="600" color={menuAccentCards.ration.label} textTransform="uppercase">
                     {i18n.t("auto.MenuJournalierFromRation.cible", "Cible")}
                   </Text>
-                  <Text mt={2} fontSize="2xl" fontWeight="900" lineHeight="1">
+                  <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
                     {targets?.ration?.kcal ? r0(targets.ration.kcal) : "—"}
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.ration.muted}>kcal</Text>
                 </Box>
 
                 <Box p={{ base: 3, md: 3 }} minH={{ base: "118px", md: "auto" }} borderWidth="1px" borderColor={menuAccentCards.output.border} borderRadius="md" bg={menuAccentCards.output.bg} color={menuAccentCards.output.text}>
-                  <Text fontSize="xs" fontWeight="900" color={menuAccentCards.output.label} textTransform="uppercase">
+                  <Text fontSize="xs" fontWeight="600" color={menuAccentCards.output.label} textTransform="uppercase">
                     {i18n.t("auto.MenuJournalierFromRation.sorties", "Sorties")}
                   </Text>
-                  <Text mt={2} fontSize="2xl" fontWeight="900" lineHeight="1">
+                  <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
                     {aiRecipes.length + aiShoppingSections.length}
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.output.muted}>
@@ -1809,12 +1809,12 @@ export default function MenuJournalierFromRation() {
               <Button key={option} variant="ghost" borderRadius="full" flex="1 1 0" minW={0}
                 minH="48px" h="auto" py={3} px={{ base: 2, md: 4 }} fontSize={{ base: "sm", md: "md" }} whiteSpace="normal"
                 aria-pressed={activeTab === option} isDisabled={blocked}
-                bg={activeTab === option ? "#111827" : "transparent"}
+                bg={activeTab === option ? "action" : "transparent"}
                 color={activeTab === option ? "white" : textMuted}
                 boxShadow={activeTab === option ? "sm" : "none"}
                 borderWidth="1px" borderColor="transparent"
-                _hover={{ bg: activeTab === option ? "#1f2937" : "blackAlpha.50" }}
-                _active={{ bg: activeTab === option ? "#111827" : "blackAlpha.100" }}
+                _hover={{ bg: activeTab === option ? "actionHover" : "blackAlpha.50" }}
+                _active={{ bg: activeTab === option ? "actionPressed" : "blackAlpha.100" }}
                 _dark={{
                   bg: activeTab === option ? "white" : "transparent",
                   color: activeTab === option ? "#111827" : "gray.300",
@@ -1829,7 +1829,7 @@ export default function MenuJournalierFromRation() {
               </Button>
             ))}
           </HStack>
-          <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.MenuJournalierFromRation.menu_a_relire", "MENU À RELIRE")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.MenuJournalierFromRation.menu_a_relire", "MENU À RELIRE")}</Text>
           <Heading size="sm" mt={1}>{i18n.t("auto.MenuJournalierFromRation.construction_du_menu", "Construction du menu")}</Heading>
           <Text fontSize="sm" color={textMuted} mt={1} mb={4}>
             {activeTab === 0
@@ -1856,7 +1856,7 @@ export default function MenuJournalierFromRation() {
 
           {docData?.nutritionProfessionalValidation?.confirmed ? (
             <Box borderWidth="1px" borderColor={borderCol} borderRadius="lg" p={3} mb={4} bg={nutritionTheme.surfaceSoft}>
-              <Text fontSize="xs" fontWeight="900" color={textMuted} textTransform="uppercase">{i18n.t("auto.MenuJournalierFromRation.derniere_validation_professionnelle", "Dernière validation professionnelle")}</Text>
+              <Text fontSize="xs" fontWeight="600" color={textMuted} textTransform="uppercase">{i18n.t("auto.MenuJournalierFromRation.derniere_validation_professionnelle", "Dernière validation professionnelle")}</Text>
               <Text fontSize="sm" mt={1}>
                 {docData.nutritionProfessionalValidation.validatedByName || i18n.t("auto.MenuJournalierFromRation.professionnel", "Professionnel")}
                 {formatValidationDate(docData.nutritionProfessionalValidation.validatedAt)
@@ -1902,7 +1902,7 @@ export default function MenuJournalierFromRation() {
         <Box {...sectionCardProps} p={{ base: 4, md: 5 }}>
           <HStack justify="space-between" align="start" gap={3} flexWrap="wrap">
             <Box>
-              <Text fontSize="xs" fontWeight="800" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.MenuJournalierFromRation.sorties_patient", "SORTIES PATIENT")}</Text>
+              <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={textMuted}>{i18n.t("auto.MenuJournalierFromRation.sorties_patient", "SORTIES PATIENT")}</Text>
               <Heading size="sm" mt={1}>{i18n.t("auto.MenuJournalierFromRation.recettes_et_liste_de_courses", "Recettes et liste de courses")}</Heading>
               <Text fontSize="sm" color={textMuted} mt={1}>{i18n.t("auto.MenuJournalierFromRation.preparees_a_partir_du_menu_affiche_avec_les_quanti", "Préparées à partir du menu affiché, avec les quantités validées.")}</Text>
             </Box>
@@ -1950,7 +1950,7 @@ export default function MenuJournalierFromRation() {
                         {group.recipes.map((recipe) => (
                           <Box key={`ai_recipe_${recipe.__recipeIndex}`} borderWidth="1px" borderColor={borderCol} borderRadius="md" p={3} bg={panelBg}>
                             <Box minW={0}>
-                              <Text fontWeight="900">{recipe.name || recipe.title || i18n.t("auto.MenuJournalierFromRation.recette_count", "Recette {{count}}", { count: recipe.__recipeIndex + 1 })}</Text>
+                              <Text fontWeight="600">{recipe.name || recipe.title || i18n.t("auto.MenuJournalierFromRation.recette_count", "Recette {{count}}", { count: recipe.__recipeIndex + 1 })}</Text>
                               <Text fontSize="xs" color={textMuted} mt={1}>
                                 {[recipe.dayLabel, recipe.mealLabel].filter(Boolean).join(" • ")}
                                 {recipe.dayLabel || recipe.mealLabel ? " · " : ""}
@@ -2022,7 +2022,7 @@ export default function MenuJournalierFromRation() {
                 <HStack spacing={2}><Badge colorScheme="green">{aiShoppingSections.length}</Badge><ChevronDownIcon transform={showPatientShoppingList ? "rotate(180deg)" : "none"} /></HStack>
               </HStack>
               <FormControl mt={3} onClick={(event) => event.stopPropagation()}>
-                <FormLabel fontSize="xs" fontWeight="800" mb={1}>
+                <FormLabel fontSize="xs" fontWeight="600" mb={1}>
                   {i18n.t("auto.MenuJournalierFromRation.shopping_list_period_label", "Période couverte")}
                 </FormLabel>
                 <Input
@@ -2047,7 +2047,7 @@ export default function MenuJournalierFromRation() {
                 ) : aiShoppingSections.length ? (
                   aiShoppingSections.map((section) => (
                     <Box key={section.section || section.label} borderWidth="1px" borderColor={borderCol} borderRadius="md" p={3} bg={panelBg}>
-                      <Text fontSize="sm" fontWeight="900">
+                      <Text fontSize="sm" fontWeight="600">
                         {section.label || section.section || i18n.t("auto.MenuJournalierFromRation.rayon", "Rayon")}
                       </Text>
                       <Stack spacing={1} mt={2}>

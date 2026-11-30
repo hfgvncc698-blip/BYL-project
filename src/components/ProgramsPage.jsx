@@ -5,6 +5,7 @@ import { readDashboardTemplates } from "../utils/dashboardTemplates.js";
 import React, { useEffect, useLayoutEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   Box,
+  Container,
   Table,
   Thead,
   Tbody,
@@ -194,7 +195,7 @@ export default function ProgramsPage() {
   const toast = useToast();
   const { user, loading: authLoading, isAdmin } = useAuth();
   const isMobileProgramsLayout = useBreakpointValue(
-    { base: true, md: false },
+    { base: true, xl: false },
     { ssr: false }
   ) ?? true;
   const params = new URLSearchParams(location.search);
@@ -748,16 +749,18 @@ export default function ProgramsPage() {
   }
 
   return (
-    <Box data-tour-page="coach-programs" minH="100vh" bg={pageBg} px={{ base: 3, md: 5 }} py={{ base: 4, md: 7 }} pb={{ base: 28, md: 7 }}>
+    <Box data-tour-page="coach-programs" minH="100vh" bg={pageBg}>
+      <Container maxW="1180px" px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }} pb={{ base: 28, md: 7 }}>
       <PageLoadingStatus state={pageLoadState} />
       {pageLoadState.status === "error" && (
         <Button mb={3} onClick={() => fetchData()}>{t("common.retry", "Réessayer")}</Button>
       )}
-      <AppSurface data-tour="programs-create" bg={theme.surfaceGlow} p={{ base: 4, md: 5 }} mb={6}>
-        <Flex align="flex-start" gap={3}>
+      <AppSurface data-tour="programs-create" bg={theme.surfaceBg} p={{ base: 4, md: 5 }} mb={{ base: 4, md: 6 }}>
+        <Flex align="flex-start" gap={3} minW={0}>
           <PageBackButton fallbackTo="/coach-dashboard" />
           <AppSectionHeader
             flex="1"
+            minW={0}
             title={t("myPrograms.titleCoach", "Mes Programmes (Coach)")}
             subtitle={t(
               "programs.subtitle",
@@ -766,20 +769,22 @@ export default function ProgramsPage() {
             headingAs="h1"
             action={(
               <Button
-                w={{ base: "full", md: "auto" }}
+                w={{ base: "full", lg: "auto" }}
+                minH="44px" h="auto" py={2} whiteSpace="normal"
+                {...theme.primaryButtonProps}
                 leftIcon={<AddIcon />}
                 onClick={choiceModal.onOpen}
               >
                 {t("nav.new_program", "Nouveau programme")}
               </Button>
             )}
-            direction={{ base: "column", md: "row" }}
-            align={{ base: "stretch", md: "center" }}
+            direction={{ base: "column", lg: "row" }}
+            align={{ base: "stretch", lg: "center" }}
           />
         </Flex>
       </AppSurface>
 
-      <SimpleGrid data-tour="programs-summary" display={{ base: "grid", md: "none" }} columns={3} spacing={2} mb={4}>
+      <SimpleGrid data-tour="programs-summary" display={{ base: "grid", md: "none" }} columns={3} spacing={3} mb={4}>
         {[
           {
             label: t("auto.Clients.total", "Total"),
@@ -796,6 +801,7 @@ export default function ProgramsPage() {
         ].map((item) => (
           <Box
             key={item.label}
+            minW={0}
             bg={theme.surfaceBgStrong}
             border="1px solid"
             borderColor={borderColor}
@@ -803,10 +809,10 @@ export default function ProgramsPage() {
             p={3}
             boxShadow={softShadow}
           >
-            <Text fontSize="10px" color={textMuted} fontWeight="900" textTransform="uppercase" noOfLines={1}>
+            <Text fontSize="sm" color={textMuted} fontWeight="600" overflowWrap="anywhere">
               {item.label}
             </Text>
-            <Text mt={1} fontSize="2xl" fontWeight="950" lineHeight="1" color={titleColor}>
+            <Text mt={1} fontSize="2xl" fontWeight="600" lineHeight="1" color={titleColor}>
               {item.value}
             </Text>
           </Box>
@@ -817,6 +823,7 @@ export default function ProgramsPage() {
       <Modal isOpen={choiceModal.isOpen} onClose={choiceModal.onClose} isCentered>
         <ModalOverlay />
         <ModalContent
+          mx={4}
           bg={choiceModalBg}
           color={choiceModalColor}
           border="1px solid"
@@ -834,11 +841,12 @@ export default function ProgramsPage() {
                 leftIcon={<Icon as={MdOutlineFitnessCenter} />}
                 borderColor={choiceActionBorder}
                 bg={choiceActionBg}
-                transition="all 0.18s ease"
+                minH="44px" h="auto" py={3} whiteSpace="normal"
+                transition="background-color 0.18s ease, border-color 0.18s ease"
                 _hover={{
                   bg: choiceActionHoverBg,
                   borderColor: choiceActionHoverBorder,
-                  transform: "translateY(-1px)",
+                  transform: "none",
                   boxShadow: choiceActionHoverShadow,
                 }}
                 onClick={() => {
@@ -856,11 +864,12 @@ export default function ProgramsPage() {
                   leftIcon={<Icon as={MdAutoAwesome} />}
                   borderColor={choiceActionBorder}
                   bg={choiceActionBg}
-                  transition="all 0.18s ease"
+                  minH="44px" h="auto" py={3} whiteSpace="normal"
+                transition="background-color 0.18s ease, border-color 0.18s ease"
                   _hover={{
                     bg: choiceActionHoverBg,
                     borderColor: choiceActionHoverBorder,
-                    transform: "translateY(-1px)",
+                    transform: "none",
                     boxShadow: choiceActionHoverShadow,
                   }}
                   onClick={() => {
@@ -879,18 +888,19 @@ export default function ProgramsPage() {
       {/* Modal confirmation suppression */}
       <Modal isOpen={confirmModal.isOpen} onClose={confirmModal.onClose} isCentered>
         <ModalOverlay backdropFilter="blur(6px)" />
-        <ModalContent bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
+        <ModalContent mx={4} bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
           <ModalHeader>{t("settings.modal.confirm_title", "Confirmation")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <Text>{t("confirm.delete_program", "Êtes-vous sûr de vouloir supprimer ce programme ?")}</Text>
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} borderRadius="lg" onClick={confirmModal.onClose}>
+          <ModalFooter gap={3} flexWrap="wrap">
+            <Button variant="outline" minH="44px" h="auto" py={2} whiteSpace="normal" borderRadius="lg" onClick={confirmModal.onClose}>
               {t("common.cancel", "Annuler")}
             </Button>
             <Button
               colorScheme="red"
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               borderRadius="lg"
               onClick={() => {
                 handleDelete(toDeleteId);
@@ -914,7 +924,7 @@ export default function ProgramsPage() {
         size="md"
       >
         <ModalOverlay backdropFilter="blur(6px)" />
-        <ModalContent bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
+        <ModalContent mx={4} bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
           <ModalHeader>{t("dashboard.assigned_to_list", "Assigné à")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
@@ -934,18 +944,19 @@ export default function ProgramsPage() {
                     bg={subtleBg}
                     _hover={{ bg: hoverBg }}
                   >
-                    <HStack justify="space-between">
+                    <HStack justify="space-between" align="start" spacing={3}>
                       <ChakraLink
                         as={Link}
                         to={`/clients/${c.clientId}`}
-                        color="blue.400"
+                        color={titleColor}
+                        overflowWrap="anywhere"
                         onClick={assignedToModal.onClose}
                       >
                         {(c.prenom + " " + c.nom).trim() || t("dashboard.client", "Client")}
                       </ChakraLink>
 
                       <Button
-                        size="xs"
+                        size="sm" minH="44px" flexShrink={0}
                         variant="outline"
                         borderRadius="md"
                         onClick={() => {
@@ -968,9 +979,10 @@ export default function ProgramsPage() {
               </VStack>
             )}
           </ModalBody>
-          <ModalFooter>
+          <ModalFooter gap={3} flexWrap="wrap">
             <Button
-              variant="ghost"
+              variant="outline"
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               borderRadius="lg"
               onClick={() => {
                 assignedToModal.onClose();
@@ -986,7 +998,7 @@ export default function ProgramsPage() {
       {/* Modal assigner à un client */}
       <Modal isOpen={assignClientModal.isOpen} onClose={closeAssignClientModal} isCentered>
         <ModalOverlay backdropFilter="blur(6px)" />
-        <ModalContent bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
+        <ModalContent mx={4} bg={cardBg} border="1px solid" borderColor={borderColor} borderRadius="2xl">
           <ModalHeader>{t("assignProgram.title", "Assigner un programme")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
@@ -995,11 +1007,11 @@ export default function ProgramsPage() {
                 <Text fontSize="sm" color={textMuted}>
                   {t("form.program", "Programme")}
                 </Text>
-                <Text fontWeight="800">
+                <Text fontWeight="600">
                   {selectedProgramForAssign ? prettyProgramName(selectedProgramForAssign) : "—"}
                 </Text>
               </Box>
-              <Select
+              <Select minH="44px" aria-label={t("clientsList.assignModal.clientPlaceholder", "Sélectionnez un client")}
                 placeholder={t("clientsList.assignModal.clientPlaceholder", "Sélectionnez un client")}
                 value={selectedClientId}
                 onChange={(e) => setSelectedClientId(e.target.value)}
@@ -1013,12 +1025,13 @@ export default function ProgramsPage() {
             </VStack>
           <AssignmentPlacement clientId={selectedClientId} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={assigningClient} />
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} borderRadius="lg" onClick={closeAssignClientModal}>
+          <ModalFooter gap={3} flexWrap="wrap">
+            <Button variant="outline" minH="44px" h="auto" py={2} whiteSpace="normal" borderRadius="lg" onClick={closeAssignClientModal}>
               {t("common.cancel", "Annuler")}
             </Button>
             <Button
               borderRadius="lg"
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               onClick={handleAssignClient}
               isLoading={assigningClient}
               isDisabled={!selectedClientId || clients.length === 0}
@@ -1032,7 +1045,7 @@ export default function ProgramsPage() {
       <Box
         data-tour="programs-list"
         bg={panelBg}
-        p={{ base: 3, md: 5 }}
+        p={{ base: 4, md: 5 }}
         borderRadius="22px"
         border="1px solid"
         borderColor={borderColor}
@@ -1044,14 +1057,16 @@ export default function ProgramsPage() {
           mb={{ base: 4, md: 5 }}
           spacing={3}
           justify="space-between"
-          align={{ base: "stretch", sm: "center" }}
-          flexDirection={{ base: "column", sm: "row" }}
+          align={{ base: "stretch", md: "center" }}
+          flexWrap="wrap"
+          flexDirection={{ base: "column", md: "row" }}
         >
-          <InputGroup maxW={{ base: "full", sm: "430px" }}>
-            <InputLeftElement pointerEvents="none" color={textMuted}>
+          <InputGroup flex={{ md: "1 1 300px" }} minW={0}>
+            <InputLeftElement h="44px" pointerEvents="none" color={textMuted}>
               <SearchIcon />
             </InputLeftElement>
             <Input
+              minH="44px"
               value={programSearch}
               onChange={(event) => setProgramSearch(event.target.value)}
               placeholder={t("programs.searchPlaceholder", "Rechercher un programme…")}
@@ -1064,20 +1079,20 @@ export default function ProgramsPage() {
               _focusVisible={{ borderColor: "blue.400", boxShadow: "0 0 0 1px var(--chakra-colors-blue-400)" }}
             />
             {programSearch && (
-              <InputRightElement>
+              <InputRightElement h="44px" w="44px">
                 <IconButton
                   aria-label={t("programs.clearSearch", "Effacer la recherche")}
                   title={t("programs.clearSearch", "Effacer la recherche")}
                   icon={<CloseIcon boxSize={2.5} />}
                   variant="ghost"
-                  size="sm"
+                  size="sm" minW="44px" minH="44px"
                   borderRadius="full"
                   onClick={() => setProgramSearch("")}
                 />
               </InputRightElement>
             )}
           </InputGroup>
-          <Select value={libraryFilter} onChange={event => setLibraryFilter(event.target.value)} aria-label={libraryText[5]} maxW={{ base: 'full', sm: '230px' }} borderRadius="full">
+          <Select value={libraryFilter} onChange={event => setLibraryFilter(event.target.value)} aria-label={libraryText[5]} minH="44px" maxW={{ base: 'full', md: '260px' }} borderRadius="full">
             <option value="templates">{libraryText[0]}</option>
             <option value="clients">{libraryText[1]}</option>
             <option value="all">{libraryText[2]}</option>
@@ -1096,7 +1111,7 @@ export default function ProgramsPage() {
         {/* Desktop */}
         {!isMobileProgramsLayout && (
         <Box overflowX="auto">
-          <Table variant="simple" minW="720px">
+          <Table variant="simple" size="sm" sx={{ th: { py: 4, px: 3, whiteSpace: "normal" }, td: { py: 4, px: 3, verticalAlign: "top" } }}>
             <Thead>
               <Tr>
                 <Th>{t("dashboard.col_name", "Nom")}</Th>
@@ -1116,8 +1131,8 @@ export default function ProgramsPage() {
 
                   return (
                     <Tr key={p.id} _hover={{ bg: hoverBg }}>
-                      <Td>
-                        <Stack spacing={0}>
+                      <Td minW="180px">
+                        <Stack spacing={1} overflowWrap="anywhere">
                           <Text fontWeight="semibold">{prettyProgramName(p)}</Text>
                           {isClientProgram(p) && <Text fontSize="xs" color={textMuted}>{libraryText[1]}{p.preparedForClientName ? ` · ${p.preparedForClientName}` : ''}</Text>}
                           {goalForSubtitle && (
@@ -1142,6 +1157,8 @@ export default function ProgramsPage() {
                       <Td>
                         <Badge
                           as="button"
+                          minH="44px" px={3} whiteSpace="normal"
+                          _focusVisible={{ outline: "2px solid", outlineColor: "actionInk", outlineOffset: "2px" }}
                           cursor={nbAssigned > 0 ? "pointer" : "default"}
                           _hover={nbAssigned > 0 ? { opacity: 0.9 } : undefined}
                           colorScheme="gray"
@@ -1157,12 +1174,12 @@ export default function ProgramsPage() {
                         </Badge>
                       </Td>
 
-                      <Td>{formatCreatedAt(p, locale)}</Td>
+                      <Td whiteSpace="nowrap">{formatCreatedAt(p, locale)}</Td>
 
                       <Td>
-                        <Stack direction="row" spacing={2} align="center">
+                        <Flex gap={2} align="center" flexWrap="wrap" minW="260px" maxW="360px">
                           <Button
-                            size="sm"
+                            size="sm" minH="44px" minW="44px" flexShrink={0}
                             variant="outline"
                             borderRadius="full"
                             onClick={() => openBaseProgram(p)}
@@ -1171,20 +1188,20 @@ export default function ProgramsPage() {
                           </Button>
 
                           <Button
-                            size="sm"
+                            size="sm" minH="44px" minW="44px" flexShrink={0}
                             borderRadius="full"
                             onClick={() => openAssignClientModal(p)}
                           >
                             {t("common.assign", "Assigner")}
                           </Button>
 
-                          {isClientProgram(p) && <Button size="sm" variant="outline" borderRadius="full" isLoading={duplicatingProgramId === p.id} onClick={() => handleDuplicate(p.id, true)}>{libraryText[3]}</Button>}
+                          {isClientProgram(p) && <Button size="sm" minH="44px" h="auto" py={2} whiteSpace="normal" variant="outline" borderRadius="full" isLoading={duplicatingProgramId === p.id} onClick={() => handleDuplicate(p.id, true)}>{libraryText[3]}</Button>}
                           <IconButton
                             aria-label={t("common.duplicate", "Dupliquer")}
                             icon={<CopyIcon />}
                             isLoading={duplicatingProgramId === p.id}
                             isDisabled={Boolean(duplicatingProgramId) && duplicatingProgramId !== p.id}
-                            size="sm"
+                            size="sm" minH="44px" minW="44px" flexShrink={0}
                             variant="outline"
                             borderRadius="full"
                             borderColor={borderColor}
@@ -1194,15 +1211,16 @@ export default function ProgramsPage() {
                           <IconButton
                             aria-label={t("common.delete", "Supprimer")}
                             icon={<DeleteIcon />}
-                            size="sm"
+                            size="sm" minH="44px" minW="44px" flexShrink={0}
                             colorScheme="red"
+                            variant="outline"
                             borderRadius="full"
                             onClick={() => {
                               setToDeleteId(p.id);
                               confirmModal.onOpen();
                             }}
                           />
-                        </Stack>
+                        </Flex>
                       </Td>
                     </Tr>
                   );
@@ -1242,7 +1260,7 @@ export default function ProgramsPage() {
                     p={4}
                     boxShadow={softShadow}
                   >
-                    <Text fontWeight="900" fontSize="lg" lineHeight="1.2">
+                    <Text fontWeight="600" fontSize="lg" lineHeight="1.4" overflowWrap="anywhere">
                       {prettyProgramName(p)}
                     </Text>
                     {isClientProgram(p) && <Text fontSize="xs" color={textMuted}>{libraryText[1]}{p.preparedForClientName ? ` · ${p.preparedForClientName}` : ''}</Text>}
@@ -1268,6 +1286,8 @@ export default function ProgramsPage() {
 
                       <Badge
                         as="button"
+                        minH="44px" px={3} whiteSpace="normal"
+                        _focusVisible={{ outline: "2px solid", outlineColor: "actionInk", outlineOffset: "2px" }}
                         cursor={nbAssigned > 0 ? "pointer" : "default"}
                         _hover={nbAssigned > 0 ? { opacity: 0.9 } : undefined}
                         colorScheme="gray"
@@ -1354,13 +1374,14 @@ export default function ProgramsPage() {
         </Box>
         )}
         {programPageCount > 1 && <HStack justify="center" mt={4}>
-          <Button data-testid="programs-previous-page" size="sm" isDisabled={currentProgramPage === 0}
+          <Button data-testid="programs-previous-page" size="sm" minH="44px" variant="outline" isDisabled={currentProgramPage === 0}
             onClick={() => setProgramPage(currentProgramPage - 1)}>{t("calendar.previous", "Préc.")}</Button>
           <Text data-testid="programs-page-number">{currentProgramPage + 1} / {programPageCount}</Text>
-          <Button data-testid="programs-next-page" size="sm" isDisabled={currentProgramPage >= programPageCount - 1}
+          <Button data-testid="programs-next-page" size="sm" minH="44px" variant="outline" isDisabled={currentProgramPage >= programPageCount - 1}
             onClick={() => setProgramPage(currentProgramPage + 1)}>{t("calendar.next", "Suiv.")}</Button>
         </HStack>}
       </Box>
+      </Container>
     </Box>
   );
 }

@@ -787,8 +787,8 @@ export default function CiqualFoodPicker({
       <Box {...nutritionTheme.cardProps} p={{ base: 4, md: 5 }} mb={4}>
         <HStack justify="space-between" align="start" gap={3} flexWrap="wrap">
           <Box>
-            <Text fontSize="xs" fontWeight="900" letterSpacing="0.12em" color={nutritionTheme.subtleText}>{i18n.t("auto.CiqualFoodPicker.reperes_de_lecture", "REPÈRES DE LECTURE")}</Text>
-            <Text fontSize="xl" fontWeight="900" mt={1}>{i18n.t("auto.CiqualFoodPicker.ration_spontanee_ciqual_detaillee", "Ration spontanée CIQUAL détaillée")}</Text>
+            <Text fontSize="xs" fontWeight="600" letterSpacing="0.12em" color={nutritionTheme.subtleText}>{i18n.t("auto.CiqualFoodPicker.reperes_de_lecture", "REPÈRES DE LECTURE")}</Text>
+            <Text fontSize="xl" fontWeight="600" mt={1}>{i18n.t("auto.CiqualFoodPicker.ration_spontanee_ciqual_detaillee", "Ration spontanée CIQUAL détaillée")}</Text>
             <Text fontSize="sm" color={nutritionTheme.mutedText} mt={1} maxW="860px">{i18n.t("auto.CiqualFoodPicker.meme_logique_que_le_mode_simplifie_mais_avec_une_l", "Même logique que le mode simplifié, mais avec une lecture aliment par aliment pour préciser les micros, les quantités et les repas.")}</Text>
           </Box>
 
@@ -797,10 +797,10 @@ export default function CiqualFoodPicker({
 
         <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={3} mt={4}>
           <Box {...nutritionTheme.tileProps} p={4}>
-            <Text fontSize="xs" fontWeight="900" letterSpacing="0.1em" color={nutritionTheme.subtleText}>
+            <Text fontSize="xs" fontWeight="600" letterSpacing="0.1em" color={nutritionTheme.subtleText}>
               DOSSIER
             </Text>
-            <Text fontWeight="900" mt={2}>
+            <Text fontWeight="600" mt={2}>
               {objectiveLabel || "Objectif non renseigné"}
             </Text>
             <Wrap spacing={2} mt={3}>
@@ -835,8 +835,8 @@ export default function CiqualFoodPicker({
           </Box>
 
           <Box {...nutritionTheme.tileProps} p={4}>
-            <Text fontSize="xs" fontWeight="900" letterSpacing="0.1em" color={nutritionTheme.subtleText}>{i18n.t("auto.CiqualFoodPicker.cibles_principales", "CIBLES PRINCIPALES")}</Text>
-            <Text fontSize="2xl" fontWeight="900" mt={2}>
+            <Text fontSize="xs" fontWeight="600" letterSpacing="0.1em" color={nutritionTheme.subtleText}>{i18n.t("auto.CiqualFoodPicker.cibles_principales", "CIBLES PRINCIPALES")}</Text>
+            <Text fontSize="2xl" fontWeight="600" mt={2}>
               {effectiveNeeds?.kcalTarget ? `${r0(effectiveNeeds.kcalTarget)} kcal` : "Cible à compléter"}
             </Text>
             <Wrap spacing={2} mt={3}>
@@ -871,7 +871,7 @@ export default function CiqualFoodPicker({
         <Box mt={4}>
           <HStack justify="space-between" align="center" gap={3} flexWrap="wrap">
             <Box>
-              <Text fontWeight="900">{i18n.t("auto.CiqualFoodPicker.points_de_vigilance", "Points de vigilance")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.CiqualFoodPicker.points_de_vigilance", "Points de vigilance")}</Text>
               <Text fontSize="sm" color={nutritionTheme.mutedText}>{i18n.t("auto.CiqualFoodPicker.les_reperes_affiches_s_adaptent_au_contexte_du_bil", "Les repères affichés s’adaptent au contexte du bilan.")}</Text>
             </Box>
             {clinicalGuidance.length > 4 ? (
@@ -905,7 +905,7 @@ export default function CiqualFoodPicker({
         <Divider my={4} />
 
         <Box>
-          <Text fontWeight="900">{i18n.t("auto.CiqualFoodPicker.repas_actif_pour_les_prochains_ajouts", "Repas actif pour les prochains ajouts")}</Text>
+          <Text fontWeight="600">{i18n.t("auto.CiqualFoodPicker.repas_actif_pour_les_prochains_ajouts", "Repas actif pour les prochains ajouts")}</Text>
           <Text fontSize="sm" color={nutritionTheme.mutedText} mt={1}>{i18n.t("auto.CiqualFoodPicker.choisis_le_repas_avant_d_ajouter_des_aliments_tu_p", "Choisis le repas avant d’ajouter des aliments. Tu peux ensuite déplacer un aliment vers un autre repas si le patient s’en souvient plus tard.")}</Text>
           <Wrap spacing={2} mt={3}>
             {MEAL_OPTIONS.map((meal) => (
@@ -929,7 +929,7 @@ export default function CiqualFoodPicker({
       <Box bg={bgCard} border="1px solid" borderColor={border} p={4} rounded="xl">
         <HStack justify="space-between" align="start" gap={3} flexWrap="wrap" mb={2}>
           <Box>
-            <Text fontWeight="800">{i18n.t("auto.CiqualFoodPicker.recherche_d_aliments", "Recherche d’aliments")}</Text>
+            <Text fontWeight="600">{i18n.t("auto.CiqualFoodPicker.recherche_d_aliments", "Recherche d’aliments")}</Text>
             <Text fontSize="sm" color={textMuted} mt={1}>{i18n.t("auto.CiqualFoodPicker.recherche_rapide_sur_les_25_resultats_les_plus_per", "Recherche rapide sur les 25 résultats les plus pertinents, puis ajuste quantité et unité.")}</Text>
           </Box>
           <Badge variant="subtle" colorScheme="purple">{i18n.t("auto.CiqualFoodPicker.top_25", "Top 25")}</Badge>
@@ -998,7 +998,7 @@ export default function CiqualFoodPicker({
                         }
                       />
                       <Box>
-                        <Text fontWeight="800">{mealLabel(meal)}</Text>
+                        <Text fontWeight="600">{mealLabel(meal)}</Text>
                         <Text fontSize="sm" color={textMuted} mt={1}>
                           {mealItems.length > 0
                             ? i18n.t("auto.CiqualFoodPicker.food_count_kcal", "{{count}} aliment(s) • {{kcal}} kcal", { count: mealItems.length, kcal: fmt0Plain(mealTotals.kcal) })
@@ -1056,7 +1056,7 @@ export default function CiqualFoodPicker({
                             overflow="hidden"
                           >
                             <HStack justify="space-between" align="start">
-                              <Text fontWeight="800" lineHeight="1.2" pr={2} noOfLines={2}>
+                              <Text fontWeight="600" lineHeight="1.2" pr={2} noOfLines={2}>
                                 {foodLabel(it)}
                               </Text>
                               <IconButton
@@ -1114,25 +1114,25 @@ export default function CiqualFoodPicker({
                                 <Text fontSize="xs" color={textMuted}>
                                   KCAL
                                 </Text>
-                                <Text fontWeight="800">{kcal}</Text>
+                                <Text fontWeight="600">{kcal}</Text>
                               </Box>
                               <Box minW={0}>
                                 <Text fontSize="xs" color={textMuted}>
                                   PROT
                                 </Text>
-                                <Text fontWeight="800">{prot}</Text>
+                                <Text fontWeight="600">{prot}</Text>
                               </Box>
                               <Box minW={0}>
                                 <Text fontSize="xs" color={textMuted}>
                                   LIP
                                 </Text>
-                                <Text fontWeight="800">{lip}</Text>
+                                <Text fontWeight="600">{lip}</Text>
                               </Box>
                               <Box minW={0}>
                                 <Text fontSize="xs" color={textMuted}>
                                   GLUC
                                 </Text>
-                                <Text fontWeight="800">{glu}</Text>
+                                <Text fontWeight="600">{glu}</Text>
                               </Box>
                             </SimpleGrid>
                           </Box>

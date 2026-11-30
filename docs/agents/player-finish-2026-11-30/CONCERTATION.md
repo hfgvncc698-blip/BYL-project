@@ -1,0 +1,2 @@
+# Concertation
+Propositions indépendantes designer/dev/QA puis échanges directs : accord présentation D1. Découverte conversion Tempo déclenche D2 ciblée : dev confirme guards + TempoInput compatibles stockage brut ; QA exige tests valeurs historiques et priorité draft ; designer approuve réemploi et conservation calculs. Objection potentielle grille2x2 arbitrée pour quatre champs en ligne conformément dernière préférence utilisateur déjà implémentée dans TempoInput.

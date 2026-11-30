@@ -13,7 +13,7 @@ export default function NutritionMicroPanel({ options, selected, items, onSelect
   return (
     <Box bg={theme.surfaceSoft} borderWidth="1px" borderColor={theme.borderColor} p={3} borderRadius="lg" w="100%" minW={0}>
       <HStack justify="space-between" spacing={2} flexWrap="wrap">
-        <Text fontWeight="900">{i18n.t('auto.RationAutoGenerator.micronutriments', 'Micronutriments')}</Text>
+        <Text fontWeight="600">{i18n.t('auto.RationAutoGenerator.micronutriments', 'Micronutriments')}</Text>
         <Badge colorScheme={ready ? 'green' : 'yellow'}>{ready ? i18n.t('auto.RationAutoGenerator.donnees_pretes', 'Données prêtes') : i18n.t('auto.RationAutoGenerator.donnees_en_cours', 'Données...')}</Badge>
       </HStack>
       <SimpleGrid columns={{ base: 2, sm: 4 }} spacing={2} mt={3}>

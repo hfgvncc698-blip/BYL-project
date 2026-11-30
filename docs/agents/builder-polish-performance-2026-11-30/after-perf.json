@@ -1,0 +1,134 @@
+[
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 62",
+    "timestamp": "2026-11-30T13:33:59.023Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 148",
+    "timestamp": "2026-11-30T13:33:59.528Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Pas maintenant\",\"ms\":33}",
+    "timestamp": "2026-11-30T13:34:14.724Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 134",
+    "timestamp": "2026-11-30T13:34:18.524Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer cet exercice\",\"ms\":142}",
+    "timestamp": "2026-11-30T13:34:18.524Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 125",
+    "timestamp": "2026-11-30T13:34:19.212Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer cet exercice\",\"ms\":128}",
+    "timestamp": "2026-11-30T13:34:19.212Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 127",
+    "timestamp": "2026-11-30T13:34:19.881Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer cet exercice\",\"ms\":131}",
+    "timestamp": "2026-11-30T13:34:19.882Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 123",
+    "timestamp": "2026-11-30T13:34:20.560Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer cet exercice\",\"ms\":127}",
+    "timestamp": "2026-11-30T13:34:20.560Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 122",
+    "timestamp": "2026-11-30T13:34:21.241Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer cet exercice\",\"ms\":126}",
+    "timestamp": "2026-11-30T13:34:21.241Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"Remplacer\",\"ms\":51}",
+    "timestamp": "2026-11-30T13:34:31.575Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 89",
+    "timestamp": "2026-11-30T13:34:38.356Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":54}",
+    "timestamp": "2026-11-30T13:34:38.990Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_LONGTASK 91",
+    "timestamp": "2026-11-30T13:34:39.771Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":55}",
+    "timestamp": "2026-11-30T13:34:40.407Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":57}",
+    "timestamp": "2026-11-30T13:34:41.090Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":57}",
+    "timestamp": "2026-11-30T13:34:41.773Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":56}",
+    "timestamp": "2026-11-30T13:34:42.439Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  },
+  {
+    "level": "info",
+    "message": "BUILDER_PERF {\"type\":\"click\",\"label\":\"plus\",\"ms\":56}",
+    "timestamp": "2026-11-30T13:34:43.123Z",
+    "url": "http://localhost:5174/builder-perf.js"
+  }
+]

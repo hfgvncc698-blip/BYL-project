@@ -1,0 +1,854 @@
+[
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2650,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.865Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3618,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":715,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":231,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3134,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1199,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1683,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2166,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:32.866Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-3037,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.172Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":350,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.172Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-2553,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.172Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5188,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1801,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5672,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2769,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2285,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:50.357Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-4972,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.242Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":350,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.242Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-5456,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.242Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2285,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2769,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1802,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5188,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5672,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.304Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":435,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.444Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-49,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.444Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-532,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.444Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-2598,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":305,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":789,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-606,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":362,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-122,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":846,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-263,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-89,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1802,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2286,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.618Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5189,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2769,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5672,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.619Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":350,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.639Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-5456,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.639Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-4972,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.639Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.691Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2770,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5673,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1802,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2286,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5189,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.692Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-89,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-573,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":878,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":394,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-13,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-497,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":471,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":362,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":846,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-605,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-718,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-234,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":250,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":734,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-1549,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":386,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-1066,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:58.915Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.113Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.113Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1801,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.113Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5672,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5188,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2285,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2769,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.114Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-5456,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.135Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":350,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.135Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-4972,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.135Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1318,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.183Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5672,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.183Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":834,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.183Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3737,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.183Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":1802,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2769,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":5188,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":2285,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4705,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":3253,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":4221,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":6156,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.184Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":172,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-312,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":656,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-795,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-1884,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-1400,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":535,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":51,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":456,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-512,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-995,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":603,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":119,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-365,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-401,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":567,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.615Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-134,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.616Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":false,\"top\":-1106,\"paused\":true}",
+    "timestamp": "2026-11-30T13:37:59.640Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":137,\"paused\":true}",
+    "timestamp": "2026-11-30T13:38:04.861Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  },
+  {
+    "level": "info",
+    "message": "VIDEO_VIS {\"visible\":true,\"top\":620,\"paused\":true}",
+    "timestamp": "2026-11-30T13:38:04.861Z",
+    "url": "http://localhost:5174/src/utils/videoPlayback.js?t=1796045851802"
+  }
+]

@@ -55,7 +55,7 @@ export default function AdminClientDiagnostics({ clientId }) {
     {state.error && <Alert status="warning" mt={3}><AlertIcon />{t('adminSupport.failed')}</Alert>}
     {state.result && <VStack align="stretch" spacing={3} mt={3}>
       <Text fontSize="xs">{t('adminSupport.checked')}: {state.at.toLocaleString()}</Text>
-      {state.result.current && <Text fontWeight="bold">{state.result.current.nomProgramme || state.result.current.name || state.result.current.id} · {state.result.current._done}/{state.result.current._total}</Text>}
+      {state.result.current && <Text fontWeight="600">{state.result.current.nomProgramme || state.result.current.name || state.result.current.id} · {state.result.current._done}/{state.result.current._total}</Text>}
       {!state.result.issues.length && <Alert status="success"><AlertIcon />{t('adminSupport.clear')}</Alert>}
       {state.result.issues.map((issue, i) => <Alert key={i} status="warning" alignItems="start"><AlertIcon /><Box>
         <Text>{t(`adminSupport.${issue.code}`, issue)}</Text>

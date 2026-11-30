@@ -1,0 +1,1 @@
+Harmonisation messagerie pro : MessagingPage et MessagingThread. Root seulpropriétaire. Préserver hooks/listeners/identity/permissions/contacts/send/drafts/pagination. Aucun messageenvoyé, pas suppressionconversation, pas mutation. Branch codex/firebase-performance-audit HEAD5719c9c arbre sale. ContactList/ClubThread horsscope pourlimiter impact.

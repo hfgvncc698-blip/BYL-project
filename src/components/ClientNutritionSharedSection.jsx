@@ -1348,7 +1348,7 @@ export default function ClientNutritionSharedSection({
                   ) : null}
                 </HStack>
                 {isNew ? (
-                  <Text mt={1} fontSize="xs" color={theme.mutedText} fontWeight="700">
+                  <Text mt={1} fontSize="xs" color={theme.mutedText} fontWeight="600">
                     {i18n.t("nav.new_nutrition_followup", "Nouveau suivi diététique")}
                   </Text>
                 ) : null}
@@ -1402,7 +1402,7 @@ export default function ClientNutritionSharedSection({
     <Box mb={6} p={{ base: 4, md: 5 }} position="relative" {...panelProps}>
       {assessments.length > 1 ? (
         <Box mb={4}>
-          <Text fontSize="xs" fontWeight="900" letterSpacing="0.12em" color={theme.subtleText} mb={2}>{i18n.t("auto.ClientNutritionSharedSection.historique_du_suivi", "HISTORIQUE DU SUIVI")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.12em" color={theme.subtleText} mb={2}>{i18n.t("auto.ClientNutritionSharedSection.historique_du_suivi", "HISTORIQUE DU SUIVI")}</Text>
           <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={3}>
             {assessments.map((assessment, index) => {
               const isActive = assessment.shareKey === latest?.shareKey;
@@ -1415,19 +1415,23 @@ export default function ClientNutritionSharedSection({
               return (
                 <Box
                   key={assessment.shareKey}
+                  as="button"
+                  type="button"
+                  textAlign="start"
+                  aria-pressed={isActive}
                   {...tileProps}
                   p={4}
                   cursor="pointer"
                   borderColor={isActive ? "#3B82F6" : theme.borderColor}
                   bg={isActive ? "rgba(59,130,246,0.08)" : theme.surfaceBg}
                   onClick={() => setSelectedAssessmentId(assessment.shareKey)}
-                  _hover={{ transform: "translateY(-1px)", borderColor: "#3B82F6" }}
+                  _hover={{ borderColor: "#3B82F6" }}
                 >
                   <HStack justify="space-between" align="start" mb={2}>
-                    <Text fontWeight="900">{i18n.t("auto.ClientNutritionSharedSection.bilan_number", "Bilan {{number}}", { number: assessments.length - index })}</Text>
+                    <Text fontWeight="600">{i18n.t("auto.ClientNutritionSharedSection.bilan_number", "Bilan {{number}}", { number: assessments.length - index })}</Text>
                     <Badge borderRadius="full" px={3} py={1}>{date || i18n.t("auto.ClientNutritionSharedSection.recent", "Récent")}</Badge>
                   </HStack>
-                  <Text fontWeight="800" noOfLines={1}>{objective}</Text>
+                  <Text fontWeight="600" noOfLines={1}>{objective}</Text>
                   <Text fontSize="sm" color={theme.mutedText} mt={1} noOfLines={2}>
                     {translatedExtraConstraints.join(" • ") || i18n.t("auto.ClientNutritionSharedSection.sans_contrainte_particuliere", "Sans contrainte particulière")}
                   </Text>
@@ -1440,7 +1444,7 @@ export default function ClientNutritionSharedSection({
 
       <HStack justify="space-between" align="start" gap={3} flexDirection={{ base: "column", md: "row" }} mb={{ base: 3, md: 4 }}>
         <Box minW={0} pr={{ base: 0, md: "220px" }}>
-          <Text fontSize="xs" fontWeight="900" letterSpacing="0.12em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.suivi_nutrition_2", "SUIVI NUTRITION")}</Text>
+          <Text fontSize="xs" fontWeight="600" letterSpacing="0.12em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.suivi_nutrition_2", "SUIVI NUTRITION")}</Text>
           <Heading size="md" mt={1}>{i18n.t("auto.ClientNutritionSharedSection.ton_plan_nutrition", "Ton plan nutrition")}</Heading>
           <Text fontSize="sm" color={theme.mutedText} mt={1}>
             {sharedDate
@@ -1476,7 +1480,7 @@ export default function ClientNutritionSharedSection({
       </HStack>
 
       <Box data-tour="client-nutrition-tabs" mb={4}>
-        <Text mb={2.5} fontSize="xs" fontWeight="900" letterSpacing="0.08em" color={theme.subtleText} textTransform="uppercase">
+        <Text mb={2.5} fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText} textTransform="uppercase">
           {i18n.t("auto.ClientNutritionSharedSection.choisis_une_rubrique", "Choisis une rubrique")}
         </Text>
         <SimpleGrid columns={{ base: 2, md: 4 }} spacing={2} mb={3}>
@@ -1485,22 +1489,23 @@ export default function ClientNutritionSharedSection({
             return (
               <Button
                 key={panel.key}
+                aria-pressed={isActive}
                 size="sm"
                 w="full"
                 minW={0}
-                minH="38px"
+                minH="44px"
                 h="auto"
                 px={{ base: 2.5, md: 3.5 }}
                 py={2}
                 borderRadius="full"
                 variant="outline"
                 leftIcon={isActive ? <CheckIcon boxSize="10px" /> : undefined}
-                bg={isActive ? "rgba(37,124,255,0.14)" : theme.surfaceBgStrong}
-                borderColor={isActive ? "#257CFF" : theme.borderColor}
+                bg={isActive ? "actionTint" : theme.surfaceBgStrong}
+                borderColor={isActive ? "actionInk" : theme.borderColor}
                 color={theme.textColor}
-                fontWeight="850"
+                fontWeight="600"
                 onClick={() => setActivePanel(panel.key)}
-                _hover={{ bg: "rgba(37,124,255,0.20)", borderColor: "#257CFF" }}
+                _hover={{ bg: "actionTintHover", borderColor: "actionInk" }}
               >
                 <HStack as="span" spacing={1.5} w="full" justify="center" minW={0}>
                   <Text as="span" noOfLines={1}>{panel.title}</Text>
@@ -1517,11 +1522,11 @@ export default function ClientNutritionSharedSection({
           <Box {...tileProps} px={{ base: 3.5, md: 4 }} py={3.5} borderRadius="18px" borderColor="rgba(37,124,255,0.28)">
             <HStack justify="space-between" align="center" gap={4}>
               <Box minW={0}>
-                <Text fontWeight="900">{activePanelMeta.title}</Text>
-                <Text fontSize="xs" fontWeight="800" color={theme.subtleText} mt={0.5}>{activePanelMeta.eyebrow}</Text>
+                <Text fontWeight="600">{activePanelMeta.title}</Text>
+                <Text fontSize="xs" fontWeight="600" color={theme.subtleText} mt={0.5}>{activePanelMeta.eyebrow}</Text>
                 <Text fontSize="sm" color={theme.mutedText} mt={1}>{activePanelMeta.helper}</Text>
               </Box>
-              <Text textAlign="right" flexShrink={0} fontWeight="950" fontSize={{ base: "lg", md: "xl" }} lineHeight="1.1">
+              <Text textAlign="right" flexShrink={0} fontWeight="600" fontSize={{ base: "lg", md: "xl" }} lineHeight="1.1">
                 {activePanelMeta.value}
               </Text>
             </HStack>
@@ -1532,13 +1537,13 @@ export default function ClientNutritionSharedSection({
       {activePanel === "summary" && sections.summary ? (
         <SimpleGrid data-tour="client-nutrition-summary" columns={{ base: 1, md: 3 }} spacing={3}>
           <Box {...tileProps} p={4}>
-            <Text fontSize="xs" fontWeight="900" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.objectif", "OBJECTIF")}</Text>
-            <Text mt={1} fontWeight="900" fontSize="lg">{translatedObjective || i18n.t("auto.ClientNutritionSharedSection.suivi_nutrition", "Suivi nutrition")}</Text>
+            <Text fontSize="xs" fontWeight="600" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.objectif", "OBJECTIF")}</Text>
+            <Text mt={1} fontWeight="600" fontSize="lg">{translatedObjective || i18n.t("auto.ClientNutritionSharedSection.suivi_nutrition", "Suivi nutrition")}</Text>
             <Text fontSize="sm" color={theme.mutedText}>{translatedDiet.length ? translatedDiet.join(", ") : i18n.t("auto.ClientNutritionSharedSection.aucun_regime_specifique", "Aucun régime spécifique")}</Text>
           </Box>
           <Box {...tileProps} p={4}>
-            <Text fontSize="xs" fontWeight="900" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.repere_jour", "REPÈRE JOUR")}</Text>
-            <Text mt={1} fontWeight="900" fontSize="lg">{needs?.kcalTarget ? `${r0(needs.kcalTarget)} kcal` : i18n.t("auto.ClientNutritionSharedSection.a_ajuster", "À ajuster")}</Text>
+            <Text fontSize="xs" fontWeight="600" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.repere_jour", "REPÈRE JOUR")}</Text>
+            <Text mt={1} fontWeight="600" fontSize="lg">{needs?.kcalTarget ? `${r0(needs.kcalTarget)} kcal` : i18n.t("auto.ClientNutritionSharedSection.a_ajuster", "À ajuster")}</Text>
             <Text fontSize="sm" color={theme.mutedText}>
               P {needs?.protG?.min ? `${r0(needs.protG.min)}-${r0(needs.protG.max)} g` : "—"}{i18n.t("auto.ClientNutritionSharedSection.l", "• L")}{" "}
               {needs?.lipG?.min ? `${r0(needs.lipG.min)}-${r0(needs.lipG.max)} g` : "—"}{i18n.t("auto.ClientNutritionSharedSection.g_2", "• G")}{" "}
@@ -1546,13 +1551,13 @@ export default function ClientNutritionSharedSection({
             </Text>
           </Box>
           <Box {...tileProps} p={4}>
-            <Text fontSize="xs" fontWeight="900" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.points_a_respecter", "POINTS À RESPECTER")}</Text>
-            <Text mt={1} fontWeight="900" fontSize="lg">{pathologies.length || diet.length || i18n.t("auto.ClientNutritionSharedSection.standard", "Standard")}</Text>
+            <Text fontSize="xs" fontWeight="600" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.points_a_respecter", "POINTS À RESPECTER")}</Text>
+            <Text mt={1} fontWeight="600" fontSize="lg">{pathologies.length || diet.length || i18n.t("auto.ClientNutritionSharedSection.standard", "Standard")}</Text>
             <Text fontSize="sm" color={theme.mutedText}>{[...translatedDiet, ...translatedPathologies].slice(0, 3).join(", ") || i18n.t("auto.ClientNutritionSharedSection.aucune_contrainte_partagee", "Aucune contrainte partagée")}</Text>
           </Box>
           {hydrationReferenceText(inputs?.poids, i18n) ? (
             <Box {...tileProps} p={4} gridColumn="1 / -1">
-              <Text fontWeight="700">{hydrationReferenceText(inputs?.poids, i18n)}</Text>
+              <Text fontWeight="600">{hydrationReferenceText(inputs?.poids, i18n)}</Text>
             </Box>
           ) : null}
         </SimpleGrid>
@@ -1560,7 +1565,7 @@ export default function ClientNutritionSharedSection({
 
       {activePanel === "summary" && patientNote ? (
         <Box {...tileProps} p={4} mt={3} borderLeftWidth="5px" borderLeftColor="#0F766E">
-          <Text fontSize="xs" fontWeight="900" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.note_du_professionnel", "NOTE DU PROFESSIONNEL")}</Text>
+          <Text fontSize="xs" fontWeight="600" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.note_du_professionnel", "NOTE DU PROFESSIONNEL")}</Text>
           <Text mt={2} color={theme.textColor} whiteSpace="pre-wrap">
             {patientNote}
           </Text>
@@ -1574,7 +1579,7 @@ export default function ClientNutritionSharedSection({
               foodSurveyByMeal[mealKey]?.length ? (
                 <Box key={mealKey} {...tileProps} p={4}>
                   <HStack justify="space-between" mb={3}>
-                  <Text fontWeight="900">{translateMealLabel(mealKey)}</Text>
+                  <Text fontWeight="600">{translateMealLabel(mealKey)}</Text>
                   <Badge colorScheme="blue" px={3} py={1} borderRadius="full">
                     {rationMeals.find((meal) => meal.key === mealKey)?.kcal != null
                       ? r0(rationMeals.find((meal) => meal.key === mealKey).kcal) : "—"} kcal
@@ -1592,7 +1597,7 @@ export default function ClientNutritionSharedSection({
             )
           ) : (
             <Box {...tileProps} p={4}>
-              <Text fontWeight="800">{i18n.t("auto.ClientNutritionSharedSection.ration_spontanee_partagee", "Ration spontanée partagée")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.ClientNutritionSharedSection.ration_spontanee_partagee", "Ration spontanée partagée")}</Text>
               <Text color={theme.mutedText} fontSize="sm" mt={1}>{i18n.t("auto.ClientNutritionSharedSection.le_releve_est_partage_mais_aucune_ligne_detaillee_", "Le relevé est partagé, mais aucune ligne détaillée n’est disponible dans ce format.")}</Text>
             </Box>
           )}
@@ -1604,8 +1609,8 @@ export default function ClientNutritionSharedSection({
           <Box {...tileProps} p={4}>
             <HStack justify="space-between" align="start" gap={3} flexWrap="wrap">
               <Box>
-                <Text fontSize="xs" fontWeight="900" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.total_jour", "TOTAL JOUR")}</Text>
-                <Text mt={1} fontWeight="900" fontSize="lg">
+                <Text fontSize="xs" fontWeight="600" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSharedSection.total_jour", "TOTAL JOUR")}</Text>
+                <Text mt={1} fontWeight="600" fontSize="lg">
                   {rationTotals.kcal ? `${r0(rationTotals.kcal)} kcal` : i18n.t("auto.ClientNutritionSharedSection.ration_partagee", "Ration partagée")}
                 </Text>
                 <Text color={theme.mutedText} fontSize="sm">
@@ -1619,7 +1624,7 @@ export default function ClientNutritionSharedSection({
             rationByMeal[mealKey]?.length ? (
               <Box key={mealKey} {...tileProps} p={4}>
                 <HStack justify="space-between" mb={3}>
-                  <Text fontWeight="900">{translateMealLabel(mealKey)}</Text>
+                  <Text fontWeight="600">{translateMealLabel(mealKey)}</Text>
                   <Badge colorScheme="blue" px={3} py={1} borderRadius="full">
                     {rationMeals.find((meal) => meal.key === mealKey)?.kcal != null
                       ? r0(rationMeals.find((meal) => meal.key === mealKey).kcal) : "—"} kcal
@@ -1628,8 +1633,8 @@ export default function ClientNutritionSharedSection({
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                   {rationByMeal[mealKey].map((row, idx) => (
                     <Text key={`${mealKey}-${row.label}-${idx}`} fontSize="sm">
-                      • {row.group ? `${translateFoodLabel(row.group)} — ` : ""}{translateFoodLabel(row.label)}{" "}
-                      <Text as="span" fontWeight="800">{new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 2 }).format(row.qty)} {row.unit}</Text>
+                      • {translateFoodLabel(row.group || row.label)}{" "}
+                      <Text as="span" fontWeight="600">{new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 2 }).format(row.qty)} {row.unit}</Text>
                     </Text>
                   ))}
                 </SimpleGrid>
@@ -1671,7 +1676,7 @@ export default function ClientNutritionSharedSection({
             {selectedMenuDay ? (
               <Box key={selectedMenuDay.label} {...tileProps} p={4}>
                 <HStack justify="space-between" mb={3}>
-                  <Text fontWeight="900">{translateDayLabel(selectedMenuDay.label)}</Text>
+                  <Text fontWeight="600">{translateDayLabel(selectedMenuDay.label)}</Text>
                   <Badge borderRadius="full" px={3} py={1}>
                     {selectedMenuDay?.totals?.kcal ? `${r0(selectedMenuDay.totals.kcal)} kcal` : i18n.t("nav.menu", "Menu")}
                   </Badge>
@@ -1681,7 +1686,7 @@ export default function ClientNutritionSharedSection({
                     .filter((meal) => meal.items?.length)
                     .map((meal) => (
                       <Box key={`${selectedMenuDay.label}-${meal.label}`} borderWidth="1px" borderColor={theme.borderColor} borderRadius="md" p={3}>
-                        <Text fontWeight="800" mb={2}>{translateMenuMealLabel(meal)}</Text>
+                        <Text fontWeight="600" mb={2}>{translateMenuMealLabel(meal)}</Text>
                         <Stack spacing={1}>
                           {meal.items.map((item, idx) => (
                             <Text key={`${nutritionItemName(item)}-${idx}`} fontSize="sm">
@@ -1835,7 +1840,7 @@ export default function ClientNutritionSharedSection({
 
                 {sheet.keyPoints?.length ? (
                   <Box mt={4}>
-                    <Text fontWeight="900" mb={2}>{i18n.t("auto.ClientNutritionSharedSection.a_retenir", "À retenir")}</Text>
+                    <Text fontWeight="600" mb={2}>{i18n.t("auto.ClientNutritionSharedSection.a_retenir", "À retenir")}</Text>
                     <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                       {translateAdviceListField(sheet, "keyPoints", sheet.keyPoints).map((point) => (
                         <Text key={point} fontSize="sm">• {point}</Text>
@@ -1846,7 +1851,7 @@ export default function ClientNutritionSharedSection({
 
                 {sheet.practicalTips?.length ? (
                   <Box mt={4}>
-                    <Text fontWeight="900" mb={2}>{i18n.t("auto.ClientNutritionSharedSection.conseils_pratiques", "Conseils pratiques")}</Text>
+                    <Text fontWeight="600" mb={2}>{i18n.t("auto.ClientNutritionSharedSection.conseils_pratiques", "Conseils pratiques")}</Text>
                     <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2}>
                       {translateAdviceListField(sheet, "practicalTips", sheet.practicalTips).map((tip) => (
                         <Text key={tip} fontSize="sm">• {tip}</Text>
@@ -1868,7 +1873,7 @@ export default function ClientNutritionSharedSection({
             ))
           ) : (
             <Box {...tileProps} p={4}>
-              <Text fontWeight="800">{i18n.t("auto.ClientNutritionSharedSection.aucune_fiche_conseil_partagee", "Aucune fiche conseil partagée")}</Text>
+              <Text fontWeight="600">{i18n.t("auto.ClientNutritionSharedSection.aucune_fiche_conseil_partagee", "Aucune fiche conseil partagée")}</Text>
               <Text color={theme.mutedText} fontSize="sm" mt={1}>{i18n.t("auto.ClientNutritionSharedSection.le_professionnel_n_a_pas_encore_selectionne_de_fic", "Le professionnel n’a pas encore sélectionné de fiche pour ce suivi.")}</Text>
             </Box>
           )}

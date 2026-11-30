@@ -1,6 +1,6 @@
 import PlanInclusionBadge from "./PlanInclusionBadge";
 import React, { useEffect, useRef, useState } from "react";
-import { Box, Heading, HStack, Circle, Icon, Text, Flex, FormControl, FormLabel, Input, Button, useToast, useColorModeValue } from "@chakra-ui/react";
+import { Box, Heading, HStack, Circle, Icon, Text, Flex, FormControl, FormLabel, Input, Button, useToast } from "@chakra-ui/react";
 import { MdOutlineBadge } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { doc, updateDoc, setDoc } from "firebase/firestore";
@@ -26,9 +26,9 @@ export default function NavbarBrandProfileCard() {
   const theme = useAppTheme();
   const { textColor, mutedText, subtleText } = theme;
   const subCardBg = theme.surfaceSoft;
-  const primaryButtonBg = useColorModeValue("#0F172A", "rgba(255,255,255,0.10)");
-  const primaryButtonColor = useColorModeValue("white", "#F8FAFC");
-  const primaryButtonHoverBg = useColorModeValue("#1E293B", "rgba(255,255,255,0.16)");
+  const primaryButtonBg = "action";
+  const primaryButtonColor = "white";
+  const primaryButtonHoverBg = "actionHover";
   const surfaceCardProps = { bg: theme.surfaceBgStrong, borderRadius: "22px", border: "1px solid", borderColor: theme.borderStrong };
   const isClubMember = user?.accountType === "club_member" && user?.clubRole !== "owner";
   const [savingNavbarBrand, setSavingNavbarBrand] = useState(false);
@@ -157,7 +157,7 @@ export default function NavbarBrandProfileCard() {
                 borderRadius="full"
                 h="40px"
                 px={5}
-                fontWeight="700"
+                fontWeight="600"
                 isDisabled={!navbarBrandAllowed}
                 isLoading={savingNavbarBrand}
                 onClick={handleNavbarBrandSave}

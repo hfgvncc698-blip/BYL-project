@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "Entrante",
+      "role_plat": "Plato principal",
+      "role_accompagnement": "Guarnición",
+      "role_assaisonnement": "Aliño",
+      "role_produit_laitier": "Producto lácteo",
+      "role_dessert": "Postre",
+      "role_boisson": "Bebida",
+      "ecart_energetique_important": "Diferencia nutricional importante en el día mostrado ({{menu}} kcal frente a un objetivo de {{target}} kcal). Regenera y revisa también proteínas, grasas y carbohidratos antes de validar.",
+      "associe": "Asociado"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "Día",
+      "menu_a_corriger": "Menú que corregir antes de compartir",
+      "ecarts_energetiques_a_corriger": "Cada día debe generarse, mantenerse dentro de ±15 % del objetivo energético y conservar macronutrientes coherentes.",
+      "a_corriger_avant_partage": "Corregir antes de compartir",
+      "menus_a_regenerer": "Menús por regenerar",
+      "ration_changee_regenerer_avant_partage": "La ración ha cambiado desde la última generación. Regenera los menús antes de compartirlos.",
+      "relecture_professionnelle_requise": "Revisión profesional obligatoria",
+      "confirmer_relecture_avant_partage": "Confirma la revisión clínica y alimentaria antes de compartir.",
+      "ration_modifiee_menus_a_regenerer": "Ración modificada — regenera los menús",
+      "menus_conserves_mais_non_synchronises": "Los menús mostrados se conservan, pero ya no coinciden exactamente con la ración actual. Regénéralos antes de compartir.",
+      "menus_synchronises": "Menús sincronizados con la ración actual.",
+      "derniere_validation_professionnelle": "Última validación profesional",
+      "professionnel": "Profesional",
+      "menus_obsoletes": "Menús obsoletos",
+      "partage_indisponible_jusqu_a_regeneration": "La ración se ha modificado. No se podrá compartir hasta regenerar los menús.",
+      "points_cliniques_a_relire": "Puntos clínicos que revisar",
+      "validation_professionnelle": "Validación profesional",
+      "validation_professionnelle_description": "La generación sigue disponible. Esta confirmación solo acredita que se revisaron la ración, los menús, las exclusiones y las alertas antes de compartir.",
+      "contenu_patient_relu_valide": "He revisado y validado el contenido destinado al paciente",
+      "note_professionnelle_facultative": "Nota profesional o justificación de las adaptaciones (opcional)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "Por encima",
+      "dans_la_cible": "Dentro del objetivo",
+      "sous_la_cible": "Por debajo del objetivo",
+      "sans_cible": "Sin objetivo",
+      "ration_a_ajuster": "RACIÓN POR AJUSTAR",
+      "validation_clinique_indispensable": "Validación clínica indispensable",
+      "validation_professionnelle_requise": "Validación profesional obligatoria",
+      "mode_auto_relecture_obligatoire": "El modo automático sigue disponible, pero su resultado debe revisarse y validarse antes de usarlo.",
+      "a_individualiser": "• individualizar",
+      "save_confirmation_pending": "La confirmación del servidor tarda. Los cambios se conservan en esta página. Reintenta para comprobar el guardado pendiente."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "Alternativa vegetal sin lactosa",
+      "complement_proteine_vegetal": "Suplemento proteico vegetal",
+      "repasser_quantite_auto": "Volver a ajustar esta cantidad automáticamente",
+      "fixe": "Fijado",
+      "reduire": "Contraer",
+      "developper": "Desplegar",
+      "tout_reduire": "Contraer todo",
+      "tout_developper": "Desplegar todo",
+      "ajustement_vegan_sans_soja": "Modo vegano con exclusión de soja: los sustitutos vegetales genéricos quedan desactivados y deben individualizarse.",
+      "ajustement_vegan": "Modo vegano: sustitución automática por legumbres, leche vegetal, yogur vegetal y proteína vegana.",
+      "ajustement_constipation": "Estreñimiento: las verduras y legumbres no se reducen automáticamente; deben revisarse la fibra, la hidratación y la tolerancia.",
+      "ajustement_tca": "TCA: no se aplica automáticamente ningún déficit ni superávit calórico; es indispensable el seguimiento especializado.",
+      "ajustement_renal": "Enfermedad renal: el sodio, el potasio y las proteínas deben individualizarse según el estadio, la analítica y el tratamiento.",
+      "ajustement_thyroide": "Patología tiroidea: no se aplica ninguna exclusión automática; revisa el tratamiento, los horarios y el contexto clínico.",
+      "a_individualiser": "individualizar",
+      "repere_value": "referencia {{value}}",
+      "actual_macro": "Ración: {{grams}} g · {{percent}} %",
+      "target_macro": "Objetivo: {{grams}} g",
+      "recommended_macro": "Rango: {{grams}} · {{percent}}",
+      "no_micro_target": "Objetivo no definido",
+      "micro_target": "Objetivo: {{value}}",
+      "micro_max": "Máximo: {{value}}"
+    }
+  }
+}

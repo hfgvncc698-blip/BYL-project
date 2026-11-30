@@ -299,7 +299,7 @@ function ClientPreviewButton({ onClick, ...props }) {
   return (
     <Tooltip label={label} hasArrow>
       <IconButton aria-label={label} icon={<Text as="span" aria-hidden="true" fontSize="20px">ⓘ</Text>}
-        variant="ghost" size="sm" minW="32px" h="32px" borderRadius="full" flexShrink={0}
+        variant="ghost" size="sm" minW="44px" h="44px" borderRadius="full" flexShrink={0}
         onClick={(event) => { event.stopPropagation(); onClick(); }} {...props} />
     </Tooltip>
   );
@@ -319,13 +319,14 @@ function MobileAdminRow({ title, subtitle, badges, createdAt, lastVisit, lastVis
       borderColor="blackAlpha.100"
       bg="whiteAlpha.600"
       _dark={{ bg: "whiteAlpha.100", borderColor: "whiteAlpha.200" }}
-      _hover={{ transform: "translateY(-1px)" }}
-      transition="all 0.15s ease"
+      _hover={{ borderColor: "blue.400" }}
+      _focusVisible={{ outline: "2px solid", outlineColor: "blue.500", outlineOffset: "3px" }}
+      transition="border-color 0.15s ease"
       onClick={onClick}
     >
       <VStack align="stretch" spacing={3}>
         <Box pe={onPreview ? 8 : 0}>
-          <Text fontWeight="800" fontSize="md" noOfLines={2}>
+          <Text fontWeight="600" fontSize="md" noOfLines={2}>
             {title || "—"}
           </Text>
           {subtitle ? (
@@ -337,13 +338,13 @@ function MobileAdminRow({ title, subtitle, badges, createdAt, lastVisit, lastVis
         {badges ? <Wrap spacing={1}>{badges}</Wrap> : null}
         <SimpleGrid columns={2} spacing={3}>
           <Box>
-            <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="700">{i18n.t("clientView.createdOn", "Créé le")}</Text>
+            <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="600">{i18n.t("clientView.createdOn", "Créé le")}</Text>
             <Text fontSize="sm" fontWeight="650" noOfLines={2}>
               {createdAt || "—"}
             </Text>
           </Box>
           <Box>
-            <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="700">{i18n.t("auto.ClubDashboard.derniere_visite", "Dernière visite")}</Text>
+            <Text fontSize="xs" color="gray.500" textTransform="uppercase" fontWeight="600">{i18n.t("auto.ClubDashboard.derniere_visite", "Dernière visite")}</Text>
             <Box fontSize="sm" fontWeight="650">
               <VisitCell value={lastVisit} location={lastVisitLocation} />
             </Box>
@@ -2780,7 +2781,7 @@ export default function AdminDashboard() {
           <HStack justify="space-between" align="center" flexWrap="wrap" gap={3}>
             <HStack>
               <Icon as={MdPendingActions} color={theme.accentBlue} boxSize={6} />
-              <Text fontWeight="700" role="status" aria-live="polite">
+              <Text fontWeight="600" role="status" aria-live="polite">
                 {i18n.t("adminExerciseNotice.pending", { count: newExerciseCount })}
               </Text>
             </HStack>
@@ -2841,7 +2842,7 @@ export default function AdminDashboard() {
 	                  >
                     <HStack justify="space-between" align="start" gap={3}>
                       <Box minW={0}>
-                        <Text fontWeight="800" noOfLines={1}>
+                        <Text fontWeight="600" noOfLines={1}>
                           {r.name}
                         </Text>
                         <Text fontSize="sm" color="gray.500" noOfLines={1}>
@@ -2871,9 +2872,9 @@ export default function AdminDashboard() {
           { id: 'admin-clients', title: i18n.t('dashboard.stats_total_clients', 'Clients'), count: totalClients, icon: MdPeople, color: 'teal', hint: i18n.t('auto.AdminDashboard.comptes_particuliers_fiches', 'Comptes particuliers + fiches') },
           { id: 'admin-programs', title: i18n.t('clientsList.table.programs', 'Programmes'), count: totalPrograms, icon: MdFitnessCenter, color: 'purple', hint: i18n.t('adminLayout.programsHint') },
           { id: 'admin-clubs', title: i18n.t('auto.AdminDashboard.clubs', 'Clubs'), count: clubRows.length, icon: MdPeople, color: 'orange', hint: i18n.t('auto.AdminDashboard.structures_rattachees', 'Structures rattachées') },
-        ].map(item => <Box key={item.id} as="button" type="button" {...theme.cardProps} p={{ base: 4, md: 5 }} textAlign="start" onClick={() => openAdminSection(item.id)} _hover={{ transform: 'translateY(-2px)', borderColor: theme.accentBlue }} _focusVisible={{ outline: '2px solid', outlineColor: theme.accentBlue, outlineOffset: '3px' }} transition="transform .15s" minW={0}>
+        ].map(item => <Box key={item.id} as="button" type="button" {...theme.cardProps} p={{ base: 4, md: 5 }} textAlign="start" onClick={() => openAdminSection(item.id)} _hover={{ borderColor: theme.accentBlue }} _focusVisible={{ outline: '2px solid', outlineColor: theme.accentBlue, outlineOffset: '3px' }} transition="border-color .15s" minW={0}>
           <HStack spacing={3} align="start"><Box p={3} borderRadius="2xl" bg={theme.surfaceSoft} color={`${item.color}.500`}><Icon as={item.icon} boxSize={6} /></Box><Box minW={0}><Heading size="md">{item.title}</Heading><Text color={mutedText} fontSize="sm" mt={1}>{item.hint}</Text></Box></HStack>
-          <HStack justify="space-between" mt={5}><Text fontSize="4xl" fontWeight="800" lineHeight={1}>{item.count}</Text><Text fontSize="sm" color={theme.accentBlue}>{i18n.t('adminLayout.view')} →</Text></HStack>
+          <HStack justify="space-between" mt={5}><Text fontSize="4xl" fontWeight="600" lineHeight={1}>{item.count}</Text><Text fontSize="sm" color={theme.accentBlue}>{i18n.t('adminLayout.view')} →</Text></HStack>
         </Box>)}
       </SimpleGrid>
 
@@ -2952,7 +2953,7 @@ export default function AdminDashboard() {
                 >
                   <HStack justify="space-between" gap={3} align="start">
                     <Box minW={0}>
-                      <Text fontWeight="800" noOfLines={1}>{item.label}</Text>
+                      <Text fontWeight="600" noOfLines={1}>{item.label}</Text>
                       <Text fontSize="sm" color={mutedText} noOfLines={2}>{item.detail}</Text>
                     </Box>
                     <Badge colorScheme={item.color}>{item.count}</Badge>
@@ -3032,7 +3033,7 @@ export default function AdminDashboard() {
                       >
                         <HStack justify="space-between" align="start" gap={3}>
                           <Box minW={0}>
-                            <Text fontWeight="800" noOfLines={1}>
+                            <Text fontWeight="600" noOfLines={1}>
                               {row.name || row.email || compactId(row.id)}
                             </Text>
                             <Text color={mutedText} fontSize="sm" noOfLines={1}>
@@ -3072,7 +3073,7 @@ export default function AdminDashboard() {
         </CardBody>
       </Card>
 
-<Box as="details"><Box as="summary" cursor="pointer" py={4} fontWeight="800">{i18n.t("adminLayout.tools")}</Box><SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
+<Box as="details"><Box as="summary" cursor="pointer" py={4} fontWeight="600">{i18n.t("adminLayout.tools")}</Box><SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
 
         <Card>
           <CardHeader>
@@ -3099,7 +3100,7 @@ export default function AdminDashboard() {
                 <Box key={log.id} p={3} borderWidth="1px" borderRadius="lg" borderColor={theme.borderColor}>
                   <HStack justify="space-between" gap={3} align="start">
                     <Box minW={0}>
-                      <Text fontWeight="800" noOfLines={1}>{log.summary || log.action}</Text>
+                      <Text fontWeight="600" noOfLines={1}>{log.summary || log.action}</Text>
                       <Text fontSize="sm" color={mutedText} noOfLines={1}>
                         {[log.targetType, log.targetName].filter(Boolean).join(" • ") || "—"}
                       </Text>
@@ -3136,7 +3137,7 @@ export default function AdminDashboard() {
       </SimpleGrid>
 
 </Box>
-<Box as="details" id="admin-exercises" scrollMarginTop="100px"><Box as="summary" cursor="pointer" py={4} fontWeight="800">{i18n.t("auto.AdminDashboard.exercices_a_completer", "Exercices à compléter")} · {pendingExercises.length}</Box>      <Card  mb={6}>
+<Box as="details" id="admin-exercises" scrollMarginTop="100px"><Box as="summary" cursor="pointer" py={4} fontWeight="600">{i18n.t("auto.AdminDashboard.exercices_a_completer", "Exercices à compléter")} · {pendingExercises.length}</Box>      <Card  mb={6}>
         <CardHeader>
           <HStack justify="space-between" flexWrap="wrap" gap={3}>
             <HStack>
@@ -3289,20 +3290,20 @@ export default function AdminDashboard() {
 
 	                    <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
 	                      <Box>
-	                        <Text fontSize="xs" color={mutedText} fontWeight="800" textTransform="uppercase">{i18n.t("auto.AdminDashboard.coachs", "Coachs")}</Text>
-	                        <Text fontWeight="900">{club.coachCount}</Text>
+	                        <Text fontSize="xs" color={mutedText} fontWeight="600" textTransform="uppercase">{i18n.t("auto.AdminDashboard.coachs", "Coachs")}</Text>
+	                        <Text fontWeight="600">{club.coachCount}</Text>
 	                      </Box>
 	                      <Box>
-	                        <Text fontSize="xs" color={mutedText} fontWeight="800" textTransform="uppercase">{i18n.t("dashboard.stats_total_clients", "Clients")}</Text>
-	                        <Text fontWeight="900">{club.clientCount}</Text>
+	                        <Text fontSize="xs" color={mutedText} fontWeight="600" textTransform="uppercase">{i18n.t("dashboard.stats_total_clients", "Clients")}</Text>
+	                        <Text fontWeight="600">{club.clientCount}</Text>
 	                      </Box>
 	                      <Box>
-	                        <Text fontSize="xs" color={mutedText} fontWeight="800" textTransform="uppercase">{i18n.t("clientView.createdOn", "Créé le")}</Text>
-	                        <Text fontSize="sm" fontWeight="700" noOfLines={2}>{club.createdAt || "—"}</Text>
+	                        <Text fontSize="xs" color={mutedText} fontWeight="600" textTransform="uppercase">{i18n.t("clientView.createdOn", "Créé le")}</Text>
+	                        <Text fontSize="sm" fontWeight="600" noOfLines={2}>{club.createdAt || "—"}</Text>
 	                      </Box>
 	                      <Box>
-	                        <Text fontSize="xs" color={mutedText} fontWeight="800" textTransform="uppercase">{i18n.t("clientView.lastActivity", "Dernière activité")}</Text>
-	                        <Text fontSize="sm" fontWeight="700" noOfLines={2}>{club.lastActivity || "—"}</Text>
+	                        <Text fontSize="xs" color={mutedText} fontWeight="600" textTransform="uppercase">{i18n.t("clientView.lastActivity", "Dernière activité")}</Text>
+	                        <Text fontSize="sm" fontWeight="600" noOfLines={2}>{club.lastActivity || "—"}</Text>
 	                      </Box>
 	                    </SimpleGrid>
 
@@ -3310,7 +3311,7 @@ export default function AdminDashboard() {
 
 	                    <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
 	                      <Box>
-	                        <Text fontWeight="800" mb={2}>{i18n.t("auto.AdminDashboard.coachs_rattaches", "Coachs rattachés")}</Text>
+	                        <Text fontWeight="600" mb={2}>{i18n.t("auto.AdminDashboard.coachs_rattaches", "Coachs rattachés")}</Text>
 	                        <VStack align="stretch" spacing={2} maxH="180px" overflowY="auto">
 	                          {(club.coaches || []).slice(0, 8).map((coach) => (
 	                            <Button
@@ -3332,7 +3333,7 @@ export default function AdminDashboard() {
 	                        </VStack>
 	                      </Box>
 	                      <Box>
-	                        <Text fontWeight="800" mb={2}>{i18n.t("auto.ClubDashboard.clients_du_club", "Clients du club")}</Text>
+	                        <Text fontWeight="600" mb={2}>{i18n.t("auto.ClubDashboard.clients_du_club", "Clients du club")}</Text>
 	                        <VStack align="stretch" spacing={2} maxH="180px" overflowY="auto">
 	                          {(club.clients || []).slice(0, 8).map((client) => (
 	                            <Button
@@ -3726,7 +3727,7 @@ export default function AdminDashboard() {
         </CardBody>
       </Card>
 
-<Box as="details" id="admin-traffic"><Box as="summary" cursor="pointer" py={4} fontWeight="800">{i18n.t("adminLayout.traffic")}</Box><SimpleGrid columns={{ base: 2, lg: 4 }} spacing={3}>
+<Box as="details" id="admin-traffic"><Box as="summary" cursor="pointer" py={4} fontWeight="600">{i18n.t("adminLayout.traffic")}</Box><SimpleGrid columns={{ base: 2, lg: 4 }} spacing={3}>
         <Stat {...compactStatProps}>
           <StatLabel>{i18n.t("auto.AdminDashboard.visiteurs_uniques_aujourd_hui", "Visiteurs uniques (Aujourd’hui)")}</StatLabel>
           <StatNumber {...compactStatNumberProps}>{visitorsKpi.vToday}</StatNumber>
@@ -3920,7 +3921,7 @@ export default function AdminDashboard() {
                   >
                     <HStack justify="space-between" align="start" gap={3}>
                       <Box minW={0}>
-                        <Text fontWeight="800" noOfLines={1}>{row.title}</Text>
+                        <Text fontWeight="600" noOfLines={1}>{row.title}</Text>
                         <Text fontSize="sm" color={mutedText} noOfLines={1}>{row.subtitle}</Text>
                         <Text fontSize="xs" color={mutedText} noOfLines={1}>{row.meta}</Text>
                       </Box>
@@ -4500,7 +4501,7 @@ export default function AdminDashboard() {
                     {(selectedProgramClients?.clients || []).map((client) => (
                       <Tr key={client.id}>
                         <Td maxW="260px">
-                          <Text fontWeight="800" noOfLines={1}>{client.name}</Text>
+                          <Text fontWeight="600" noOfLines={1}>{client.name}</Text>
                           <Text color={mutedText} fontSize="xs" noOfLines={1}>
                             {client.email || client.id}
                           </Text>

@@ -1,0 +1,232 @@
+--- docs/agents/dashboard-finition-2026-11-27/baseline/src/components/CoachDashboard.jsx	2026-11-27 20:18:30
++++ src/components/CoachDashboard.jsx	2026-11-27 20:20:32
+@@ -5225,6 +5225,17 @@
+     border: "1px solid",
+     borderColor: "action",
+     boxShadow: "none",
++  };
++  const dashboardAddButtonProps = {
++    minH: "44px",
++    color: "actionInk",
++    bg: "actionTint",
++    border: "1px solid",
++    borderColor: "actionSoftBorder",
++    boxShadow: "none",
++    _hover: { bg: "actionTintHover", borderColor: "controlBorder" },
++    _active: { bg: "actionTintHover", borderColor: "actionInk" },
++    transition: "none",
+   };
+   const handledQuickActionRef = useRef(null);
+   useEffect(() => {
+@@ -7094,8 +7105,9 @@
+             : <ChevronDownIcon boxSize="18px" />
+         }
+         size="sm"
+-        minW="36px"
+-        h="36px"
++        minW="44px"
++        h="44px"
++        aria-expanded={!isDashboardWidgetCollapsed(widgetId)}
+         borderRadius="full"
+         variant="outline"
+         onClick={(e) => {
+@@ -7342,19 +7354,12 @@
+               h="44px"
+               minW="44px"
+               borderRadius="11px"
+-              color="actionInk"
+-              bg="actionTint"
+-              border="1px solid"
+-              borderColor="actionSoftBorder"
+-              boxShadow="none"
++              {...dashboardAddButtonProps}
+               onClick={(event) => {
+                 event.preventDefault();
+                 event.stopPropagation();
+                 onAdd?.();
+               }}
+-              _hover={{ bg: "actionTintHover", borderColor: "controlBorder" }}
+-              _active={{ bg: "actionTintHover", borderColor: "actionInk" }}
+-              transition="none"
+             />
+           </Tooltip>
+         </HStack>
+@@ -7657,7 +7662,7 @@
+               size="sm"
+               borderRadius="full"
+               leftIcon={<AddIcon />}
+-              {...shortcutPrimaryButtonProps}
++              {...dashboardAddButtonProps}
+               onClick={(event) => {
+                 event.stopPropagation();
+                 openEmptySessionModal();
+@@ -7677,7 +7682,7 @@
+               size="sm"
+               borderRadius="full"
+               leftIcon={<AddIcon />}
+-              {...shortcutPrimaryButtonProps}
++              {...dashboardAddButtonProps}
+               onClick={(event) => {
+                 event.stopPropagation();
+                 if (nutritionOnlyDashboard) {
+@@ -7721,6 +7726,11 @@
+             {allUpcomingSessions.map((evt) => (
+               <Box
+                 key={evt.id}
++                as="button"
++                type="button"
++                w="full"
++                textAlign="start"
++                _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
+                 p={2.5}
+                 borderRadius="16px"
+                 bg={surfaceSoft}
+@@ -7765,15 +7775,11 @@
+               }
+               leftIcon={<AddIcon boxSize="12px" />}
+               size="sm"
+-              h="34px"
+-              minW="34px"
++              h="44px"
++              minW="44px"
+               px={3}
+               borderRadius="11px"
+-              color="actionInk"
+-              bg="actionTint"
+-              border="1px solid"
+-              borderColor="actionSoftBorder"
+-              boxShadow="none"
++              {...dashboardAddButtonProps}
+               onClick={(event) => {
+                 event.stopPropagation();
+                 if (nutritionOnlyDashboard) {
+@@ -7782,9 +7788,6 @@
+                 }
+                 openEmptySessionModal();
+               }}
+-              _hover={{ bg: "actionTintHover", borderColor: "controlBorder" }}
+-              _active={{ bg: "actionTintHover", borderColor: "actionInk" }}
+-              transition="none"
+             >
+               {nutritionOnlyDashboard
+                 ? t("dashboard.plan_nutrition_appointment", "Planifier un suivi")
+@@ -8031,9 +8034,9 @@
+            <Flex
+               position="relative"
+               zIndex={1}
+-              direction={{ base: "column", md: "row" }}
++              direction={{ base: "column", lg: "row" }}
+               justify="space-between"
+-              align={{ base: "stretch", md: "center" }}
++              align={{ base: "stretch", lg: "center" }}
+               gap={{ base: 3, md: 2.5 }}
+ 
+           >
+@@ -8471,11 +8474,13 @@
+             sx={{
+               scrollSnapType: "x mandatory",
+               WebkitOverflowScrolling: "touch",
+-              "&::-webkit-scrollbar": { display: "none" },
+-              scrollbarWidth: "none",
++              "&::-webkit-scrollbar": { height: "6px" },
++              "&::-webkit-scrollbar-thumb": { background: borderStrong, borderRadius: "full" },
++              scrollbarWidth: "thin",
++              scrollbarColor: `${borderStrong} transparent`,
+             }}
+           >
+-            <HStack spacing={2} align="stretch" pb={1}>
++            <HStack spacing={2} align="stretch" pb={2} sx={{ "& > *": { flex: "0 0 280px", minWidth: "280px" } }}>
+               {usePlanningSummaryLayout ? renderTodayQuickCard({ layout: "tablet" }) : renderClientsQuickCard()}
+               {hasNutritionCalendarAccess ? renderNutritionQuickCard() : renderClientsQuickCard()}
+               {nutritionOnlyDashboard ? renderClientsQuickCard() : renderProgramsQuickCard()}
+@@ -8604,8 +8609,8 @@
+                   isDisabled={dashboardTiming.copilot?.status === "loading"}
+                   icon={<Icon as={MdOutlineLibraryBooks} boxSize="17px" />}
+                   size="sm"
+-                  minW="36px"
+-                  h="36px"
++                  minW="44px"
++                  h="44px"
+                   borderRadius="full"
+                   variant="outline"
+                   borderColor={borderColor}
+@@ -8621,8 +8626,8 @@
+                   aria-label={t("dashboard.copilot.history_title", "Dernières décisions")}
+                   icon={<Icon as={MdOutlineNoteAlt} boxSize="17px" />}
+                   size="sm"
+-                  minW="36px"
+-                  h="36px"
++                  minW="44px"
++                  h="44px"
+                   borderRadius="full"
+                   variant="outline"
+                   borderColor={borderColor}
+@@ -9465,6 +9470,8 @@
+                                 flex="1"
+                                 minW={0}
+                                 justify="flex-end"
++                                flexWrap="wrap"
++                                rowGap={1.5}
+                                 alignSelf="flex-start"
+                                 mt={0.5}
+                                 pr={12}
+@@ -9907,7 +9914,7 @@
+                                   aria-label={t("dashboard.assigned_to_list", "Clients assignés")}
+                                   rightIcon={<ChevronDownIcon />}
+                                   size={isMobileDashboard ? "sm" : "xs"}
+-                                  h={isMobileDashboard ? "40px" : undefined}
++                                  h={isMobileDashboard ? "44px" : undefined}
+                                   minW={0}
+                                   maxW="100%"
+                                   flex="1 1 132px"
+@@ -9945,7 +9952,7 @@
+                                           aria-label={t("common.duplicate", "Dupliquer")}
+                                           icon={<CopyIcon boxSize="16px" />}
+                                           size="sm"
+-                                          boxSize="40px"
++                                          boxSize="44px"
+                                           borderRadius="full"
+                                           variant="outline"
+                                           borderColor={borderStrong}
+@@ -9964,7 +9971,7 @@
+                                           aria-label={t("dashboard.delete_program", "Supprimer le programme")}
+                                           icon={<DeleteIcon boxSize="16px" />}
+                                           size="sm"
+-                                          boxSize="40px"
++                                          boxSize="44px"
+                                           borderRadius="full"
+                                           bg="rgba(239,68,68,0.14)"
+                                           color={dangerRed}
+@@ -10074,10 +10081,7 @@
+                     icon={<AddIcon />}
+                     size="sm"
+                     borderRadius="14px"
+-                    bg={"action"}
+-                    color="white"
+-                    _hover={{ bg: "actionHover" }}
+-                    _active={{ bg: "actionPressed" }}
++                    {...dashboardAddButtonProps}
+                     onClick={(e) => {
+                       e.stopPropagation();
+                       openEmptySessionModal();
+@@ -10095,10 +10099,7 @@
+                           size="sm"
+                           leftIcon={<AddIcon />}
+                           borderRadius="14px"
+-                          bg={"action"}
+-                          color="white"
+-                          _hover={{ bg: "actionHover" }}
+-                          _active={{ bg: "actionPressed" }}
++                          {...dashboardAddButtonProps}
+                           onClick={(e) => {
+                             e.stopPropagation();
+                             openEmptySessionModal();
+@@ -10158,6 +10159,8 @@
+                         as="button"
+                         type="button"
+                         aria-pressed={isSelectedDay}
++                        aria-label={day.date.toLocaleDateString(i18n.language || "fr", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
++                        _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
+                         border="1px solid"
+                         borderColor={isSelectedDay ? activeBlue : hasActivity ? `${activeBlue}55` : borderColor}
+                         borderRadius="14px"

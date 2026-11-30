@@ -450,8 +450,6 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
   const filteredHistory = history.filter((event) => {
     if (historyFilter === "automatic") return !["manual", "test"].includes(event.type) && !String(event.source || "").startsWith("admin");
     if (historyFilter === "manual") return ["manual", "test"].includes(event.type) || String(event.source || "").startsWith("admin");
-    if (historyFilter === "opened") return Boolean(event.firstOpenedAt || event.openedAt);
-    if (historyFilter === "unopened") return event.status === "sent" && !event.firstOpenedAt && !event.openedAt;
     if (historyFilter === "failed") return ["failed", "bounced"].includes(event.status);
     return true;
   });
@@ -481,7 +479,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
         <Alert status="error" borderRadius="lg" alignItems="flex-start">
           <AlertIcon mt="2px" />
           <Box flex="1">
-            <Text fontWeight="700">Envois suspendus pour cette adresse</Text>
+            <Text fontWeight="600">Envois suspendus pour cette adresse</Text>
             <Text fontSize="sm">
               Motif : {delivery.reason || "adresse invalide ou rebond permanent"}. Aucun futur e-mail automatique ou manuel ne sera envoyé.
             </Text>
@@ -501,7 +499,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
       <Alert status="info" borderRadius="lg" alignItems="flex-start">
         <AlertIcon mt="2px" />
         <Box>
-          <Text fontWeight="700">Les e-mails de sécurité sont aussi journalisés</Text>
+          <Text fontWeight="600">Les e-mails de sécurité sont aussi journalisés</Text>
           <Text fontSize="sm">
             Invitation ou création du mot de passe, réinitialisation et vérification d’adresse sont envoyées
             uniquement après une action explicite, puis apparaissent dans l’historique ci-dessous.
@@ -529,7 +527,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                 return (
                   <HStack key={key} justify="space-between" py={3} gap={4} align="center">
                     <Box>
-                      <Text fontWeight="700">{label}</Text>
+                      <Text fontWeight="600">{label}</Text>
                       <Text color={muted} fontSize="sm">{contextualDescription}</Text>
                     </Box>
                     <Switch
@@ -635,7 +633,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                   <HStack key={item.id} justify="space-between" py={3} align="flex-start" gap={4}>
                     <Box>
                       <Badge colorScheme="orange">{emailTypeLabel(item.type)}</Badge>
-                      <Text fontWeight="700" mt={1}>{item.subject}</Text>
+                      <Text fontWeight="600" mt={1}>{item.subject}</Text>
                       <Text color={muted} fontSize="sm">
                         Éligible à partir du {toLocale(item.dueAt)} · traitement automatique vers 09:00
                         {item.detail ? ` • ${item.detail}` : ""}
@@ -766,8 +764,6 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                 <option value="all">Tous les envois</option>
                 <option value="automatic">Automatiques</option>
                 <option value="manual">Manuels et tests</option>
-                <option value="opened">Ouverts</option>
-                <option value="unopened">Non ouverts</option>
                 <option value="failed">Échecs et rebonds</option>
               </Select>
               <Badge colorScheme="blue">{filteredHistory.length} envoi(s)</Badge>
@@ -789,7 +785,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                     <Th>Objet</Th>
                     <Th>Envoi</Th>
                     <Th>Réception</Th>
-                    <Th>Ouverture</Th>
+                    <Th>Suivi d’ouverture</Th>
                     <Th>Identifiant</Th>
                     <Th>Actions</Th>
                   </Tr>
@@ -804,7 +800,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                         </Badge>
                       </Td>
                       <Td minW="260px">
-                        <Text fontWeight="700">{event.subject || event.detail || "Sans objet"}</Text>
+                        <Text fontWeight="600">{event.subject || event.detail || "Sans objet"}</Text>
                         {event.message ? <Text color={muted} fontSize="xs" noOfLines={2}>{event.message}</Text> : null}
                       </Td>
                       <Td minW="110px">
@@ -827,17 +823,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
                         )}
                       </Td>
                       <Td minW="155px">
-                        {event.firstOpenedAt || event.openedAt ? (
-                          <Box>
-                            <Badge colorScheme="purple">Ouvert</Badge>
-                            <Text color={muted} fontSize="xs">
-                              {toLocale(event.firstOpenedAt || event.openedAt)}
-                              {Number(event.openCount || 0) > 1 ? ` • ${event.openCount} ouvertures` : ""}
-                            </Text>
-                          </Box>
-                        ) : (
-                          <Badge colorScheme="gray">Non détecté</Badge>
-                        )}
+                        <Badge colorScheme="gray">Désactivé</Badge>
                       </Td>
                       <Td minW="220px">
                         <Text fontSize="xs" color={muted} noOfLines={2}>{event.messageId || "—"}</Text>
@@ -896,7 +882,7 @@ export default function AdminClientEmailPanel({ clientId, profileId, audience = 
               {audit.slice(0, 50).map((item) => (
                 <HStack key={item.id} justify="space-between" py={3} align="flex-start" gap={4}>
                   <Box>
-                    <Text fontWeight="700">{auditActionLabel(item.action)}</Text>
+                    <Text fontWeight="600">{auditActionLabel(item.action)}</Text>
                     <Text fontSize="sm" color={muted}>
                       {item.adminEmail || item.adminUid || "Administrateur"}
                     </Text>

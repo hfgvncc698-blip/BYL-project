@@ -35,7 +35,7 @@ export default function ClientCoachingPacks({hiddenFollowupIds=[]}){
    <SimpleGrid columns={{base:1,lg:2}} gap={3} alignItems="start">{g.contracts.map(c=><Box key={c.id} borderWidth="1px" borderRadius="xl" p={4} minW={0}>
     <HStack justify="space-between" align="start" gap={3}><Heading size="sm" overflowWrap="anywhere">{c.name}</Heading><Badge flexShrink={0} colorScheme={c.state==='active'?'green':c.state==='scheduled'?'blue':'gray'}>{clubText(states[c.state]||'Actif')}</Badge></HStack>
     {c.description&&<Text mt={2} fontSize="sm" color={theme.mutedText} whiteSpace="pre-wrap" overflowWrap="anywhere">{c.description}</Text>}
-    <Box mt={4}><Text fontSize="xl" fontWeight="800">{money(c.price,c)}</Text><Text fontSize="sm" color={theme.mutedText}>{clubText(c.type==='recurring'?'Mensuel':'Paiement unique')}</Text></Box>
+    <Box mt={4}><Text fontSize="xl" fontWeight="600">{money(c.price,c)}</Text><Text fontSize="sm" color={theme.mutedText}>{clubText(c.type==='recurring'?'Mensuel':'Paiement unique')}</Text></Box>
     <Text mt={2} fontSize="sm" color={theme.mutedText}>{clubText(services[c.service])}</Text>
     {c.discount&&<Text mt={2} fontSize="xs" color={theme.mutedText}>{clubText('Tarif initial')} : {money(c.basePrice,c)} · {clubText('Réduction')} : {c.discount.type==='percent'?`${c.discount.value/100} %`:formatClubMoney(c.discount.value,c.currency,currencyScale(c.currency),clubLocale())}</Text>}
     <Stack spacing={1} mt={3} fontSize="sm"><Text>{clubText('Début de validité')} : {date(c.start)}</Text><Text>{clubText('Fin de validité (incluse)')} : {c.expiresAt?date(c.expiresAt):clubText('Sans expiration')}</Text></Stack>

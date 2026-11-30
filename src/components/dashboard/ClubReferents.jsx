@@ -33,7 +33,7 @@ export default function ClubReferents({ clientId, onAssigned, compact=false }) {
     <Stack spacing={3}>
       {clients.map(c => <Box key={c.id} borderWidth={compact?"0":"1px"} borderRadius="xl" p={compact?0:4}>
         <Flex gap={4} justify="space-between" align="center" flexWrap="wrap">
-          <Box flex="1" minW="180px">{!compact && <Text fontWeight="bold">{c.name}</Text>}<Text fontSize="sm" opacity={0.75}>{clubText('Suivi par')} : {data.coaches.find(p => p.id === c.referentId)?.name || clubText('Non attribué')}</Text>
+          <Box flex="1" minW="180px">{!compact && <Text fontWeight="600">{c.name}</Text>}<Text fontSize="sm" opacity={0.75}>{clubText('Suivi par')} : {data.coaches.find(p => p.id === c.referentId)?.name || clubText('Non attribué')}</Text>
             {clientId && <Text fontSize="xs">{clubText('Inscrit par')} : {clubText(c.registeredByName || 'Non renseigné')}</Text>}
           </Box>
           <Box marginInlineStart="auto">

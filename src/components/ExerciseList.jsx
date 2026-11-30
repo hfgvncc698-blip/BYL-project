@@ -65,7 +65,7 @@ const ExerciseList = () => {
               <HStack align="center" spacing={4}>
                 <Image src={exercise.image} boxSize="50px" objectFit="cover" borderRadius="md" />
                 <Box>
-                  <Text fontWeight="bold">{exercise.name}</Text>
+                  <Text fontWeight="600">{exercise.name}</Text>
                   <HStack mt={2}>
                     <Button size="sm" colorScheme="blue" onClick={() => addToProgram(exercise)}>{i18n.t("exerciseCard.add", "Ajouter")}</Button>
                     <Button size="sm" colorScheme="gray" onClick={() => setSelectedExercise(exercise)}>{i18n.t("auto.ExerciseList.voir_details", "Voir détails")}</Button>
@@ -79,7 +79,7 @@ const ExerciseList = () => {
 
       {/* Colonne du programme en cours */}
       <Box w="50%" p={4} overflowY="auto" maxH="100%" border="1px solid #ccc" borderRadius="md" boxShadow="md">
-        <Text fontSize="xl" fontWeight="bold" mb={4}>{i18n.t("auto.ExerciseList.programme_en_cours", "Programme en cours")}</Text>
+        <Text fontSize="xl" fontWeight="600" mb={4}>{i18n.t("auto.ExerciseList.programme_en_cours", "Programme en cours")}</Text>
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="program">
             {(provided) => (
@@ -91,7 +91,7 @@ const ExerciseList = () => {
                         <Card ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps} p={3}>
                           <HStack justify="space-between">
                             <Box>
-                              <Text fontWeight="bold">{exercise.name}</Text>
+                              <Text fontWeight="600">{exercise.name}</Text>
                               <Text fontSize="sm">{exercise.details}</Text>
                             </Box>
                           </HStack>

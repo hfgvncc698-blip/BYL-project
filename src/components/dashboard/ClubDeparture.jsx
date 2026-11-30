@@ -33,7 +33,7 @@ export default function ClubDeparture() {
     <Modal isOpen={!!preview} onClose={() => { if (!busy) setPreview(null); }} size="xl" scrollBehavior="inside" isCentered closeOnOverlayClick={!busy}>
       <ModalOverlay /><ModalContent><ModalHeader>{clubText('Passer en indépendant')}</ModalHeader><ModalCloseButton isDisabled={busy}/>
         <ModalBody><Stack spacing={4}>
-          <Text fontWeight="bold">{preview?.clubName}</Text>
+          <Text fontWeight="600">{preview?.clubName}</Text>
           <Text>{clubText('Votre compte reste actif. L’accès professionnel reprendra après activation de votre abonnement personnel.')}</Text>
           {[
             ['Clients personnels conservés', preview?.personalClients],
@@ -41,7 +41,7 @@ export default function ClubDeparture() {
             ['Clients restant au club', preview?.clubClients],
             ['Programmes restant au club', preview?.clubPrograms],
           ].map(([label, rows]) => <Box key={label} borderWidth="1px" borderRadius="lg" p={3}>
-            <Text fontWeight="bold">{clubText(label)} : {rows?.length || 0}</Text>
+            <Text fontWeight="600">{clubText(label)} : {rows?.length || 0}</Text>
             <Box maxH="140px" overflowY="auto">{rows?.map(row => <Text fontSize="sm" key={row.id}>{row.name}</Text>)}</Box>
           </Box>)}
           <Text fontSize="sm">{clubText('Les dossiers des clients du club, les packs, les règlements et les cours du club restent au club. Aucun client du club ne vous est transféré automatiquement.')}</Text>

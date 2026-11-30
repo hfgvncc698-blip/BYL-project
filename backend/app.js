@@ -69,7 +69,10 @@ app.use(
 
 // Logs
 app.use(
-  morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'tiny')
+  morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'tiny', {
+    // Old pixel URLs contain recipient-specific identifiers.
+    skip: req => req.path.startsWith('/api/email-tracking/'),
+  })
 );
 
 // ====================== CORS ======================

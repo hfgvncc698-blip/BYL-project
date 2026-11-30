@@ -1,0 +1,1 @@
+Harmoniser Statistics coach selonprofilvalidé. Aucun changement logique/cache/Firebase/permissions/routes/calculs. Branchecodex/firebase-performance-audit HEAD5719c9c arbre salepréservé. SHA baseline 73af8882a67aeed916c2de76077d547910d4adbf26d2b2d5dad983e63b1af7b1. Paspush/merge/deploy. Concertation3agents etQAindépendant.

@@ -1,6 +1,8 @@
-export const LEGAL_CONTACT_EMAIL = "contact@boostyourlife.coach";
-export const LEGAL_COMPANY_ADDRESS = "18 place des arcades, 06250 Mougins, France";
-export const LEGAL_LAST_UPDATE = "22 mai 2026";
+import { LEGAL_IDENTITY, LEGAL_SALES_TITLES, legalIdentitySection, legalNoticeCopy } from "./legalIdentity.js";
+
+export const LEGAL_CONTACT_EMAIL = LEGAL_IDENTITY.email;
+export const LEGAL_COMPANY_ADDRESS = LEGAL_IDENTITY.address;
+export const LEGAL_LAST_UPDATE = "20 novembre 2026";
 
 const common = {
   contactEmail: LEGAL_CONTACT_EMAIL,
@@ -950,8 +952,11 @@ for (const [lng, override] of Object.entries(translatedSalesText)) {
 export function getLegalPageCopy(language, page) {
   const base = String(language || "fr").split("-")[0];
   const copy = COPY_BY_LANGUAGE[base] || COPY_BY_LANGUAGE.fr;
+  const document = page === "legal" ? legalNoticeCopy(base) : copy[page];
   return {
-    ...copy[page],
+    ...document,
+    ...(page === "sales" ? { title: LEGAL_SALES_TITLES[base] || LEGAL_SALES_TITLES.fr } : {}),
+    sections: page === "legal" ? document.sections : [legalIdentitySection(base), ...document.sections],
     contactEmail: copy.contactEmail,
     lastUpdate: copy.lastUpdate,
     lastUpdateLabel: copy.lastUpdateLabel,

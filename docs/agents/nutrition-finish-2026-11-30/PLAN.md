@@ -1,0 +1,1 @@
+Harmonisation Nutrition coach seule. Branche codex/firebase-performance-audit HEAD5719c9c arbre sale préservé. SHA 438352583b95c26a22c68ae7fa1acd5d6b4532387b839c7751cad3e4b872f0b8. Aucun métier/cache/permissions/API/mutations changé. Rootdev ; designer etQAlectureseule.

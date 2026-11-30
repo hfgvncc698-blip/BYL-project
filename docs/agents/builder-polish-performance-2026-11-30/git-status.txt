@@ -1,0 +1,209 @@
+ M backend/app.js
+ M backend/routes/adminEmails.js
+ M backend/routes/emailTracking.js
+ M backend/utils/brandedEmail.js
+ M docs/UI_DIRECTION.md
+ M functions/index.js
+ M scripts/checkPerformanceBudgets.mjs
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testClientCreationDelivery.cjs
+ M scripts/testGlobalLoading.mjs
+ M src/App.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/Auth.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/AutoProgramQuestionnaire.jsx
+ M src/components/CiqualFoodPicker.jsx
+ M src/components/ClientCreation.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/ClientNutritionDailyJournal.jsx
+ M src/components/ClientNutritionSection.jsx
+ M src/components/ClientNutritionSharedSection.jsx
+ M src/components/ClientView.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachGreetingCard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/EmailNotificationPreferenceCard.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/ExerciseList.jsx
+ M src/components/FoodSurvey.jsx
+ M src/components/Footer.jsx
+ M src/components/GeolocationBootstrap.jsx
+ M src/components/GuidedTutorial.jsx
+ M src/components/HomePage.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierFromRation.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NavbarBrandProfileCard.jsx
+ M src/components/NutritionAdviceSheetsPanel.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/NutritionMicroCards.jsx
+ M src/components/NutritionMicroPanel.jsx
+ M src/components/NutritionRationPage.jsx
+ M src/components/PaymentResultModal.jsx
+ M src/components/ProgramBuilder.jsx
+ M src/components/ProgramCard.jsx
+ M src/components/ProgramView.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/RationAutoGenerator.jsx
+ M src/components/RationManualEditor.jsx
+ M src/components/RationSpontaneeExcel.jsx
+ M src/components/SessionComparator.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/UnavailablePlanModule.jsx
+ M src/components/admin/AdminAccessSummary.jsx
+ M src/components/admin/AdminClientDiagnostics.jsx
+ M src/components/admin/AdminClientEmailPanel.jsx
+ M src/components/admin/AdminProfileActions.jsx
+ M src/components/calendar/CalendarCancellationDetails.jsx
+ M src/components/client/ClientCurrentProgress.jsx
+ M src/components/client/ClientCycleTimeline.jsx
+ M src/components/client/ClientJourneyHistory.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/client/ClientMeasurementCharts.jsx
+ M src/components/client/CyclePreparationNotice.jsx
+ M src/components/client/CycleSessionList.jsx
+ M src/components/client/SportViewPreference.jsx
+ M src/components/client/TrainingCycles.jsx
+ M src/components/dashboard/ClientAddSessionModal.jsx
+ M src/components/dashboard/ClientCancellationUpdates.jsx
+ M src/components/dashboard/ClientClubSubscriptions.jsx
+ M src/components/dashboard/ClientFollowups.jsx
+ M src/components/dashboard/ClientMemberships.jsx
+ M src/components/dashboard/ClubAppointmentDialog.jsx
+ M src/components/dashboard/ClubCalendarEventPreview.jsx
+ M src/components/dashboard/ClubClientAdministration.jsx
+ M src/components/dashboard/ClubClientImport.jsx
+ M src/components/dashboard/ClubClientSummary.jsx
+ M src/components/dashboard/ClubDeparture.jsx
+ M src/components/dashboard/ClubGroupFields.jsx
+ M src/components/dashboard/ClubMobileCalendar.jsx
+ M src/components/dashboard/ClubReferents.jsx
+ M src/components/dashboard/ClubSessionPacks.jsx
+ M src/components/dashboard/ClubSubscriptions.jsx
+ M src/components/dashboard/ClubTerminationModal.jsx
+ M src/components/dashboard/CoachCalendarLinkModal.jsx
+ M src/components/dashboard/CoachClubEventWrapper.jsx
+ M src/components/dashboard/CoachClubRoster.jsx
+ M src/components/dashboard/CyclePreparationModal.jsx
+ M src/components/dashboard/FormerClubClients.jsx
+ M src/components/dashboard/SessionCancellationRequests.jsx
+ M src/components/messaging/CancellationMessage.jsx
+ M src/components/messaging/ClubMessagingPanel.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/messaging/MessagingContactList.jsx
+ M src/components/messaging/MessagingThread.jsx
+ M src/components/nutrition/NutritionWorkflowBar.jsx
+ M src/components/offers/AssignOfferModal.jsx
+ M src/components/offers/ClientCoachingPacks.jsx
+ M src/components/offers/ClientOfferOverview.jsx
+ M src/components/offers/EditContractModal.jsx
+ M src/components/offers/OfferClientCard.jsx
+ M src/components/offers/OfferClientSummary.jsx
+ M src/components/offers/OfferPaymentPreview.jsx
+ M src/components/offers/OfferRenewalAlerts.jsx
+ M src/components/session/SessionScheduleSuggestionModal.jsx
+ M src/components/stats/MeasurementReference.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/components/ui/PageBackButton.jsx
+ M src/components/ui/PageLoadingStatus.jsx
+ M src/components/ui/button.jsx
+ M src/components/updatePremiumPrograms.jsx
+ M src/i18n/index.js
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/i18n/nutritionRecentTranslations.js
+ M src/i18n/recentUiTranslations.js
+ M src/main.jsx
+ M src/pages/AboutPage.jsx
+ M src/pages/AccountBilling.jsx
+ M src/pages/ActivateAccount.jsx
+ M src/pages/AdminClient.jsx
+ M src/pages/AdminCoach.jsx
+ M src/pages/AdminEmails.jsx
+ M src/pages/AdminGeo.jsx
+ M src/pages/Cancel.jsx
+ M src/pages/Checkout.jsx
+ M src/pages/ClientNutritionJournalPage.jsx
+ M src/pages/ClientNutritionPage.jsx
+ M src/pages/ClubDashboard.jsx
+ M src/pages/CoachNutritionJournalPage.jsx
+ M src/pages/CoachNutritionPage.jsx
+ M src/pages/CoachOffersPage.jsx
+ M src/pages/ContactPage.jsx
+ M src/pages/LegalDocumentPage.jsx
+ M src/pages/Login.jsx
+ M src/pages/MessagingPage.jsx
+ M src/pages/MyPrograms.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/ProfilePageClient.jsx
+ M src/pages/ProfilePageCoach.jsx
+ M src/pages/Register.jsx
+ M src/pages/SeoLandingPage.jsx
+ M src/pages/SettingsPageClient.jsx
+ M src/pages/SettingsPageCoach.jsx
+ M src/pages/StatisticsPageClient.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/pages/legalPageCopy.js
+ M src/seo/seoConfig.js
+ M src/styles/appTheme.js
+ M src/theme.js
+ M src/utils/exerciseParameterOrder.js
+?? .codex/
+?? AGENTS.md
+?? audits/design-refonte/
+?? audits/premium-catalogue/
+?? docs/ARCHITECTURE.md
+?? docs/agents/
+?? docs/design-client-audit.md
+?? docs/design-coach-audit.md
+?? docs/design-public-audit.md
+?? docs/design-refonte-validation.md
+?? public/Mockup.webp
+?? public/hero-fitness-nutrition-light-v5-mobile.webp
+?? public/hero-fitness-nutrition-light-v5.webp
+?? public/hero-fitness-nutrition-v5-mobile.webp
+?? public/hero-fitness-nutrition-v5.webp
+?? scripts/addCableStepUpCatalog.cjs
+?? scripts/inspectStepUpCatalog.cjs
+?? scripts/testBuilderCardioOptions.mjs
+?? scripts/testBuilderPublication.mjs
+?? scripts/testEmailPrivacy.cjs
+?? scripts/testNutritionInvitationJourney.mjs
+?? scripts/updateCableStepUpLigaments.cjs
+?? scripts/uploadCableStepUpMedia.mjs
+?? src/i18n/builderPublicationCopy.js
+?? src/i18n/exerciseParameterCopy.js
+?? src/i18n/locales/ar/nutritionRecentTranslations.json
+?? src/i18n/locales/ar/recentUiTranslations.json
+?? src/i18n/locales/de/nutritionRecentTranslations.json
+?? src/i18n/locales/de/recentUiTranslations.json
+?? src/i18n/locales/en/nutritionRecentTranslations.json
+?? src/i18n/locales/en/recentUiTranslations.json
+?? src/i18n/locales/es/nutritionRecentTranslations.json
+?? src/i18n/locales/es/recentUiTranslations.json
+?? src/i18n/locales/fr/nutritionRecentTranslations.json
+?? src/i18n/locales/fr/recentUiTranslations.json
+?? src/i18n/locales/it/nutritionRecentTranslations.json
+?? src/i18n/locales/it/recentUiTranslations.json
+?? src/i18n/locales/ru/nutritionRecentTranslations.json
+?? src/i18n/locales/ru/recentUiTranslations.json
+?? src/pages/legalIdentity.js
+?? src/styles/actionPalette.js
+?? src/styles/typography.js
+?? src/utils/accountActionError.js
+?? src/utils/builderCardioOptions.js
+?? src/utils/builderPublication.js

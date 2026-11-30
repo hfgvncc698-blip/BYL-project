@@ -1,0 +1,363 @@
+[
+  {
+    "documentWidth": 360,
+    "headings": [
+      {
+        "height": 19.1953125,
+        "text": "Bonjour Camille 👋",
+        "width": 252
+      },
+      {
+        "height": 20.6953125,
+        "text": "Séances du jour",
+        "width": 133.6484375
+      },
+      {
+        "height": 30,
+        "text": "Applications",
+        "width": 332
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 266
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 201.1796875
+      },
+      {
+        "height": 48,
+        "text": "Programmes les plus assignés",
+        "width": 214
+      },
+      {
+        "height": 24,
+        "text": "Actions récentes",
+        "width": 214
+      }
+    ],
+    "nested": 0,
+    "width": 360
+  },
+  {
+    "documentWidth": 390,
+    "headings": [
+      {
+        "height": 19.1953125,
+        "text": "Bonjour Camille 👋",
+        "width": 282
+      },
+      {
+        "height": 20.6953125,
+        "text": "Séances du jour",
+        "width": 133.6484375
+      },
+      {
+        "height": 30,
+        "text": "Applications",
+        "width": 362
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 296
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 225.609375
+      },
+      {
+        "height": 48,
+        "text": "Programmes les plus assignés",
+        "width": 244
+      },
+      {
+        "height": 24,
+        "text": "Actions récentes",
+        "width": 244
+      }
+    ],
+    "nested": 0,
+    "width": 390
+  },
+  {
+    "documentWidth": 430,
+    "headings": [
+      {
+        "height": 19.1953125,
+        "text": "Bonjour Camille 👋",
+        "width": 286.3984375
+      },
+      {
+        "height": 20.6953125,
+        "text": "Séances du jour",
+        "width": 133.6484375
+      },
+      {
+        "height": 30,
+        "text": "Applications",
+        "width": 402
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 336
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 258.1796875
+      },
+      {
+        "height": 24,
+        "text": "Programmes les plus assignés",
+        "width": 284
+      },
+      {
+        "height": 24,
+        "text": "Actions récentes",
+        "width": 284
+      }
+    ],
+    "nested": 0,
+    "width": 430
+  },
+  {
+    "documentWidth": 768,
+    "headings": [
+      {
+        "height": 36,
+        "text": "Bonjour Camille 👋",
+        "width": 327.3046875
+      },
+      {
+        "height": 23,
+        "text": "Aujourd’hui",
+        "width": 198
+      },
+      {
+        "height": 44,
+        "text": "Nutrition",
+        "width": 170
+      },
+      {
+        "height": 44,
+        "text": "Programmes",
+        "width": 170
+      },
+      {
+        "height": 44,
+        "text": "Séances à venir",
+        "width": 194
+      },
+      {
+        "height": 37.5,
+        "text": "Applications",
+        "width": 172.8203125
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 401.703125
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 267.7265625
+      }
+    ],
+    "nested": 0,
+    "width": 768
+  },
+  {
+    "documentWidth": 1024,
+    "headings": [
+      {
+        "height": 36,
+        "text": "Bonjour Camille 👋",
+        "width": 327.3046875
+      },
+      {
+        "height": 23,
+        "text": "Aujourd’hui",
+        "width": 159.5
+      },
+      {
+        "height": 44,
+        "text": "Nutrition",
+        "width": 131.5
+      },
+      {
+        "height": 44,
+        "text": "Programmes",
+        "width": 131.5
+      },
+      {
+        "height": 44,
+        "text": "Séances à venir",
+        "width": 155.5
+      },
+      {
+        "height": 37.5,
+        "text": "Applications",
+        "width": 172.8203125
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 419.4453125
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 267.7265625
+      }
+    ],
+    "nested": 0,
+    "width": 1024
+  },
+  {
+    "documentWidth": 1280,
+    "headings": [
+      {
+        "height": 36,
+        "text": "Bonjour Camille 👋",
+        "width": 327.3046875
+      },
+      {
+        "height": 23,
+        "text": "Aujourd’hui",
+        "width": 228.25
+      },
+      {
+        "height": 44,
+        "text": "Nutrition",
+        "width": 200.25
+      },
+      {
+        "height": 44,
+        "text": "Programmes",
+        "width": 200.25
+      },
+      {
+        "height": 44,
+        "text": "Séances à venir",
+        "width": 224.25
+      },
+      {
+        "height": 37.5,
+        "text": "Applications",
+        "width": 172.8203125
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 419.4453125
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 267.7265625
+      }
+    ],
+    "nested": 0,
+    "width": 1280
+  },
+  {
+    "documentWidth": 1440,
+    "headings": [
+      {
+        "height": 36,
+        "text": "Bonjour Camille 👋",
+        "width": 327.3046875
+      },
+      {
+        "height": 23,
+        "text": "Aujourd’hui",
+        "width": 268.25
+      },
+      {
+        "height": 44,
+        "text": "Nutrition",
+        "width": 240.25
+      },
+      {
+        "height": 44,
+        "text": "Programmes",
+        "width": 240.25
+      },
+      {
+        "height": 44,
+        "text": "Séances à venir",
+        "width": 264.25
+      },
+      {
+        "height": 37.5,
+        "text": "Applications",
+        "width": 172.8203125
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 419.4453125
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 267.7265625
+      }
+    ],
+    "nested": 0,
+    "width": 1440
+  },
+  {
+    "documentWidth": 1920,
+    "headings": [
+      {
+        "height": 36,
+        "text": "Bonjour Camille 👋",
+        "width": 327.3046875
+      },
+      {
+        "height": 23,
+        "text": "Aujourd’hui",
+        "width": 328.25
+      },
+      {
+        "height": 44,
+        "text": "Nutrition",
+        "width": 300.25
+      },
+      {
+        "height": 44,
+        "text": "Programmes",
+        "width": 300.25
+      },
+      {
+        "height": 44,
+        "text": "Séances à venir",
+        "width": 324.25
+      },
+      {
+        "height": 37.5,
+        "text": "Applications",
+        "width": 172.8203125
+      },
+      {
+        "height": 24,
+        "text": "Copilote Coach",
+        "width": 419.4453125
+      },
+      {
+        "height": 24,
+        "text": "Calendrier",
+        "width": 267.7265625
+      }
+    ],
+    "nested": 0,
+    "width": 1920
+  }
+]

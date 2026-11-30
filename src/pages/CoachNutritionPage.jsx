@@ -34,7 +34,7 @@ import {
   ModalBody,
   ModalFooter,
 } from "@chakra-ui/react";
-import { CloseIcon, DeleteIcon, SearchIcon } from "@chakra-ui/icons";
+import { AddIcon, CloseIcon, DeleteIcon, SearchIcon } from "@chakra-ui/icons";
 import { collection, deleteDoc, doc, getDocs, limit, query, where } from "firebase/firestore";
 import { useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "../utils/api";
@@ -172,7 +172,7 @@ export default function CoachNutritionPage() {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [nutritionSearch, setNutritionSearch] = useState("");
   const [nutritionPage, setNutritionPage] = useState(1);
-  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isMobile = useBreakpointValue({ base: true, xl: false });
   useEffect(() => setNutritionPage(1), [nutritionSearch, effectiveCoachUid]);
 
   useLayoutEffect(() => {
@@ -434,18 +434,18 @@ export default function CoachNutritionPage() {
   return (
     <Box data-tour-page="coach-nutrition" minH="100vh" bg={theme.pageBg} color={theme.textColor} p={{ base: 3, md: 6 }} pb={{ base: 28, md: 6 }}>
       <PageLoadingStatus state={pageLoadState} />
-      <Box maxW="7xl" mx="auto">
+      <Box maxW="1180px" mx="auto">
         <AppSurface p={{ base: 4, md: 5 }} mb={4}>
           <Flex align="flex-start" gap={3}>
             <PageBackButton fallbackTo={withAdminCoach("/coach-dashboard")} />
             <AppSectionHeader
-              flex="1"
+              flex="1" minW={0}
               title={t("nav.nutrition", "Nutrition")}
               subtitle={t("nutritionCoach.subtitle", "Retrouve ici les patients qui ont déjà un suivi nutrition afin de relancer, ajuster ou ouvrir leur dossier.")}
               headingAs="h1"
               action={(
                 <HStack spacing={2} flexWrap="wrap" justify="flex-end">
-                  <Button data-tour="nutrition-new" {...theme.primaryButtonProps} onClick={createModal.onOpen}>
+                  <Button leftIcon={<AddIcon boxSize={3} />} minH="44px" h="auto" py={2} whiteSpace="normal" data-tour="nutrition-new" {...theme.primaryButtonProps} onClick={createModal.onOpen}>
                     {t("nutritionCoach.createFollowup", "Créer un suivi nutrition")}
                   </Button>
                 </HStack>
@@ -457,21 +457,21 @@ export default function CoachNutritionPage() {
         </AppSurface>
 
         <SimpleGrid data-tour="nutrition-stats" columns={3} spacing={{ base: 1.5, md: 4 }} mb={4}>
-          <AppSurface variant="tile" p={{ base: 2, md: 3 }}>
-            <Flex align="center" justify="space-between" gap={1.5} h="100%">
-              <Text minW={0} textAlign="start" fontSize={{ base: "9px", md: "xs" }} color={theme.subtleText} fontWeight="900" textTransform="uppercase" lineHeight="1.15">{t("nutritionCoach.stats.mobilePatients", "Patients")}</Text>
+          <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
+            <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
+              <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobilePatients", "Patients")}</Text>
               <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1">{clientQuota.value}</AppMetricValue>
             </Flex>
           </AppSurface>
-          <AppSurface variant="tile" p={{ base: 2, md: 3 }}>
-            <Flex align="center" justify="space-between" gap={1.5} h="100%">
-              <Text minW={0} textAlign="start" fontSize={{ base: "9px", md: "xs" }} color={theme.subtleText} fontWeight="900" textTransform="uppercase" lineHeight="1.15">{t("nutritionCoach.stats.mobileAssessments", "Bilans")}</Text>
+          <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
+            <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
+              <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobileAssessments", "Bilans")}</Text>
               <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1">{stats.totalAssessments}</AppMetricValue>
             </Flex>
           </AppSurface>
-          <AppSurface variant="tile" p={{ base: 2, md: 3 }}>
-            <Flex align="center" justify="space-between" gap={1.5} h="100%">
-              <Text minW={0} textAlign="start" fontSize={{ base: "9px", md: "xs" }} color={theme.subtleText} fontWeight="900" textTransform="uppercase" lineHeight="1.15">{t("nutritionCoach.stats.mobileFollowup", "Partagés / suivi")}</Text>
+          <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
+            <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
+              <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobileFollowup", "Partagés / suivi")}</Text>
               <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "lg", md: "28px" }} lineHeight="1">{stats.shared}/{stats.inProgress}</AppMetricValue>
             </Flex>
           </AppSurface>
@@ -480,10 +480,11 @@ export default function CoachNutritionPage() {
         <Box data-tour="nutrition-bilans" {...panelProps} p={4}>
           <HStack align="center" justify="space-between" gap={3} mb={4} flexWrap="wrap">
             <InputGroup maxW={{ base: "100%", md: "430px" }}>
-              <InputLeftElement pointerEvents="none">
+              <InputLeftElement pointerEvents="none" h="44px">
                 <SearchIcon color={theme.mutedText} />
               </InputLeftElement>
               <Input
+                minH="44px"
                 value={nutritionSearch}
                 onChange={(event) => setNutritionSearch(event.target.value)}
                 placeholder={t("nutritionCoach.searchPlaceholder", "Rechercher un patient, un objectif ou une date…")}
@@ -495,11 +496,11 @@ export default function CoachNutritionPage() {
                 _focusVisible={{ borderColor: "#3B82F6", boxShadow: "0 0 0 1px #3B82F6" }}
               />
               {nutritionSearch ? (
-                <InputRightElement>
+                <InputRightElement h="44px" w="44px">
                   <IconButton
                     aria-label={t("nutritionCoach.clearSearch", "Effacer la recherche")}
                     icon={<CloseIcon boxSize="10px" />}
-                    size="xs"
+                    size="sm" minW="44px" minH="44px"
                     variant="ghost"
                     borderRadius="full"
                     onClick={() => setNutritionSearch("")}
@@ -508,7 +509,7 @@ export default function CoachNutritionPage() {
               ) : null}
             </InputGroup>
             {nutritionSearch ? (
-              <Text fontSize="sm" color={theme.mutedText} fontWeight="700">
+              <Text fontSize="sm" color={theme.mutedText} fontWeight="600">
                 {t("nutritionCoach.searchResults", "{{count}} résultat(s)", { count: filteredRows.length })}
               </Text>
             ) : null}
@@ -544,9 +545,9 @@ export default function CoachNutritionPage() {
                   <Box key={`${row.clientId}/${row.id}`} {...tileProps} bg={theme.surfaceBgStrong} borderRadius="24px" p={4} boxShadow="0 10px 24px rgba(15, 23, 42, 0.05)">
                     <Stack spacing={3}>
                       <Box minW={0}>
-                        <Text fontWeight="900" noOfLines={1}>{clientName}</Text>
+                        <Text fontWeight="600" overflowWrap="anywhere">{clientName}</Text>
                         <Text fontSize="sm" color={theme.mutedText}>{formatDate(row?.updatedAt || row?.createdAt, i18n.resolvedLanguage) || t("common.unknownDate", "Date inconnue")}</Text>
-                        <Text fontSize="sm" mt={1} noOfLines={2}>{objective}</Text>
+                        <Text fontSize="sm" mt={1} overflowWrap="anywhere">{objective}</Text>
                         <HStack mt={2} spacing={2} flexWrap="wrap">
                           <Badge colorScheme={status.colorScheme} borderRadius="full" px={2}>{status.label}</Badge>
                           <Badge colorScheme={hasSharedSections(row) ? "green" : "gray"} borderRadius="full" px={2}>
@@ -554,12 +555,13 @@ export default function CoachNutritionPage() {
                           </Badge>
                         </HStack>
                       </Box>
-                      <HStack spacing={2} align="stretch">
+                      <Stack direction={{ base: "column", md: "row" }} spacing={2} align="stretch">
                         <IconButton
                           size="sm"
-                          w="42px"
+                          alignSelf={{ base: "flex-end", md: "flex-start" }}
+                          w="44px"
                           h="44px"
-                          minW="42px"
+                          minW="44px"
                           aria-label={t("nutritionCoach.deleteAssessment", "Supprimer le bilan")}
                           bg="rgba(239,68,68,0.14)"
                           color="#EF4444"
@@ -567,19 +569,20 @@ export default function CoachNutritionPage() {
                           icon={<DeleteIcon boxSize="15px" />}
                           onClick={() => askDelete(row)}
                         />
-                        <Button flex="1" minW={0} px={2} size="sm" variant="outline" borderRadius="full" h="44px" whiteSpace="normal" lineHeight="1.1" fontSize="xs" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}`))}>
+                        <Button flex="1" minW={0} px={2} size="sm" variant="outline" borderRadius="full" minH="44px" h="auto" py={2} whiteSpace="normal" lineHeight="1.4" fontSize="sm" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}`))}>
                           {t("nutritionCoach.openFile", "Voir le dossier patient")}
                         </Button>
-                        <Button flex="1" minW={0} px={2} size="sm" {...theme.primaryButtonProps} borderRadius="full" h="44px" whiteSpace="normal" lineHeight="1.1" fontSize="xs" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}/nutrition/${row.id}`))}>
+                        <Button flex="1" minW={0} px={2} size="sm" {...theme.primaryButtonProps} borderRadius="full" minH="44px" h="auto" py={2} whiteSpace="normal" lineHeight="1.4" fontSize="sm" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}/nutrition/${row.id}`))}>
                           {t("nutritionCoach.openAssessment", "Consulter le bilan nutrition")}
                         </Button>
-                      </HStack>
+                      </Stack>
                     </Stack>
                   </Box>
                 );
               })}
             </Stack> : <Box overflowX="auto">
-              <Table size="sm">
+              <Table size="sm" sx={{ tableLayout: "fixed", td: { py: 4, px: 2, verticalAlign: "middle", overflowWrap: "anywhere" }, th: { px: 2, whiteSpace: "normal" } }}>
+                <colgroup><col style={{ width: "12%" }} /><col style={{ width: "11%" }} /><col /><col style={{ width: "9%" }} /><col style={{ width: "9%" }} /><col style={{ width: "440px" }} /></colgroup>
                 <Thead>
                   <Tr>
                     <Th>{t("nutritionCoach.table.patient", "Patient")}</Th>
@@ -597,9 +600,9 @@ export default function CoachNutritionPage() {
                     const objective = row?.inputs?.objectif || row?.inputs?.objective || t("nutritionCoach.defaultObjective", "Bilan nutrition");
                     return (
                       <Tr key={`${row.clientId}/${row.id}`}>
-                        <Td>{clientName}</Td>
-                        <Td>{formatDate(row?.updatedAt || row?.createdAt, i18n.resolvedLanguage)}</Td>
-                        <Td>{objective}</Td>
+                        <Td minW="140px">{clientName}</Td>
+                        <Td whiteSpace="nowrap">{formatDate(row?.updatedAt || row?.createdAt, i18n.resolvedLanguage)}</Td>
+                        <Td minW="160px">{objective}</Td>
                         <Td>
                           <Badge colorScheme={status.colorScheme} borderRadius="full" px={2}>
                             {status.label}
@@ -611,14 +614,15 @@ export default function CoachNutritionPage() {
                           </Badge>
                         </Td>
                         <Td isNumeric>
-                          <HStack data-tour="nutrition-actions" justify="flex-end">
-                            <Button size="sm" borderRadius="full" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}`))}>
+                          <Stack data-tour="nutrition-actions" direction="row" align="center" justify="flex-end" spacing={2} sx={{ button: { minHeight: "44px", whiteSpace: "nowrap", flexShrink: 0 } }}>
+                            <Button size="sm" variant="outline" borderRadius="full" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}`))}>
                               {t("nutritionCoach.openFile", "Voir le dossier patient")}
                             </Button>
-                            <Button size="sm" variant="outline" borderRadius="full" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}/nutrition/${row.id}`))}>
+                            <Button size="sm" {...theme.primaryButtonProps} borderRadius="full" onClick={() => navigate(withAdminCoach(`/clients/${row.clientId}/nutrition/${row.id}`))}>
                               {t("nutritionCoach.openAssessment", "Consulter le bilan nutrition")}
                             </Button>
                             <IconButton
+                              alignSelf="flex-end" w="44px" minW="44px"
                               size="sm"
                               aria-label={t("nutritionCoach.deleteAssessment", "Supprimer le bilan")}
                               bg="rgba(239,68,68,0.14)"
@@ -627,7 +631,7 @@ export default function CoachNutritionPage() {
                               icon={<DeleteIcon boxSize="15px" />}
                               onClick={() => askDelete(row)}
                             />
-                          </HStack>
+                          </Stack>
                         </Td>
                       </Tr>
                     );
@@ -655,7 +659,7 @@ export default function CoachNutritionPage() {
       />
       <Modal isOpen={deleteModal.isOpen} onClose={deleteModal.onClose} isCentered>
         <ModalOverlay />
-        <ModalContent borderRadius="lg">
+        <ModalContent borderRadius="24px" mx={3}>
           <ModalHeader>{t("nutritionCoach.deleteAssessment", "Supprimer le bilan")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
@@ -664,7 +668,7 @@ export default function CoachNutritionPage() {
             </Text>
           </ModalBody>
           <ModalFooter>
-            <HStack spacing={3}>
+            <HStack spacing={3} flexWrap="wrap" sx={{ button: { minHeight: "44px" } }}>
               <Button variant="outline" onClick={deleteModal.onClose}>
                 {t("common.cancel", "Annuler")}
               </Button>

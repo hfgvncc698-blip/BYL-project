@@ -1,0 +1,1 @@
+PASS indépendant SHA719b2dff2ed0acd868d801c34646eb7a47a4c7bab377e1bfa383de0f2fc34afc. 4propsUIseulement, lint0/0diffcheckPASS. Root:1388alignementvisuel;1280mêmeY307.99,h44,dernierboutonright1180.98<1280 etpasoverflowpage;1024cartesvisibles/tablemasquée,scrollWidth1024. Dernièrecaptureafter.jpg1280. Viewportrestauré. Aucuneactionmétierexecutée,pasdeploy.

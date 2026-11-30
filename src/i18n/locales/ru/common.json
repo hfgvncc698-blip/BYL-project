@@ -427,6 +427,7 @@
     "cta_client": "Для частных лиц"
   },
   "dashboard": {
+    "create_new_program": "Создать новую программу",
     "offers_payments_hint": "Пакеты, абонементы и платежи",
     "coach_title": "Панель тренера",
     "client_title": "Моя панель управления",
@@ -503,7 +504,7 @@
     "readonly_completed": "Этот сеанс уже проверен и больше не может быть изменен здесь.",
     "session_completed": "Подтвержденная сессия",
     "session_planned": "Запланированный сеанс",
-    "stats_active_30": "Активный (30 дней)",
+    "stats_active_30": "Активные клиенты",
     "stats_active_30_hint": "{{count}} клиентов на сопровождении",
     "stats_nutrition_to_finalize": "Нужно завершить",
     "stats_nutrition_total_hint": "{{count}} сопровождений по питанию",
@@ -1022,7 +1023,13 @@
     "nutrition_active_patients": "Активные пациенты (30 д.)",
     "nutrition_active_hint": "Недавно обновлённое наблюдение",
     "nutrition_inactive_hint": "Нет активности 30 дней или нет наблюдения",
-    "nutrition_create_hint": "Начать новую оценку"
+    "nutrition_create_hint": "Начать новую оценку",
+    "active_period_hint": "Активность за последние 30 дней",
+    "all_clients_label": "Все клиенты",
+    "all_clients_hint": "Все клиенты, которых вы сопровождаете",
+    "view_section": "Открыть раздел «{{section}}»",
+    "nutrition_records_hint": "Сохранённые записи по питанию",
+    "program_library_hint": "Программы в вашей библиотеке"
   },
   "calendar": {
     "pack_session": "Занятие {{number}} из {{total}}",
@@ -1526,7 +1533,7 @@
       "retry": "Повторить платеж",
       "successTitle": "Оплата подтверждена, спасибо за покупку!",
       "cancelTitle": "Платеж отменен",
-      "successDescription": "Через мгновение вы будете перенаправлены в ваше пространство.",
+      "successDescription": "Ваше пространство готово. Нажмите кнопку ниже, чтобы продолжить.",
       "cancelDescription": "Пожалуйста, проверьте свою информацию и повторите попытку."
     }
   },

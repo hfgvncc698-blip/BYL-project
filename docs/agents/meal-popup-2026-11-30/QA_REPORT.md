@@ -1,0 +1,3 @@
+# PASS ciblé interface ; persistance navigateur non certifiée
+Diff unique : bouton vers add plutôtqueonOpenFull. QAindépendant PASS JournalEditing/DailyLog/eslint et7traductionsdashboard.create_new_program. Navigateur fixture isolée temporaire : Voircollation→Modifier→Recherchepomme→sélection120g→Ajouter→récapmeal avecajout120g, URLinchangée. Capture add-food.jpg. Donnéesfictives seulement, comptecoachémulateur.
+Limite : sauvegarde reste Enregistrement dansfixturecoach, documentémulateur absent aucontrôle REST ; nepasannoncersauvegardevalidée. Persistance et permissions existantes inchangées, aucunecontournement. Aucun fichierappharness ajoutéaudépôt (routepreviewtemp seulement). Aucunmerge/push/déploiement.

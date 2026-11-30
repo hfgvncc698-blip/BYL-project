@@ -30,7 +30,7 @@ export default function ClubGroupFields({ value, onChange, clients, loading, err
       </FormControl>
       {!manageParticipants ? <Text mt={3} fontSize="sm">{t("clubDashboard.group.registerLater", "Créez le cours, puis ouvrez une séance dans le calendrier pour inscrire ses participants. Chaque séance dispose de 5 places en liste d’attente.")}</Text> : <>
       <HStack justify="space-between" my={3}>
-        <Text fontWeight="700">{t("clubDashboard.group.participants", "Participants")}</Text>
+        <Text fontWeight="600">{t("clubDashboard.group.participants", "Participants")}</Text>
         <Badge>{ids.length} / {value.capacity || 0}</Badge>
       </HStack>
       <Text fontSize="sm" mb={3}>{t("clubDashboard.group.waitingCount", { defaultValue: "Liste d’attente : {{count}} / 5 · La première personne est inscrite automatiquement lorsqu’une place se libère.", count: waiting.length })}</Text>

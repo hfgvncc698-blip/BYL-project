@@ -1,5 +1,5 @@
 // src/pages/PremiumPrograms.jsx
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box, Heading, Text, Button, HStack, Badge, Spinner, Icon,
   useColorModeValue, useToast, Modal, ModalOverlay, ModalContent,
@@ -122,7 +122,7 @@ function getAvgDurationRounded15FromSessions(sessions) {
 
 /* ---------- Modale Détails ---------- */
 function PremiumDetailsModal({
-  isOpen, onClose, program, loadingDetails, onBuy, onClaimFree, freeAvailable, requireLogin
+  isOpen, onClose, program, loadingDetails, onBuy, onClaimFree, freeAvailable, requireLogin, actionPending
 }) {
   const { t, i18n } = useTranslation("common");
   const muted = useColorModeValue('gray.600', 'gray.300');
@@ -146,11 +146,11 @@ function PremiumDetailsModal({
   const sessions = Array.isArray(program.sessions) ? program.sessions : [];
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="3xl" isCentered scrollBehavior="inside">
+    <Modal isOpen={isOpen} onClose={onClose} closeOnEsc={!actionPending} closeOnOverlayClick={!actionPending} size="3xl" isCentered scrollBehavior="inside">
       <ModalOverlay />
       <ModalContent overflow="hidden" rounded="2xl">
         <ModalHeader>{title}</ModalHeader>
-        <ModalCloseButton />
+        <ModalCloseButton isDisabled={actionPending} />
         <ModalBody>
           <HStack spacing={2} mb={2} wrap="wrap">
             {goal && <Badge colorScheme="purple">{trValue(program, "objectif", lng) || trValue(program, "goal", lng) || goal}</Badge>}
@@ -163,7 +163,7 @@ function PremiumDetailsModal({
 
           <Box mb={3} lineHeight="1.05">
             {freeAvailable ? (
-              <Text fontWeight="bold" fontSize="xl" color="green.400">{t("premium.free")}</Text>
+              <Text fontWeight="600" fontSize="xl" color="green.400">{t("premium.free")}</Text>
             ) : hasPromo && promo ? (
               <>
                 {normal && (
@@ -171,12 +171,12 @@ function PremiumDetailsModal({
                     {normal}
                   </Text>
                 )}
-                <Text as="div" fontWeight="bold" fontSize="xl" color="blue.400" whiteSpace="nowrap">
+                <Text as="div" fontWeight="600" fontSize="xl" color="blue.400" whiteSpace="nowrap">
                   {promo}
                 </Text>
               </>
             ) : (
-              <Text fontWeight="bold" fontSize="xl" color="blue.400" whiteSpace="nowrap">
+              <Text fontWeight="600" fontSize="xl" color="blue.400" whiteSpace="nowrap">
                 {normal || t("premium.price_on_stripe")}
               </Text>
             )}
@@ -199,7 +199,7 @@ function PremiumDetailsModal({
                   px={4}
                   py={3}
                 >
-                  <Text fontWeight="900">
+                  <Text fontWeight="600">
                     {index + 1}. {trValue(session, "title", lng) || trValue(session, "name", lng) || `Séance ${index + 1}`}
                   </Text>
                   {!!trArray(session, "focus", lng).length && (
@@ -213,7 +213,7 @@ function PremiumDetailsModal({
                 </Box>
               ))}
               <Box border="1px solid" borderColor={sectionBorder} borderRadius="lg" p={4}>
-                <Text fontWeight="900">{t("premium.previewLockedTitle", "Contenu détaillé inclus après achat")}</Text>
+                <Text fontWeight="600">{t("premium.previewLockedTitle", "Contenu détaillé inclus après achat")}</Text>
                 <Text color={muted} fontSize="sm" mt={1}>
                   {t(
                     "premium.previewLockedText",
@@ -227,14 +227,14 @@ function PremiumDetailsModal({
 
         <Divider />
         <ModalFooter>
-          <HStack spacing={3}>
-            <Button variant="ghost" onClick={onClose}>{t("actions.close")}</Button>
+          <HStack spacing={3} flexWrap="wrap">
+            <Button variant="ghost" isDisabled={actionPending} onClick={onClose}>{t("actions.close")}</Button>
             {freeAvailable ? (
-              <Button colorScheme="green" onClick={onClaimFree} isDisabled={requireLogin}>
+              <Button colorScheme="green" onClick={onClaimFree} isDisabled={requireLogin} isLoading={actionPending}>
                 {t("premium.claim_free")}
               </Button>
             ) : (
-              <Button colorScheme="blue" onClick={onBuy} isDisabled={requireLogin}>
+              <Button colorScheme="blue" onClick={onBuy} isDisabled={requireLogin} isLoading={actionPending}>
                 {t("actions.buy_now")}
               </Button>
             )}
@@ -256,6 +256,8 @@ export default function PremiumPrograms(){
 
   const [premium, setPremium] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pendingProgramId, setPendingProgramId] = useState(null);
+  const actionPendingRef = useRef(false);
 
   // Éligibilité “1er premium gratuit”
   const [elig, setElig] = useState(null);
@@ -359,6 +361,9 @@ export default function PremiumPrograms(){
 
   const handleBuy = async (prog) => {
     if (requireLogin) { navigate("/login"); return; }
+    if (actionPendingRef.current) return;
+    actionPendingRef.current = true;
+    setPendingProgramId(prog.id);
     try {
       const data = await apiFetch('/payments/create-checkout-session', {
         method: "POST",
@@ -379,11 +384,17 @@ export default function PremiumPrograms(){
       }
     } catch(e){
       toast({ status:"error", description: t("errors.payment_failed") + (e.message||e) });
+    } finally {
+      actionPendingRef.current = false;
+      setPendingProgramId(null);
     }
   };
 
   const handleClaimFree = async (prog) => {
     if (requireLogin) { navigate("/login"); return; }
+    if (actionPendingRef.current) return;
+    actionPendingRef.current = true;
+    setPendingProgramId(prog.id);
     try {
       const data = await apiFetch('/payments/claim-first-free', {
         method: "POST",
@@ -410,6 +421,9 @@ export default function PremiumPrograms(){
         return;
       }
       toast({ status:"error", description: t("premium.cannot_add_free") + (err.message||err) });
+    } finally {
+      actionPendingRef.current = false;
+      setPendingProgramId(null);
     }
   };
 
@@ -488,10 +502,10 @@ export default function PremiumPrograms(){
               border="1px solid"
               borderColor={theme.borderColor}
             >
-              <Text fontSize="xs" color={theme.subtleText} fontWeight="800" textTransform="uppercase">
+              <Text fontSize="xs" color={theme.subtleText} fontWeight="600" textTransform="uppercase">
                 {t("premium.catalog", "Catalogue")}
               </Text>
-              <Text color={theme.textColor} fontWeight="900" fontSize="2xl" lineHeight="1">
+              <Text color={theme.textColor} fontWeight="600" fontSize="2xl" lineHeight="1">
                 {loading ? "..." : premium.length}
               </Text>
             </Box>
@@ -502,7 +516,7 @@ export default function PremiumPrograms(){
         <HStack {...theme.tileProps} p={5}><Spinner /><Text color={theme.mutedText}>{t("common.loading")}</Text></HStack>
       ) : premium.length === 0 ? (
         <Box {...theme.tileProps} p={6}>
-          <Text color={theme.textColor} fontWeight="800">
+          <Text color={theme.textColor} fontWeight="600">
             {t("premium.emptyTitle", "Aucun programme disponible")}
           </Text>
           <Text color={theme.mutedText} mt={1}>
@@ -531,8 +545,7 @@ export default function PremiumPrograms(){
                 borderRadius="18px"
                 p={4}
                 boxShadow={programCardShadow}
-                _hover={{ transform: "translateY(-3px)", borderColor: accent }}
-                transition="transform 160ms ease, border-color 160ms ease"
+
                 display="flex"
                 flexDirection="column"
                 h="100%"
@@ -592,7 +605,7 @@ export default function PremiumPrograms(){
                     <HStack justify="space-between" align="center" mb={4} pt={4}>
                       <Box lineHeight="1.05">
                         {freeAvailable ? (
-                          <Text as="div" fontWeight="900" fontSize="xl" color={theme.accentGreen}>{t("premium.free")}</Text>
+                          <Text as="div" fontWeight="600" fontSize="xl" color={theme.accentGreen}>{t("premium.free")}</Text>
                         ) : hasPromo && promo ? (
                           <>
                             {normal && (
@@ -601,12 +614,12 @@ export default function PremiumPrograms(){
                                 {normal}
                               </Text>
                             )}
-                            <Text as="div" fontWeight="900" fontSize="2xl" color={accent} whiteSpace="nowrap">
+                            <Text as="div" fontWeight="600" fontSize="2xl" color={accent} whiteSpace="nowrap">
                               {promo}
                             </Text>
                           </>
                         ) : (
-                          <Text as="div" fontWeight="900" fontSize="2xl" color={accent} whiteSpace="nowrap">
+                          <Text as="div" fontWeight="600" fontSize="2xl" color={accent} whiteSpace="nowrap">
                             {normal || t("premium.price_on_stripe")}
                           </Text>
                         )}
@@ -629,11 +642,11 @@ export default function PremiumPrograms(){
                         {t("actions.view_details")}
                       </Button>
                       {freeAvailable ? (
-                        <Button {...theme.primaryButtonProps} bg={theme.accentGreen} borderRadius="14px" _hover={{ bg: "#059669", transform: "translateY(-1px)" }} onClick={() => handleClaimFree(p)} flex="1 1 0" minW={0} h="50px" px={{ base: 2, sm: 4 }} fontSize={{ base: "xs", sm: "md" }} whiteSpace="normal" lineHeight="1.15">
+                        <Button {...theme.primaryButtonProps} borderRadius="14px" isLoading={pendingProgramId === p.id} isDisabled={pendingProgramId !== null} onClick={() => handleClaimFree(p)} flex="1 1 0" minW={0} h="50px" px={{ base: 2, sm: 4 }} fontSize={{ base: "xs", sm: "md" }} whiteSpace="normal" lineHeight="1.15">
                           {t("premium.claim_free")}
                         </Button>
                       ) : (
-                        <Button {...theme.primaryButtonProps} borderRadius="14px" onClick={() => handleBuy(p)} flex="1 1 0" minW={0} h="50px" px={{ base: 2, sm: 4 }} fontSize={{ base: "sm", sm: "md" }}>
+                        <Button {...theme.primaryButtonProps} borderRadius="14px" isLoading={pendingProgramId === p.id} isDisabled={pendingProgramId !== null} onClick={() => handleBuy(p)} flex="1 1 0" minW={0} h="50px" px={{ base: 2, sm: 4 }} fontSize={{ base: "sm", sm: "md" }}>
                           {t("actions.buy_now")}
                         </Button>
                       )}
@@ -650,9 +663,10 @@ export default function PremiumPrograms(){
       {/* MODALE DÉTAILS */}
       <PremiumDetailsModal
         isOpen={isPremOpen}
-        onClose={() => { setPremOpen(false); setSelectedPrem(null); setLoadingPremDetails(false); }}
+        onClose={() => { if (actionPendingRef.current) return; setPremOpen(false); setSelectedPrem(null); setLoadingPremDetails(false); }}
         program={selectedPrem}
         loadingDetails={loadingPremDetails}
+        actionPending={pendingProgramId !== null}
         onBuy={() => selectedPrem && (requireLogin ? navigate("/login") : handleBuy(selectedPrem))}
         onClaimFree={() => selectedPrem && (requireLogin ? navigate("/login") : handleClaimFree(selectedPrem))}
         freeAvailable={freeAvailable}

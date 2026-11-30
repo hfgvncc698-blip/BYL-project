@@ -1,0 +1,73 @@
+{
+  "auto": {
+    "MenuJournalierAuto": {
+      "role_entree": "Vorspeise",
+      "role_plat": "Hauptgericht",
+      "role_accompagnement": "Beilage",
+      "role_assaisonnement": "Würzung",
+      "role_produit_laitier": "Milchprodukt",
+      "role_dessert": "Dessert",
+      "role_boisson": "Getränk",
+      "ecart_energetique_important": "Deutliche Nährwertabweichung am angezeigten Tag ({{menu}} kcal bei einem Ziel von {{target}} kcal). Neu generieren und vor der Freigabe auch Eiweiß, Fett und Kohlenhydrate prüfen.",
+      "associe": "Zugeordnet"
+    },
+    "MenuJournalierFromRation": {
+      "jour": "Tag",
+      "menu_a_corriger": "Menü vor dem Teilen korrigieren",
+      "ecarts_energetiques_a_corriger": "Jeder Tag muss generiert werden, innerhalb von ±15 % des Energieziels liegen und stimmige Makronährstoffe aufweisen.",
+      "a_corriger_avant_partage": "Vor dem Teilen korrigieren",
+      "menus_a_regenerer": "Menüs neu generieren",
+      "ration_changee_regenerer_avant_partage": "Die Ration wurde seit der letzten Generierung geändert. Generiere die Menüs vor dem Teilen neu.",
+      "relecture_professionnelle_requise": "Professionelle Prüfung erforderlich",
+      "confirmer_relecture_avant_partage": "Bestätige vor dem Teilen die klinische und ernährungsbezogene Prüfung.",
+      "ration_modifiee_menus_a_regenerer": "Ration geändert — Menüs neu generieren",
+      "menus_conserves_mais_non_synchronises": "Die angezeigten Menüs wurden beibehalten, entsprechen aber nicht mehr genau der aktuellen Ration. Generiere sie vor dem Teilen neu.",
+      "menus_synchronises": "Menüs mit der aktuellen Ration synchronisiert.",
+      "derniere_validation_professionnelle": "Letzte professionelle Freigabe",
+      "professionnel": "Fachkraft",
+      "menus_obsoletes": "Veraltete Menüs",
+      "partage_indisponible_jusqu_a_regeneration": "Die Ration wurde geändert. Teilen bleibt bis zur Neugenerierung der Menüs gesperrt.",
+      "points_cliniques_a_relire": "Klinische Punkte zur Prüfung",
+      "validation_professionnelle": "Professionelle Freigabe",
+      "validation_professionnelle_description": "Die Generierung bleibt verfügbar. Diese Bestätigung bescheinigt nur, dass Ration, Menüs, Ausschlüsse und Warnhinweise vor dem Teilen geprüft wurden.",
+      "contenu_patient_relu_valide": "Ich habe die für den Patienten bestimmten Inhalte geprüft und freigegeben",
+      "note_professionnelle_facultative": "Fachliche Notiz oder Begründung der Anpassungen (optional)"
+    },
+    "NutritionRationPage": {
+      "au_dessus": "Darüber",
+      "dans_la_cible": "Im Zielbereich",
+      "sous_la_cible": "Unter dem Ziel",
+      "sans_cible": "Kein Ziel",
+      "ration_a_ajuster": "RATION ANPASSEN",
+      "validation_clinique_indispensable": "Klinische Freigabe erforderlich",
+      "validation_professionnelle_requise": "Professionelle Freigabe erforderlich",
+      "mode_auto_relecture_obligatoire": "Der Automatikmodus bleibt verfügbar, das Ergebnis muss jedoch vor der Verwendung geprüft und freigegeben werden.",
+      "a_individualiser": "• individuell anpassen",
+      "save_confirmation_pending": "Die Serverbestätigung dauert länger. Deine Änderungen bleiben auf dieser Seite erhalten. Versuche es erneut, um den laufenden Speichervorgang zu prüfen."
+    },
+    "RationAutoGenerator": {
+      "alternative_vegetale_sans_lactose": "Laktosefreie pflanzliche Alternative",
+      "complement_proteine_vegetal": "Pflanzliches Proteinergänzungsmittel",
+      "repasser_quantite_auto": "Diese Menge wieder automatisch anpassen",
+      "fixe": "Fixiert",
+      "reduire": "Einklappen",
+      "developper": "Ausklappen",
+      "tout_reduire": "Alle einklappen",
+      "tout_developper": "Alle ausklappen",
+      "ajustement_vegan_sans_soja": "Veganer Modus ohne Soja: allgemeine pflanzliche Ersatzprodukte sind deaktiviert und müssen individuell angepasst werden.",
+      "ajustement_vegan": "Veganer Modus: automatische Ersetzung durch Hülsenfrüchte, Pflanzendrink, pflanzlichen Joghurt und veganes Proteinpulver.",
+      "ajustement_constipation": "Verstopfung: Gemüse und Hülsenfrüchte werden nicht automatisch reduziert; Ballaststoffe, Flüssigkeit und Verträglichkeit müssen geprüft werden.",
+      "ajustement_tca": "Essstörung: Es wird kein automatisches Kaloriendefizit oder -plus angewendet; fachärztliche Begleitung ist unerlässlich.",
+      "ajustement_renal": "Nierenerkrankung: Natrium, Kalium und Eiweiß müssen je nach Stadium, Laborwerten und Behandlung individuell angepasst werden.",
+      "ajustement_thyroide": "Schilddrüsenerkrankung: kein automatischer Ausschluss; Behandlung, Einnahmezeiten und klinischen Kontext prüfen.",
+      "a_individualiser": "individuell anpassen",
+      "repere_value": "Referenz {{value}}",
+      "actual_macro": "Ist: {{grams}} g · {{percent}} %",
+      "target_macro": "Ziel: {{grams}} g",
+      "recommended_macro": "Bereich: {{grams}} · {{percent}}",
+      "no_micro_target": "Ziel nicht festgelegt",
+      "micro_target": "Ziel: {{value}}",
+      "micro_max": "Maximum: {{value}}"
+    }
+  }
+}

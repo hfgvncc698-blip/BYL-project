@@ -1,3 +1,4 @@
+import { PROGRAM_GOALS as OBJ_OPTIONS } from "../utils/programGoals";
 import useSessionDraft from "../hooks/useSessionDraft";
 // src/components/AutoProgramQuestionnaire.jsx
 import React, { useMemo, useState } from "react";
@@ -42,14 +43,7 @@ const LVL_KEYS = ["beginner", "intermediate", "advanced"];
  * On affiche des libellés i18n, MAIS on envoie des valeurs stables.
  * ⚠️ IMPORTANT : "perte_de_poids" n'existe pas côté params Firestore -> moteur doit utiliser "endurance".
  */
-const OBJ_OPTIONS = [
-  { labelKey: "massGain", value: "prise_de_masse" },
-  { labelKey: "weightLoss", value: "perte_de_poids" }, // UI uniquement (libellé/titre)
-  { labelKey: "strength", value: "force" },
-  { labelKey: "endurance", value: "endurance" },
-  { labelKey: "returnToSport", value: "remise_au_sport" },
-  { labelKey: "posture", value: "postural" },
-];
+
 
 const STEP_COUNT = 3;
 const SESSION_DURATION_OPTIONS = [30, 45, 60, 75];
@@ -190,7 +184,7 @@ export default function AutoProgramQuestionnaire() {
 
   const dbg = (...args) => {
     if (!DEBUG) return;
-     
+
     console.log(...args);
   };
 
@@ -573,12 +567,12 @@ export default function AutoProgramQuestionnaire() {
       position="relative"
     >
       {highlight && (
-        <Badge colorScheme="purple" position="absolute" top="10px" right="10px" fontWeight="bold">
+        <Badge colorScheme="purple" position="absolute" top="10px" right="10px" fontWeight="600">
           {t("autoQ.bestChoice", "Meilleur choix")}
         </Badge>
       )}
 
-      <Text fontSize="lg" fontWeight="extrabold" mb={1}>
+      <Text fontSize="lg" fontWeight="600" mb={1}>
         {title}
       </Text>
       {subtitle && (
@@ -594,7 +588,7 @@ export default function AutoProgramQuestionnaire() {
         loadingText={t("autoQ.redirecting", "Redirection…")}
         w="100%"
         h="52px"
-        fontWeight="extrabold"
+        fontWeight="600"
         fontSize="md"
         color={highlight ? primaryText : outlineText}
         bg={highlight ? primary : "transparent"}
@@ -629,7 +623,7 @@ export default function AutoProgramQuestionnaire() {
       >
         <HStack mb={6} spacing={3} align="center">
           <PageBackButton fallbackTo={withAdminCoach("/coach-dashboard")} />
-          <Heading as="h2" size="lg" textAlign="center" fontWeight="extrabold" flex="1">
+          <Heading as="h2" size="lg" textAlign="center"  flex="1">
             {pageTitle}
           </Heading>
           <Box boxSize="32px" />
@@ -672,7 +666,7 @@ export default function AutoProgramQuestionnaire() {
             rounded="lg"
             p={4}
           >
-            <Text fontWeight="bold" mb={1}>
+            <Text fontWeight="600" mb={1}>
               {t("autoQ.proPaywall.title", "Accès coach requis")}
             </Text>
             <Text fontSize="sm" color={muted} mb={3}>
@@ -684,7 +678,7 @@ export default function AutoProgramQuestionnaire() {
             <Button
               w="100%"
               h="44px"
-              fontWeight="bold"
+              fontWeight="600"
               onClick={() => navigate("/plans/professionnel")}
             >
               {t("autoQ.proPaywall.cta", "Voir l’offre Pro")}
@@ -695,7 +689,7 @@ export default function AutoProgramQuestionnaire() {
 	        <VStack spacing={5} align="stretch">
             <Box>
               <HStack justify="space-between" mb={2}>
-                <Text fontSize="sm" fontWeight="bold" color={labelColor}>{t("auto.AutoProgramQuestionnaire.etape", "Étape")}{step}/{STEP_COUNT}
+                <Text fontSize="sm" fontWeight="600" color={labelColor}>{t("auto.AutoProgramQuestionnaire.etape", "Étape")}{step}/{STEP_COUNT}
                 </Text>
                 <Text fontSize="sm" color={muted}>
                   {Math.round((step / STEP_COUNT) * 100)}%
@@ -857,7 +851,7 @@ export default function AutoProgramQuestionnaire() {
               ) : canGenerateDirect ? (
                 <Button
                   h="52px"
-                  fontWeight="extrabold"
+                  fontWeight="600"
                   bg={primary}
                   color={primaryText}
                   _hover={{ bg: primaryHover }}

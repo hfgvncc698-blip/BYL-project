@@ -1,0 +1,382 @@
+[
+  {
+    "path": "/plans/professionnel",
+    "line": 761,
+    "element": "<PlanProfessionnel/>"
+  },
+  {
+    "path": "/checkout/:productId",
+    "line": 761,
+    "element": "<Checkout/>"
+  },
+  {
+    "path": "/success",
+    "line": 761,
+    "element": "<Success/>"
+  },
+  {
+    "path": "/payment-success",
+    "line": 761,
+    "element": "<Success/>"
+  },
+  {
+    "path": "/cancel",
+    "line": 761,
+    "element": "<Cancel/>"
+  },
+  {
+    "path": "/payment-cancel",
+    "line": 761,
+    "element": "<Cancel/>"
+  },
+  {
+    "path": "/",
+    "line": 803,
+    "element": "<HomeRoute />"
+  },
+  {
+    "path": "/tarifs",
+    "line": 806,
+    "element": "<Navigate to=\"/programmes-premium\" replace />"
+  },
+  {
+    "path": "/pricing",
+    "line": 810,
+    "element": "<Navigate to=\"/programmes-premium\" replace />"
+  },
+  {
+    "path": "/plans/professionnel",
+    "line": 816,
+    "element": "<PlanProfessionnel />"
+  },
+  {
+    "path": "/client-dashboard",
+    "line": 817,
+    "element": "<LegacyClientDashboardRoute />"
+  },
+  {
+    "path": "/:slug",
+    "line": 818,
+    "element": "<SeoLandingPage />"
+  },
+  {
+    "path": "/programmes-premium",
+    "line": 821,
+    "element": "\n              <ProtectedRoute>\n                <PremiumPrograms />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/checkout/:productId",
+    "line": 829,
+    "element": "<Checkout />"
+  },
+  {
+    "path": "/success",
+    "line": 832,
+    "element": "<Success />"
+  },
+  {
+    "path": "/programmes-premium/success",
+    "line": 833,
+    "element": "<Success />"
+  },
+  {
+    "path": "/questionnaire/success",
+    "line": 834,
+    "element": "<Success />"
+  },
+  {
+    "path": "/cancel",
+    "line": 835,
+    "element": "<Cancel />"
+  },
+  {
+    "path": "/payment-success",
+    "line": 836,
+    "element": "<Success />"
+  },
+  {
+    "path": "/payment-cancel",
+    "line": 837,
+    "element": "<Cancel />"
+  },
+  {
+    "path": "/account/billing",
+    "line": 839,
+    "element": "\n              <ProtectedRoute>\n                <AccountBilling />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/about",
+    "line": 849,
+    "element": "<AboutPage />"
+  },
+  {
+    "path": "/contact",
+    "line": 850,
+    "element": "<ContactPage />"
+  },
+  {
+    "path": "/legal",
+    "line": 851,
+    "element": "<Navigate to={`/sales-policy/${location.search}`} replace />"
+  },
+  {
+    "path": "/privacy",
+    "line": 852,
+    "element": "<PrivacyPolicyPage />"
+  },
+  {
+    "path": "/terms",
+    "line": 853,
+    "element": "<TermsOfServicePage />"
+  },
+  {
+    "path": "/sales-policy",
+    "line": 854,
+    "element": "<SalesPolicyPage />"
+  },
+  {
+    "path": "/oauth/tiktok/callback",
+    "line": 855,
+    "element": "<TikTokOAuthRelay />"
+  },
+  {
+    "path": "/login",
+    "line": 858,
+    "element": "<Login />"
+  },
+  {
+    "path": "/register",
+    "line": 859,
+    "element": "<Register />"
+  },
+  {
+    "path": "/activate-account",
+    "line": 860,
+    "element": "<ActivateAccount />"
+  },
+  {
+    "path": "/reset-password",
+    "line": 861,
+    "element": "<ActivateAccount />"
+  },
+  {
+    "path": "/verify-email",
+    "line": 862,
+    "element": "<ActivateAccount />"
+  },
+  {
+    "path": "/coach/offers",
+    "line": 864,
+    "element": "<CoachActiveRoute><CoachOffersPage /></CoachActiveRoute>"
+  },
+  {
+    "path": "/coach-dashboard",
+    "line": 867,
+    "element": "\n              <CoachActiveRoute>\n                <CoachDashboard />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/club-dashboard/*",
+    "line": 875,
+    "element": "\n              <ClubRoute>\n                <ClubDashboard />\n              </ClubRoute>\n            "
+  },
+  {
+    "path": "/mes-packs",
+    "line": 883,
+    "element": "<ClientOnlyRoute><ClientPacksPage /></ClientOnlyRoute>"
+  },
+  {
+    "path": "/user-dashboard",
+    "line": 886,
+    "element": "\n              <ClientOnlyRoute>\n                <ClientDashboard />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/messages",
+    "line": 894,
+    "element": "\n              <ProtectedRoute>\n                <MessagingPage />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/profile",
+    "line": 904,
+    "element": "\n              <ClientOnlyRoute>\n                <ProfilePageClient />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/mes-programmes",
+    "line": 912,
+    "element": "\n              <ClientOnlyRoute>\n                <ClientJourneyPage view=\"program\"><MyPrograms /></ClientJourneyPage>\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/nutrition",
+    "line": 920,
+    "element": "\n              <ClientOnlyRoute>\n                <ClientNutritionPage />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/nutrition/journal",
+    "line": 928,
+    "element": "\n              <ClientOnlyRoute>\n                <ClientNutritionJournalPage />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/statistiques",
+    "line": 936,
+    "element": "\n              <ClientOnlyRoute>\n                <Statistics />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/settings",
+    "line": 944,
+    "element": "\n              <ClientOnlyRoute>\n                <SettingsPageClient />\n              </ClientOnlyRoute>\n            "
+  },
+  {
+    "path": "/coach/profile",
+    "line": 954,
+    "element": "\n              <CoachActiveRoute>\n                <ProfilePageCoach />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/settings-coach",
+    "line": 962,
+    "element": "\n              <CoachActiveRoute>\n                <SettingsPageCoach />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/statistics-coach",
+    "line": 970,
+    "element": "\n              <CoachActiveRoute>\n                <StatisticsPageCoach />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/nutrition-coach",
+    "line": 978,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <CoachNutritionPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/exercise-bank",
+    "line": 988,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <ExerciseBank onAdd={() => {}} />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/exercise-bank/program-builder/:programId",
+    "line": 998,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <ProgramBuilderPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/programmes/:programId/program-builder",
+    "line": 1006,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <ProgramBuilderPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients",
+    "line": 1016,
+    "element": "\n              <CoachActiveRoute>\n                <Clients />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId",
+    "line": 1024,
+    "element": "\n              <CoachActiveRoute>\n                <ClientView />\n              </CoachActiveRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/nutrition-journal",
+    "line": 1032,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <CoachNutritionJournalPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/nutrition/:assessmentId",
+    "line": 1042,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <NutritionAssessmentEditor />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/nutrition/:assessmentId/food-survey",
+    "line": 1052,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <FoodSurvey />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/nutrition/:assessmentId/ration",
+    "line": 1062,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <NutritionRationPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/nutrition/:assessmentId/menu",
+    "line": 1072,
+    "element": "\n              <ModuleRoute module=\"nutrition\">\n                <NutritionMenuJournalierPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/programmes",
+    "line": 1082,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <ProgramsPage />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/programmes/:id",
+    "line": 1090,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <ProgramView />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/programmes/:programId",
+    "line": 1100,
+    "element": "\n              <ProtectedRoute>\n                <ProgramView />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/auto-program-preview/:programId",
+    "line": 1110,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <AutoProgramPreview />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/auto-program-preview/:clientId/:programId",
+    "line": 1118,
+    "element": "\n              <ProtectedRoute>\n                <AutoProgramPreview />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/programmes-auto/:programId",
+    "line": 1126,
+    "element": "\n              <ProtectedRoute>\n                <AutoProgramPreview />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/auto-program-questionnaire",
+    "line": 1134,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <AutoProgramQuestionnaire />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/questionnaire",
+    "line": 1142,
+    "element": "\n              <ProtectedRoute>\n                <AutoProgramQuestionnaire />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/programmes/:id/session/:sessionIndex/play",
+    "line": 1152,
+    "element": "\n              <ModuleRoute module=\"sport\">\n                <SessionPlayer />\n              </ModuleRoute>\n            "
+  },
+  {
+    "path": "/clients/:clientId/programmes/:programId/session/:sessionIndex/play",
+    "line": 1160,
+    "element": "\n              <ProtectedRoute>\n                <SessionPlayer />\n              </ProtectedRoute>\n            "
+  },
+  {
+    "path": "/admin",
+    "line": 1170,
+    "element": "\n              <AdminRoute>\n                <AdminDashboard />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "/admin/geo",
+    "line": 1178,
+    "element": "\n              <AdminRoute>\n                <AdminGeo />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "/admin/emails",
+    "line": 1186,
+    "element": "\n              <AdminRoute>\n                <AdminEmails />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "/admin/client/:id",
+    "line": 1194,
+    "element": "\n              <AdminRoute>\n                <AdminClient />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "/admin/client-preview/:clientId",
+    "line": 1202,
+    "element": "\n              <AdminRoute>\n                <ClientDashboard adminPreview />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "/admin/coach/:id",
+    "line": 1210,
+    "element": "\n              <AdminRoute>\n                <AdminCoach />\n              </AdminRoute>\n            "
+  },
+  {
+    "path": "*",
+    "line": 1219,
+    "element": "<Navigate to=\"/\" replace />"
+  }
+]

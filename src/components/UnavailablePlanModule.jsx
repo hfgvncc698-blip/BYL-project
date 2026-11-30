@@ -20,7 +20,7 @@ export default function UnavailablePlanModule({ module }) {
       <Text mb={4}>{t("plans.moduleNotIncluded", "Ce module n’est pas inclus dans votre pack. Ses fonctionnalités restent présentées ci-dessous.")}</Text>
       <SimpleGrid columns={{ base: 1, md: 3 }} spacing={3}>
         {features.map(([key, label]) => <VStack key={key} align="stretch" borderWidth="1px" borderRadius="16px" p={4}>
-          <Text fontWeight="bold">{t(key, label)}</Text>
+          <Text fontWeight="600">{t(key, label)}</Text>
           <Button isDisabled whiteSpace="normal" height="auto" minH="40px">{t(key, label)}</Button>
         </VStack>)}
       </SimpleGrid>

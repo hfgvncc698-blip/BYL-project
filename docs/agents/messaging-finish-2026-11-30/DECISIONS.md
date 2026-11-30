@@ -1,0 +1,1 @@
+D1 tousACCORD : max1180/headercompact/recherche+44/sidebar280md320lg/nomcompletthread/retour44/rédaction44/envoinoir. Hauteursviewportmobile/ref/scroll inchangés, aucunhandlers/listeners modifié. ContactList ClubThread inchangés.

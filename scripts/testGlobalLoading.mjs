@@ -11,6 +11,24 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 const tick = () => new Promise(resolve => setImmediate(resolve));
+// Exercise the real admission contract in every isolated VM. The fixture must
+// admit its synthetic account before authenticated API/cache work can proceed.
+async function admittedSession(context) {
+  const session = new vm.SourceTextModule(read('../src/utils/privateSession.js'), { context });
+  await session.link(() => { throw new Error('Unexpected private-session dependency'); });
+  await session.evaluate();
+  session.namespace.admitPrivateSession('test-account', 'loading-test');
+  return session;
+}
+async function sessionStorage(context, session) {
+  const storage = new vm.SourceTextModule(read('../src/utils/privateStorage.js'), { context });
+  await storage.link(specifier => {
+    assert.equal(specifier, './privateSession.js');
+    return session;
+  });
+  await storage.evaluate();
+  return storage;
+}
 let calls = [];
 let handleFetch;
 const context = vm.createContext({
@@ -24,9 +42,12 @@ const coordinator = new vm.SourceTextModule(read('../src/utils/requestCoordinato
 const api = new vm.SourceTextModule(read('../src/utils/api.js'), {
   context, initializeImportMeta: meta => { meta.env = { DEV: false }; },
 });
+const apiSession = await admittedSession(context);
 await api.link(specifier => {
+  if (specifier === './privateSession.js') return apiSession;
   if (specifier === './browserMetrics') return metrics;
   if (specifier === './requestCoordinator.js') return coordinator;
+  assert.ok(['./apiBase', './authHeaders'].includes(specifier), `Unexpected API dependency: ${specifier}`);
   const exports = specifier === './apiBase'
     ? { getApiBase: () => '/api' }
     : { getAuthHeaders: async () => ({ Authorization: 'Bearer test-account' }) };
@@ -114,8 +135,16 @@ const cacheContext = vm.createContext({ window: {
     setItem: (key, value) => { writes++; storage.set(key, value); },
   },
 } });
+const cacheSession = await admittedSession(cacheContext);
+const cacheStorage = await sessionStorage(cacheContext, cacheSession);
+const privateCacheStorage = cacheStorage.namespace.localSessionStorage;
+let sessionWrites = 0;
+const storePrivateValue = privateCacheStorage.setItem;
+privateCacheStorage.setItem = (key, value) => { sessionWrites++; storePrivateValue(key, value); };
 const cache = new vm.SourceTextModule(read('../src/utils/pageDataCache.js'), { context: cacheContext });
 await cache.link(specifier => {
+  if (specifier === './privateSession.js') return cacheSession;
+  if (specifier === './privateStorage.js') return cacheStorage;
   assert.ok(['./persistedPageCache.js', './dashboardSnapshotCache.js'].includes(specifier));
   return new vm.SourceTextModule(read(`../src/utils/${specifier.slice(2)}`), { context: cacheContext });
 });
@@ -126,10 +155,11 @@ assert.equal(writes, 0);
 assert.equal(callbacks.length, 1);
 assert.equal(cache.namespace.readPageDataCache('byl:programs-page:v1:A').version, 100);
 callbacks.shift()();
-assert.equal(writes, 1, 'one entry per idle callback keeps work bounded');
+assert.equal(sessionWrites, 1, 'one session entry per idle callback keeps work bounded');
 callbacks.shift()();
-assert.equal(writes, 2);
-assert.equal(JSON.parse(storage.get('byl:programs-page:v1:A')).data.version, 100);
+assert.equal(sessionWrites, 2);
+assert.equal(writes, 0, 'private page data never reaches native localStorage');
+assert.equal(JSON.parse(privateCacheStorage.getItem('byl:programs-page:v1:A')).data.version, 100);
 
 // Cache eviction never touches login, Firebase coordination, drafts or preferences.
 const protectedEntries = new Map([
@@ -173,8 +203,12 @@ const restoreContext = vm.createContext({ window: {
   requestIdleCallback: callback => restoreCallbacks.push(callback),
   localStorage: { getItem: () => null },
 } });
+const restoreSession = await admittedSession(restoreContext);
+const restoreStorage = await sessionStorage(restoreContext, restoreSession);
 const restoringCache = new vm.SourceTextModule(read('../src/utils/pageDataCache.js'), { context: restoreContext });
-await restoringCache.link(specifier => specifier === './dashboardSnapshotCache.js'
+await restoringCache.link(specifier => specifier === './privateSession.js' ? restoreSession
+  : specifier === './privateStorage.js' ? restoreStorage
+  : specifier === './dashboardSnapshotCache.js'
   ? new vm.SyntheticModule(['readDashboardSnapshot', 'writeDashboardSnapshot'], function () {
     this.setExport('readDashboardSnapshot', key => new Promise((resolve, reject) => diskReads.push({ key, resolve, reject })));
     this.setExport('writeDashboardSnapshot', (key, entry) => { diskWrites.push({ key, entry }); return Promise.resolve(true); });
@@ -220,8 +254,14 @@ assert.match(clientsSource, /const tplSnap = await transaction.get\(tplRef\)/, '
 assert.match(clientsSource, /assignProgramsLoading \|\| assignProgramsError/);
 assert.match(statsSource, /getCountFromServer\(query\(collection\(db, "programmes"\)/, 'statistics only download a count for template totals');
 assert.doesNotMatch(statsSource, /getDocs\(qProgs\)/);
-for (const source of [clientsSource, statsSource, programsSource, nutritionSource, read('../src/pages/MyPrograms.jsx')]) {
+// Client lists now admit their root rows before using the session cache; the
+// remaining pages still use the asynchronous snapshot-restoration helper.
+assert.match(clientsFetch, /await source\.roots\.read\('clients'\)/);
+assert.match(clientsFetch, /readPageDataCacheEntry\(clientsPageCacheKey\)/);
+for (const source of [statsSource, programsSource, nutritionSource, read('../src/pages/MyPrograms.jsx')]) {
   assert.match(source, /await restorePageDataCacheEntry/);
+}
+for (const source of [clientsSource, statsSource, programsSource, nutritionSource, read('../src/pages/MyPrograms.jsx')]) {
   assert.match(source, /load\.ready\(/);
   assert.match(source, /load\.current\(\)/, 'old page loads cannot publish over a newer navigation');
   assert.doesNotMatch(source, /if \(!cachedEntry\.isStale[^\n]*return/);

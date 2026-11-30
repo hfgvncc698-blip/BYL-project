@@ -6,6 +6,7 @@ import { downloadPdfFile } from "../utils/downloadPdfFile";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
+  Container,
   Heading,
   Text,
   SimpleGrid,
@@ -63,6 +64,7 @@ import AppLoading from "./ui/AppLoading";
 import PageLoadingStatus from "./ui/PageLoadingStatus";
 import { useProgrammeDocument } from "../hooks/useProgrammeDocument";
 import PageBackButton from "./ui/PageBackButton";
+import { AppSurface } from "./ui/AppPrimitives.jsx";
 import { notify } from "../utils/notify";
 import { localizeExercise } from "../utils/exerciseI18n";
 import { getExerciseNoteLines } from "../utils/exerciseNotes";
@@ -2104,7 +2106,7 @@ function MediaThumb({ media, active, onClick }) {
               justifyContent="center"
               color="black"
               fontSize="10px"
-              fontWeight="700"
+              fontWeight="600"
             >
               ▶
             </Box>
@@ -2377,7 +2379,7 @@ function ExerciseDetailsContent({ selExo, preferredSex, t }) {
                 <Icon as={icon} boxSize={5} />
               </GridItem>
               <GridItem>
-                <Text as="span" fontWeight="bold">
+                <Text as="span" fontWeight="600">
                   {label} :
                 </Text>{" "}
                 {arr.length ? arr.join(", ") : "—"}
@@ -2392,7 +2394,7 @@ function ExerciseDetailsContent({ selExo, preferredSex, t }) {
       <Box mt={3}>
         <HStack>
           <MdOutlineMenuBook />
-          <Text as="span" fontWeight="bold">
+          <Text as="span" fontWeight="600">
             {t("exercise.instructions", "Consignes d'exécution :")}
           </Text>
         </HStack>
@@ -3346,9 +3348,9 @@ function ProgramViewBody({accessScope}) {
   const badgeColor = useColorModeValue("gray.700", "gray.100");
   const badgeBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
   const secondaryBadgeColor = useColorModeValue("gray.600", "gray.200");
-  const replaceButtonBg = useColorModeValue("gray.900", "whiteAlpha.200");
-  const replaceButtonHoverBg = useColorModeValue("gray.800", "whiteAlpha.300");
-  const replaceButtonActiveBg = useColorModeValue("gray.700", "whiteAlpha.400");
+  const replaceButtonBg = "action";
+  const replaceButtonHoverBg = "actionHover";
+  const replaceButtonActiveBg = "actionPressed";
 
   const Pill = ({ active, children, onClick }) => (
     <Button
@@ -3356,7 +3358,8 @@ function ProgramViewBody({accessScope}) {
       borderRadius="9999px"
       size="sm"
       px={4}
-      h="34px"
+      minH="44px" h="auto" py={2} whiteSpace="normal"
+      aria-pressed={active}
       fontWeight={600}
       bg={active ? pillActiveBg : pillInactiveBg}
       color={active ? "white" : pillInactiveColor}
@@ -3364,7 +3367,7 @@ function ProgramViewBody({accessScope}) {
       _hover={{
         bg: active ? pillActiveHoverBg : pillInactiveHoverBg
       }}
-      transition="all .15s"
+      transition="background-color .15s"
     >
       {children}
     </Button>
@@ -3396,9 +3399,10 @@ function ProgramViewBody({accessScope}) {
   }
 
   return (
-    <Box bg={bg} minH="100vh" p={{ base: 3, md: 6 }}>
+    <Box bg={bg} minH="100vh">
       <PageLoadingStatus state={loadState} />
-      <Box {...theme.cardProps} p={{ base: 4, md: 6 }} maxW="7xl" mx="auto">
+      <Container maxW="1180px" px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }}>
+        <AppSurface bg={theme.surfaceBg} p={{ base: 4, md: 5 }} mb={6}>
         <TopBar
           programmeName={programmeTitleDisplay}
           onBack={goBack}
@@ -3418,6 +3422,8 @@ function ProgramViewBody({accessScope}) {
           }}
         />
 
+        </AppSurface>
+        <AppSurface bg={theme.surfaceBg} p={{ base: 4, md: 5 }}>
         <HStack spacing={2} mb={4} wrap="wrap">
           {activeWeeksLabel && (
             <Badge
@@ -3469,6 +3475,8 @@ function ProgramViewBody({accessScope}) {
           </HStack>
         )}
 
+        </AppSurface>
+
         {[
           { key: "echauffement", label: L.sections.warmup, icon: MdOutlineLocalFireDepartment },
           { key: "corps", label: L.sections.main, icon: MdFitnessCenter },
@@ -3480,13 +3488,13 @@ function ProgramViewBody({accessScope}) {
           if (!list.length) return null;
 
           return (
-            <Box key={key} mt={6}>
+            <AppSurface key={key} mt={6} bg={theme.surfaceBg} p={{ base: 4, md: 5 }}>
               <HStack mb={3} spacing={3}>
                 <Box as={IconComp} boxSize={6} color={sectionIconColor} />
                 <Heading size="md">{label}</Heading>
               </HStack>
 
-              <SimpleGrid columns={{ base: 1, md: 2, lg: 3, xl: 4 }} spacing={4}>
+              <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
                 {list.map((ex, idx) => {
                   const displayExercise = resolveExerciseForDisplay(ex, `${key}-${idx}`, i18n.language || "fr");
                   const nom = (pickFirst(displayExercise || ex, ["nom", "name"]) || "").toString();
@@ -3522,8 +3530,8 @@ function ProgramViewBody({accessScope}) {
                       borderRadius="22px"
                       p={4}
                       boxShadow="none"
-                      transition="all .15s"
-                      _hover={{ boxShadow: "lg", transform: "translateY(-2px)" }}
+                      minW={0}
+                      overflowWrap="anywhere"
                       minH="280px"
                       display="flex"
                       flexDirection="column"
@@ -3533,7 +3541,7 @@ function ProgramViewBody({accessScope}) {
                       )}
 
                       <VStack align="stretch" spacing={2} flex="1">
-                        <Text fontWeight="bold" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
+                        <Text fontWeight="600" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
 
                         {infos.length ? (
                           <Box as="ul" pl={4} color={subText} flex="1">
@@ -3564,7 +3572,7 @@ function ProgramViewBody({accessScope}) {
                             </HStack>
                             <Box
                               w="full"
-                              overflow="hidden"
+                              overflowX="auto"
                               border="1px solid"
                               borderColor={theme.borderColor}
                               borderRadius="lg"
@@ -3573,17 +3581,17 @@ function ProgramViewBody({accessScope}) {
                                 size="sm"
                                 variant="simple"
                                 w="full"
-                                tableLayout="fixed"
+                                minW="320px"
                                 sx={{
                                   "th, td": {
                                     px: 1.5,
                                     py: 1.25,
-                                    fontSize: "11px",
-                                    lineHeight: "1.15",
+                                    fontSize: "13px",
+                                    lineHeight: "1.4",
                                     whiteSpace: "nowrap",
                                   },
                                   th: {
-                                    fontSize: "9px",
+                                    fontSize: "12px",
                                     whiteSpace: "normal",
                                     overflowWrap: "anywhere",
                                   },
@@ -3604,7 +3612,7 @@ function ProgramViewBody({accessScope}) {
 	                                <Tbody>
 	                                  {adv.sets.map((s, i) => (
 	                                    <Tr key={i}>
-	                                      <Td fontWeight="800">{i + 1}</Td>
+	                                      <Td fontWeight="600">{i + 1}</Td>
 	                                      {adv.visible?.reps && <Td>{formatDisplayNumber(s.reps ?? 0, locale)}</Td>}
 	                                      {adv.visible?.charge && (
 	                                        <Td>
@@ -3634,7 +3642,7 @@ function ProgramViewBody({accessScope}) {
                             px={3}
                             py={2}
                           >
-                            <Text fontSize="xs" fontWeight="bold" color={badgeColor} textTransform="uppercase" mb={1}>
+                            <Text fontSize="xs" fontWeight="600" color={badgeColor} textTransform="uppercase" mb={1}>
                               {L.noteLabel || L.notes || t("autoPreview.notes", "Notes")}
                             </Text>
                             {noteLines.map((note, noteIndex) => (
@@ -3646,9 +3654,9 @@ function ProgramViewBody({accessScope}) {
                         )}
                       </VStack>
 
-                      <HStack spacing={2} wrap="wrap">
+                      <HStack spacing={2} wrap="wrap" mt={4}>
                         <Button
-                          size="sm"
+                          size="sm" minH="44px" h="auto" py={2} whiteSpace="normal"
                           variant="outline"
                           leftIcon={<InfoOutlineIcon />}
                           onClick={() => openDetails(ex, false, { sessionIndex: tabIndex, sectionKey: key, exerciseIndex: idx })}
@@ -3657,7 +3665,7 @@ function ProgramViewBody({accessScope}) {
                         </Button>
                         {variantOptions.length > 0 && (
                           <Button
-                            size="sm"
+                            size="sm" minH="44px" h="auto" py={2} whiteSpace="normal"
                             variant="outline"
                             leftIcon={<RepeatIcon />}
                             onClick={() => openDetails(ex, true, { sessionIndex: tabIndex, sectionKey: key, exerciseIndex: idx })}
@@ -3670,7 +3678,7 @@ function ProgramViewBody({accessScope}) {
                   );
                 })}
               </SimpleGrid>
-            </Box>
+            </AppSurface>
           );
         })}
 
@@ -3692,7 +3700,7 @@ function ProgramViewBody({accessScope}) {
                     <Text mb={2}>
                       <b>{t("autoPreview.availableVariants", "Variantes disponibles :")}</b>
                     </Text>
-                    <Select
+                    <Select minH="44px" aria-label={t("autoPreview.chooseVariant", "Choisissez une variante")}
                       placeholder={t("autoPreview.chooseVariant", "Choisissez une variante")}
                       value={selVariant}
                       onChange={(e) => setSelVariant(e.target.value)}
@@ -3718,7 +3726,7 @@ function ProgramViewBody({accessScope}) {
                       </Text>
                     )}
                     <HStack align="center" spacing={2} wrap="wrap">
-                      <Button
+                      <Button minH="44px" h="auto" py={2} whiteSpace="normal"
                         onClick={() => doReplacePersist(selVariant)}
                         isDisabled={!selVariant || replacementVariantsLoading}
                         borderRadius="full"
@@ -3730,7 +3738,7 @@ function ProgramViewBody({accessScope}) {
                         {t("autoPreview.replace", "Remplacer")}
                       </Button>
                       <Spacer />
-                      <Button variant="ghost" onClick={detailsDlg.onClose}>
+                      <Button minH="44px" variant="outline" onClick={detailsDlg.onClose}>
                         {t("autoPreview.close", "Fermer")}
                       </Button>
                     </HStack>
@@ -3741,7 +3749,7 @@ function ProgramViewBody({accessScope}) {
           </Modal>
         )}
 
-      </Box>
+      </Container>
     </Box>
   );
 }
@@ -3766,9 +3774,9 @@ function TopBar({
   const iconButtonBg = useColorModeValue("white", "#1f2937");
   const iconButtonBorder = useColorModeValue("#e2e8f0", "#334155");
   const iconButtonHoverBg = useColorModeValue("gray.100", "#273449");
-  const primaryButtonBg = useColorModeValue("gray.900", "whiteAlpha.200");
-  const primaryButtonHoverBg = useColorModeValue("gray.800", "whiteAlpha.300");
-  const primaryButtonActiveBg = useColorModeValue("gray.700", "whiteAlpha.400");
+  const primaryButtonBg = "action";
+  const primaryButtonHoverBg = "actionHover";
+  const primaryButtonActiveBg = "actionPressed";
   const iconButtonColor = useColorModeValue("gray.700", "white");
   const autoFollowBg = useColorModeValue("purple.600", "purple.400");
   const autoFollowHoverBg = useColorModeValue("purple.700", "purple.500");
@@ -3783,31 +3791,32 @@ function TopBar({
 
   return (
     <Flex
-      direction={{ base: "column", md: "row" }}
+      direction={{ base: "column", xl: "row" }}
       gap={3}
-      align={{ base: "stretch", md: "center" }}
+      align={{ base: "stretch", xl: "center" }}
       justify="space-between"
-      mb={6}
+      flexWrap="wrap"
+      minW={0}
     >
-      <HStack spacing={3} align="center">
-        <Tooltip label={t("autoPreview.back", "Retour")}>
+      <HStack spacing={3} align="flex-start" minW={0} flex={{ xl: "1 1 260px" }}>
+        <Tooltip label={t("autoPreview.back", "Retour")} shouldWrapChildren>
           <PageBackButton
             label={t("autoPreview.back", "Retour")}
             onClick={onBack}
           />
         </Tooltip>
-        <Heading fontSize={{ base: "xl", md: "2xl" }} noOfLines={2} wordBreak="break-word">
+        <Heading as="h1" fontSize={{ base: "xl", md: "2xl" }} overflowWrap="anywhere" minW={0}>
           {programmeName}
         </Heading>
       </HStack>
 
       <Box
-        display={{ base: "grid", md: "flex" }}
-        gridTemplateColumns={{ base: "auto minmax(0, 1fr) auto auto", md: undefined }}
+        display="flex"
+        flexWrap="wrap"
         gap={{ base: 2, md: 3 }}
         alignItems="center"
-        justifyContent={{ md: "flex-end" }}
-        w={{ base: "full", md: "auto" }}
+        justifyContent={{ base: "flex-start", xl: "flex-end" }}
+        w={{ base: "full", xl: "auto" }}
       >
         {showAutoFollowToggle && (
           <Tooltip
@@ -3827,11 +3836,11 @@ function TopBar({
           >
             <Button
               size="sm"
-              h={{ base: "38px", md: "32px" }}
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               justifyContent="center"
               borderRadius="9999px"
               px={{ base: 3, md: 4 }}
-              fontWeight={700}
+              fontWeight={600}
               onClick={() => onToggleAutoFollow?.(!autoFollow)}
               isLoading={!!savingAutoFollow}
               loadingText={t("autoPreview.saving", "Sauvegarde")}
@@ -3844,12 +3853,9 @@ function TopBar({
                 autoFollow ? "1px solid transparent" : autoFollowInactiveBorder
               }
               _hover={{
-                transform: "translateY(-1px)",
-                boxShadow: "md",
                 bg: autoFollow ? autoFollowHoverBg : autoFollowInactiveHoverBg,
               }}
-              _active={{ transform: "translateY(0px)" }}
-              transition="all .15s ease"
+              transition="background-color .15s ease"
             >
               <HStack spacing={{ base: 1.5, md: 2 }} justify="center">
                 <Text lineHeight="1" noOfLines={1}>
@@ -3881,11 +3887,28 @@ function TopBar({
           </Tooltip>
         )}
 
+        {canEdit && (
+          <IconButton
+            display={{ base: "inline-flex", md: "none" }}
+            icon={<EditIcon />}
+            aria-label={t("autoPreview.edit", "Modifier")}
+            title={t("autoPreview.edit", "Modifier")}
+            onClick={onEdit}
+            size="sm"
+            boxSize="44px"
+            borderRadius="full"
+            variant="outline"
+          />
+        )}
+
+        <HStack spacing={2} flex={{ base: "1 1 220px", md: "0 0 252px" }} minW="220px">
         <Select
           size="sm"
-          gridColumn={{ base: showAutoFollowToggle ? "2" : "1 / 3", md: "auto" }}
-          w={{ base: "full", md: "200px" }}
-          h={{ base: "38px", md: "32px" }}
+          aria-label={t("clientCreation.language", "Langue")}
+          flex="1"
+          minW="150px"
+          w="full"
+          minH="44px" h="auto" py={2} whiteSpace="normal"
           borderRadius="full"
           value={pdfLang}
           onChange={(e) => setPdfLang(e.target.value)}
@@ -3897,20 +3920,6 @@ function TopBar({
           ))}
         </Select>
 
-        {canEdit && (
-          <IconButton
-            display={{ base: "inline-flex", md: "none" }}
-            icon={<EditIcon />}
-            aria-label={t("autoPreview.edit", "Modifier")}
-            title={t("autoPreview.edit", "Modifier")}
-            onClick={onEdit}
-            size="sm"
-            boxSize="38px"
-            borderRadius="full"
-            variant="outline"
-          />
-        )}
-
         <Tooltip label={t("autoPreview.downloadPdf", "Télécharger le PDF")}>
           <IconButton
             icon={<DownloadIcon />}
@@ -3919,7 +3928,7 @@ function TopBar({
             isLoading={pdfGenerating}
             isDisabled={pdfGenerating}
             size="sm"
-            boxSize={{ base: "38px", md: "32px" }}
+            boxSize="44px"
             borderRadius="full"
             bg={iconButtonBg}
             color={iconButtonColor}
@@ -3929,8 +3938,11 @@ function TopBar({
           />
         </Tooltip>
 
+        </HStack>
+
         <HStack
-          gridColumn={{ base: "1 / -1", md: "auto" }}
+          w={{ base: "full", md: "auto" }}
+          flexWrap="wrap"
           spacing={2}
           justify={{ base: "center", md: "flex-end" }}
         >
@@ -3940,7 +3952,7 @@ function TopBar({
               leftIcon={<EditIcon />}
               variant="outline"
               size="sm"
-              h={{ base: "38px", md: "32px" }}
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               borderRadius="full"
               px={{ base: 4, md: 3 }}
               onClick={onEdit}
@@ -3952,17 +3964,17 @@ function TopBar({
           <Button
             size="sm"
             w={{ base: "full", md: "auto" }}
-            h={{ base: "38px", md: "32px" }}
+            minH="44px" h="auto" py={2} whiteSpace="normal"
             px={{ base: 4, md: 3 }}
             onClick={onPlay}
             borderRadius="full"
             bg={primaryButtonBg}
             color="white"
-            fontWeight="850"
+            fontWeight="600"
             boxShadow="0 7px 18px rgba(15, 23, 42, 0.18)"
-            _hover={{ bg: primaryButtonHoverBg, transform: "translateY(-1px)" }}
-            _active={{ bg: primaryButtonActiveBg, transform: "translateY(0)" }}
-            transition="all .15s ease"
+            _hover={{ bg: primaryButtonHoverBg }}
+            _active={{ bg: primaryButtonActiveBg }}
+            transition="background-color .15s ease"
           >
             {t("autoPreview.start", "Démarrer séance")}
           </Button>

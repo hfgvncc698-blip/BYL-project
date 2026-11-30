@@ -1,0 +1,170 @@
+{
+  "auth": {
+    "requires_recent_login": "Per la tua sicurezza, accedi di nuovo e ripeti la modifica.",
+    "register": {
+      "role": "Tipo di account"
+    }
+  },
+  "profile": {
+    "toasts": {
+      "client_link_missing": "Non è stato possibile identificare la tua scheda cliente. Contatta il tuo coach prima di riprovare."
+    }
+  },
+  "common": {
+    "saving": "Salvataggio…",
+    "skip_to_content": "Vai al contenuto"
+  },
+  "messaging": {
+    "openFull": "Apri tutta la messaggistica",
+    "unread": "messaggio/i non letto/i",
+    "loadPrevious": "Carica i messaggi precedenti"
+  },
+  "settings": {
+    "email": {
+      "save_timeout_description": "Il server impiega troppo tempo a rispondere. La preferenza non è stata modificata."
+    },
+    "accountDeletionSupport": "Per richiedere la cancellazione del tuo account, contatta il nostro team. Il tuo account rimane attivo fino all’elaborazione della richiesta.",
+    "contactSupport": "Contatta l’assistenza"
+  },
+  "nutritionCoach": {
+    "searchResults": "{{count}} risultato/i"
+  },
+  "clientNutritionJournal": {
+    "viewPlan": "Vedi il mio piano",
+    "saved": "Salvato",
+    "completionPercent": "{{value}}% compilato"
+  },
+  "sessionPlayer": {
+    "scheduleSuggestionTitle": "Pianificare la prossima sessione?",
+    "scheduleSuggestionCoachDescription": "Segui regolarmente {{client}} con questo ritmo. Vuoi pianificare il prossimo coaching?",
+    "scheduleSuggestionClientDescription": "Questo orario corrisponde al tuo ritmo abituale. Vuoi aggiungere la prossima sessione al calendario?",
+    "scheduleSuggestionLater": "Non ora",
+    "scheduleSuggestionConfirm": "Aggiungi al calendario",
+    "scheduleSuggestionSaved": "Prossima sessione aggiunta al calendario",
+    "scheduleSuggestionError": "Non è stato possibile aggiungere la sessione al calendario."
+  },
+  "calendar": {
+    "this_week": "Questa settimana",
+    "recurrence": {
+      "label": "Ricorrenza",
+      "none": "Non ripetere",
+      "daily": "Ogni giorno",
+      "weekly": "Ogni settimana",
+      "monthly": "Ogni mese",
+      "yearly": "Ogni anno",
+      "ends": "Fine",
+      "after_count": "Dopo un numero",
+      "on_date": "A una data",
+      "until": "Fino al",
+      "occurrences": "Occorrenze",
+      "summary": "Verranno creati {{count}} appuntamenti",
+      "invalid_end": "Scegli una fine successiva al primo appuntamento.",
+      "invalid_title": "Ricorrenza non valida",
+      "created": "{{count}} appuntamenti sono stati aggiunti al calendario.",
+      "partial_title": "Serie creata parzialmente",
+      "partial_description": "Sono stati creati {{created}} appuntamenti su {{total}}. Puoi riprovare senza creare duplicati.",
+      "all_duplicates": "Tutti questi appuntamenti sono già presenti nel calendario.",
+      "save_error_title": "Sessioni non aggiunte",
+      "save_error_description": "Non è stato possibile salvare la serie. Controlla la connessione e riprova."
+    }
+  },
+  "programs": {
+    "activeDuration": "Durata attiva",
+    "activeWeeksValue": "{{count}} settimana",
+    "activeWeeksValue_one": "{{count}} settimana",
+    "activeWeeksValue_other": "{{count}} settimane",
+    "searchResults": "{{count}} risultato",
+    "searchResults_one": "{{count}} risultato",
+    "searchResults_other": "{{count}} risultati"
+  },
+  "dashboard": {
+    "coach_header_sessions_validated": "{{count}} sessioni convalidate oggi. È tutto aggiornato.",
+    "coach_header_sessions_validated_one": "1 sessione convalidata oggi. È tutto aggiornato.",
+    "coach_header_sessions_validated_other": "{{count}} sessioni convalidate oggi. È tutto aggiornato.",
+    "coach_header_sessions_remaining": "Restano {{count}} sessioni da seguire oggi.",
+    "coach_header_sessions_remaining_one": "Resta 1 sessione da seguire oggi.",
+    "coach_header_sessions_remaining_other": "Restano {{count}} sessioni da seguire oggi.",
+    "coach_header_nutrition_pending": "{{count}} monitoraggi nutrizionali attendono di essere completati.",
+    "coach_header_nutrition_pending_one": "1 monitoraggio nutrizionale attende di essere completato.",
+    "coach_header_nutrition_pending_other": "{{count}} monitoraggi nutrizionali attendono di essere completati.",
+    "coach_header_tomorrow": "domani",
+    "coach_header_day_done_next": "Per oggi è tutto aggiornato. Prossimo appuntamento {{date}} alle {{time}} con {{client}}.",
+    "coach_habit_open": "Coaching {{client}} · {{time}}",
+    "coach_habit_plan": "Pianifica {{client}} · {{time}}",
+    "coach_habit_detected": "Abitudine rilevata",
+    "coach_mobile_start": "Inizia",
+    "coach_mobile_open": "Apri",
+    "coach_mobile_no_sessions_left": "Non restano sessioni per oggi.",
+    "session_already_planned_title": "Sessione già pianificata",
+    "session_already_planned_description": "Questo appuntamento esisteva già, quindi non è stato creato alcun duplicato.",
+    "nutrition_last_update": "Ultimo aggiornamento: {{date}}",
+    "nutrition_followup_started": "Monitoraggio nutrizionale iniziato",
+    "add_session_errors": {
+      "timeout_title": "Il salvataggio richiede troppo tempo",
+      "timeout_description": "Il server non ha risposto in tempo. Riprova: la protezione dai duplicati impedirà di creare una seconda sessione.",
+      "save_title": "Sessione non aggiunta",
+      "save_description": "La sessione non è stata salvata. Controlla la connessione e riprova."
+    }
+  },
+  "auto": {
+    "Clientdashboard": {
+      "renseigner_repas": "Registra {{meal}}",
+      "progression_programme_actif": "Avanzamento del programma attivo",
+      "commencer_nouvelle_seance": "Inizia la sessione successiva",
+      "semaines_terminees_count": "{{done}}/{{total}} settimane completate",
+      "journee_de_repos": "Giorno di riposo",
+      "journee_repos_message": "Oggi dai priorità al recupero e alla nutrizione. Riprendiamo domani.",
+      "journee_repos_courte": "Recupera oggi per ripartire meglio domani.",
+      "recuperation": "Recupero",
+      "ouvrir_journal_nutritionnel": "Apri il diario alimentare",
+      "voir_mon_programme": "Vedi il mio programma",
+      "recuperation_du_jour": "Recupero",
+      "seance_terminee_courte": "Ottimo lavoro oggi. Il tuo corpo progredisce anche durante il recupero.",
+      "voir_mes_statistiques": "Vedi le mie statistiche"
+    },
+    "ClientNutritionSharedSection": {
+      "choisis_une_rubrique": "Scegli una sezione",
+      "ration_quotidienne": "Razione giornaliera"
+    },
+    "CoachDashboard": {
+      "voir_le_lien_calendrier": "Vedi il link del calendario",
+      "seances_restantes_aujourdhui": "Restano {{count}} sessione/i da seguire oggi.",
+      "voir_priorites_du_jour": "Vedi le priorità di oggi",
+      "suivis_nutrition_a_finaliser": "{{count}} monitoraggio/i nutrizionale/i attendono di essere completati.",
+      "voir_suivis_nutrition": "Vedi i monitoraggi nutrizionali",
+      "prochain_rendez_vous": "Per oggi è tutto aggiornato. Prossimo appuntamento: {{date}} alle {{time}}.",
+      "ouvrir_prochain_creneau": "Apri il prossimo appuntamento",
+      "journee_a_jour_planifier": "Per oggi è tutto aggiornato. Approfittane per preparare il seguito.",
+      "planifier_suivi": "Pianifica un monitoraggio",
+      "planifier_seance": "Pianifica una sessione"
+    },
+    "NutritionAssessmentEditor": {
+      "age_years": "{{age}} anni",
+      "age_non_renseigne": "Età non indicata",
+      "valide": "Convalidato",
+      "bilan_incomplet": "Valutazione incompleta",
+      "complet": "Completo",
+      "incomplet": "Incompleto",
+      "aucune_pathologie_selectionnee": "Nessuna patologia selezionata",
+      "si_aucune_selectionnee_les_autres_choix_sont_desactives": "Se selezioni «Nessuna», le altre opzioni vengono disattivate.",
+      "choix_repris_par_ration_auto_menu": "Queste scelte saranno utilizzate nella razione automatica e nel menu.",
+      "nom_a_completer": "Nome da completare",
+      "missing_bilan": "Valutazione",
+      "missing_prenom": "Nome",
+      "missing_nom": "Cognome",
+      "missing_sexe": "Sesso",
+      "missing_date_naissance": "Data di nascita",
+      "missing_objectif": "Obiettivo",
+      "missing_taille": "Altezza",
+      "missing_poids": "Peso",
+      "missing_nap": "LAF",
+      "pathology": "Patologia"
+    },
+    "NutritionRationPage": {
+      "revue_clinique_indispensable": "REVISIONE CLINICA OBBLIGATORIA"
+    }
+  },
+  "footer": {
+    "legalSales": "Note legali e condizioni di vendita"
+  }
+}
