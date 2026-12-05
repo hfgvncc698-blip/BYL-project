@@ -4,6 +4,7 @@ import LastPackSessionBadge from "../calendar/LastPackSessionBadge";
 import { eventLastPacks } from "../../utils/lastPackSession.mjs";
 import CalendarDifficulty from "../calendar/CalendarDifficulty";
 import ClubParticipantPacks from './ClubParticipantPacks';
+import { appointmentPacks } from '../../utils/clubAppointmentPacks.mjs';
 import { clubText } from "../../i18n/clubText";
 import { useTranslation } from "react-i18next";
 import React, { useState, useRef, useEffect } from "react";
@@ -52,6 +53,8 @@ export default function ClubCalendarEventPreview({ event, children, clients = []
   };
   const lastPacks = event.lastSessionPacks || eventLastPacks(clients.flatMap(client => (client.packs || []).map(pack => ({...pack,clientName:client.name}))), event);
   const name = id => clients.find(client => client.id === id)?.name || clubText("Participant indisponible");
+  const individualPacks = audience === 'professional' && ['sport', 'nutrition'].includes(event.type)
+    ? appointmentPacks(clients.find(client => client.id === event.clientId)?.packs, event) : [];
   return <Box display="contents" sx={lastPacks.length ? {'& .rbc-event': {boxShadow:'inset 5px 0 0 #ED8936', outline:'2px solid #ED8936'}, '& .rbc-event-content::after': {content:'"!"', position:'absolute', right:'2px', bottom:'2px', background:'#FBD38D', color:'#1A202C', borderRadius:'4px', padding:'0 4px', fontWeight:"600"}} : undefined} data-club-event-id={event.id} tabIndex={0} role="group" aria-label={event.title} onMouseEnter={show} onMouseLeave={closeSoon} onFocus={show} onBlur={closeSoon} onKeyDown={e => { if (e.key === "Escape") { setPosition(null); return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); setPosition(null); onSelect(event); } }}>
     {children}
     {position && <Portal><Box ref={previewRef} role="tooltip" tabIndex={0} aria-label={event.title} position="fixed" left={position.left} top={position.top} bottom={position.bottom} zIndex="tooltip" w={position.width} maxH={position.height} overflowY="auto" overscrollBehavior="contain" pointerEvents="auto" onMouseEnter={keepOpen} onMouseLeave={closeSoon} onFocus={keepOpen} onBlur={closeSoon} onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') setPosition(null); }} bg={bg} color={color} borderWidth="1px" borderRadius="xl" boxShadow="xl" p={3}>
@@ -64,6 +67,15 @@ export default function ClubCalendarEventPreview({ event, children, clients = []
       {cancellationDetails && <CalendarCancellationDetails event={event} audience={audience} />}
       {details || (event.type !== 'group' ? <>
         {event.clientName && <Text fontWeight="600">{event.clientName}</Text>}
+        {audience === 'professional' && ['sport', 'nutrition'].includes(event.type) && (
+          loading ? <Text role="status" fontSize="xs">{clubText('Chargement…')}</Text>
+            : error ? <Text role="alert" fontSize="xs">{error}</Text>
+              : individualPacks.map(pack => <Box key={pack.id} my={2}>
+                <Text fontSize="xs" fontWeight="600">{pack.name}</Text>
+                <Text fontSize="xs">{clubText('{{remaining}} / {{total}} séances restantes', {remaining:pack.remaining,total:pack.quantity})}</Text>
+                <Text fontSize="xs">{clubText('{{reserved}} réservées · {{available}} disponibles', {reserved:pack.reserved||0,available:pack.available??pack.remaining})}</Text>
+              </Box>)
+        )}
         {event.programTitle && <Text fontSize="sm">{event.programTitle}</Text>}
         {event.sessionTitle && <Text fontSize="sm">{event.sessionTitle}</Text>}
       </> : loading ? <Text>{clubText("Chargement…")}</Text> : error ? <Text>{error}</Text> : <>

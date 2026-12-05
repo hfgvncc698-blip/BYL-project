@@ -1,0 +1,1 @@
+Corriger exports nutrition : monochrome, catégories ration dont VPO, langue PDF sélectionnable avec défaut client. HEAD b5fb01e7e7e2702e94ab4a36cf0c9a576d2e9e88 branche codex/firebase-performance-audit arbre sale préservé. Baseline empreintes + patch temporaire. Pas de changement données/métier/permissions ni envoi ou déploiement.

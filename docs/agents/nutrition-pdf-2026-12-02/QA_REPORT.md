@@ -1,0 +1,9 @@
+En attente implémentation et recette indépendante.
+
+Développement : trois scripts nutrition ciblés PASS selon logo_pdf ; eslint lot zéro erreur/warning, git diff --check PASS. Root : auditNutritionTranslations PASS (7 langues, 57 fichiers, 659 clés), npm run build PASS et budgets respectés (/tmp/byl-nutrition-pdf-build.log). Texte libre notes/recettes IA non retraduit automatiquement ; libellés système/catalogue, groupes, dates/unités suivent choix PDF. QA rendu complet en cours. Navigateur automatisé indisponible (inventaire surfaces vide), contrôle interactif non vérifié à ce stade.
+
+Cycle D3 : labels protéines corrigés dans les 7 langues ; unités ES/AR et espaces macros corrigés. Dates PDF localisées avec chiffres latins et sans marques bidirectionnelles parasites. Nouveau build global PASS ; audit traductions et tests présentation PDF PASS. Soupçon en-tête/pied absents page2 éliminé par QA : artefact fixture multi-rendus, rendu current isolé conforme. Regénération isolée des variantes D3 en cours.
+
+Verdict final indépendant logo_qa : PASS ciblé code + PDF D1/D2/D3. 6 PDF complets générés et inspectés FR/IT/AR (/tmp/byl-nutrition-final-{menu,client}-{fr,it,ar}.pdf et PNG). Ration française VPO, catégories traduites, aliments précis enquête/menu conservés, macros client IT traduites, date AR lisible. Tests indépendants : testNutritionPdfPresentation (vrai template JSX UI FR/PDF IT) PASS ; testRationPdfLanguages 7 langues PASS ; ESLint 6 fichiers PASS ; diffcheck PASS. Designer PASS final, réserves levées. Root dernier build global PASS tous budgets.
+
+Limites : sélecteur navigateur non testé de bout en bout car inventaire navigateurs vide ; code/handlers et contexte de rendu vérifiés. Textes libres/recettes personnalisées gardent langue source. Aucun envoi réel, mutation de données, push ou déploiement. PDF déjà exportés à régénérer.

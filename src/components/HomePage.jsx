@@ -46,15 +46,17 @@ const HERO_DARK_URL = "/hero-fitness-nutrition-v5.webp";
 const MOCKUP_URL = "/Mockup.webp";
 const stripStepPrefix = (text = "") => String(text).replace(/^\s*\d+\)\s*/, "");
 
-function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
-  const cardBg = useColorModeValue("white", "gray.800");
-  const cardBorder = useColorModeValue("1px solid #E5E7EB", "1px solid #2D3748");
+function FeatureCard({ title, desc, icon }) {
+  const cardBg = useColorModeValue("white", "#1B2635");
+  const cardBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
   const cardShadow = useColorModeValue(
-    "0 10px 40px rgba(20,40,80,0.12)",
+    "0 10px 40px rgba(0,0,0,0.12)",
     "0 12px 40px rgba(0,0,0,0.45)"
   );
-  const bodyText = useColorModeValue("gray.900", "gray.100");
-  const subText = useColorModeValue("gray.600", "gray.300");
+  const bodyText = useColorModeValue("#17202E", "#F5F8FC");
+  const subText = useColorModeValue("#4A5D75", "#CFDBEA");
+  const accentSurface = useColorModeValue("#EDF4FC", "#202F42");
+  const accentInk = useColorModeValue("#345F8C", "#A9CFF3");
 
   return (
     <Box
@@ -68,7 +70,7 @@ function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
       transition="all 0.15s"
       _hover={{
         transform: "translateY(-2px)",
-        boxShadow: "0 16px 48px rgba(20,40,80,0.18)",
+        boxShadow: "0 16px 48px rgba(0,0,0,0.18)",
       }}
       _before={{
         content: '""',
@@ -78,12 +80,12 @@ function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
         w: "120px",
         h: "120px",
         borderRadius: "full",
-        bg: useColorModeValue("rgba(59,130,246,0.10)", "rgba(59,130,246,0.12)"),
+        bg: useColorModeValue("rgba(0,0,0,0.05)", "rgba(255,255,255,0.06)"),
         filter: "blur(26px)",
       }}
     >
       <VStack align="start" spacing={3} position="relative" zIndex={1}>
-        <Circle size="42px" bg={`${accent}22`} color={accent}>
+        <Circle size="42px" bg={accentSurface} color={accentInk}>
           <Icon as={icon} boxSize="20px" />
         </Circle>
         <Heading size="sm" color={bodyText} >
@@ -97,15 +99,17 @@ function FeatureCard({ title, desc, icon, accent = "blue.500" }) {
   );
 }
 
-function SalesCard({ title, desc, icon, accent = "blue.500" }) {
-  const cardBg = useColorModeValue("white", "gray.800");
-  const cardBorder = useColorModeValue("1px solid #E5E7EB", "1px solid #2D3748");
+function SalesCard({ title, desc, icon }) {
+  const cardBg = useColorModeValue("white", "#1B2635");
+  const cardBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
   const cardShadow = useColorModeValue(
-    "0 12px 44px rgba(20,40,80,0.14)",
+    "0 12px 44px rgba(0,0,0,0.14)",
     "0 12px 44px rgba(0,0,0,0.45)"
   );
-  const bodyText = useColorModeValue("gray.900", "gray.100");
-  const subText = useColorModeValue("gray.600", "gray.300");
+  const bodyText = useColorModeValue("#17202E", "#F5F8FC");
+  const subText = useColorModeValue("#4A5D75", "#CFDBEA");
+  const accentSurface = useColorModeValue("#EDF4FC", "#202F42");
+  const accentInk = useColorModeValue("#345F8C", "#A9CFF3");
 
   return (
     <Box
@@ -118,7 +122,7 @@ function SalesCard({ title, desc, icon, accent = "blue.500" }) {
       overflow="hidden"
     >
       <VStack align="start" spacing={3} position="relative" zIndex={1}>
-        <Circle size="42px" bg={`${accent}22`} color={accent}>
+        <Circle size="42px" bg={accentSurface} color={accentInk}>
           <Icon as={icon} boxSize="20px" />
         </Circle>
         <Heading size="sm" color={bodyText} >
@@ -137,31 +141,35 @@ export default function HomePage() {
   const { user, startCoachTrialIfNeeded } = useAuth();
   const { t } = useTranslation();
 
-  const bgHero = useColorModeValue("white", "gray.900");
+  const bgHero = useColorModeValue("#F7FAFE", "#101722");
   const heroUrl = useColorModeValue(HERO_LIGHT_URL, HERO_DARK_URL);
   const heroOverlay = useColorModeValue(
-    "linear-gradient(to bottom, rgba(15,23,42,0.34) 0%, rgba(15,23,42,0.46) 52%, rgba(15,23,42,0.58) 100%)",
-    "linear-gradient(to bottom, rgba(3,11,24,0.24) 0%, rgba(3,11,24,0.38) 52%, rgba(3,11,24,0.56) 100%)"
+    "linear-gradient(to bottom, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.46) 52%, rgba(0,0,0,0.58) 100%)",
+    "linear-gradient(to bottom, rgba(0,0,0,0.24) 0%, rgba(0,0,0,0.38) 52%, rgba(0,0,0,0.56) 100%)"
   );
-  const bgSection = useColorModeValue("white", "gray.800");
-  const bgSoft = useColorModeValue("gray.50", "gray.900");
+  const bgSection = useColorModeValue("white", "#1B2635");
+  const bgSoft = useColorModeValue("#EDF4FC", "#101722");
 
 
-  const bodyText = useColorModeValue("gray.900", "gray.100");
-  const subText = useColorModeValue("gray.600", "gray.300");
-  const mutedText = useColorModeValue("gray.200", "gray.400");
-  const surfaceStrong = useColorModeValue("rgba(255,255,255,0.92)", "rgba(15,23,42,0.82)");
-  const sectionBorder = useColorModeValue("1px solid rgba(15,23,42,0.08)", "1px solid rgba(255,255,255,0.10)");
-  const sectionShadow = useColorModeValue("0 18px 54px rgba(15,23,42,0.10)", "0 20px 60px rgba(0,0,0,0.36)");
+  const bodyText = useColorModeValue("#17202E", "#F5F8FC");
+  const subText = useColorModeValue("#4A5D75", "#CFDBEA");
+  const accentSurface = useColorModeValue("#EDF4FC", "#202F42");
+  const accentInk = useColorModeValue("#345F8C", "#A9CFF3");
+  const mutedText = useColorModeValue("#E5E5E5", "#D4D4D4");
+  const surfaceStrong = useColorModeValue("rgba(255,255,255,0.92)", "#1B2635");
+  const sectionBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
+  const sectionShadow = useColorModeValue("0 18px 54px rgba(0,0,0,0.10)", "0 20px 60px rgba(0,0,0,0.36)");
   const promiseSurface = useColorModeValue(
-    "linear-gradient(135deg, rgba(15,23,42,0.98), rgba(37,99,235,0.88))",
-    "linear-gradient(135deg, rgba(2,6,23,0.98), rgba(30,64,175,0.90))"
+    "linear-gradient(135deg, #FFFFFF, #EAF3FD)",
+    "linear-gradient(135deg, #202F42, #293C54)"
   );
-  const promiseBorder = useColorModeValue("1px solid rgba(37,99,235,0.18)", "1px solid rgba(96,165,250,0.18)");
-  const mockupFrameBorder = useColorModeValue("1px solid #E5E7EB", "1px solid rgba(255,255,255,0.12)");
+  const promiseBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
+  const promiseInset = useColorModeValue("rgba(255,255,255,0.56)", "rgba(255,255,255,0.04)");
+  const promiseShadow = useColorModeValue("0 16px 48px rgba(23,32,46,0.08)", "0 20px 60px rgba(0,0,0,0.24)");
+  const mockupFrameBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
   const mockupFrameShadow = useColorModeValue("0 24px 70px rgba(0,0,0,0.20)", "0 24px 70px rgba(0,0,0,0.55)");
-  const accordionBg = useColorModeValue("rgba(255,255,255,0.9)", "rgba(17,24,39,0.92)");
-  const accordionHover = useColorModeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.04)");
+  const accordionBg = useColorModeValue("rgba(255,255,255,0.9)", "#1B2635");
+  const accordionHover = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.04)");
   const coachSteps = [
     t("homePro.how.coach.steps.s1"),
     t("homePro.how.coach.steps.s2"),
@@ -182,23 +190,26 @@ export default function HomePage() {
     t("homePro.how.student.benefits.b2"),
     t("homePro.how.student.benefits.b3"),
   ];
-  const btnBlueSoft = useColorModeValue("#2F6CB3", "#63B3ED");
-  const btnBlueSoftHover = useColorModeValue("#285E9E", "#7CC1F1");
+  const actionBg = useColorModeValue("#171717", "#FAFAFA");
+  const actionText = useColorModeValue("white", "#1B2635");
+  const actionHover = useColorModeValue("#262626", "#E5E5E5");
+  const actionPressed = useColorModeValue("#0A0A0A", "#D4D4D4");
 
-  const cardBg = useColorModeValue("white", "gray.800");
-  const cardBorder = useColorModeValue("1px solid #E5E7EB", "1px solid #2D3748");
+  const cardBg = useColorModeValue("white", "#1B2635");
+  const cardBorder = useColorModeValue("1px solid #CBD9EA", "1px solid #526781");
   const cardShadow = useColorModeValue(
-    "0 10px 40px rgba(20,40,80,0.12)",
+    "0 10px 40px rgba(0,0,0,0.12)",
     "0 12px 40px rgba(0,0,0,0.45)"
   );
 
   // ✅ Style “CTA long” : texte toujours visible sur mobile
   const ctaButtonProps = {
     borderRadius: "xl",
-    bg: btnBlueSoft,
-    color: "white",
+    bg: actionBg,
+    color: actionText,
     fontWeight: "600",
-    _hover: { bg: btnBlueSoftHover },
+    _hover: { bg: actionHover },
+    _active: { bg: actionPressed },
     transition: "background-color 0.15s",
     w: { base: "100%", md: "auto" },
     h: "auto",
@@ -210,8 +221,10 @@ export default function HomePage() {
     wordBreak: "break-word",
     overflowWrap: "anywhere",
     fontSize: { base: "md", md: "lg" }, // évite “coupé” sur petits écrans
-    boxShadow: "0 12px 34px rgba(47,108,179,0.24)",
+    boxShadow: "0 12px 34px rgba(0,0,0,0.24)",
   };
+
+  const onDarkCtaProps = { bg: "#FAFAFA", color: "#171717", _hover: { bg: "#E5E5E5" }, _active: { bg: "#D4D4D4" } };
 
   async function startTrialNow() {
     if (!user) {
@@ -234,7 +247,7 @@ export default function HomePage() {
       {/* ================= HERO ================= */}
       <Box
         position="relative"
-        bg={{ base: "#07101F", md: "transparent" }}
+        bg={{ base: "#0A0A0A", md: "transparent" }}
         _before={{
           content: '""',
           position: "absolute",
@@ -256,7 +269,7 @@ export default function HomePage() {
           position: "absolute",
           inset: 0,
           background: {
-            base: "linear-gradient(to bottom, rgba(3,11,24,0.24) 0px, rgba(3,11,24,0.50) 230px, rgba(7,16,31,0.96) 360px, #07101F 430px, #07101F 100%)",
+            base: "linear-gradient(to bottom, rgba(0,0,0,0.24) 0px, rgba(0,0,0,0.50) 230px, rgba(10,10,10,0.96) 360px, #0A0A0A 430px, #0A0A0A 100%)",
             md: heroOverlay,
           },
         }}
@@ -306,7 +319,7 @@ export default function HomePage() {
                   w="full"
                   maxW="1080px"
                   border="1px solid rgba(255,255,255,0.16)"
-                  bg="rgba(7,10,18,0.18)"
+                  bg="rgba(10,10,10,0.18)"
                   borderRadius="24px"
                   px={{ base: 5, md: 8 }}
                   py={{ base: 4, md: 5 }}
@@ -314,7 +327,7 @@ export default function HomePage() {
                 >
                   <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 4, md: 6 }} textAlign="left">
                     <HStack align="start" spacing={3}>
-                      <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
+                      <Icon as={CheckCircleIcon} color="white" mt={1} />
                       <Box>
                         <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p1.title")}
@@ -326,7 +339,7 @@ export default function HomePage() {
                     </HStack>
 
                     <HStack align="start" spacing={3}>
-                      <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
+                      <Icon as={CheckCircleIcon} color="white" mt={1} />
                       <Box>
                         <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p2.title")}
@@ -338,7 +351,7 @@ export default function HomePage() {
                     </HStack>
 
                     <HStack align="start" spacing={3}>
-                      <Icon as={CheckCircleIcon} color="blue.300" mt={1} />
+                      <Icon as={CheckCircleIcon} color="white" mt={1} />
                       <Box>
                         <Text color="white" fontWeight="600">
                           {t("homePro.hero.proofs.p3.title")}
@@ -352,13 +365,13 @@ export default function HomePage() {
                 </Box>
 
                 <VStack align="stretch" spacing={2.5} w="full" maxW={{ base: "100%", md: "32rem" }} mx="auto">
-                  <Button size="lg" onClick={startTrialNow} {...ctaButtonProps}>
+                  <Button size="lg" onClick={startTrialNow} {...ctaButtonProps} {...onDarkCtaProps}>
                     {t("homePro.hero.cta")}
                   </Button>
 
                   <HStack spacing={3} wrap="wrap" color={mutedText} fontSize="sm" justify="center">
                     <HStack spacing={2}>
-                      <Icon as={CheckCircleIcon} color="blue.200" />
+                      <Icon as={CheckCircleIcon} color="white" />
                       <Text>{t("homePro.hero.hint")}</Text>
                     </HStack>
                   </HStack>
@@ -387,7 +400,7 @@ export default function HomePage() {
       <Box id="pro" py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={12}>
-            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.ce_que_vous_obtenez", "Ce que vous obtenez")}</Text>
+            <Text color={bodyText} fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.ce_que_vous_obtenez", "Ce que vous obtenez")}</Text>
             <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText}  maxW="16ch">
               {t("homePro.benefits.title")}
             </Heading>
@@ -397,10 +410,10 @@ export default function HomePage() {
           </VStack>
 
           <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6} maxW="1100px" mx="auto">
-            <FeatureCard icon={MdOutlineRocketLaunch} accent="blue.500" title={t("homePro.benefits.cards.c1.title")} desc={t("homePro.benefits.cards.c1.desc")} />
-            <FeatureCard icon={MdOutlineGroups} accent="cyan.500" title={t("homePro.benefits.cards.c2.title")} desc={t("homePro.benefits.cards.c2.desc")} />
-            <FeatureCard icon={MdOutlineCalendarMonth} accent="green.500" title={t("homePro.benefits.cards.c3.title")} desc={t("homePro.benefits.cards.c3.desc")} />
-            <FeatureCard icon={MdOutlineInsights} accent="purple.500" title={t("homePro.benefits.cards.c4.title")} desc={t("homePro.benefits.cards.c4.desc")} />
+            <FeatureCard icon={MdOutlineRocketLaunch} title={t("homePro.benefits.cards.c1.title")} desc={t("homePro.benefits.cards.c1.desc")} />
+            <FeatureCard icon={MdOutlineGroups} title={t("homePro.benefits.cards.c2.title")} desc={t("homePro.benefits.cards.c2.desc")} />
+            <FeatureCard icon={MdOutlineCalendarMonth} title={t("homePro.benefits.cards.c3.title")} desc={t("homePro.benefits.cards.c3.desc")} />
+            <FeatureCard icon={MdOutlineInsights} title={t("homePro.benefits.cards.c4.title")} desc={t("homePro.benefits.cards.c4.desc")} />
           </SimpleGrid>
 
           <Box
@@ -436,7 +449,7 @@ export default function HomePage() {
         <Container maxW="container.xl">
           <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={{ base: 10, lg: 12 }} alignItems="center">
             <VStack align="start" spacing={5}>
-              <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.apercu_produit", "Aperçu produit")}</Text>
+              <Text color={bodyText} fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.apercu_produit", "Aperçu produit")}</Text>
               <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText}  maxW="14ch">
                 {t("homePro.mockup.title")}
               </Heading>
@@ -450,8 +463,8 @@ export default function HomePage() {
               </Text>
 
               <HStack spacing={3} wrap="wrap">
-                <Badge borderRadius="full" px={3} py={1.5} bg="rgba(59,130,246,0.10)" color="blue.600">{t("auto.HomePage.vue_coach_claire", "Vue coach claire")}</Badge>
-                <Badge borderRadius="full" px={3} py={1.5} bg="rgba(16,185,129,0.10)" color="green.600">{t("auto.HomePage.seances_pretes_a_lancer", "Séances prêtes à lancer")}</Badge>
+                <Badge borderRadius="full" px={3} py={1.5} bg={accentSurface} color={accentInk}>{t("auto.HomePage.vue_coach_claire", "Vue coach claire")}</Badge>
+                <Badge borderRadius="full" px={3} py={1.5} bg={accentSurface} color={accentInk}>{t("auto.HomePage.seances_pretes_a_lancer", "Séances prêtes à lancer")}</Badge>
               </HStack>
 
               <VStack align="start" spacing={2}>
@@ -477,7 +490,7 @@ export default function HomePage() {
               <Box
                 position="absolute"
                 inset="0"
-                bg="linear-gradient(to top, rgba(15,23,42,0.18), rgba(255,255,255,0))"
+                bg="linear-gradient(to top, rgba(0,0,0,0.18), rgba(255,255,255,0))"
                 pointerEvents="none"
                 zIndex={1}
               />
@@ -502,7 +515,7 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={10}>
-            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.parcours_simple", "Parcours simple")}</Text>
+            <Text color={bodyText} fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.parcours_simple", "Parcours simple")}</Text>
             <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.how.title")}
             </Heading>
@@ -520,7 +533,7 @@ export default function HomePage() {
               border={cardBorder}
             >
               <HStack spacing={3}>
-                <Circle size="42px" bg="rgba(59,130,246,0.12)" color="blue.500">
+                <Circle size="42px" bg={accentSurface} color={accentInk}>
                   <Icon as={MdOutlineGroups} boxSize="20px" />
                 </Circle>
                 <Heading size="md" >
@@ -530,7 +543,7 @@ export default function HomePage() {
 
                   {coachSteps.map((step, index) => (
                     <HStack key={step} align="start" spacing={3}>
-                      <Circle size="28px" bg="rgba(59,130,246,0.10)" color="blue.500" fontSize="sm" fontWeight="600" flexShrink={0}>
+                      <Circle size="28px" bg={accentSurface} color={accentInk} fontSize="sm" fontWeight="600" flexShrink={0}>
                         {index + 1}
                       </Circle>
                       <Text color={subText}>{stripStepPrefix(step)}</Text>
@@ -545,7 +558,7 @@ export default function HomePage() {
               <List spacing={2} color={subText}>
                 {coachGains.map((gain) => (
                   <ListItem key={gain}>
-                    <ListIcon as={CheckCircleIcon} color="blue.400" />
+                    <ListIcon as={CheckCircleIcon} color={bodyText} />
                     {gain}
                   </ListItem>
                 ))}
@@ -563,7 +576,7 @@ export default function HomePage() {
               border={cardBorder}
             >
               <HStack spacing={3}>
-                <Circle size="42px" bg="rgba(16,185,129,0.12)" color="green.500">
+                <Circle size="42px" bg={accentSurface} color={accentInk}>
                   <Icon as={MdOutlinePlayCircle} boxSize="20px" />
                 </Circle>
                 <Heading size="md" >
@@ -573,7 +586,7 @@ export default function HomePage() {
 
               {studentSteps.map((step, index) => (
                 <HStack key={step} align="start" spacing={3}>
-                  <Circle size="28px" bg="rgba(16,185,129,0.10)" color="green.500" fontSize="sm" fontWeight="600" flexShrink={0}>
+                  <Circle size="28px" bg={accentSurface} color={accentInk} fontSize="sm" fontWeight="600" flexShrink={0}>
                     {index + 1}
                   </Circle>
                   <Text color={subText}>{stripStepPrefix(step)}</Text>
@@ -588,7 +601,7 @@ export default function HomePage() {
               <List spacing={2} color={subText}>
                 {studentBenefits.map((benefit) => (
                   <ListItem key={benefit}>
-                    <ListIcon as={CheckCircleIcon} color="green.400" />
+                    <ListIcon as={CheckCircleIcon} color={bodyText} />
                     {benefit}
                   </ListItem>
                 ))}
@@ -602,7 +615,7 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSection}>
         <Container maxW="container.xl">
           <VStack spacing={3} textAlign="center" mb={10}>
-            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.pourquoi_ca_convainc", "Pourquoi ça convainc")}</Text>
+            <Text color={bodyText} fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.pourquoi_ca_convainc", "Pourquoi ça convainc")}</Text>
             <Heading fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.promise.title")}
             </Heading>
@@ -612,9 +625,9 @@ export default function HomePage() {
           </VStack>
 
           <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6} mb={10}>
-            <SalesCard icon={MdOutlineAutoAwesome} accent="blue.500" title={t("homePro.promise.cards.simplicity.title")} desc={t("homePro.promise.cards.simplicity.desc")} />
-            <SalesCard icon={MdOutlineTimer} accent="orange.500" title={t("homePro.promise.cards.speed.title")} desc={t("homePro.promise.cards.speed.desc")} />
-            <SalesCard icon={MdOutlineInsights} accent="purple.500" title={t("homePro.promise.cards.centralized.title")} desc={t("homePro.promise.cards.centralized.desc")} />
+            <SalesCard icon={MdOutlineAutoAwesome} title={t("homePro.promise.cards.simplicity.title")} desc={t("homePro.promise.cards.simplicity.desc")} />
+            <SalesCard icon={MdOutlineTimer} title={t("homePro.promise.cards.speed.title")} desc={t("homePro.promise.cards.speed.desc")} />
+            <SalesCard icon={MdOutlineInsights} title={t("homePro.promise.cards.centralized.title")} desc={t("homePro.promise.cards.centralized.desc")} />
           </SimpleGrid>
 
           <Box
@@ -624,14 +637,14 @@ export default function HomePage() {
             border={promiseBorder}
             borderRadius="32px"
             p={{ base: 6, md: 8 }}
-            boxShadow="0 24px 80px rgba(15,23,42,0.28)"
+            boxShadow={promiseShadow}
           >
             <SimpleGrid columns={{ base: 1, md: 2 }} spacing={8} alignItems="start">
               <Box>
-                <Heading mt={1} size="lg" color="white" >
+                <Heading mt={1} size="lg" color={bodyText} >
                   {t("homePro.promise.ctaBlock.title")}
                 </Heading>
-                <Text mt={3} color="whiteAlpha.800" lineHeight="1.75">
+                <Text mt={3} color={subText} lineHeight="1.75">
                   {t("homePro.promise.ctaBlock.desc")}
                 </Text>
 
@@ -639,17 +652,17 @@ export default function HomePage() {
                   {t("homePro.promise.ctaBlock.cta")}
                 </Button>
 
-                <Text mt={2} fontSize="sm" color="whiteAlpha.700">
+                <Text mt={2} fontSize="sm" color={subText}>
                   {t("homePro.promise.ctaBlock.hint")}
                 </Text>
               </Box>
 
-              <Box bg="rgba(255,255,255,0.08)" border="1px solid rgba(255,255,255,0.12)" borderRadius="24px" p={{ base: 5, md: 6 }}>
-                <Heading size="sm" color="white"  mb={3}>
+              <Box bg={promiseInset} border={promiseBorder} borderRadius="24px" p={{ base: 5, md: 6 }}>
+                <Heading size="sm" color={bodyText}  mb={3}>
                   {t("homePro.promise.forYouTitle")}
                 </Heading>
 
-                <List spacing={2.5} color="whiteAlpha.800">
+                <List spacing={2.5} color={subText}>
                   {[
                     t("homePro.promise.forYou.f1"),
                     t("homePro.promise.forYou.f2"),
@@ -658,7 +671,7 @@ export default function HomePage() {
                     t("homePro.promise.forYou.f5"),
                   ].map((item) => (
                     <ListItem key={item}>
-                      <ListIcon as={CheckCircleIcon} color="blue.200" />
+                      <ListIcon as={CheckCircleIcon} color={accentInk} />
                       {item}
                     </ListItem>
                   ))}
@@ -673,7 +686,7 @@ export default function HomePage() {
       <Box py={{ base: 16, md: 20 }} px={4} bg={bgSoft}>
         <Container maxW="container.md">
           <VStack spacing={3} textAlign="center" mb={8}>
-            <Text color="blue.500" fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.reponses_utiles", "Réponses utiles")}</Text>
+            <Text color={bodyText} fontWeight="600" letterSpacing="0.08em" textTransform="uppercase" fontSize="xs">{t("auto.HomePage.reponses_utiles", "Réponses utiles")}</Text>
             <Heading textAlign="center" fontSize={{ base: "2xl", md: "3xl" }} color={bodyText} >
               {t("homePro.faq.title")}
             </Heading>

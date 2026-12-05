@@ -1,0 +1,3 @@
+Root demande correction Source comme user. Développeur identifie carte unique, plan suppression rendu seulement. QA indépendant informé. Explorer examine responsive/Safari versus cache sans présupposer cause.
+
+Explorer lecture seule : source/snapshot strictement identiques, bannière et carte partagent todayOverview ; 3/1/2 visibles en bannière, planifiées coupées dans carte. Cause layout Safari probable non reproduite moteur : hauteurs% et baseflex0. QA ACCORD D2 CSS locale only. Root développe D2, aucune donnée/cache/requête modifiée, snapshot démo synchronisé. Navigateur IAB de nouveau disponible, QA réalise contrôle réel. D1 QA indépendant PASS test véritabletemplate et revue metadata/UIcoach conservées.

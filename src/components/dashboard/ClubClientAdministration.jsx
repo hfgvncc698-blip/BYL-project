@@ -59,11 +59,11 @@ export function EventFollowup({ event, url, onSaved, draftKey, openInitially=fal
     </>}
   </Box>;
 }
-export default function ClubClientAdministration({ client, clubId, urlFor, onClose, embedded = false, onOpenGlobal }) {
+export default function ClubClientAdministration({ client, clubId, urlFor, onClose, embedded = false, onOpenGlobal, initialTab = 0 }) {
   useTranslation();
   const theme = useAppTheme();
   const sectionProps = { ...theme.cardProps, p: {base:4,md:5} };
-  const [server, setServer] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [filter, setFilter] = useState('all'), [tabIndex, setTabIndex] = useState(0);
+  const [server, setServer] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [filter, setFilter] = useState('all'), [tabIndex, setTabIndex] = useState(initialTab === 3 ? 3 : 0);
   const { user } = useAuth();
   const draftKey = `${user?.uid}:${clubId}:${client.id}`;
   const [draft, updateDraft] = useState(() => drafts.get(draftKey) || null);

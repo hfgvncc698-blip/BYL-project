@@ -1,0 +1,5 @@
+En cours — aucun verdict anticipé.
+
+Contrôles développeurs : ESLint fichiers root et PDF PASS ; node scripts/testProgramPdfLogos.mjs PASS ; node scripts/testClubPlanningPdf.mjs PASS (exécutés par logo_pdf). npm run build PASS, tous budgets respectés (log local /tmp/byl-logo-build.log). git diff --check PASS. Images : logo jour512 223651 octets, nuit512 ~155Ko, favicons64 ~4Ko. Ancien logo 1360223 octets. Pas de nouvelle dépendance/API/listener. Recette indépendante en attente.
+
+Verdict indépendant logo_qa : PASS. Tests PDF et lint exécutés indépendamment, revue custom branding et erreurs inchangées. Planning fictif généré et rendu via Poppler (/tmp/byl-logo-qa-planning.pdf et .png), logo noir lisible. Navigateur démo 1280px : logo jour + favicon jour ; Menu > Mode nuit : logo nuit + favicon nuit ; rechargement conserve nuit après hydratation. Captures inspectées par QA. Limites : favicon jour transitoire avant hydratation ; icônes déjà installées peuvent rester en cache OS. Pas de recette physique iOS/Android, ni rendu manuel de chaque variante PDF nutrition. Aucune publication.

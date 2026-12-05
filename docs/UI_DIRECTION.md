@@ -118,3 +118,11 @@ Les titres des derniers programmes et des programmes les plus utilisés ouvrent 
 ## Finition conservatrice du Dashboard — 27 novembre 2026
 
 La composition actuelle est conservée suite au rejet du pilote. Ajustements locaux : bandeau empilé jusqu’à lg ; rail tablette maintenu avec cartes non rétractables et défilement perceptible ; ajouts de séance gris translucides dans toutes leurs branches et dans le calendrier ; cibles de dépliage/Copilote/programmes à44px ; badges clients pouvant revenir à la ligne ; dates mobiles nommées intégralement et séances à venir utilisables au clavier. Police, graisses, palette, ordre desktop et comportements métier inchangés. Référence : docs/agents/dashboard-finition-2026-11-27/.
+
+### Lisibilité des actions sombres — 2 décembre 2026
+
+À la demande utilisateur, les actions principales restent noires en mode clair et deviennent ardoise en sombre (#475569, survol#526176, appui#334155), texte blanc et contour#94A3B8. Les actions secondaires sombres ont fond#1B2535 et contour#738197. Timer conserve sa couleur de phase et actions destructives leur rouge. Correction de contraste, composition inchangée. Recette ciblée : docs/agents/dark-actions-stepup-2026-12-02/QA_REPORT.md.
+
+### Accueil public — 2 décembre 2026
+
+La marque en navigation est noire le jour, blanche la nuit. Après essai monochrome puis sable rejeté par l’utilisateur, l’accueil conserve des touches bleu clair légères : surfaces blanches/bleutées, promo blanc vers #EAF3FD, CTA noir contrasté ; ardoise et bleu doux en mode nuit. Photos et composition conservées. Référence D3 : docs/agents/home-monochrome-2026-12-02/DECISIONS.md.

@@ -1,9 +1,10 @@
 // Keep both palettes for visual comparison; changing this key restores black.
 export const actionPalettes = {
   black: {
-  action: { default: "#111827", _dark: "#111827" },
-  actionHover: { default: "#1F2937", _dark: "#1F2937" },
-  actionPressed: { default: "#030712", _dark: "#030712" },
+  action: { default: "#111827", _dark: "#475569" },
+  actionHover: { default: "#1F2937", _dark: "#526176" },
+  actionPressed: { default: "#030712", _dark: "#334155" },
+  actionBorder: { default: "transparent", _dark: "#94A3B8" },
   actionInk: { default: "#111827", _dark: "#F8FAFC" },
   actionSoftBorder: { default: "rgba(17,24,39,0.22)", _dark: "rgba(255,255,255,0.22)" },
   actionTint: { default: "rgba(17,24,39,0.10)", _dark: "rgba(255,255,255,0.10)" },

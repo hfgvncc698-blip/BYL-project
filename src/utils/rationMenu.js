@@ -510,6 +510,7 @@ export function buildRationMeals(assessment) {
   return MENU_MEALS_ORDER.map(key => {
     const items = lines.filter(line => rationMenuNum(line.meals?.[key]) > 0).map(line => ({
       label: line.resolvedLabel || line.label || line.key,
+      group: line.group || "",
       qty: rationMenuNum(line.meals[key]),
       unit: line.unit || 'g',
     }));

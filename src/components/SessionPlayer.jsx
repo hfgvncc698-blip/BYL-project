@@ -1,3 +1,5 @@
+import { exerciseTextItems, mergeExercisePresentation, resolveExerciseMediaReferences } from "../utils/exercisePresentation";
+import { resolveStorageUrl as resolveExerciseStorageUrl } from "../utils/storageUrls";
 import TempoInput from "./TempoInput";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { EXERCISE_PARAMETER_KEYS } from "../utils/exerciseParameterOrder";
@@ -949,7 +951,7 @@ const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, comp
 
 /* ---------------------- Info cards ---------------------- */
 
-const toArray = (x) => (Array.isArray(x) ? x : x ? Object.values(x) : []);
+const toArray = exerciseTextItems;
 
 const ListCard = ({ title, icon, accent, items }) => {
   const cardBg = useColorModeValue("white", "gray.800");
@@ -1851,7 +1853,18 @@ function GifLikeLoopVideo({ src }) {
 
 function ExerciseMediaPanel({ exercise, preferredSex }) {
   const { t } = useTranslation("common");
-  const mediaItems = useMemo(() => extractExerciseMedia(exercise, preferredSex), [exercise, preferredSex]);
+  const [mediaExercise, setMediaExercise] = useState(null);
+  const mediaKey = JSON.stringify([preferredSex, exercise?.media, exercise?.image_homme, exercise?.image_femme, exercise?.image]);
+  useEffect(() => {
+    let cancelled = false;
+    resolveExerciseMediaReferences(exercise, preferredSex, resolveExerciseStorageUrl).then(value => {
+      if (!cancelled) setMediaExercise({ key: mediaKey, media: value.media });
+    });
+    return () => { cancelled = true; };
+  }, [exercise, preferredSex, mediaKey]);
+  const mediaItems = useMemo(() => extractExerciseMedia(
+    mediaExercise?.key === mediaKey ? { ...exercise, media: mediaExercise.media } : exercise, preferredSex
+  ), [exercise, preferredSex, mediaExercise, mediaKey]);
   const border = useColorModeValue("gray.200", "gray.700");
   const cardBg = useColorModeValue("white", "gray.800");
   const mediaShadow = useColorModeValue(
@@ -4864,12 +4877,7 @@ function SessionPlayerBody({accessScope}) {
           resolutionRevision === exerciseResolutionRevisionRef.current
         ) {
           setResolvedExercise({
-            ...cached,
-            ...currentExercise,
-            nom: cached?.nom || currentExercise?.nom,
-            name: cached?.name || currentExercise?.name,
-            translations: cached?.translations || currentExercise?.translations,
-            media: cached?.media || currentExercise?.media,
+            ...mergeExercisePresentation(currentExercise, cached),
             __playerViewKey: exerciseViewKey,
           });
         }
@@ -4886,12 +4894,7 @@ function SessionPlayerBody({accessScope}) {
         if (source) {
           exerciseMediaCacheRef.current.set(cacheKey, source);
           setResolvedExercise({
-            ...source,
-            ...currentExercise,
-            nom: source?.nom || currentExercise?.nom,
-            name: source?.name || currentExercise?.name,
-            translations: source?.translations || currentExercise?.translations,
-            media: source?.media || currentExercise?.media,
+            ...mergeExercisePresentation(currentExercise, source),
             __playerViewKey: exerciseViewKey,
           });
         } else {
@@ -6159,14 +6162,15 @@ function SessionPlayerBody({accessScope}) {
 
                     <Button
                       bg={activeGaugeColor}
+                      borderColor={activeGaugeColor}
                       color={phase === "rest" ? "gray.900" : primaryButtonColor}
                       w="full"
                       size="lg"
                       minH={{ base: "48px", md: "48px" }}
                       onClick={nextPhase}
                       borderRadius="full"
-                      _hover={{ filter: "brightness(0.95)" }}
-                      _active={{ filter: "brightness(0.9)" }}
+                      _hover={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.95)" }}
+                      _active={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.9)" }}
                       whiteSpace="normal" h="auto" py={3}
                     >
 	                      {isPaused

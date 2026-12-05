@@ -98,6 +98,9 @@ import {
 } from "firebase/firestore";
 import { updateProgramDoc as updateDoc } from '../utils/safeProgramWrite';
 
+import { getPlayerExerciseSourceId } from "../utils/playerExerciseEditing";
+import { mergeExercisePresentation, needsExerciseDetailsEnrichment, hasExerciseMediaReferences, resolveExerciseMediaReferences } from "../utils/exercisePresentation";
+
 const storage = getStorage();
 
 /* ---------------- perf caches ---------------- */
@@ -659,31 +662,25 @@ function extractExerciseMedia(exercise, preferredSex = "") {
 }
 
 function getExerciseCacheKey(exercise, fallback = "") {
-  const exId =
-    String(exercise?.id || "").trim() ||
-    String(exercise?.exerciseId || "").trim() ||
-    String(exercise?.exercise_id || "").trim();
+  const exId = getPlayerExerciseSourceId(exercise);
   const exName =
     String(exercise?.nom || "").trim() ||
     String(exercise?.name || "").trim() ||
     String(exercise?.title || "").trim();
   const collection = String(exercise?.__collection || "").trim();
-  if (exId && exName) return [collection, exId, exName].filter(Boolean).join("__");
-  return exId || exName || fallback;
+  if (exId) return [collection, exId].filter(Boolean).join("__");
+  return exName || fallback;
 }
 
 async function findExerciseDocFromFirestore(exercise) {
-  const exId =
-    String(exercise?.id || "").trim() ||
-    String(exercise?.exerciseId || "").trim() ||
-    String(exercise?.exercise_id || "").trim();
+  const exId = getPlayerExerciseSourceId(exercise);
 
   const exName =
     String(exercise?.nom || "").trim() ||
     String(exercise?.name || "").trim() ||
     String(exercise?.title || "").trim();
 
-  const cacheKey = `${exId || ""}__${exName || ""}__${String(exercise?.__collection || "")}`;
+  const cacheKey = `${String(exercise?.__collection || "")}__${exId || exName || ""}`;
   if (firestoreExerciseCache.has(cacheKey)) {
     return firestoreExerciseCache.get(cacheKey);
   }
@@ -2183,7 +2180,18 @@ function GifLikeLoopVideo({ src }) {
 
 function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
   const { t } = useTranslation("common");
-  const mediaItems = useMemo(() => extractExerciseMedia(exercise, preferredSex), [exercise, preferredSex]);
+  const [mediaExercise, setMediaExercise] = useState(null);
+  const mediaKey = JSON.stringify([preferredSex, exercise?.media, exercise?.image_homme, exercise?.image_femme, exercise?.image]);
+  useEffect(() => {
+    let cancelled = false;
+    resolveExerciseMediaReferences(exercise, preferredSex, resolveStorageUrl).then(value => {
+      if (!cancelled) setMediaExercise({ key: mediaKey, media: value.media });
+    });
+    return () => { cancelled = true; };
+  }, [exercise, preferredSex, mediaKey]);
+  const mediaItems = useMemo(() => extractExerciseMedia(
+    mediaExercise?.key === mediaKey ? { ...exercise, media: mediaExercise.media } : exercise, preferredSex
+  ), [exercise, preferredSex, mediaExercise, mediaKey]);
   const displayItems = mediaItems;
 
   const border = useColorModeValue("gray.200", "gray.700");
@@ -2460,6 +2468,7 @@ function ProgramViewBody({accessScope}) {
   const [tabIndex, setTabIndex] = useState(0);
 
   const [selExo, setSelExo] = useState(null);
+  const detailsResolutionRevision = useRef(0);
   const [originalName, setOriginalName] = useState("");
   const [replaceMode, setReplaceMode] = useState(false);
   const [selVariant, setSelVariant] = useState("");
@@ -2599,7 +2608,7 @@ function ProgramViewBody({accessScope}) {
 
         // Assigned programmes already contain their media in the common case.
         // Avoid a cascade of Firestore lookups when nothing needs enriching.
-        if (extractExerciseMedia(exercise, preferredSex).length > 0) {
+        if (hasExerciseMediaReferences(exercise)) {
           exerciseMediaCacheRef.current.set(cacheKey, exercise);
           return [cacheKey, exercise];
         }
@@ -2608,14 +2617,7 @@ function ProgramViewBody({accessScope}) {
           const cached = exerciseMediaCacheRef.current.get(cacheKey);
           return [
             cacheKey,
-            {
-              ...cached,
-              ...exercise,
-              nom: cached?.nom || exercise?.nom,
-              name: cached?.name || exercise?.name,
-              translations: cached?.translations || exercise?.translations,
-              media: cached?.media || exercise?.media,
-            },
+            mergeExercisePresentation(exercise, cached),
           ];
         }
 
@@ -2625,14 +2627,7 @@ function ProgramViewBody({accessScope}) {
             exerciseMediaCacheRef.current.set(cacheKey, source);
             return [
               cacheKey,
-              {
-                ...source,
-                ...exercise,
-                nom: source?.nom || exercise?.nom,
-                name: source?.name || exercise?.name,
-                translations: source?.translations || exercise?.translations,
-                media: source?.media || exercise?.media,
-              },
+              mergeExercisePresentation(exercise, source),
             ];
           }
           return [cacheKey, exercise];
@@ -2934,8 +2929,8 @@ function ProgramViewBody({accessScope}) {
 
   const resolveExerciseForDisplay = (exercise, fallback = "", lng = i18n.language || "fr") => {
     const cacheKey = getExerciseCacheKey(exercise, fallback);
-    const resolved = cacheKey ? resolvedExerciseMap[cacheKey] || exercise : exercise;
-    return localizeExercise(resolved, lng);
+    const cached = cacheKey ? resolvedExerciseMap[cacheKey] : null;
+    return localizeExercise(cached ? mergeExercisePresentation(exercise, cached) : exercise, lng);
   };
 
   const preloadPdfImagesForAllSessions = async () => {
@@ -3003,6 +2998,7 @@ function ProgramViewBody({accessScope}) {
   };
 
   const openDetails = async (ex, replace = false, target = null) => {
+    const revision = ++detailsResolutionRevision.current;
     setReplaceMode(replace);
     setSelVariant("");
     setReplaceTarget(target);
@@ -3013,19 +3009,16 @@ function ProgramViewBody({accessScope}) {
     setSelExo(resolvedExercise);
     detailsDlg.onOpen();
 
-    if (!replace) {
-      setReplacementVariantsLoading(false);
-      return;
-    }
-
+    if (!replace && !needsExerciseDetailsEnrichment(resolvedExercise)) return;
     try {
       const freshSource = await settleWithTimeout(
         findExerciseDocFromFirestore(resolvedExercise),
         3500,
         null
       );
+      if (revision !== detailsResolutionRevision.current) return;
       const replacementBase = freshSource
-        ? resolveExerciseForDisplay({ ...resolvedExercise, ...freshSource }, "modal-fresh", i18n.language || "fr")
+        ? localizeExercise(mergeExercisePresentation(resolvedExercise, freshSource), i18n.language || "fr")
         : resolvedExercise;
 
       if (freshSource) {
@@ -3033,12 +3026,13 @@ function ProgramViewBody({accessScope}) {
         if (freshCacheKey) {
           setResolvedExerciseMap((prev) => ({
             ...prev,
-            [freshCacheKey]: { ...resolvedExercise, ...freshSource },
+            [freshCacheKey]: mergeExercisePresentation(ex, freshSource),
           }));
         }
         setSelExo(replacementBase);
       }
 
+      if (!replace) return;
       const variants = safeArray(pickFirst(replacementBase, ["variantes"]));
       const resolvedVariants = variants
         .map((variant, index) => {
@@ -3051,9 +3045,9 @@ function ProgramViewBody({accessScope}) {
       setReplacementVariants(resolvedVariants.filter(Boolean));
     } catch (e) {
       console.error(e);
-      setReplacementVariants([]);
+      if (revision === detailsResolutionRevision.current) setReplacementVariants([]);
     } finally {
-      setReplacementVariantsLoading(false);
+      if (revision === detailsResolutionRevision.current) setReplacementVariantsLoading(false);
     }
   };
 

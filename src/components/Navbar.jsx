@@ -328,7 +328,7 @@ export default function Navbar() {
   const headerText = useColorModeValue("gray.900", "white");
   const actionBg = useColorModeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.06)");
   const actionBorder = useColorModeValue("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)");
-  const logoText = useColorModeValue("blue.700", "white");
+  const logoText = useColorModeValue("#171717", "white");
   const primaryActionBg = "action";
   const primaryActionHoverBg = "actionHover";
   const primaryActionActiveBg = "actionPressed";

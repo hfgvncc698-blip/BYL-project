@@ -1,3 +1,4 @@
+import ClubAppointmentPacks from './ClubAppointmentPacks';
 import CalendarCancellationDetails from '../calendar/CalendarCancellationDetails';
 import { calendarEventStatusKey, coachEventFormStatus, calendarEventStatusColor } from '../../utils/calendarEventAppearance.mjs';
 import CalendarDifficulty from "../calendar/CalendarDifficulty";
@@ -8,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { clubText } from '../../i18n/clubText';
 import ClubGroupFields from './ClubGroupFields';
 const APPOINTMENT_DURATIONS = [15,30,45,60,90];
-export default function ClubAppointmentDialog({appointmentDetailModal, appointmentDetailLoading, appointmentDetailError, appointmentDetailRequest, openAppointmentDetail, selectedAppointment, theme, formatShortDateTime, appointmentEditForm, setAppointmentEditForm, coaches, displayName, groupClients, groupClientsLoading, groupClientsError, actionSaving, deleteAppointment, saveAppointmentEdit, lockCoach = false}) {
+export default function ClubAppointmentDialog({appointmentDetailModal, appointmentDetailLoading, appointmentDetailError, appointmentDetailRequest, openAppointmentDetail, selectedAppointment, theme, formatShortDateTime, appointmentEditForm, setAppointmentEditForm, coaches, displayName, groupClients, groupClientsLoading, groupClientsError, actionSaving, deleteAppointment, saveAppointmentEdit, lockCoach = false, packsEnabled = true, packsUrlFor, packsScope}) {
 const {t}=useTranslation();
 return (
       <Modal isOpen={appointmentDetailModal.isOpen} onClose={appointmentDetailModal.onClose} isCentered size="lg" scrollBehavior="inside">
@@ -37,6 +38,8 @@ return (
                 <CalendarDifficulty rating={selectedAppointment?.difficultyRating} />
                 <CalendarCancellationDetails event={selectedAppointment || {}}/>
               </Box>
+
+              <ClubAppointmentPacks open={appointmentDetailModal.isOpen} enabled={packsEnabled} loading={appointmentDetailLoading} event={selectedAppointment} coach={lockCoach} urlFor={packsUrlFor} scope={packsScope} theme={theme}/>
 
               {selectedAppointment?.type === "group" && (
                 <>

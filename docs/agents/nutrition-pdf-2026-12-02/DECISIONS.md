@@ -1,0 +1,7 @@
+En concertation. Intention : ration catégories localisées, menus aliments précis conservés, langue PDF indépendante i18n globale, blanc/noir et gris neutres.
+
+D1 v1 — Accord root, designer et QA sous critères : palette PDF noir #171717, gris #F5F5F5/#D4D4D4/#525252, fonds blancs, logos personnalisés préservés. Ration catégories localisées dont VPO FR, quantités et calculs inchangés ; menus/journal réel aliments précis conservés. Langue PDF sélectionnable près export, défaut client (inputs.langue/language, inspecter contrat réel) puis interface. Traduction fixe isolée, pas de changement langue app/profil. Couvrir tous textes générés du document et dates/unités. Deux exports actifs : MenuJournalierFromRation et ClientNutritionSharedSection. Accord développeur sur causes et proposition ; GO lot après accusé. Rendu FR + langue cliente autre et arabe à vérifier. Pas d'envoi réel.
+
+D2 v1 — QA constate pathologies sans traductions EN/ES/IT/RU/AR dans namespace existant. Root complète ces 8 libellés, FR/DE déjà présents inchangés. Pas de nouveau dictionnaire. Développeur conserve ownership templates et tests. Conditions D1 inchangées.
+
+D3 v1 — Designer relève libellé italien protéines incorrect (Protezione) dans cartouche macros et concaténation sans espaces ; doute ordre date arabe. Correction ciblée autorisée au développeur mêmes fichiers et tests. Root corrige ressources si nécessaire. Revalidation indépendante requise, pas verdict PASS anticipé.

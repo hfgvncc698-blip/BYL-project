@@ -1,0 +1,1 @@
+D1 v1 — Deux logos approuvés par utilisateur. Site/favicons suivent Chakra colorMode. PDF toujours jour ; logos personnalisés conservés. PWA fixe jour. URLs versionnées et images réduites. Root ACCORD, développeur PDF ACCORD, QA ACCORD sous conditions tests et rendu.

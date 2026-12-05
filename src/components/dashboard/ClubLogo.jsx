@@ -22,7 +22,8 @@ export default function ClubLogo({ src, alt, imageProps, adaptiveSize, ...props 
   };
   const background = useColorModeValue("white", "#111827");
   const border = useColorModeValue("blackAlpha.100", "whiteAlpha.200");
-  const defaultLogo = <Image src="/logo-byl.png?v=palm-20261027" alt={alt} w="100%" h="100%" objectFit="contain" display="block" {...loadedImageProps} />;
+  const logo = useColorModeValue("/logo-byl-day.png?v=mono-20261202", "/logo-byl-night.png?v=mono-20261202");
+  const defaultLogo = <Image src={logo} alt={alt} w="100%" h="100%" objectFit="contain" display="block" {...loadedImageProps} />;
   return (
     <Box bg={background} border="1px solid" borderColor={border} overflow="hidden" flexShrink={0} {...props} {...adaptiveProps}>
       {src && src.split("?")[0] !== "/logo-byl.png"

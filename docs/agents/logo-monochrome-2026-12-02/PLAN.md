@@ -1,0 +1,1 @@
+Intégrer les deux logos monochromes approuvés : site adaptatif, PDF jour, onglets adaptatifs. HEAD b5fb01e7e7e2702e94ab4a36cf0c9a576d2e9e88 ; branche codex/firebase-performance-audit. Arbre sale préservé, empreintes BASELINE.txt. Pas de déploiement. Intégration ciblée, pas de nouvelle refonte.

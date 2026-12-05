@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const logo = 'data:image/png;base64,' + readFileSync('public/logo-byl.png').toString('base64');
+const logo = 'data:image/png;base64,' + readFileSync('public/logo-byl-day.png').toString('base64');
 import { planningDays, planningTimeRange, createClubPlanningPdf } from '../src/utils/clubPlanningPdf.mjs';
 const appointments = [
   { id:'group', startsAt:'2026-10-08T14:45:00', durationMin:45, type:'group', title:'HIIT', capacity:10, coachUid:'a' },

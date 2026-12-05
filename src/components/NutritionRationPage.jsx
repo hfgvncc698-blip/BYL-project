@@ -220,7 +220,7 @@ const cleanForFirestore = (value) => {
 };
 
 /* ========================= PDF helpers (logo as dataURL) ========================= */
-const LEGACY_BYL_LOCAL = "/logo-byl.png?v=palm-20261027";
+const BYL_PDF_LOGO = "/logo-byl-day.png?v=mono-20261202";
 
 async function toDataUrlSafe(url) {
   if (!url) return null;
@@ -1106,7 +1106,7 @@ export default function NutritionRationPage() {
         ? user?.logoUrl || user?.photoURL || user?.avatarUrl || ""
         : "";
       const coachLogo = await toDataUrlSafe(preferred);
-      const fallback = await toDataUrlSafe(LEGACY_BYL_LOCAL);
+      const fallback = await toDataUrlSafe(BYL_PDF_LOGO);
       setPdfLogoDataUrl(coachLogo || fallback);
     })();
   }, [documentBrandingAllowed, user?.avatarUrl, user?.logoUrl, user?.photoURL]);

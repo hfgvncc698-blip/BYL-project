@@ -2746,6 +2746,7 @@ export default function ClientView() {
   const isClubOwner = user?.role === 'coach' && user?.clubId && (user?.accountType === 'club_owner' || user?.clubRole === 'owner');
   const params = new URLSearchParams(location.search);
   const globalView = params.get('view') === 'global';
+  const initialTab = params.get('tab') === 'packs' ? 3 : 0;
   const switchView = view => {
     const next = new URLSearchParams(location.search);
     if (view) next.set('view', view); else next.delete('view');
@@ -2756,7 +2757,7 @@ export default function ClientView() {
   return <Box bg={theme.pageBg} color={theme.textColor} minH="100vh" p={{ base: 3, md: 6 }}>
     <Box maxW="1200px" mx="auto" bg={theme.surfaceBgStrong} borderRadius="2xl">
       <Suspense fallback={<AppLoading label="Chargement de la fiche client…" />}>
-        <ClubAdministrationView key={`${user.uid}:${user.clubId}:${clientId}`} embedded client={{ id: clientId }} clubId={user.clubId} urlFor={identityUrl} onClose={() => navigate('/club-dashboard/clients')} onOpenGlobal={() => switchView('global')} />
+        <ClubAdministrationView key={`${user.uid}:${user.clubId}:${clientId}:${initialTab}`} initialTab={initialTab} embedded client={{ id: clientId }} clubId={user.clubId} urlFor={identityUrl} onClose={() => navigate('/club-dashboard/clients')} onOpenGlobal={() => switchView('global')} />
       </Suspense>
     </Box>
   </Box>;

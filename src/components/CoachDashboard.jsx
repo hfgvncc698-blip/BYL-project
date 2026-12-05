@@ -7133,6 +7133,7 @@ position="relative" zIndex={1} h="100%">
      clickable = false,
      disableHover: _disableHover = false,
      summaryLayout = false,
+     naturalHeight = false,
      metricValue,
      ...props
   }) => (
@@ -7147,16 +7148,17 @@ position="relative" zIndex={1} h="100%">
        boxShadow={modeValue("0 8px 24px rgba(15,23,42,0.045)", "0 10px 28px rgba(0,0,0,0.22)")}
        position="relative"
        overflow="hidden"
-       h="100%"
+       h={naturalHeight ? "auto" : "100%"}
+       flex={naturalHeight ? "1 0 auto" : undefined}
        minH={minH}
        scrollSnapAlign="start"
        cursor="default"
 
      >
       <Flex direction="column" justify="space-between"
-position="relative" zIndex={1} h="100%">
+position="relative" zIndex={1} h={naturalHeight ? "auto" : "100%"}>
         <Box
-          flex={summaryLayout ? "1" : undefined}
+          flex={summaryLayout ? (naturalHeight ? "1 0 auto" : "1") : undefined}
           display={summaryLayout ? "flex" : "block"}
           flexDirection={summaryLayout ? "column" : undefined}
           minH={0}
@@ -7247,7 +7249,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                 </HStack>
 
                 <Box
-                  flex={summaryLayout ? "1" : undefined}
+                  flex={summaryLayout ? (naturalHeight ? "1 0 auto" : "1") : undefined}
                   display={summaryLayout ? "flex" : "block"}
                   flexDirection={summaryLayout ? "column" : undefined}
                   justifyContent={summaryLayout ? "center" : undefined}
@@ -7479,14 +7481,14 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
       "data-tour": "coach-today", minH: "168px",
       title: nutritionOnlyDashboard ? t("dashboard.today_appointments_label", "Rendez-vous aujourd’hui") : t("dashboard.banner.today_label", "Aujourd’hui"),
       eyebrow: detailed ? birthdaySummary : t("dashboard.cards.eyebrow_tracking", "Suivi"),
-      icon: MdToday, accent: activeBlue, summaryLayout: true, disableHover: true, ...props,
+      icon: MdToday, accent: activeBlue, summaryLayout: true, naturalHeight: detailed, disableHover: true, ...props,
       children: <>
         {layout && <React.Suspense fallback={null}>
           <DashboardOfferAlerts uid={effectiveCoachUid} layout={layout} renewals={!effectiveClubId} />
         </React.Suspense>}
         {detailed ? (
-          <VStack align="stretch" spacing={3} h="full" minH={0} overflow="hidden">
-            <Box minH={0}>
+          <VStack align="stretch" spacing={3} flex="1 0 auto">
+            <Box flexShrink={0}>
               <Text mb={1.5} fontSize="xs" fontWeight="600" color={textColor}>
                 {nutritionOnlyDashboard
                   ? t("dashboard.banner.completed_appointments", {
@@ -7508,12 +7510,12 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             <Box
               mt={todayOverview.plannedEvents?.length > 0 ? 0 : "auto"}
               minH={0}
-              flex={todayOverview.plannedEvents?.length > 0 ? "1 1 0" : "0 0 auto"}
+              flex="0 0 auto"
               display="flex"
               flexDirection="column"
             >
               <Divider mb={3} borderColor={borderColor} />
-              <Box minH={0} flex="1" display="flex" flexDirection="column">
+              <Box display="flex" flexDirection="column">
                 <Text mb={1.5} fontSize="xs" fontWeight="600" color={textColor}>
                   {nutritionOnlyDashboard
                     ? t("dashboard.banner.planned_appointments", {
@@ -7525,7 +7527,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                         defaultValue: `${todayOverview.planned} séances planifiées`,
                       })}
                 </Text>
-                <VStack align="stretch" spacing={1.5} minH={0} flex="1" overflowY="auto" pr={1}>
+                <VStack align="stretch" spacing={1.5} maxH="235px" overflowY="auto" pr={1}>
                   {todayOverview.plannedEvents?.length > 0
                     ? todayOverview.plannedEvents.map((event, index) => renderTodaySession(event, index, activeBlue))
                     : <Text fontSize="xs" color={subtleText}>{t("dashboard.nothing_planned", "Rien de planifié")}</Text>}
@@ -8512,8 +8514,8 @@ noOfLines={2}>
               gap={2.5}
               alignItems="stretch"
             >
-              <Box gridColumn="1" gridRow="1 / span 3" minH="100%">
-                {renderTodayQuickCard({ detailed: true, layout: "desktop", minH: "100%" })}
+              <Box gridColumn="1" gridRow="1 / span 3" display="flex" alignItems="stretch" minW={0}>
+                {renderTodayQuickCard({ detailed: true, layout: "desktop" })}
               </Box>
 
               <Box gridColumn="2" gridRow="1">

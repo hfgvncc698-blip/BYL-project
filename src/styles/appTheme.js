@@ -52,6 +52,8 @@ export function useAppTheme() {
   const primaryButtonProps = {
     bg: primary,
     color: "white",
+    border: useColorModeValue("none", "1px solid"),
+    borderColor: "actionBorder",
     borderRadius: "16px",
     _hover: { bg: primaryHover },
     _active: { bg: "actionPressed" },

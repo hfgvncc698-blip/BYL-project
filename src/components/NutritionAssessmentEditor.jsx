@@ -1,3 +1,4 @@
+import { nutritionVigilanceItems, nutritionDecimalDraft } from "../utils/nutritionInputPresentation";
 import { canonicalSharedClientFields, overlaySharedClientForm, sharedClientFieldsFromNutritionForm, NUTRITION_SHARED_PATHS } from "../utils/sharedClientFields";
 import { saveSharedClientFields } from "../utils/saveSharedClientFields";
 import { sharedClientMessage } from "../i18n/sharedClientFields";
@@ -238,15 +239,16 @@ const normalize = (s = "") =>
 
 /* ------------------------ MultiSelectTags (open by arrow + no free choice) ------------------------ */
 // Keep the decimal separator while editing; the form still stores a number.
-function WaterQuantityInput({ value, onChange, ...props }) {
+function DecimalQuantityInput({ value, onChange, ...props }) {
   const [draft, setDraft] = useState(null);
   return <Input {...props} type="text" inputMode="decimal" value={draft ?? value ?? ""}
     onFocus={() => setDraft(String(value ?? ""))}
     onChange={(event) => {
       const raw = event.target.value;
-      if (!/^\d*(?:[.,]\d*)?$/.test(raw)) return;
+      const parsed = nutritionDecimalDraft(raw);
+      if (!parsed.accepted) return;
       setDraft(raw);
-      onChange(raw === "" ? null : toNumber(raw));
+      onChange(parsed.value);
     }}
     onBlur={() => setDraft(null)} />;
 }
@@ -1029,10 +1031,11 @@ export default function NutritionAssessmentEditor() {
   const targetWeightDirection = targetWeightEstimate?.diff > 0
     ? i18n.t("auto.NutritionAssessmentEditor.weight_direction_gain", "à gagner")
     : i18n.t("auto.NutritionAssessmentEditor.weight_direction_loss", "à perdre");
-  const vigilanceCount = pathologies.length || 0;
+  const vigilance = nutritionVigilanceItems({pathologies, foodExclusions, allergies:form?.medical?.allergies});
+  const vigilanceCount = vigilance.count;
 
   return (
-    <Box minH="100vh" p={{ base: 3, md: 6 }} pb={{ base: 40, md: 24 }} bg={pageBg} color={nutritionTheme.textColor}>
+    <Box key={scope} minH="100vh" p={{ base: 3, md: 6 }} pb={{ base: 40, md: 24 }} bg={pageBg} color={nutritionTheme.textColor}>
       <Stack spacing={{ base: 3, md: 4 }} maxW="7xl" mx="auto">
         <NutritionWorkflowBar
           activeStep="bilan"
@@ -1226,19 +1229,19 @@ export default function NutritionAssessmentEditor() {
                   {i18n.t("auto.NutritionAssessmentEditor.element_s", "élément(s)")}
                 </Text>
               </HStack>
-              <Text fontSize="sm" color={mutedText} noOfLines={2}>
-                {pathologies.length
-                  ? pathologies.slice(0, 3).map(pathologyDisplayLabel).join(", ")
+              <Text fontSize="sm" color={mutedText} overflowWrap="anywhere">
+                {vigilance.conditions.length
+                  ? vigilance.conditions.map(pathologyDisplayLabel).join(", ")
                   : i18n.t("auto.NutritionAssessmentEditor.aucune_pathologie_selectionnee", "Aucune pathologie sélectionnée")}
               </Text>
-              {form?.medical?.allergies ? (
-                <Text fontSize="sm" color={mutedText} mt={2} noOfLines={1}>
-                  {i18n.t("auto.NutritionAssessmentEditor.allergies_value", "Allergies : {{value}}", { value: form.medical.allergies })}
+              {vigilance.allergy ? (
+                <Text fontSize="sm" color={mutedText} mt={2} overflowWrap="anywhere">
+                  {i18n.t("auto.NutritionAssessmentEditor.allergies_value", "Allergies : {{value}}", { value: vigilance.allergy })}
                 </Text>
               ) : null}
-              {foodExclusions.length ? (
-                <Text fontSize="sm" color={mutedText} noOfLines={1}>
-                  {foodExclusions.slice(0, 3).join(", ")}
+              {vigilance.exclusions.length ? (
+                <Text fontSize="sm" color={mutedText} overflowWrap="anywhere">
+                  {vigilance.exclusions.join(", ")}
                 </Text>
               ) : null}
             </Box>
@@ -1357,11 +1360,10 @@ export default function NutritionAssessmentEditor() {
                     </option>
                   ))}
                 </Select>
-                <Input
+                <DecimalQuantityInput
                   w={{ base: "120px", md: "140px" }}
-                  inputMode="decimal"
                   value={form?.nap?.value ?? ""}
-                  onChange={(e) => setField("nap", { ...(form.nap || {}), value: toNumber(e.target.value) })}
+                  onChange={(value) => setField("nap", { ...(form.nap || {}), value })}
                   bg={subtleBg}
                 />
               </HStack>
@@ -1399,28 +1401,25 @@ export default function NutritionAssessmentEditor() {
               <HStack>
                 {heightUnit === "ft" ? (
                   <>
-                    <Input
+                    <DecimalQuantityInput
                       minW={0}
-                      inputMode="numeric"
                       value={heightParts.feet}
-                      onChange={(e) => onChangeHeightImperialPart("feet", e.target.value)}
+                      onChange={(value) => onChangeHeightImperialPart("feet", value ?? "")}
                       bg={subtleBg}
                       placeholder="ft"
                     />
-                    <Input
+                    <DecimalQuantityInput
                       minW={0}
-                      inputMode="numeric"
                       value={heightParts.inches}
-                      onChange={(e) => onChangeHeightImperialPart("inches", e.target.value)}
+                      onChange={(value) => onChangeHeightImperialPart("inches", value ?? "")}
                       bg={subtleBg}
                       placeholder="in"
                     />
                   </>
                 ) : (
-                  <Input
-                    inputMode="decimal"
+                  <DecimalQuantityInput
                     value={form?.taille?.value ?? ""}
-                    onChange={(e) => setField("taille", { ...(form.taille || {}), value: toNumber(e.target.value) })}
+                    onChange={(value) => setField("taille", { ...(form.taille || {}), value })}
                     bg={subtleBg}
                   />
                 )}
@@ -1435,10 +1434,10 @@ export default function NutritionAssessmentEditor() {
             <FormControl isDisabled={!profileReady}>
               <FormLabel>{i18n.t("programBuilder.units.weight", "Poids")}</FormLabel>
               <HStack>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
+                  key={form?.poids?.unit || "kg"}
                   value={form?.poids?.value ?? ""}
-                  onChange={(e) => setField("poids", { ...(form.poids || {}), value: toNumber(e.target.value) })}
+                  onChange={(value) => setField("poids", { ...(form.poids || {}), value })}
                   bg={subtleBg}
                 />
                 <Select w={{ base: "104px", md: "130px" }} value={form?.poids?.unit || "kg"} onChange={(e) => onChangeWeightUnit(e.target.value)} bg={subtleBg}>
@@ -1452,10 +1451,10 @@ export default function NutritionAssessmentEditor() {
             <FormControl>
               <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.objectif_de_poids", "Objectif de poids")}</FormLabel>
               <HStack>
-                <Input
-                  inputMode="decimal"
-                  value={toNumber(form?.poidsCible?.value) > 0 ? form.poidsCible.value : ""}
-                  onChange={(e) => setField("poidsCible", { ...(form.poidsCible || {}), value: toNumber(e.target.value) })}
+                <DecimalQuantityInput
+                  key={form?.poidsCible?.unit || "kg"}
+                  value={form?.poidsCible?.value ?? ""}
+                  onChange={(value) => setField("poidsCible", { ...(form.poidsCible || {}), value })}
                   bg={subtleBg}
                 />
                 <Select w={{ base: "104px", md: "130px" }} value={form?.poidsCible?.unit || "kg"} onChange={(e) => setField("poidsCible", { ...(form.poidsCible || {}), unit: e.target.value })} bg={subtleBg}>
@@ -1480,7 +1479,8 @@ export default function NutritionAssessmentEditor() {
             <FormControl>
               <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.eau_par_jour", "Eau par jour")}</FormLabel>
               <HStack>
-                <WaterQuantityInput
+                <DecimalQuantityInput
+                  key={form?.eauParJour?.unit || "L"}
                   value={form?.eauParJour?.value ?? ""}
                   onChange={(value) => setField("eauParJour", { ...(form.eauParJour || {}), value })}
                   bg={subtleBg}
@@ -1526,55 +1526,49 @@ export default function NutritionAssessmentEditor() {
             <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
               <FormControl>
                 <FormLabel>{i18n.t("stats.fields.fat", "Masse grasse (%)")}</FormLabel>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
                   value={form?.body?.fatMassPct ?? ""}
-                  onChange={(e) => setField("body.fatMassPct", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.fatMassPct", value)}
                   bg={panelBg}
                 />
               </FormControl>
               <FormControl>
                 <FormLabel>{i18n.t("stats.fields.muscle", "Masse musculaire (kg)")}</FormLabel>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
                   value={form?.body?.muscleMassKg ?? ""}
-                  onChange={(e) => setField("body.muscleMassKg", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.muscleMassKg", value)}
                   bg={panelBg}
                 />
               </FormControl>
               <FormControl>
                 <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.masse_hydrique", "Masse hydrique (%)")}</FormLabel>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
                   value={form?.body?.waterMassPct ?? ""}
-                  onChange={(e) => setField("body.waterMassPct", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.waterMassPct", value)}
                   bg={panelBg}
                 />
               </FormControl>
               <FormControl>
                 <FormLabel>{i18n.t("stats.fields.bone", "Masse osseuse (kg)")}</FormLabel>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
                   value={form?.body?.boneMassKg ?? ""}
-                  onChange={(e) => setField("body.boneMassKg", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.boneMassKg", value)}
                   bg={panelBg}
                 />
               </FormControl>
               <FormControl>
                 <FormLabel>{i18n.t("stats.fields.metabolicAge", "Âge métabolique")}</FormLabel>
-                <Input
-                  inputMode="numeric"
+                <DecimalQuantityInput
                   value={form?.body?.metabolicAge ?? ""}
-                  onChange={(e) => setField("body.metabolicAge", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.metabolicAge", value)}
                   bg={panelBg}
                 />
               </FormControl>
               <FormControl>
                 <FormLabel>{i18n.t("stats.fields.visceralFat", "Graisse viscérale")}</FormLabel>
-                <Input
-                  inputMode="decimal"
+                <DecimalQuantityInput
                   value={form?.body?.visceralFatScore ?? ""}
-                  onChange={(e) => setField("body.visceralFatScore", toNumber(e.target.value))}
+                  onChange={(value) => setField("body.visceralFatScore", value)}
                   bg={panelBg}
                 />
               </FormControl>

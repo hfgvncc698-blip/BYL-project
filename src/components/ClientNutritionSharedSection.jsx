@@ -1,3 +1,4 @@
+import { NUTRITION_PDF_LANGUAGES, nutritionPdfLanguage, nutritionPdfLanguageLabel, nutritionPdfContext, nutritionPdfDate } from "../utils/nutritionPdfPresentation.js";
 import { sortSharedNutrition } from "../utils/sharedNutritionSummary";
 import { hydrationReferenceText } from "../utils/nutritionHydration";
 import { buildRationMeals } from "../utils/rationMenu";
@@ -7,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   Box,
+  Select,
   Button,
   Heading,
   HStack,
@@ -52,11 +54,11 @@ import { manualRationNutritionPer100 } from "../utils/manualRationNutrition";
 import { useNutritionTheme } from "../styles/nutritionTheme";
 import AppLoading from "./ui/AppLoading";
 import ClientNutritionDailyJournal from "./ClientNutritionDailyJournal.jsx";
-import i18n from "../i18n/index";
+import i18n, { ensureLanguageLoaded } from "../i18n/index";
 
 const EMPTY_MENU_DAYS = Object.freeze([]);
 const r0 = (value) => Math.round(rationMenuNum(value));
-const LEGACY_BYL_LOCAL = "/logo-byl.png?v=palm-20261027";
+const BYL_PDF_LOGO = "/logo-byl-day.png?v=mono-20261202";
 
 async function toDataUrlSafe(url) {
   if (!url) return null;
@@ -103,35 +105,35 @@ const getPersonName = (...sources) => {
 };
 
 const clientPdfStyles = StyleSheet.create({
-  page: { fontFamily: "BYL Nutrition Sans", paddingTop: 104, paddingLeft: 38, paddingRight: 38, paddingBottom: 58, fontSize: 10, color: "#0B1B3A", backgroundColor: "#F8FBFF" },
+  page: { fontFamily: "BYL Nutrition Sans", paddingTop: 104, paddingLeft: 38, paddingRight: 38, paddingBottom: 58, fontSize: 10, color: "#171717", backgroundColor: "#FFFFFF" },
   header: {
     position: "absolute",
     top: 24,
     left: 38,
     right: 38,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#D4D4D4",
     paddingBottom: 12,
     flexDirection: "row",
     alignItems: "center",
   },
   headerLeft: { flexDirection: "row", alignItems: "center", width: 170 },
   logo: { width: 26, height: 26, marginRight: 10 },
-  coachName: { fontSize: 11, fontWeight: 700, color: "#111827" },
+  coachName: { fontSize: 11, fontWeight: 700, color: "#171717" },
   headerCenter: { flex: 1, alignItems: "center" },
   headerRight: { width: 170, alignItems: "flex-end" },
   clientName: { fontSize: 11, fontWeight: 700, textAlign: "right" },
   date: { fontSize: 10, opacity: 0.6 },
-  title: { fontSize: 18, fontWeight: 700, textAlign: "center", color: "#111827" },
+  title: { fontSize: 18, fontWeight: 700, textAlign: "center", color: "#171717" },
   subtitle: { fontSize: 11, opacity: 0.75, marginTop: 4, textAlign: "center" },
-  sectionTitle: { fontSize: 13, fontWeight: 700, color: "#111827", marginBottom: 10 },
-  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14, padding: 12, marginBottom: 12 },
+  sectionTitle: { fontSize: 13, fontWeight: 700, color: "#171717", marginBottom: 10 },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 14, padding: 12, marginBottom: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", marginLeft: -4, marginRight: -4 },
-  tile: { width: "48%", backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 8, margin: 4 },
-  label: { fontSize: 8, color: "#6B7280", textTransform: "uppercase", fontWeight: 700, marginBottom: 3 },
-  value: { fontSize: 10, fontWeight: 700, color: "#111827" },
+  tile: { width: "48%", backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 10, padding: 8, margin: 4 },
+  label: { fontSize: 8, color: "#525252", textTransform: "uppercase", fontWeight: 700, marginBottom: 3 },
+  value: { fontSize: 10, fontWeight: 700, color: "#171717" },
   line: { fontSize: 9, marginBottom: 3, lineHeight: 1.25 },
-  muted: { color: "#64748B" },
+  muted: { color: "#525252" },
   footer: {
     position: "absolute",
     bottom: 0,
@@ -141,7 +143,7 @@ const clientPdfStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
+    borderTopColor: "#D4D4D4",
     paddingTop: 12,
     paddingBottom: 12,
   },
@@ -465,11 +467,11 @@ const dateLocale = () => {
   return language;
 };
 
-const formatDate = (value) => {
+const formatDate = (value, locale = dateLocale()) => {
   try {
     const date = value?.toDate ? value.toDate() : value ? new Date(value) : null;
     if (!date || Number.isNaN(date.getTime())) return "";
-    return date.toLocaleDateString(dateLocale());
+    return date.toLocaleDateString(locale);
   } catch {
     return "";
   }
@@ -520,6 +522,8 @@ const mealKeyAliases = {
   abendsnack: "collation_3",
 };
 
+function createClientNutritionTranslators(i18n) {
+const currentLanguage = () => i18n.resolvedLanguage || i18n.language || "fr";
 const translateMealLabel = (mealKey = "") => {
   const key = mealKeyAliases[labelKey(mealKey)] || mealKey;
   return i18n.t(`auto.ClientNutritionSharedSection.meals.${key}`, MENU_MEAL_LABEL[key] || mealKey || "");
@@ -533,7 +537,7 @@ const translateMenuMealLabel = (meal = {}) => {
 
 const translateDayLabel = (label = "") => {
   const raw = String(label || "").trim();
-  const match = raw.match(/^(jour|day|tag)\s*(\d+)$/i);
+  const match = raw.match(/^(jour|day|tag|giorno|día|dia|день|اليوم)\s*(\d+)$/i);
   if (match) {
     return i18n.t("auto.ClientNutritionSharedSection.day_value", "Jour {{day}}", { day: match[2] });
   }
@@ -656,6 +660,10 @@ const translateAdviceListField = (sheet = {}, field = "keyPoints", fallback = []
   return Array.isArray(value) ? value : fallbackList;
 };
 
+return { translateMealLabel, translateMenuMealLabel, translateDayLabel, translateDietLabel, translatePathologyLabel, translateKnownDisplayLabel, translateObjectiveLabel, translateFoodLabel, translateIngredientText, translateEmbeddedIngredientText, translateRecipeText, nutritionItemName, nutritionItemQty, nutritionItemUnit, translateAdviceField, translateAdviceListField };
+}
+const { translateMealLabel, translateMenuMealLabel, translateDayLabel, translateDietLabel, translatePathologyLabel, translateObjectiveLabel, translateFoodLabel, translateIngredientText, translateRecipeText, nutritionItemName, nutritionItemQty, nutritionItemUnit, translateAdviceField, translateAdviceListField } = createClientNutritionTranslators(i18n);
+
 const groupRowsByMeal = (rows = []) => {
   const grouped = Object.fromEntries(MENU_MEALS_ORDER.map((mealKey) => [mealKey, []]));
   rows.forEach((row) => {
@@ -665,7 +673,8 @@ const groupRowsByMeal = (rows = []) => {
   return grouped;
 };
 
-function ClientNutritionPdfDoc({
+export function ClientNutritionPdfDoc({
+  pdfI18n,
   RationMealsPdf,
   title,
   sharedDate,
@@ -680,7 +689,9 @@ function ClientNutritionPdfDoc({
   menuDays,
   adviceSheets,
 }) {
-  const dateStr = sharedDate || new Date().toLocaleDateString(dateLocale());
+  const i18n = pdfI18n;
+  const { translateMealLabel, translateMenuMealLabel, translateDayLabel, translateFoodLabel, translateIngredientText, nutritionItemName, nutritionItemQty, translateAdviceField, translateAdviceListField } = createClientNutritionTranslators(i18n);
+  const dateStr = sharedDate || nutritionPdfDate(new Date(), i18n.language);
   const hasMenuDays = Array.isArray(menuDays) && menuDays.some((day) => day?.meals?.some((meal) => meal.items?.length));
   const hasAdviceSheets = Array.isArray(adviceSheets) && adviceSheets.length > 0;
   return (
@@ -712,9 +723,15 @@ function ClientNutritionPdfDoc({
             <PdfText style={clientPdfStyles.sectionTitle}>{i18n.t("auto.ClientNutritionSharedSection.ration_alimentaire", "Ration alimentaire")}</PdfText>
             <View style={clientPdfStyles.card} wrap={false}>
               <PdfText style={clientPdfStyles.value}>
-                {rationTotals.kcal ? `${r0(rationTotals.kcal)} kcal` : i18n.t("auto.ClientNutritionSharedSection.ration_partagee", "Ration partagée")}{i18n.t("auto.ClientNutritionSharedSection.prot", "• Prot")}{r0(rationTotals.p)}{i18n.t("auto.ClientNutritionSharedSection.g_lipides", "g • Lipides")}{r0(rationTotals.f)}{i18n.t("auto.ClientNutritionSharedSection.g_glucides", "g • Glucides")}{r0(rationTotals.c)}{i18n.t("auto.ClientNutritionSharedSection.g", "g")}</PdfText>
+                {[
+                  rationTotals.kcal ? `${r0(rationTotals.kcal)} kcal` : i18n.t("auto.ClientNutritionSharedSection.ration_partagee", "Ration partagée"),
+                  i18n.t("auto.ClientNutritionSharedSection.prot", "• Prot"), r0(rationTotals.p),
+                  i18n.t("auto.ClientNutritionSharedSection.g_lipides", "g • Lipides"), r0(rationTotals.f),
+                  i18n.t("auto.ClientNutritionSharedSection.g_glucides", "g • Glucides"), r0(rationTotals.c),
+                  i18n.t("auto.ClientNutritionSharedSection.g", "g"),
+                ].map(value => String(value).trim()).join(" ")}</PdfText>
             </View>
-            <RationMealsPdf meals={rationMeals} mealLabel={translateMealLabel} foodLabel={translateFoodLabel} locale={dateLocale()} />
+            <RationMealsPdf categoriesOnly meals={rationMeals} mealLabel={translateMealLabel} foodLabel={translateFoodLabel} locale={pdfI18n.language} />
           </View>
         ) : null}
 
@@ -856,6 +873,8 @@ export default function ClientNutritionSharedSection({
   const [selectedRecipeDayIndex, setSelectedRecipeDayIndex] = useState(0);
   const [activePanel, setActivePanel] = useState("summary");
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [selectedPdfLanguage, setSelectedPdfLanguage] = useState("");
+  useEffect(() => { setSelectedPdfLanguage(""); }, [sourceIdsKey, selectedAssessmentId]);
   const [coachProfile, setCoachProfile] = useState(null);
   const [pdfLogoDataUrl, setPdfLogoDataUrl] = useState(null);
   const [unreadCoachFeedbackCount, setUnreadCoachFeedbackCount] = useState(0);
@@ -926,6 +945,7 @@ export default function ClientNutritionSharedSection({
 
   const sections = latest?.clientShare?.sections || {};
   const inputs = useMemo(() => latest?.inputs || {}, [latest]);
+  const pdfLanguage = nutritionPdfLanguage(selectedPdfLanguage, inputs.langue, inputs.language, latest?.client?.langue, latest?.client?.language, i18n.language);
   const needs = useMemo(
     () =>
       computeNutritionNeeds({
@@ -1229,7 +1249,7 @@ export default function ClientNutritionSharedSection({
     let alive = true;
     (async () => {
       const coachLogo = await toDataUrlSafe(coachLogoSource);
-      const fallback = await toDataUrlSafe(LEGACY_BYL_LOCAL);
+      const fallback = await toDataUrlSafe(BYL_PDF_LOGO);
       if (alive) setPdfLogoDataUrl(coachLogo || fallback);
     })();
     return () => {
@@ -1242,13 +1262,16 @@ export default function ClientNutritionSharedSection({
     setExportingPdf(true);
     try {
       const { default: RationMealsPdf } = await import("./nutrition/RationMealsPdf");
-      const footerLogoDataUrl = await toDataUrlSafe(LEGACY_BYL_LOCAL);
+      const footerLogoDataUrl = await toDataUrlSafe(BYL_PDF_LOGO);
       if (!footerLogoDataUrl) throw new Error("Impossible de charger le logo du site. Réessayez l’export.");
+      await ensureLanguageLoaded(pdfLanguage);
+      const pdfI18n = nutritionPdfContext(i18n, pdfLanguage);
       const blob = await pdf(
         <ClientNutritionPdfDoc
+          pdfI18n={pdfI18n}
           RationMealsPdf={RationMealsPdf}
-          title={i18n.t("auto.ClientNutritionSharedSection.plan_nutrition", "Plan nutrition")}
-          sharedDate={sharedDate}
+          title={pdfI18n.t("auto.ClientNutritionSharedSection.plan_nutrition", "Plan nutrition")}
+          sharedDate={nutritionPdfDate(latest?.clientShare?.sharedAt || latest?.updatedAt, pdfLanguage)}
           coachName={coachName}
           clientName={clientName}
           logoDataUrl={pdfLogoDataUrl}
@@ -1256,7 +1279,7 @@ export default function ClientNutritionSharedSection({
           sections={sections}
           rationTotals={rationTotals}
           rationMeals={rationMeals}
-          hydration={hydrationReferenceText(inputs?.poids, i18n)}
+          hydration={hydrationReferenceText(inputs?.poids, pdfI18n)}
           menuDays={menuDays}
           adviceSheets={adviceSheets}
         />
@@ -1264,7 +1287,7 @@ export default function ClientNutritionSharedSection({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "plan-nutrition-BYL.pdf";
+      a.download = `plan-nutrition-BYL-${pdfLanguage}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1470,6 +1493,9 @@ export default function ClientNutritionSharedSection({
           >
             {i18n.t("clientNutritionJournal.myJournal")}
           </Button>
+          <Select size="sm" maxW="180px" aria-label={nutritionPdfLanguageLabel(i18n.language)} title={nutritionPdfLanguageLabel(i18n.language)} value={pdfLanguage} onChange={(event) => setSelectedPdfLanguage(event.target.value)}>
+            {Object.entries(NUTRITION_PDF_LANGUAGES).map(([code, label]) => <option key={code} value={code}>PDF : {label}</option>)}
+          </Select>
           <Tooltip label={i18n.t("auto.ClientNutritionSharedSection.telecharger_le_plan_nutrition_en_pdf", "Télécharger le plan nutrition en PDF")}>
             <IconButton
               aria-label={i18n.t("auto.ClientNutritionSharedSection.telecharger_le_plan_nutrition", "Télécharger le plan nutrition")}

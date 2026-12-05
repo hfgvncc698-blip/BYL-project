@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {externalDemoActionBlocked: blocked} = require('./runCoachVideoDemo.cjs');
+const check = '/clubs/client-administration/video-club-offers-client-01/payment-checks/pack_2026-12-02';
+assert.equal(blocked('GET', '/clubs/payment-dues'), false);
+for (const status of ['paid', 'partial']) assert.equal(blocked('POST', check, {status}), false);
+assert.equal(blocked('POST', check, {status:'unpaid',sendReminder:false}), false);
+for (const sendReminder of [undefined,true,'false',null,0]) assert.equal(blocked('POST', check, {status:'unpaid',sendReminder}), true);
+for (const method of ['GET','PUT','PATCH','DELETE']) assert.equal(blocked(method,check,{status:'paid'}),true);
+for (const path of ['/clubs/payment-dues/extra','/clubs/payment-dues/','/clubs/stripe','/payment','/clubs/client-administration/a/payment-checks/b/reminder','/clubs/send-mail','/password-reset','/clubs/invitation']) assert.equal(blocked('GET',path),true);
+assert.equal(blocked('POST','/clubs/payment-dues'),true);
+assert.equal(blocked('POST',check,{}),true);
+assert.equal(blocked('GET','/clubs/subscription-plans'),false);
+console.log('PASS local billing allowlist; external payments and reminders stay blocked');

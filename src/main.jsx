@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import ReactDOM from "react-dom/client";
 import { ChakraProvider, ColorModeScript } from "@chakra-ui/react";
 import { BrowserRouter } from "react-router-dom";
+import BrandBrowserIcon from "./components/ui/BrandBrowserIcon.jsx";
 import App from "./App.jsx";
 import PullToRefresh from "./components/ui/PullToRefresh.jsx";
 import AppResume from "./components/ui/AppResume.jsx";
@@ -30,6 +31,7 @@ const app = (
         toastSpacing: "0.75rem",
       }}
     >
+      <BrandBrowserIcon />
       <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AppResume />

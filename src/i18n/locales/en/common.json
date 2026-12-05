@@ -4036,7 +4036,7 @@
       "masquer_details": "Hide details",
       "suivi_nutrition": "Nutrition monitoring",
       "ration_alimentaire": "Food ration",
-      "prot": "• Protection",
+      "prot": "• Protein",
       "g_lipides": "g • Lipids",
       "g_glucides": "g • Carbohydrates",
       "g": "g",
@@ -4838,6 +4838,7 @@
       "partager_cette_fiche": "Share this sheet"
     },
     "NutritionAssessmentEditor": {
+      "aucune_pathologie_selectionnee": "No conditions selected",
       "aucun_resultat": "No results",
       "enregistre": "Registered",
       "acces_refuse": "Access denied",
@@ -4965,7 +4966,17 @@
       "client_et_objectif": "Client & goal",
       "reperes_mesures": "Measurement markers",
       "points_de_vigilance": "Watch points",
-      "open_section": "Open"
+      "open_section": "Open",
+      "pathology": {
+        "aucune": "None",
+        "diabete": "Diabetes",
+        "hta_hypertension": "High blood pressure (hypertension)",
+        "hypothyroidie": "Hypothyroidism",
+        "hyperthyroidie": "Hyperthyroidism",
+        "hypercholesterolemie": "High cholesterol",
+        "troubles_digestifs": "Digestive disorders",
+        "tca_troubles_du_comportement_alimentaire": "Eating disorders"
+      }
     },
     "NutritionQuickCreateModal": {
       "commence_un_bilan_nutrition_meme_si_le_client_n_a_": "If the email matches a client already in your workspace, their history is retrieved. Otherwise, a new assessment is created.",

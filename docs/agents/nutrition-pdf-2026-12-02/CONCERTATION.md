@@ -1,0 +1,5 @@
+QA propose rendu nutrition réel complet, FR et autre langue, arabe si supporté, chiffres et custom branding inchangés. Root accepte ces critères.
+
+Tour ciblé : développeur identifie styles bleus propres MenuPdfDoc/RationMealsPdf, perte du groupe dans buildRationMeals et traducteurs capturant i18n global. Designer ACCORD palette neutre et sélecteur export indépendant. QA ACCORD avec précisions : enquête réelle/spontanée conserve aliments, catégorie seulement ration construite ; rendre vrais templates nutrition FR/IT/AR. Développeur ACCORD D1 v1, exports nommés pour tests sans ajout dépendance. Root GO et préservation de l'arbre sale.
+
+D3 revue : QA identifie référence résiduelle dateLocale globale dans template client ; développeur remplace par contexte PDF explicite et ajoute test sur véritable template JSX (UI française, PDF italien). PASS tests/ESLint. Soupçon glyphes manquants retiré après réouverture PNG final : lecture pendant génération. Root inspecte menu italien page2 complet, lisible ; designer confirme PASS menu IT page2 et AR page1 (date 02/12/2026, monochrome, catégories, header/footer et aucun débordement).

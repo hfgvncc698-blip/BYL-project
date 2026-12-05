@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "media": [
+    {
+      "exerciseId": "T005",
+      "collection": "training",
+      "nom": "Squat Goblet",
+      "file": "T005/homme-depart.png",
+      "url": "/demo-exercises/T005/homme-depart.png",
+      "bytes": 976531,
+      "sha256": "a6ba98bf769652afd972dc3567a0162e8e657e547e495ac981ee36a8b1746e55"
+    },
+    {
+      "exerciseId": "T005",
+      "collection": "training",
+      "nom": "Squat Goblet",
+      "file": "T005/homme-arrivee.png",
+      "url": "/demo-exercises/T005/homme-arrivee.png",
+      "bytes": 1013967,
+      "sha256": "3b898bde9d7c0c47df41600b895f778504ebea860cda8dbb3908fc2d63a36623"
+    },
+    {
+      "exerciseId": "T005",
+      "collection": "training",
+      "nom": "Squat Goblet",
+      "file": "T005/femme-depart.png",
+      "url": "/demo-exercises/T005/femme-depart.png",
+      "bytes": 1012137,
+      "sha256": "bfc05dbb32d6f9837139f6406c7bcda48e2efb8ae8b3b7e0fe6fb253fe9079fb"
+    },
+    {
+      "exerciseId": "T005",
+      "collection": "training",
+      "nom": "Squat Goblet",
+      "file": "T005/femme-arrivee.png",
+      "url": "/demo-exercises/T005/femme-arrivee.png",
+      "bytes": 982243,
+      "sha256": "9f69f7c0e8799cfa2d941828512a565da0532fc08541c2e6cf7daf7736c03554"
+    },
+    {
+      "exerciseId": "T036",
+      "collection": "training",
+      "nom": "Développé Couché Haltères",
+      "file": "T036/homme-depart.png",
+      "url": "/demo-exercises/T036/homme-depart.png",
+      "bytes": 901454,
+      "sha256": "eb45ad8505b85a63e9abc6158553891cb5f80953f92f148c0c3ad0f8603135ef"
+    },
+    {
+      "exerciseId": "T036",
+      "collection": "training",
+      "nom": "Développé Couché Haltères",
+      "file": "T036/homme-arrivee.png",
+      "url": "/demo-exercises/T036/homme-arrivee.png",
+      "bytes": 1023425,
+      "sha256": "10a3179e3f44515bc1a873055f3f8c22cfb4b16b523f1c38e47ca9634deab34c"
+    },
+    {
+      "exerciseId": "T036",
+      "collection": "training",
+      "nom": "Développé Couché Haltères",
+      "file": "T036/femme-depart.png",
+      "url": "/demo-exercises/T036/femme-depart.png",
+      "bytes": 656318,
+      "sha256": "eec71168bba682f3bb4f74bb5d970eeb39c96c625f1e4005de50b117e9d4481f"
+    },
+    {
+      "exerciseId": "T036",
+      "collection": "training",
+      "nom": "Développé Couché Haltères",
+      "file": "T036/femme-arrivee.png",
+      "url": "/demo-exercises/T036/femme-arrivee.png",
+      "bytes": 761551,
+      "sha256": "8695e578160e171cfd3acd6190445e56febc45b049722c5beb9a96abffb752de"
+    },
+    {
+      "exerciseId": "T212",
+      "collection": "training",
+      "nom": "Rowing poulie basse bilatéral",
+      "file": "T212/homme-depart.png",
+      "url": "/demo-exercises/T212/homme-depart.png",
+      "bytes": 1229515,
+      "sha256": "423a75ab82ccc40c597fe43e13fdc9bebc9e16677bcc1e39fca143370ec8f766"
+    },
+    {
+      "exerciseId": "T212",
+      "collection": "training",
+      "nom": "Rowing poulie basse bilatéral",
+      "file": "T212/homme-arrivee.png",
+      "url": "/demo-exercises/T212/homme-arrivee.png",
+      "bytes": 1163751,
+      "sha256": "9a6e13523605e014426f70b87b56491d1cebc4b684a66efa1938c9d8b421314f"
+    },
+    {
+      "exerciseId": "T212",
+      "collection": "training",
+      "nom": "Rowing poulie basse bilatéral",
+      "file": "T212/femme-depart.png",
+      "url": "/demo-exercises/T212/femme-depart.png",
+      "bytes": 1169196,
+      "sha256": "647ec41e455cff3e646e552354c08bd41e65e4d270930bb3fe9932798aff9657"
+    },
+    {
+      "exerciseId": "T212",
+      "collection": "training",
+      "nom": "Rowing poulie basse bilatéral",
+      "file": "T212/femme-arrivee.png",
+      "url": "/demo-exercises/T212/femme-arrivee.png",
+      "bytes": 1137397,
+      "sha256": "dc20606abb105701611d67e265861bdeb5fc86c49215e5e9f0f78bb50ce57611"
+    },
+    {
+      "exerciseId": "T267",
+      "collection": "training",
+      "nom": "Romanian Deadlift (RDL)",
+      "file": "T267/homme-depart.png",
+      "url": "/demo-exercises/T267/homme-depart.png",
+      "bytes": 772168,
+      "sha256": "0cb3c1545cd8af9107a6c8fb6609d474e885e68ddf5af2687b72e7b8cf87ecd5"
+    },
+    {
+      "exerciseId": "T267",
+      "collection": "training",
+      "nom": "Romanian Deadlift (RDL)",
+      "file": "T267/homme-arrivee.png",
+      "url": "/demo-exercises/T267/homme-arrivee.png",
+      "bytes": 652608,
+      "sha256": "a25c81d1875b591f669b7b75bececcf9b5517d5c47108a7f46de17f1887abb9e"
+    },
+    {
+      "exerciseId": "T267",
+      "collection": "training",
+      "nom": "Romanian Deadlift (RDL)",
+      "file": "T267/femme-depart.png",
+      "url": "/demo-exercises/T267/femme-depart.png",
+      "bytes": 748941,
+      "sha256": "f1e8e51601308c5d423a2e4fb1c019251983da422ccdb67db8a94f036015f7f5"
+    },
+    {
+      "exerciseId": "T267",
+      "collection": "training",
+      "nom": "Romanian Deadlift (RDL)",
+      "file": "T267/femme-arrivee.png",
+      "url": "/demo-exercises/T267/femme-arrivee.png",
+      "bytes": 773966,
+      "sha256": "3775a8a6b41e37aa1962e99b0ab9b3949c457ca4c77be48051d63baf1c79ec5a"
+    },
+    {
+      "exerciseId": "T195",
+      "collection": "training",
+      "nom": "Tirage vertical à la poulie (pronation)",
+      "file": "T195/homme-depart.png",
+      "url": "/demo-exercises/T195/homme-depart.png",
+      "bytes": 1270047,
+      "sha256": "9b3da6391923d32c4f424140785a3b173b9cba1ec422c62f920d07be656f6276"
+    },
+    {
+      "exerciseId": "T195",
+      "collection": "training",
+      "nom": "Tirage vertical à la poulie (pronation)",
+      "file": "T195/homme-arrivee.png",
+      "url": "/demo-exercises/T195/homme-arrivee.png",
+      "bytes": 1129381,
+      "sha256": "297ed37589af218212f107cf01b06dd1007c622ae88d8b1b1f85be574622deac"
+    },
+    {
+      "exerciseId": "T195",
+      "collection": "training",
+      "nom": "Tirage vertical à la poulie (pronation)",
+      "file": "T195/femme-depart.png",
+      "url": "/demo-exercises/T195/femme-depart.png",
+      "bytes": 1204398,
+      "sha256": "6db67fc1d66459f50798f9c8d26fccc6859b33656cf5d77c4307be6a077b38a0"
+    },
+    {
+      "exerciseId": "T195",
+      "collection": "training",
+      "nom": "Tirage vertical à la poulie (pronation)",
+      "file": "T195/femme-arrivee.png",
+      "url": "/demo-exercises/T195/femme-arrivee.png",
+      "bytes": 1211002,
+      "sha256": "1e07fe4671a4fc44febdaa386411c6ffe581d09df815002a3bd8554420dc11e0"
+    },
+    {
+      "exerciseId": "T006",
+      "collection": "training",
+      "nom": "Fente Avant",
+      "file": "T006/homme-depart.png",
+      "url": "/demo-exercises/T006/homme-depart.png",
+      "bytes": 565034,
+      "sha256": "9c85782ea8771892640f0824495c0abd24c5b8d8576840d1133e6f8dcb36204f"
+    },
+    {
+      "exerciseId": "T006",
+      "collection": "training",
+      "nom": "Fente Avant",
+      "file": "T006/homme-arrivee.png",
+      "url": "/demo-exercises/T006/homme-arrivee.png",
+      "bytes": 582484,
+      "sha256": "5504cef49510cb53a49ae47f6f4652c9cf3c2fbdeab03c467f3a00ad884ad29a"
+    },
+    {
+      "exerciseId": "T006",
+      "collection": "training",
+      "nom": "Fente Avant",
+      "file": "T006/femme-depart.png",
+      "url": "/demo-exercises/T006/femme-depart.png",
+      "bytes": 438705,
+      "sha256": "e1dd4bc2e3c6853d8a232827d05d9a8ed52f129b9c8f3e54e297920953f85b81"
+    },
+    {
+      "exerciseId": "T006",
+      "collection": "training",
+      "nom": "Fente Avant",
+      "file": "T006/femme-arrivee.png",
+      "url": "/demo-exercises/T006/femme-arrivee.png",
+      "bytes": 531826,
+      "sha256": "e2082ddd6e5129fa2d6cf98de3f9e6c92ebd3acb52b7505037d746c5f12fe252"
+    },
+    {
+      "exerciseId": "T141",
+      "collection": "training",
+      "nom": "Développé militaire avec haltères (assis)",
+      "file": "T141/homme-depart.png",
+      "url": "/demo-exercises/T141/homme-depart.png",
+      "bytes": 671720,
+      "sha256": "06c45d11cc907807f7b1477a1c0b2ecebfb7783b5c3a45a53120414bba09799b"
+    },
+    {
+      "exerciseId": "T141",
+      "collection": "training",
+      "nom": "Développé militaire avec haltères (assis)",
+      "file": "T141/homme-arrivee.png",
+      "url": "/demo-exercises/T141/homme-arrivee.png",
+      "bytes": 656208,
+      "sha256": "7b64105855757651a6ae766d8d7bfe2c36cc9259dbcabb29c449926bc20e3464"
+    },
+    {
+      "exerciseId": "T141",
+      "collection": "training",
+      "nom": "Développé militaire avec haltères (assis)",
+      "file": "T141/femme-depart.png",
+      "url": "/demo-exercises/T141/femme-depart.png",
+      "bytes": 623597,
+      "sha256": "6b7219b0d0435d0051c6f030f69448c1d7971a685ef4e49649d6e13775b9e074"
+    },
+    {
+      "exerciseId": "T141",
+      "collection": "training",
+      "nom": "Développé militaire avec haltères (assis)",
+      "file": "T141/femme-arrivee.png",
+      "url": "/demo-exercises/T141/femme-arrivee.png",
+      "bytes": 646500,
+      "sha256": "3372b798ce0bc4e2d22ffdbeffcfaddfb8e564ce16e2d71c2ab0571c5c7b3216"
+    },
+    {
+      "exerciseId": "T012",
+      "collection": "training",
+      "nom": "Hip Thrust",
+      "file": "T012/homme-depart.png",
+      "url": "/demo-exercises/T012/homme-depart.png",
+      "bytes": 1647818,
+      "sha256": "62d0611f22e66cad97674a6d3bc2c58ff39aa50474d57b0e741ce57c220647e5"
+    },
+    {
+      "exerciseId": "T012",
+      "collection": "training",
+      "nom": "Hip Thrust",
+      "file": "T012/homme-arrivee.png",
+      "url": "/demo-exercises/T012/homme-arrivee.png",
+      "bytes": 1254626,
+      "sha256": "26b95123fef1b775977c061ce26d0d3c99b5d1e34f21c79cbdd9174c19ec5280"
+    },
+    {
+      "exerciseId": "T012",
+      "collection": "training",
+      "nom": "Hip Thrust",
+      "file": "T012/femme-depart.png",
+      "url": "/demo-exercises/T012/femme-depart.png",
+      "bytes": 1585776,
+      "sha256": "b27c65fc0b9882882edd6196c232f2610b604ac7df9f0d500b5f08ecf360ab41"
+    },
+    {
+      "exerciseId": "T012",
+      "collection": "training",
+      "nom": "Hip Thrust",
+      "file": "T012/femme-arrivee.png",
+      "url": "/demo-exercises/T012/femme-arrivee.png",
+      "bytes": 1310177,
+      "sha256": "3b012261dbc9600c7a43506aa6ea1a7af4c24274999f96c3386c69d819cba45f"
+    },
+    {
+      "exerciseId": "T243",
+      "collection": "training",
+      "nom": "Gainage ventral sur coudes",
+      "file": "T243/homme-depart.png",
+      "url": "/demo-exercises/T243/homme-depart.png",
+      "bytes": 563498,
+      "sha256": "4d6d6b95582c480947e21ebf5c7f208a6728b5f0942934857a7b9778d5323fc7"
+    },
+    {
+      "exerciseId": "T243",
+      "collection": "training",
+      "nom": "Gainage ventral sur coudes",
+      "file": "T243/femme-depart.png",
+      "url": "/demo-exercises/T243/femme-depart.png",
+      "bytes": 392926,
+      "sha256": "cd201dd75fa8b10f36b53cacead662774d63129a9becd24c8cad252c9ca422ea"
+    },
+    {
+      "exerciseId": "T247",
+      "collection": "training",
+      "nom": "Gainage latéral sur coude",
+      "file": "T247/homme-depart.png",
+      "url": "/demo-exercises/T247/homme-depart.png",
+      "bytes": 423369,
+      "sha256": "4eb7d5aecaeb36baba6a648f73cede637b9340d189144c97480bf1f69501b116"
+    },
+    {
+      "exerciseId": "T247",
+      "collection": "training",
+      "nom": "Gainage latéral sur coude",
+      "file": "T247/femme-depart.png",
+      "url": "/demo-exercises/T247/femme-depart.png",
+      "bytes": 391926,
+      "sha256": "f3b15c0bd4479dd8e20b67fa3ca12ca70334246b1241745ab3db579cf1db01e7"
+    },
+    {
+      "exerciseId": "T103",
+      "collection": "training",
+      "nom": "Curl biceps alterné avec haltères",
+      "file": "T103/homme-depart.png",
+      "url": "/demo-exercises/T103/homme-depart.png",
+      "bytes": 622550,
+      "sha256": "a0842fbf706876f6bd9736787b2c7c408a8d3fb2ad29293369ecbe84c445b676"
+    },
+    {
+      "exerciseId": "T103",
+      "collection": "training",
+      "nom": "Curl biceps alterné avec haltères",
+      "file": "T103/homme-arrivee.png",
+      "url": "/demo-exercises/T103/homme-arrivee.png",
+      "bytes": 586916,
+      "sha256": "d80c5b0fe212add12a180332fead631fce98576e1e7f5eb176ac177ad53b49fd"
+    },
+    {
+      "exerciseId": "T103",
+      "collection": "training",
+      "nom": "Curl biceps alterné avec haltères",
+      "file": "T103/femme-depart.png",
+      "url": "/demo-exercises/T103/femme-depart.png",
+      "bytes": 483187,
+      "sha256": "3a7df5027d5b22dbd07b30c53a7dde2803eedc4926e4d37289b24d1d08bbf0bc"
+    },
+    {
+      "exerciseId": "T103",
+      "collection": "training",
+      "nom": "Curl biceps alterné avec haltères",
+      "file": "T103/femme-arrivee.png",
+      "url": "/demo-exercises/T103/femme-arrivee.png",
+      "bytes": 542470,
+      "sha256": "c35a2b5c33922e39578672171a62d4b3996e8151cd25c65980cb31f0aa15275b"
+    },
+    {
+      "exerciseId": "T089",
+      "collection": "training",
+      "nom": "Extension triceps à la corde",
+      "file": "T089/homme-depart.png",
+      "url": "/demo-exercises/T089/homme-depart.png",
+      "bytes": 1835783,
+      "sha256": "ba6f7c66275e89a584ad4d847f1e9fe140e802a9b971dd4ee67dff99b17df9c0"
+    },
+    {
+      "exerciseId": "T089",
+      "collection": "training",
+      "nom": "Extension triceps à la corde",
+      "file": "T089/homme-arrivee.png",
+      "url": "/demo-exercises/T089/homme-arrivee.png",
+      "bytes": 1864114,
+      "sha256": "713c868496c5ed8e17e01e451325ea5bc5148148843aa1bd5b1a7503d001db8f"
+    },
+    {
+      "exerciseId": "T089",
+      "collection": "training",
+      "nom": "Extension triceps à la corde",
+      "file": "T089/femme-depart.png",
+      "url": "/demo-exercises/T089/femme-depart.png",
+      "bytes": 1844841,
+      "sha256": "ecab609b079158234d1217831e98bfe9415d0531c0468e930a377f42c24de411"
+    },
+    {
+      "exerciseId": "T089",
+      "collection": "training",
+      "nom": "Extension triceps à la corde",
+      "file": "T089/femme-arrivee.png",
+      "url": "/demo-exercises/T089/femme-arrivee.png",
+      "bytes": 1897202,
+      "sha256": "37a3d1e4035029a477201336dd0cd737491593ee0f330f840778c36a81e0d25e"
+    },
+    {
+      "exerciseId": "T026",
+      "collection": "training",
+      "nom": "Presse à Jambes",
+      "file": "T026/homme-depart.png",
+      "url": "/demo-exercises/T026/homme-depart.png",
+      "bytes": 1800553,
+      "sha256": "27bb57e9baa3f1b00a4e6d29f7bfca415166683cea39260b8c647de0d5c81f1a"
+    },
+    {
+      "exerciseId": "T026",
+      "collection": "training",
+      "nom": "Presse à Jambes",
+      "file": "T026/homme-arrivee.png",
+      "url": "/demo-exercises/T026/homme-arrivee.png",
+      "bytes": 1730121,
+      "sha256": "fca1aeaa00d83033e08a955e8824076f0f2c8efc4b281f790d5412f767aa84c3"
+    },
+    {
+      "exerciseId": "T026",
+      "collection": "training",
+      "nom": "Presse à Jambes",
+      "file": "T026/femme-depart.png",
+      "url": "/demo-exercises/T026/femme-depart.png",
+      "bytes": 1328341,
+      "sha256": "f5fc40fd9bff20d66a485abace429d1e710329abc3faf5bce1d7b6a467ec40d2"
+    },
+    {
+      "exerciseId": "T026",
+      "collection": "training",
+      "nom": "Presse à Jambes",
+      "file": "T026/femme-arrivee.png",
+      "url": "/demo-exercises/T026/femme-arrivee.png",
+      "bytes": 774549,
+      "sha256": "8c749fa63b9b46a68bb114ecf3a6203c27bd30dd0bfbd3b9647b2a978c372144"
+    },
+    {
+      "exerciseId": "T019",
+      "collection": "training",
+      "nom": "Leg Curl Assis",
+      "file": "T019/homme-depart.png",
+      "url": "/demo-exercises/T019/homme-depart.png",
+      "bytes": 1352399,
+      "sha256": "06048e6cfefdf1819f3da77f5271520dcf27aaeac8a296bb5b647f8e0aaeb97b"
+    },
+    {
+      "exerciseId": "T019",
+      "collection": "training",
+      "nom": "Leg Curl Assis",
+      "file": "T019/homme-arrivee.png",
+      "url": "/demo-exercises/T019/homme-arrivee.png",
+      "bytes": 1277457,
+      "sha256": "7ac8e1deebf074da97bcb0680063fb06c6b0e39c62ff9d6efa2ba2328690343e"
+    },
+    {
+      "exerciseId": "T019",
+      "collection": "training",
+      "nom": "Leg Curl Assis",
+      "file": "T019/femme-depart.png",
+      "url": "/demo-exercises/T019/femme-depart.png",
+      "bytes": 1306205,
+      "sha256": "a63ef870172a9dda5282261d8e49f2b43b1e7743aece61ec8817c33b18385257"
+    },
+    {
+      "exerciseId": "T019",
+      "collection": "training",
+      "nom": "Leg Curl Assis",
+      "file": "T019/femme-arrivee.png",
+      "url": "/demo-exercises/T019/femme-arrivee.png",
+      "bytes": 1218821,
+      "sha256": "e69a8f6d2f00df4e828b83212d0dff2f6906083f696e86341084f917564d0672"
+    },
+    {
+      "exerciseId": "ER010",
+      "collection": "ergometre",
+      "nom": "Vélo stationnaire - Pédalage continu",
+      "file": "ER010/homme-depart.png",
+      "url": "/demo-exercises/ER010/homme-depart.png",
+      "bytes": 1302231,
+      "sha256": "73c5283bdeafa65d91ef9dafee42e7823b803e83f73e1a83fc6395ff3915b86c"
+    },
+    {
+      "exerciseId": "ER010",
+      "collection": "ergometre",
+      "nom": "Vélo stationnaire - Pédalage continu",
+      "file": "ER010/femme-depart.png",
+      "url": "/demo-exercises/ER010/femme-depart.png",
+      "bytes": 1226898,
+      "sha256": "9dd82ee7f9f792033218c47e12468c787cc2c9c772e7ca3d33cced54e6299d57"
+    },
+    {
+      "exerciseId": "ER017",
+      "collection": "ergometre",
+      "nom": "Tapis marche inclinée",
+      "file": "ER017/homme-depart.png",
+      "url": "/demo-exercises/ER017/homme-depart.png",
+      "bytes": 1306137,
+      "sha256": "c5d149b305bcbd47b7c581e01fb980a2862d793fcae2617f8c416ffa206bec5f"
+    },
+    {
+      "exerciseId": "ER017",
+      "collection": "ergometre",
+      "nom": "Tapis marche inclinée",
+      "file": "ER017/femme-depart.png",
+      "url": "/demo-exercises/ER017/femme-depart.png",
+      "bytes": 1215995,
+      "sha256": "e35bcd3d5a53c88c8e0a2eef42c425084b285a7302e82a9010e42c7a00936722"
+    },
+    {
+      "exerciseId": "ER001",
+      "collection": "ergometre",
+      "nom": "Rameur - Tirage complet",
+      "file": "ER001/homme-depart.png",
+      "url": "/demo-exercises/ER001/homme-depart.png",
+      "bytes": 1072249,
+      "sha256": "23501a344abe5196a1f4903835b981a794b788f6cf5ad5035f1f746b7fcfb5b3"
+    },
+    {
+      "exerciseId": "ER001",
+      "collection": "ergometre",
+      "nom": "Rameur - Tirage complet",
+      "file": "ER001/homme-arrivee.png",
+      "url": "/demo-exercises/ER001/homme-arrivee.png",
+      "bytes": 1046728,
+      "sha256": "8a0b8b120794c86ab87cc03e7faeb8e895ea61bd22e280dd1aed3c33e58ab917"
+    },
+    {
+      "exerciseId": "ER001",
+      "collection": "ergometre",
+      "nom": "Rameur - Tirage complet",
+      "file": "ER001/femme-depart.png",
+      "url": "/demo-exercises/ER001/femme-depart.png",
+      "bytes": 1048877,
+      "sha256": "01ed0832e98da621017a9cc0a79014b15822d6d5e8408a8a061f49bd7c078cfd"
+    },
+    {
+      "exerciseId": "ER001",
+      "collection": "ergometre",
+      "nom": "Rameur - Tirage complet",
+      "file": "ER001/femme-arrivee.png",
+      "url": "/demo-exercises/ER001/femme-arrivee.png",
+      "bytes": 1001817,
+      "sha256": "9b5de63d45d20dde0a4c984c7fbf7045002a6f1f56892122668a4edf4625cea4"
+    },
+    {
+      "exerciseId": "E001",
+      "collection": "warmup",
+      "nom": "Jumping Jacks",
+      "file": "E001/homme-depart.png",
+      "url": "/demo-exercises/E001/homme-depart.png",
+      "bytes": 1015342,
+      "sha256": "8523f3b019e1bd8736f27caa7db3cb08bb9d4e0a5e23517c58797501163fdc92"
+    },
+    {
+      "exerciseId": "E001",
+      "collection": "warmup",
+      "nom": "Jumping Jacks",
+      "file": "E001/homme-arrivee.png",
+      "url": "/demo-exercises/E001/homme-arrivee.png",
+      "bytes": 1011482,
+      "sha256": "6eda089e7b968719e08fdba0f31ea6d3423062674768861adc9fa082e1ac57a2"
+    },
+    {
+      "exerciseId": "E001",
+      "collection": "warmup",
+      "nom": "Jumping Jacks",
+      "file": "E001/femme-depart.png",
+      "url": "/demo-exercises/E001/femme-depart.png",
+      "bytes": 974119,
+      "sha256": "0dd3e6ce9e4b3a0c723fb6fd6cbbbb344c569655e1e5dc9fecf9ccbb9e3e55bf"
+    },
+    {
+      "exerciseId": "E001",
+      "collection": "warmup",
+      "nom": "Jumping Jacks",
+      "file": "E001/femme-arrivee.png",
+      "url": "/demo-exercises/E001/femme-arrivee.png",
+      "bytes": 979433,
+      "sha256": "2d47829d2fb34e524b8a01437008ecfaaadc36cb55563417b3b0a88faf8be0ec"
+    },
+    {
+      "exerciseId": "E007",
+      "collection": "warmup",
+      "nom": "Rotations avant",
+      "file": "E007/homme-depart.png",
+      "url": "/demo-exercises/E007/homme-depart.png",
+      "bytes": 993723,
+      "sha256": "2b97581827ca814426d013474b7fe4b7f50523906dfda1d3c66708e431ba4217"
+    },
+    {
+      "exerciseId": "E007",
+      "collection": "warmup",
+      "nom": "Rotations avant",
+      "file": "E007/homme-arrivee.png",
+      "url": "/demo-exercises/E007/homme-arrivee.png",
+      "bytes": 957009,
+      "sha256": "c29517c3126ea1f491faff329eea3106415c4c548cd9a8ca6cf600be6064c378"
+    },
+    {
+      "exerciseId": "E007",
+      "collection": "warmup",
+      "nom": "Rotations avant",
+      "file": "E007/femme-depart.png",
+      "url": "/demo-exercises/E007/femme-depart.png",
+      "bytes": 979173,
+      "sha256": "e474aabd90b69e24a10656cc76af0439d43287753bfe71a93ccd75a57d1a4c61"
+    },
+    {
+      "exerciseId": "E007",
+      "collection": "warmup",
+      "nom": "Rotations avant",
+      "file": "E007/femme-arrivee.png",
+      "url": "/demo-exercises/E007/femme-arrivee.png",
+      "bytes": 971624,
+      "sha256": "db3ae9c08fa0f6cdf9f057c575633084b679e068a2a5d144d80552bd05a47143"
+    },
+    {
+      "exerciseId": "E018",
+      "collection": "warmup",
+      "nom": "Rotation du tronc",
+      "file": "E018/homme-depart.png",
+      "url": "/demo-exercises/E018/homme-depart.png",
+      "bytes": 1071145,
+      "sha256": "6910516617971f44238f249832d2c243ec115b638e4bdcdf957eb0ed3514693d"
+    },
+    {
+      "exerciseId": "E018",
+      "collection": "warmup",
+      "nom": "Rotation du tronc",
+      "file": "E018/homme-arrivee.png",
+      "url": "/demo-exercises/E018/homme-arrivee.png",
+      "bytes": 1028779,
+      "sha256": "3dbe69eeb5df7d3a39e76131ecf976f8b4c4572b6a9466ee46506efd61999afb"
+    },
+    {
+      "exerciseId": "E018",
+      "collection": "warmup",
+      "nom": "Rotation du tronc",
+      "file": "E018/femme-depart.png",
+      "url": "/demo-exercises/E018/femme-depart.png",
+      "bytes": 1007426,
+      "sha256": "21f85d327c8c318a59fafdfb3b5c993689239fb751c92cf8dd44bdd65c605bc4"
+    },
+    {
+      "exerciseId": "E018",
+      "collection": "warmup",
+      "nom": "Rotation du tronc",
+      "file": "E018/femme-arrivee.png",
+      "url": "/demo-exercises/E018/femme-arrivee.png",
+      "bytes": 906369,
+      "sha256": "4f851816e8c7b8c7f06ad6b92dabe9ab2ddb6b5c9c2561800272af4c25c1df48"
+    },
+    {
+      "exerciseId": "C001",
+      "collection": "cooldown",
+      "nom": "Posture de l’enfant (Child's Pose)",
+      "file": "C001/homme-depart.png",
+      "url": "/demo-exercises/C001/homme-depart.png",
+      "bytes": 1245786,
+      "sha256": "64fe37e6edb55a28e2b563a6f6d53835cd937e1acf1470e252c8ccbd0658d63f"
+    },
+    {
+      "exerciseId": "C001",
+      "collection": "cooldown",
+      "nom": "Posture de l’enfant (Child's Pose)",
+      "file": "C001/femme-depart.png",
+      "url": "/demo-exercises/C001/femme-depart.png",
+      "bytes": 1226837,
+      "sha256": "c34868afcbc16a5519260837aec54c0b92e76c28d11164478ea617d58426e7e0"
+    },
+    {
+      "exerciseId": "C049",
+      "collection": "cooldown",
+      "nom": "Stretching quadriceps debout en tirant le pied",
+      "file": "C049/homme-depart.png",
+      "url": "/demo-exercises/C049/homme-depart.png",
+      "bytes": 482497,
+      "sha256": "557dca731eb8263fcceaa29bf711082d469c97152876e316e4aac6d5de430f03"
+    },
+    {
+      "exerciseId": "C049",
+      "collection": "cooldown",
+      "nom": "Stretching quadriceps debout en tirant le pied",
+      "file": "C049/femme-depart.png",
+      "url": "/demo-exercises/C049/femme-depart.png",
+      "bytes": 463485,
+      "sha256": "13d6f2564cf8c4b83d0e5d73ace15fdaacfe3360f380fd462997837ac14229b5"
+    },
+    {
+      "exerciseId": "C060",
+      "collection": "cooldown",
+      "nom": "Stretching ischio-jambiers assis jambes tendues",
+      "file": "C060/homme-depart.png",
+      "url": "/demo-exercises/C060/homme-depart.png",
+      "bytes": 923153,
+      "sha256": "9754bc184df73a3703cac41dc157f44dac6773ef3698273166b9fdfe8ff43bc1"
+    },
+    {
+      "exerciseId": "C060",
+      "collection": "cooldown",
+      "nom": "Stretching ischio-jambiers assis jambes tendues",
+      "file": "C060/femme-depart.png",
+      "url": "/demo-exercises/C060/femme-depart.png",
+      "bytes": 949875,
+      "sha256": "6e143a711f5f4e03c5ea8373411ee0e2adec99b910f55a4b092e2229f3e907af"
+    },
+    {
+      "exerciseId": "C112",
+      "collection": "cooldown",
+      "nom": "Stretching pectoraux debout bras contre un mur",
+      "file": "C112/homme-depart.png",
+      "url": "/demo-exercises/C112/homme-depart.png",
+      "bytes": 1188388,
+      "sha256": "b235ca7ffac6b4bf1a302afe1fde5dc85a3e9b63c1ec31646011fdd44341e635"
+    },
+    {
+      "exerciseId": "C112",
+      "collection": "cooldown",
+      "nom": "Stretching pectoraux debout bras contre un mur",
+      "file": "C112/femme-depart.png",
+      "url": "/demo-exercises/C112/femme-depart.png",
+      "bytes": 1214189,
+      "sha256": "e55c31440d03dd309200c04aeb4be129405942ac5a8535f26ff6cbb7dbf57775"
+    }
+  ]
+}

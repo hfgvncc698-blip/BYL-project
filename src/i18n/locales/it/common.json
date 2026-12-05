@@ -4030,7 +4030,7 @@
       "masquer_details": "Nascondi dettagli",
       "suivi_nutrition": "Monitoraggio della nutrizione",
       "ration_alimentaire": "Razione alimentare",
-      "prot": "• Protezione",
+      "prot": "• Proteine",
       "g_lipides": "g • Lipidi",
       "g_glucides": "g • Carboidrati",
       "g": "g",
@@ -4832,6 +4832,7 @@
       "partager_cette_fiche": "Condividi questa scheda"
     },
     "NutritionAssessmentEditor": {
+      "aucune_pathologie_selectionnee": "Nessuna patologia selezionata",
       "aucun_resultat": "Nessun risultato",
       "enregistre": "Registrato",
       "acces_refuse": "Accesso negato",
@@ -4959,7 +4960,17 @@
       "client_et_objectif": "Cliente e obiettivo",
       "reperes_mesures": "Riferimenti misure",
       "points_de_vigilance": "Punti di attenzione",
-      "open_section": "Apri"
+      "open_section": "Apri",
+      "pathology": {
+        "aucune": "Nessuna",
+        "diabete": "Diabete",
+        "hta_hypertension": "Ipertensione arteriosa",
+        "hypothyroidie": "Ipotiroidismo",
+        "hyperthyroidie": "Ipertiroidismo",
+        "hypercholesterolemie": "Ipercolesterolemia",
+        "troubles_digestifs": "Disturbi digestivi",
+        "tca_troubles_du_comportement_alimentaire": "Disturbi del comportamento alimentare"
+      }
     },
     "NutritionQuickCreateModal": {
       "commence_un_bilan_nutrition_meme_si_le_client_n_a_": "Se l’e-mail corrisponde a un cliente già presente nel tuo spazio, viene recuperato il suo storico. Altrimenti viene creata una nuova valutazione.",

@@ -1,3 +1,4 @@
+import { NUTRITION_PDF_LANGUAGES, nutritionPdfLanguage, nutritionPdfLanguageLabel, nutritionPdfContext, nutritionPdfFood, nutritionPdfAdvice, nutritionPdfDate } from "../utils/nutritionPdfPresentation.js";
 import { loadCiqual as loadTranslatedCiqual } from "../utils/ciqualLoader";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { hydrationReferenceText } from "../utils/nutritionHydration";
@@ -8,6 +9,7 @@ import { useNavigationSave } from "../hooks/useNavigationSave";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
+  Select,
   Badge,
   Button,
   Heading,
@@ -72,7 +74,7 @@ import { generateRecipesFromMealCourses } from "../utils/recipeGenerationService
 import { canUseCustomBranding, hasPlanModule } from "../utils/proPlanAccess";
 import { apiFetch } from "../utils/api";
 import { translateNutritionFoodName, translateNutritionObjective } from "../utils/nutritionFoodI18n";
-import i18n from "../i18n/index";
+import i18n, { ensureLanguageLoaded } from "../i18n/index";
 import { navigateWithDomFallback } from "../utils/navigationFallback";
 import {
   pdf,
@@ -94,7 +96,7 @@ const safeSetSmallLocal = (key, value) => {
 };
 
 const r0 = (value) => Math.round(rationMenuNum(value));
-const LEGACY_BYL_LOCAL = "/logo-byl.png?v=palm-20261027";
+const BYL_PDF_LOGO = "/logo-byl-day.png?v=mono-20261202";
 const formatValidationDate = (value) => {
   const date = value?.toDate?.() || (value ? new Date(value) : null);
   if (!date || Number.isNaN(date.getTime())) return "";
@@ -165,38 +167,38 @@ const ciqualName = (row) =>
   firstNonEmpty(row?.alim_nom_fr, row?.alim_nom, row?.name, row?.nom, row?.designation, row?.designation_fr, "");
 
 const menuPdfStyles = StyleSheet.create({
-  page: { fontFamily: "BYL Nutrition Sans", paddingTop: 104, paddingLeft: 38, paddingRight: 38, paddingBottom: 58, fontSize: 10, color: "#0B1B3A", backgroundColor: "#F8FBFF" },
+  page: { fontFamily: "BYL Nutrition Sans", paddingTop: 104, paddingLeft: 38, paddingRight: 38, paddingBottom: 58, fontSize: 10, color: "#171717", backgroundColor: "#FFFFFF" },
   header: {
     position: "absolute",
     top: 24,
     left: 38,
     right: 38,
     borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: "#D4D4D4",
     paddingBottom: 12,
     flexDirection: "row",
     alignItems: "center",
   },
   headerLeft: { flexDirection: "row", alignItems: "center", width: 170 },
   logo: { width: 26, height: 26, marginRight: 10 },
-  brand: { fontSize: 12, fontWeight: 700, color: "#1F5EFF" },
-  coachName: { fontSize: 11, fontWeight: 700, color: "#193B8A" },
+  brand: { fontSize: 12, fontWeight: 700, color: "#171717" },
+  coachName: { fontSize: 11, fontWeight: 700, color: "#171717" },
   clientName: { fontSize: 11, fontWeight: 700, textAlign: "right" },
   headerCenter: { flex: 1, alignItems: "center" },
-  title: { fontSize: 18, fontWeight: 700, textAlign: "center", color: "#111827" },
+  title: { fontSize: 18, fontWeight: 700, textAlign: "center", color: "#171717" },
   subtitle: { fontSize: 11, opacity: 0.75, marginTop: 4, textAlign: "center" },
   headerRight: { width: 170, alignItems: "flex-end" },
   date: { fontSize: 10, opacity: 0.6 },
-  sectionTitle: { fontSize: 13, fontWeight: 700, color: "#1F5EFF", marginBottom: 8 },
-  dayCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14, padding: 12, marginBottom: 12 },
+  sectionTitle: { fontSize: 13, fontWeight: 700, color: "#171717", marginBottom: 8 },
+  dayCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 14, padding: 12, marginBottom: 12 },
   dayHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  dayTitle: { fontSize: 13, fontWeight: 700, color: "#111827" },
-  totalPill: { backgroundColor: "#EAF5EF", color: "#166534", borderRadius: 999, paddingTop: 3, paddingBottom: 3, paddingLeft: 8, paddingRight: 8, fontSize: 9, fontWeight: 700 },
+  dayTitle: { fontSize: 13, fontWeight: 700, color: "#171717" },
+  totalPill: { backgroundColor: "#F5F5F5", color: "#171717", borderRadius: 999, paddingTop: 3, paddingBottom: 3, paddingLeft: 8, paddingRight: 8, fontSize: 9, fontWeight: 700 },
   mealGrid: { flexDirection: "row", flexWrap: "wrap", marginLeft: -4, marginRight: -4 },
-  mealCard: { width: "48%", backgroundColor: "#F9FAFB", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 10, padding: 8, margin: 4 },
-  mealTitle: { fontSize: 10, fontWeight: 700, color: "#111827", marginBottom: 5 },
+  mealCard: { width: "48%", backgroundColor: "#F5F5F5", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 10, padding: 8, margin: 4 },
+  mealTitle: { fontSize: 10, fontWeight: 700, color: "#171717", marginBottom: 5 },
   itemLine: { fontSize: 9, marginBottom: 3, lineHeight: 1.25 },
-  itemQty: { color: "#64748B" },
+  itemQty: { color: "#525252" },
   empty: { fontSize: 11, opacity: 0.7, marginTop: 6 },
   footer: {
     position: "absolute",
@@ -207,23 +209,23 @@ const menuPdfStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
+    borderTopColor: "#D4D4D4",
     paddingTop: 12,
     paddingBottom: 12,
   },
   footerLogo: { width: 16, height: 16, marginRight: 8 },
   footerText: { fontSize: 9, opacity: 0.65, textAlign: "center" },
-  adviceSheet: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 14, padding: 12, marginBottom: 12 },
-  adviceSheetTitle: { fontSize: 13, fontWeight: 700, color: "#111827", marginBottom: 8 },
-  adviceSheetContent: { fontSize: 10, lineHeight: 1.4, color: "#374151" },
+  adviceSheet: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 14, padding: 12, marginBottom: 12 },
+  adviceSheetTitle: { fontSize: 13, fontWeight: 700, color: "#171717", marginBottom: 8 },
+  adviceSheetContent: { fontSize: 10, lineHeight: 1.4, color: "#525252" },
   infoGrid: { flexDirection: "row", flexWrap: "wrap", marginLeft: -4, marginRight: -4, marginBottom: 10 },
-  infoCard: { width: "48%", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 10, padding: 8, margin: 4 },
-  infoLabel: { fontSize: 8, color: "#64748B", textTransform: "uppercase", marginBottom: 3 },
-  infoValue: { fontSize: 10, color: "#111827", fontWeight: 700, lineHeight: 1.3 },
-  fullCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: 12, padding: 10, marginBottom: 10 },
-  mutedLine: { fontSize: 9, color: "#64748B", lineHeight: 1.35, marginTop: 2 },
-  recipeTitle: { fontSize: 11, fontWeight: 700, color: "#111827", marginBottom: 4 },
-  subSectionTitle: { fontSize: 10, fontWeight: 700, color: "#193B8A", marginBottom: 5 },
+  infoCard: { width: "48%", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 10, padding: 8, margin: 4 },
+  infoLabel: { fontSize: 8, color: "#525252", textTransform: "uppercase", marginBottom: 3 },
+  infoValue: { fontSize: 10, color: "#171717", fontWeight: 700, lineHeight: 1.3 },
+  fullCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#D4D4D4", borderRadius: 12, padding: 10, marginBottom: 10 },
+  mutedLine: { fontSize: 9, color: "#525252", lineHeight: 1.35, marginTop: 2 },
+  recipeTitle: { fontSize: 11, fontWeight: 700, color: "#171717", marginBottom: 4 },
+  subSectionTitle: { fontSize: 10, fontWeight: 700, color: "#171717", marginBottom: 5 },
 });
 
 const menuDayMacroLine = (totals) => {
@@ -273,19 +275,20 @@ const pdfListText = (items, fallback = i18n.t("auto.MenuJournalierFromRation.auc
   return clean.length ? clean.join(", ") : fallback;
 };
 
-const rationFoodLabel = (label) => {
+const rationFoodLabel = (label, context = i18n) => {
   const key = String(label || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-  return i18n.t(`auto.RationSpontaneeExcel.labels.${key}`, translateNutritionFoodName(label, i18n.resolvedLanguage || i18n.language || "fr"));
+  return context.t(`auto.RationSpontaneeExcel.labels.${key}`, translateNutritionFoodName(label, context.resolvedLanguage || context.language || "fr"));
 };
 
-const menuMealLabel = (mealKey) => {
-  if (mealKey === "petit_dej") return i18n.t("auto.MenuJournalierFromRation.petit_dejeuner", "Petit-déjeuner");
-  if (mealKey === "dejeuner") return i18n.t("auto.MenuJournalierFromRation.dejeuner", "Déjeuner");
-  if (mealKey === "diner") return i18n.t("auto.MenuJournalierFromRation.diner", "Dîner");
-  return `${i18n.t("auto.MenuJournalierFromRation.collation", "Collation")} ${mealKey.split("_").at(-1)}`;
+const menuMealLabel = (mealKey, context = i18n) => {
+  if (mealKey === "petit_dej") return context.t("auto.MenuJournalierFromRation.petit_dejeuner", "Petit-déjeuner");
+  if (mealKey === "dejeuner") return context.t("auto.MenuJournalierFromRation.dejeuner", "Déjeuner");
+  if (mealKey === "diner") return context.t("auto.MenuJournalierFromRation.diner", "Dîner");
+  return `${context.t("auto.MenuJournalierFromRation.collation", "Collation")} ${mealKey.split("_").at(-1)}`;
 };
 
-function MenuPdfDoc({
+export function MenuPdfDoc({
+  pdfI18n,
   RationMealsPdf,
   clientName,
   coachName,
@@ -304,12 +307,13 @@ function MenuPdfDoc({
   adviceSheets,
   patientNote,
 }) {
-  const dateStr = date?.toLocaleDateString ? date.toLocaleDateString(i18n.resolvedLanguage || i18n.language || "fr") : "";
+  const i18n = pdfI18n;
+  const dateStr = nutritionPdfDate(date, i18n.language);
   const selectedSections = { ...emptyShareSections(), ...(sections || {}) };
   const hasDays = Array.isArray(days) && days.some((day) => day.meals.some((meal) => meal.items.length));
   const printableRecipes = Array.isArray(recipes) ? recipes : [];
   const printableShoppingList = Array.isArray(shoppingList) ? shoppingList : [];
-  const printableAdviceSheets = Array.isArray(adviceSheets) ? adviceSheets.map((sheet) => getAdviceSheetPreview(sheet)) : [];
+  const printableAdviceSheets = Array.isArray(adviceSheets) ? adviceSheets.map((sheet) => nutritionPdfAdvice(sheet, i18n)) : [];
   return (
     <Document>
       <Page size="A4" style={menuPdfStyles.page}>
@@ -346,8 +350,8 @@ function MenuPdfDoc({
             <PdfText style={menuPdfStyles.sectionTitle}>{i18n.t("auto.MenuJournalierFromRation.ration_spontanee_habitudes_alimentaires", "Ration spontanée / habitudes alimentaires")}</PdfText>
             <RationMealsPdf
               meals={foodSurvey?.meals || []}
-              mealLabel={menuMealLabel}
-              foodLabel={rationFoodLabel}
+              mealLabel={(key) => menuMealLabel(key, i18n)}
+              foodLabel={(label) => rationFoodLabel(label, i18n)}
               locale={i18n.resolvedLanguage || i18n.language || "fr"}
             />
           </>
@@ -357,15 +361,15 @@ function MenuPdfDoc({
           <>
             <PdfText style={menuPdfStyles.sectionTitle}>{i18n.t("auto.MenuJournalierFromRation.ration_alimentaire_construite", "Ration alimentaire construite")}</PdfText>
             <View style={menuPdfStyles.infoGrid}>
-              <PdfInfoCard label={i18n.t("auto.MenuJournalierFromRation.source", "Source")} value={ration?.sourceLabel} />
               <PdfInfoCard label={i18n.t("auto.MenuJournalierFromRation.energie", "Énergie")} value={ration?.kcal ? `${r0(ration.kcal)} kcal` : i18n.t("auto.MenuJournalierFromRation.ration_a_relire", "Ration à relire")} />
               <PdfInfoCard label={i18n.t("auto.MenuJournalierFromRation.repas_de_reference", "Repas de référence")} value={String(ration?.coveredMeals || 0)} />
               <PdfInfoCard label={i18n.t("auto.MenuJournalierFromRation.macros", "Macros")} value={ration?.macroLine || "—"} />
             </View>
             <RationMealsPdf
+              categoriesOnly
               meals={ration?.meals || []}
-              mealLabel={menuMealLabel}
-              foodLabel={rationFoodLabel}
+              mealLabel={(key) => menuMealLabel(key, i18n)}
+              foodLabel={(label) => rationFoodLabel(label, i18n)}
               locale={i18n.resolvedLanguage || i18n.language || "fr"}
             />
           </>
@@ -641,6 +645,9 @@ export default function MenuJournalierFromRation() {
   const [preparingShare, setPreparingShare] = useState(false);
   const [savingShare, setSavingShare] = useState(false);
   const [clientEmail, setClientEmail] = useState("");
+  const [clientLanguage, setClientLanguage] = useState("");
+  const [selectedPdfLanguage, setSelectedPdfLanguage] = useState("");
+  useEffect(() => { setSelectedPdfLanguage(""); }, [assessmentId]);
   const [showPatientRecipes, setShowPatientRecipes] = useState(false);
   const [showPatientShoppingList, setShowPatientShoppingList] = useState(false);
   const [shoppingListPeriod, setShoppingListPeriod] = useState("");
@@ -661,7 +668,7 @@ export default function MenuJournalierFromRation() {
         ? user?.logoUrl || user?.photoURL || user?.avatarUrl || ""
         : "";
       const coachLogo = await toDataUrlSafe(preferred);
-      const fallback = await toDataUrlSafe(LEGACY_BYL_LOCAL);
+      const fallback = await toDataUrlSafe(BYL_PDF_LOGO);
       setPdfLogoDataUrl(coachLogo || fallback);
     })();
   }, [documentBrandingAllowed, user?.avatarUrl, user?.logoUrl, user?.photoURL]);
@@ -726,12 +733,15 @@ export default function MenuJournalierFromRation() {
   }, [assessmentRef]);
 
   useEffect(() => {
+    setClientLanguage("");
+    setSelectedPdfLanguage("");
     if (!clientId) return;
     let cancelled = false;
     getDoc(doc(db, "clients", clientId))
       .then((snap) => {
         if (cancelled) return;
         const data = snap.exists() ? snap.data() : {};
+        setClientLanguage([data?.langue, data?.language, data?.locale].map(value => String(value || "").toLowerCase().split(/[-_]/)[0]).find(code => NUTRITION_PDF_LANGUAGES[code]) || "");
         setClientEmail(String(data?.email || data?.emailLower || "").trim());
       })
       .catch(() => {
@@ -825,6 +835,7 @@ export default function MenuJournalierFromRation() {
   );
   const inputs = useMemo(() => docData?.inputs || {}, [docData]);
   const objectiveRaw = useMemo(() => String(needs?.objectiveRaw || inputs?.objectif || inputs?.objective || "").trim(), [needs?.objectiveRaw, inputs]);
+  const pdfLanguage = nutritionPdfLanguage(selectedPdfLanguage, clientLanguage, inputs?.langue, inputs?.language, i18n.language);
   const activeLanguage = i18n.language || i18n.resolvedLanguage || "fr";
   const translatedObjectiveRaw = useMemo(
     () => translateNutritionObjective(objectiveRaw, activeLanguage),
@@ -1494,30 +1505,36 @@ export default function MenuJournalierFromRation() {
       const rationTotals = targets?.ration || {};
       const { default: RationMealsPdf } = await import("./nutrition/RationMealsPdf");
       const { buildFoodSurveyMeals } = await import("../utils/foodSurveyPresentation");
-      const footerLogoDataUrl = await toDataUrlSafe(LEGACY_BYL_LOCAL);
+      const footerLogoDataUrl = await toDataUrlSafe(BYL_PDF_LOGO);
       if (!footerLogoDataUrl) throw new Error("Impossible de charger le logo du site. Réessayez l’export.");
+      await ensureLanguageLoaded(pdfLanguage);
+      const pdfI18n = nutritionPdfContext(i18n, pdfLanguage);
       const blob = await pdf(
         <MenuPdfDoc
+          pdfI18n={pdfI18n}
           RationMealsPdf={RationMealsPdf}
           clientName={patientName}
           coachName={coachPdfName}
-          title={i18n.t("auto.MenuJournalierFromRation.suivi_nutrition", "Suivi nutrition")}
-          subtitle={i18n.t("auto.MenuJournalierFromRation.export_sections_cochees", "Export des éléments cochés")}
+          title={pdfI18n.t("auto.MenuJournalierFromRation.suivi_nutrition", "Suivi nutrition")}
+          subtitle={pdfI18n.t("auto.MenuJournalierFromRation.export_sections_cochees", "Export des éléments cochés")}
           logoDataUrl={pdfLogoDataUrl}
           footerLogoDataUrl={footerLogoDataUrl}
-          days={pdfDays}
+          days={pdfDays.map((day, index) => ({ ...day,
+            label: pdfI18n.t("auto.MenuJournalierFromRation.jour_count", "Jour {{count}}", { count: index + 1 }),
+            meals: day.meals.map((meal, mealIndex) => ({ ...meal, label: menuMealLabel(MENU_MEALS_ORDER[mealIndex], pdfI18n), items: meal.items.map(item => ({ ...item, name: nutritionPdfFood(item.name, pdfI18n) })) })),
+          }))}
           date={now}
           sections={selectedForPdf}
           summary={{
-            clientSummary,
-            hydration: hydrationReferenceText(inputs?.poids, i18n),
-            objective: translatedObjectiveRaw,
-            diet: activeDiet,
-            pathologies,
+            clientSummary: [summaryAge !== null ? pdfI18n.t("auto.MenuJournalierFromRation.age_years", "{{count}} ans", { count: summaryAge }) : "", needs?.sex === "Homme" ? pdfI18n.t("auto.MenuJournalierFromRation.sex_male", "Homme") : needs?.sex === "Femme" ? pdfI18n.t("auto.MenuJournalierFromRation.sex_female", "Femme") : needs?.sex].filter(Boolean).join(" • "),
+            hydration: hydrationReferenceText(inputs?.poids, pdfI18n),
+            objective: translateNutritionObjective(objectiveRaw, pdfLanguage),
+            diet: activeDiet.map(label => pdfI18n.t(`auto.nutritionDiets.${normalizeAdviceText(label).replace(/[^a-z0-9]+/g, "_")}`, label)),
+            pathologies: pathologies.map(label => pdfI18n.t(`auto.NutritionAssessmentEditor.pathology.${normalizeAdviceText(label).replace(/[^a-z0-9]+/g, "_")}`, label)),
           }}
           foodSurvey={{ meals: buildFoodSurveyMeals(foodSurvey, ciqualData) }}
           ration={{
-            sourceLabel,
+            sourceLabel: selectedType === "auto" ? pdfI18n.t("auto.MenuJournalierFromRation.ration_auto", "Ration auto") : selectedType === "pro" ? pdfI18n.t("auto.MenuJournalierFromRation.ration_manuelle", "Ration manuelle") : pdfI18n.t("auto.MenuJournalierFromRation.source_non_identifiee", "Source non identifiée"),
             kcal: rationTotals?.kcal,
             coveredMeals: coveredMealsCount,
             macroLine: [
@@ -1536,7 +1553,7 @@ export default function MenuJournalierFromRation() {
 
       const url = URL.createObjectURL(blob);
       const clientBase = (patientName || "client").replace(/\s+/g, "_").toLowerCase();
-      const filename = `suivi_nutrition-${clientBase}-BYL.pdf`;
+      const filename = `suivi_nutrition-${clientBase}-BYL-${pdfLanguage}.pdf`;
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
@@ -1553,6 +1570,11 @@ export default function MenuJournalierFromRation() {
       setExportingPdf(false);
     }
   }, [
+    selectedType,
+    pdfLanguage,
+    summaryAge,
+    needs?.sex,
+    objectiveRaw,
     activeDiet,
     aiRecipes,
     aiShoppingList,
@@ -2107,8 +2129,11 @@ export default function MenuJournalierFromRation() {
           <ModalHeader>{i18n.t("auto.MenuJournalierFromRation.validation_du_suivi_client", "Validation du suivi client")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody pb={{ base: 56, md: 6 }}>
-            <HStack align="start" justify="space-between" gap={3}>
+            <HStack align="start" justify="space-between" gap={3} flexWrap="wrap">
               <Text color={textMuted} fontSize="sm">{i18n.t("auto.MenuJournalierFromRation.choisis_ce_que_le_client_pourra_consulter_dans_son", "Choisis ce que le client pourra consulter dans son espace. Si tu sauvegardes sans partager, le dossier reste uniquement visible côté professionnel.")}</Text>
+              <Select size="sm" maxW="180px" aria-label={nutritionPdfLanguageLabel(i18n.language)} title={nutritionPdfLanguageLabel(i18n.language)} value={pdfLanguage} onChange={(event) => setSelectedPdfLanguage(event.target.value)}>
+                {Object.entries(NUTRITION_PDF_LANGUAGES).map(([code, label]) => <option key={code} value={code}>PDF : {label}</option>)}
+              </Select>
               <IconButton
                 flexShrink={0}
                 size="sm"

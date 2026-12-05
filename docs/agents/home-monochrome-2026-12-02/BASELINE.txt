@@ -1,0 +1,3 @@
+518c0adec5247f0a3f2d04eb7235a86ec3cf5a0a89553b72875d40236d55ef7d  src/components/Navbar.jsx
+40085c3009344c441347fc5c32b4a4da56a244a629da942a2890c0d29ea9db9a  src/components/HomePage.jsx
+5a5130ba59f22b781f3206f723f4eb00dffa013488cb2aac1854bd607d6f1fa0  src/components/Home.jsx

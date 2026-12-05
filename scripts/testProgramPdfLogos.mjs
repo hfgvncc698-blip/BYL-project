@@ -3,9 +3,14 @@ import { loadProgramPdfLogos } from "../src/utils/programPdfLogos.js";
 
 const user = { proAccess: { branding: "documents" }, logoUrl: "logos/coach/new.png" };
 let finishCustom;
-const pending = loadProgramPdfLogos({ user, convertImage: (source) => source.startsWith("/")
-  ? Promise.resolve("site-image")
-  : new Promise((resolve) => { finishCustom = resolve; }) });
+const requestedSources = [];
+const pending = loadProgramPdfLogos({ user, convertImage: (source) => {
+  requestedSources.push(source);
+  return source.startsWith("/")
+    ? Promise.resolve("site-image")
+    : new Promise((resolve) => { finishCustom = resolve; });
+} });
+assert.deepEqual(requestedSources, ["/logo-byl-day.png?v=mono-20261202", user.logoUrl]);
 let ready = false;
 pending.then(() => { ready = true; });
 await new Promise((resolve) => setTimeout(resolve, 10));

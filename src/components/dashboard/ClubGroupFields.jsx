@@ -15,19 +15,10 @@ export default function ClubGroupFields({ value, onChange, clients, loading, err
     onChange({ ...value, capacity, participantIds: next.slice(0, places), waitlistIds: next.slice(places) });
   };
   const normalize = text => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const visible = clients.filter(client => normalize(client.name).includes(normalize(search)));
+  const visible = clients.filter(client => normalize(client.name).includes(normalize(search)))
+    .sort((a, b) => Number(reservations.includes(b.id)) - Number(reservations.includes(a.id)));
   return (
     <Box borderWidth="1px" borderRadius="16px" p={4} w="full">
-      <FormControl mb={3}><FormLabel>{clubText("Inscriptions à ce cours")}</FormLabel>
-        <Select isDisabled={!manageRegistration} value={value.registrationMode || 'inherit'} onChange={e => onChange(current => ({ ...current, registrationMode: e.target.value }))}>
-          <option value="inherit">{clubText("Réglage du club")}</option><option value="club">{clubText("Gérées par le club")}</option><option value="self">{clubText("Inscriptions autonomes")}</option>
-        </Select>
-      </FormControl>
-      <FormControl isRequired>
-        <FormLabel>{t("clubDashboard.group.capacity", "Nombre de places")}</FormLabel>
-        <Input type="number" min={1} max={500} value={value.capacity ?? 10}
-          onChange={event => updateReservations(reservations, event.target.value)} />
-      </FormControl>
       {!manageParticipants ? <Text mt={3} fontSize="sm">{t("clubDashboard.group.registerLater", "Créez le cours, puis ouvrez une séance dans le calendrier pour inscrire ses participants. Chaque séance dispose de 5 places en liste d’attente.")}</Text> : <>
       <HStack justify="space-between" my={3}>
         <Text fontWeight="600">{t("clubDashboard.group.participants", "Participants")}</Text>
@@ -41,7 +32,7 @@ export default function ClubGroupFields({ value, onChange, clients, loading, err
         placeholder={t("clientsList.searchPlaceholder", "Rechercher un client")}
         aria-label={t("clientsList.searchPlaceholder", "Rechercher un client")} mb={3} />
       {loading ? <Text>{t("common.loading", "Chargement…")}</Text> : error ? <Text role="alert" color="red.400">{error}</Text> : (
-        <VStack align="stretch" maxH="180px" overflowY="auto" spacing={2}>
+        <VStack align="stretch" spacing={2} mb={4}>
           {visible.map(client => <Checkbox key={client.id} isChecked={reservations.includes(client.id)}
             isDisabled={!reservations.includes(client.id) && reservations.length >= Number(value.capacity) + 5}
             onChange={event => updateReservations(event.target.checked ? [...reservations, client.id] : reservations.filter(id => id !== client.id))}>
@@ -52,6 +43,16 @@ export default function ClubGroupFields({ value, onChange, clients, loading, err
       )}
       {waiting.length > 5 && <Text role="alert" color="red.400" mt={2}>{t("clubDashboard.group.overCapacity", "Retirez des participants ou augmentez le nombre de places.")}</Text>}
       </>}
+      <FormControl mb={3}><FormLabel>{clubText("Inscriptions à ce cours")}</FormLabel>
+        <Select isDisabled={!manageRegistration} value={value.registrationMode || 'inherit'} onChange={e => onChange(current => ({ ...current, registrationMode: e.target.value }))}>
+          <option value="inherit">{clubText("Réglage du club")}</option><option value="club">{clubText("Gérées par le club")}</option><option value="self">{clubText("Inscriptions autonomes")}</option>
+        </Select>
+      </FormControl>
+      <FormControl isRequired>
+        <FormLabel>{t("clubDashboard.group.capacity", "Nombre de places")}</FormLabel>
+        <Input type="number" min={1} max={500} value={value.capacity ?? 10}
+          onChange={event => updateReservations(reservations, event.target.value)} />
+      </FormControl>
     </Box>
   );
 }

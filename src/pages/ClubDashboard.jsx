@@ -566,9 +566,12 @@ function ClubDashboardBody() {
   const visibleIds=useMemo(()=>[...new Set(period.appointments.flatMap(e=>[e.clientId,...(e.participantIds||[]),...(e.waitlistIds||[])].filter(Boolean)))].sort(),[period.appointments]);
   const rosterKey=JSON.stringify(visibleIds);
   useEffect(()=>{
-    if(!formDirectory && !visibleIds.length){setGroupClients([]);return;}
-    let active=true,seq=0;
+    setGroupClients([]);setGroupClientsError('');
+    if(!formDirectory && !visibleIds.length){setGroupClientsLoading(false);return;}
+    let active=true,seq=0,inFlight=false;
     const load=async()=>{
+      if(inFlight)return;
+      inFlight=true;
       const version=++seq;setGroupClientsLoading(true);
       try {
         let clients=[];
@@ -579,13 +582,13 @@ function ClubDashboardBody() {
         }
         if(active && version===seq){setGroupClients(clients);setGroupClientsError('');}
       }catch{if(active && version===seq){setGroupClients([]);setGroupClientsError(t('clubDashboard.group.loadError','Impossible de charger les participants.'));}}
-      finally{if(active && version===seq)setGroupClientsLoading(false);}
+      finally{inFlight=false;if(active && version===seq)setGroupClientsLoading(false);}
     };
     load();
     const focus=()=>{if(document.visibilityState!=='hidden')load();};
-    window.addEventListener('focus',focus);const timer=formDirectory?null:setInterval(focus,60000);
+    if(!formDirectory)window.addEventListener('focus',focus);const timer=formDirectory?null:setInterval(focus,60000);
     return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);};
-  },[formDirectory,rosterKey,formDirectory?null:period.revision,withAdminClub,calendarScope,t]);
+  },[formDirectory,formDirectory?null:rosterKey,formDirectory?null:period.revision,withAdminClub,calendarScope,t]);
   const [formData,setFormData]=useState(null);
   const needsFormData=['calendar','dashboard'].includes(pageKind) && isAddAppointmentModalOpen && ['sport','nutrition'].includes(appointmentForm.type);
   useEffect(()=>{
@@ -939,7 +942,7 @@ function ClubDashboardBody() {
       {(calendarCoachFilter.length > 0 || calendarCourseSearch) && <Button size="sm" variant="ghost" onClick={() => { setCalendarCoachFilter([]); setCalendarCourseSearch(""); setCalendarCoachSearch(""); }}>{t("auto.ClubDashboard.voir_tout_le_club", "Voir tout le club")}</Button>}
     </HStack>
   );
-  const planningDownload = <ClubPlanningDownload scope={calendarScope} urlFor={withAdminClub} appointments={clubAppointments} coaches={calendarCoaches} clubName={summary?.club?.name} clubLogoUrl={summary?.club?.logoUrl || "/logo-byl.png?v=palm-20261027"} calendarDate={calendarDate} selectedCoaches={calendarCoachFilter} />;
+  const planningDownload = <ClubPlanningDownload scope={calendarScope} urlFor={withAdminClub} appointments={clubAppointments} coaches={calendarCoaches} clubName={summary?.club?.name} clubLogoUrl={summary?.club?.logoUrl || "/logo-byl-day.png?v=mono-20261202"} calendarDate={calendarDate} selectedCoaches={calendarCoachFilter} />;
   const calendarEvents = useMemo(
     () =>
       clubAppointments.map((appointment) => {
@@ -3411,7 +3414,7 @@ function ClubDashboardBody() {
           </Box>
         </ModalContent>
       </Modal>
-      <ClubAppointmentDialog {...{appointmentDetailModal, appointmentDetailLoading, appointmentDetailError, appointmentDetailRequest, openAppointmentDetail, selectedAppointment, theme, formatShortDateTime, appointmentEditForm, setAppointmentEditForm, coaches, displayName, groupClients, groupClientsLoading, groupClientsError, actionSaving, deleteAppointment, saveAppointmentEdit}}/>
+      <ClubAppointmentDialog packsEnabled={!isAdmin} packsUrlFor={withAdminClub} packsScope={calendarScope} {...{appointmentDetailModal, appointmentDetailLoading, appointmentDetailError, appointmentDetailRequest, openAppointmentDetail, selectedAppointment, theme, formatShortDateTime, appointmentEditForm, setAppointmentEditForm, coaches, displayName, groupClients, groupClientsLoading, groupClientsError, actionSaving, deleteAppointment, saveAppointmentEdit}}/>
       <Modal isOpen={isAddAppointmentModalOpen} onClose={closeCalendarAppointmentModal} isCentered scrollBehavior="inside">
         <ModalOverlay />
         <ModalContent borderRadius="22px" mx={{ base: 3, md: 0 }}>

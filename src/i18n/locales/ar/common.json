@@ -4034,10 +4034,10 @@
       "masquer_details": "إخفاء التفاصيل",
       "suivi_nutrition": "مراقبة التغذية",
       "ration_alimentaire": "حصص غذائية",
-      "prot": "• الحماية",
-      "g_lipides": "ز • الدهون",
-      "g_glucides": "ز • الكربوهيدرات",
-      "g": "ز",
+      "prot": "• البروتين",
+      "g_lipides": "غ • الدهون",
+      "g_glucides": "غ • الكربوهيدرات",
+      "g": "غ",
       "conseils_partages": "نصيحة مشتركة",
       "categorie": "الفئة:",
       "a_retenir": "لنتذكر",
@@ -4836,6 +4836,7 @@
       "partager_cette_fiche": "مشاركة هذه البطاقة"
     },
     "NutritionAssessmentEditor": {
+      "aucune_pathologie_selectionnee": "لم يتم تحديد أي حالة مرضية",
       "aucun_resultat": "لا توجد نتائج",
       "enregistre": "مسجل",
       "acces_refuse": "تم رفض الوصول",
@@ -4963,7 +4964,17 @@
       "client_et_objectif": "العميل والهدف",
       "reperes_mesures": "مؤشرات القياسات",
       "points_de_vigilance": "نقاط الانتباه",
-      "open_section": "فتح"
+      "open_section": "فتح",
+      "pathology": {
+        "aucune": "لا توجد",
+        "diabete": "السكري",
+        "hta_hypertension": "ارتفاع ضغط الدم",
+        "hypothyroidie": "قصور الغدة الدرقية",
+        "hyperthyroidie": "فرط نشاط الغدة الدرقية",
+        "hypercholesterolemie": "ارتفاع الكوليسترول",
+        "troubles_digestifs": "اضطرابات الجهاز الهضمي",
+        "tca_troubles_du_comportement_alimentaire": "اضطرابات الأكل"
+      }
     },
     "NutritionQuickCreateModal": {
       "commence_un_bilan_nutrition_meme_si_le_client_n_a_": "إذا كان البريد الإلكتروني يطابق عميلاً موجوداً في مساحتك، فسيتم استرجاع سجله. وإلا فسيتم إنشاء تقييم جديد.",

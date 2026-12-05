@@ -4031,10 +4031,10 @@
       "masquer_details": "Ocultar detalles",
       "suivi_nutrition": "Monitoreo nutricional",
       "ration_alimentaire": "Ración de comida",
-      "prot": "• Protección",
+      "prot": "• Proteínas",
       "g_lipides": "g • Lípidos",
       "g_glucides": "g • Carbohidratos",
-      "g": "gramo",
+      "g": "g",
       "conseils_partages": "Consejos compartidos",
       "categorie": "Categoría:",
       "a_retenir": "para recordar",
@@ -4833,6 +4833,7 @@
       "partager_cette_fiche": "Compartir esta ficha"
     },
     "NutritionAssessmentEditor": {
+      "aucune_pathologie_selectionnee": "No se ha seleccionado ninguna patología",
       "aucun_resultat": "Sin resultados",
       "enregistre": "Registrado",
       "acces_refuse": "Acceso denegado",
@@ -4960,7 +4961,17 @@
       "client_et_objectif": "Cliente y objetivo",
       "reperes_mesures": "Indicadores de medidas",
       "points_de_vigilance": "Puntos de vigilancia",
-      "open_section": "Abrir"
+      "open_section": "Abrir",
+      "pathology": {
+        "aucune": "Ninguna",
+        "diabete": "Diabetes",
+        "hta_hypertension": "Hipertensión arterial",
+        "hypothyroidie": "Hipotiroidismo",
+        "hyperthyroidie": "Hipertiroidismo",
+        "hypercholesterolemie": "Hipercolesterolemia",
+        "troubles_digestifs": "Trastornos digestivos",
+        "tca_troubles_du_comportement_alimentaire": "Trastornos de la conducta alimentaria"
+      }
     },
     "NutritionQuickCreateModal": {
       "commence_un_bilan_nutrition_meme_si_le_client_n_a_": "Si el correo corresponde a un cliente que ya está en tu espacio, se recupera su historial. Si no, se crea una nueva evaluación.",

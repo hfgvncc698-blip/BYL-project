@@ -4036,7 +4036,7 @@
       "masquer_details": "Скрыть подробности",
       "suivi_nutrition": "Мониторинг питания",
       "ration_alimentaire": "Продовольственный рацион",
-      "prot": "• Защита",
+      "prot": "• Белки",
       "g_lipides": "г • Липиды",
       "g_glucides": "г • Углеводы",
       "g": "г",
@@ -4838,6 +4838,7 @@
       "partager_cette_fiche": "Поделиться этой карточкой"
     },
     "NutritionAssessmentEditor": {
+      "aucune_pathologie_selectionnee": "Патологии не выбраны",
       "aucun_resultat": "Нет результатов",
       "enregistre": "Зарегистрирован",
       "acces_refuse": "Доступ запрещен",
@@ -4965,7 +4966,17 @@
       "client_et_objectif": "Клиент и цель",
       "reperes_mesures": "Ориентиры измерений",
       "points_de_vigilance": "Точки внимания",
-      "open_section": "Открыть"
+      "open_section": "Открыть",
+      "pathology": {
+        "aucune": "Нет",
+        "diabete": "Диабет",
+        "hta_hypertension": "Артериальная гипертензия",
+        "hypothyroidie": "Гипотиреоз",
+        "hyperthyroidie": "Гипертиреоз",
+        "hypercholesterolemie": "Гиперхолестеринемия",
+        "troubles_digestifs": "Нарушения пищеварения",
+        "tca_troubles_du_comportement_alimentaire": "Расстройства пищевого поведения"
+      }
     },
     "NutritionQuickCreateModal": {
       "commence_un_bilan_nutrition_meme_si_le_client_n_a_": "Если электронная почта соответствует клиенту, уже имеющемуся в вашем пространстве, его история будет загружена. В противном случае будет создана новая оценка питания.",

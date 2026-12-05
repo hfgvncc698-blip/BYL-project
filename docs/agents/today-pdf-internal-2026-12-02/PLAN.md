@@ -1,0 +1,1 @@
+Deux corrections ciblées : masquer Source/Auto ration PDF client ; diagnostiquer carte Aujourd’hui Safari demo. HEAD b5fb01e7e7e2702e94ab4a36cf0c9a576d2e9e88 branche codex/firebase-performance-audit arbre sale préservé. Aucun déploiement, données réelles exclues.

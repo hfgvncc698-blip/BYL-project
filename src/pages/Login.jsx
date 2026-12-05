@@ -321,6 +321,11 @@ export default function Login() {
           <Button
             w="full"
             {...theme.primaryButtonProps}
+            _dark={{
+              bg: "gray.200", color: "gray.900",
+              _hover: { bg: "gray.100" },
+              _active: { bg: "gray.300" },
+            }}
             minH="48px"
             type="submit"
             isLoading={authLoading}

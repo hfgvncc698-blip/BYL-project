@@ -262,18 +262,20 @@ const theme = extendTheme({
         solid: (props) => ({
           bg: props.colorScheme === "red" ? "#B91C1C" : "action",
           color: "white",
+          border: props.colorScheme === "red" ? "none" : mode("none", "1px solid")(props),
+          borderColor: props.colorScheme === "red" ? "transparent" : "actionBorder",
           boxShadow: "none",
           _hover: { bg: props.colorScheme === "red" ? "#991B1B" : "actionHover", _disabled: { bg: props.colorScheme === "red" ? "#B91C1C" : "action" } },
           _active: { bg: props.colorScheme === "red" ? "#7F1D1D" : "actionPressed" },
         }),
         outline: (props) => ({
-          bg: mode("rgba(15,23,42,0.04)", "rgba(255,255,255,0.06)")(props),
+          bg: mode("rgba(15,23,42,0.04)", "#1B2535")(props),
           border: "1px solid",
-          borderColor: mode("rgba(15,23,42,0.08)", "rgba(255,255,255,0.10)")(props),
+          borderColor: mode("rgba(15,23,42,0.08)", "#738197")(props),
           color: props.colorScheme === "red" ? mode("#B91C1C", "#FCA5A5")(props) : mode("gray.900", "white")(props),
           _hover: {
             bg: mode("rgba(15,23,42,0.07)", "rgba(255,255,255,0.10)")(props),
-            borderColor: mode("rgba(15,23,42,0.12)", "rgba(255,255,255,0.16)")(props),
+            borderColor: mode("rgba(15,23,42,0.12)", "#94A3B8")(props),
           },
         }),
         ghost: (props) => ({

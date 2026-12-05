@@ -1,0 +1,12 @@
+{
+  "head": "b5fb01e7e7e2702e94ab4a36cf0c9a576d2e9e88",
+  "branch": "codex/firebase-performance-audit",
+  "sha256": {
+    "src/theme.js": "5d813425e75fa3b7d866b220dec517aff1b9102cc4b47f4802e2432f674167ae",
+    "src/styles/actionPalette.js": "2b5b2202c599de0936301ec7980c38e25a8c387e3582de78c8d6e9a3cd24d7e9",
+    "src/styles/appTheme.js": "f37c2e0c35f09195f7ea4a9693d8c4aba9bde1f88f16b24f6e8e1eb505e4f0cc",
+    "src/components/ProgramView.jsx": "908f2e6497666ffe43989a0dcaa4bb7768afa567a8998f4db74c329b9835ad82",
+    "src/components/SessionPlayer.jsx": "da5c259143252eecfd7eaf23b386ef4b1de5a4b0d235969019782b2f8cef5984"
+  },
+  "status": " M src/components/NutritionAssessmentEditor.jsx\n M src/i18n/locales/ar/common.json\n M src/i18n/locales/en/common.json\n M src/i18n/locales/es/common.json\n M src/i18n/locales/it/common.json\n M src/i18n/locales/ru/common.json\n M src/pages/Login.jsx\n?? docs/agents/coach-video-demo-2026-12-01/\n?? docs/agents/nutrition-inputs-login-2026-12-01/\n?? scripts/prepareCoachVideoDemoMedia.cjs\n?? scripts/runCoachVideoDemo.cjs\n?? scripts/seedCoachVideoDemo.cjs\n?? scripts/testNutritionMeasurementInputs.mjs\n?? src/utils/nutritionInputPresentation.js\n"
+}
