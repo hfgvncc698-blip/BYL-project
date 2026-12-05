@@ -1,3 +1,4 @@
+import { serializeProfileScope } from "./utils/profileScope.mjs";
 import { admitPrivateSession, lockPrivateSession, privateSessionVersion, privateSessionIdentity, onPrivateSessionChange } from "./utils/privateSession.js";
 import { localSessionStorage, tabSessionStorage } from "./utils/privateStorage.js";
 // src/AuthContext.jsx
@@ -787,7 +788,7 @@ export const AuthProvider = ({ children }) => {
                   snap.data(),
                   firebaseUser
                 );
-                const scope = JSON.stringify([normalized.role, normalized.clubId, snap.data().clubIds, normalized.linkedClientId,
+                const scope = serializeProfileScope([normalized.role, normalized.clubId, snap.data().clubIds, normalized.linkedClientId,
                   normalized.messagingDisabled, snap.data().status, normalized.accountType, normalized.clubRole,
                   normalized.subscriptionStatus, normalized.hasActiveSubscription, normalized.modules, normalized.proAccess, normalized.trialEndsAt]);
                 if (snap.data().disabled === true || ['disabled','deleted','removed','inactive'].includes(snap.data().status)) {

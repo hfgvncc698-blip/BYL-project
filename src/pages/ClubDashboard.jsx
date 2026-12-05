@@ -87,6 +87,7 @@ import "moment/locale/ar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
 import { apiFetch } from "../utils/api";
+import { scheduleReadRetry } from "../utils/apiRateLimit.mjs";
 import { db } from "../firebaseConfig";
 
 import i18n, { ensureLanguageLoaded } from "../i18n/index";
@@ -259,6 +260,9 @@ function getPeriodStart(period, now = Date.now()) {
 
 function friendlyError(error) {
   const message = error?.message || "";
+  if (error?.status === 429) {
+    return clubText("Trop de requêtes. Attends un instant avant de réessayer.");
+  }
   if (error?.status === 404 || /not found/i.test(message)) {
     return clubText("Le module Club n’est pas encore chargé côté API. Si le serveur backend tourne depuis avant l’ajout de cette page, il faut le redémarrer puis rafraîchir.");
   }
@@ -442,7 +446,18 @@ function ClubDashboardBody() {
   const [auditRepairCoach, setAuditRepairCoach] = useState({});
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
+  const [summaryDeferred, setSummaryDeferred] = useState(false);
+  const [summaryRetryBusy, setSummaryRetryBusy] = useState(false);
+  const [summaryRetryLocked, setSummaryRetryLocked] = useState(false);
+  const summaryRetryTimer = useRef(null);
+  const summaryRetryInFlight = useRef(false);
+  const summaryMounted = useRef(false);
+  useEffect(() => {
+    summaryMounted.current = true;
+    return () => { summaryMounted.current = false; clearTimeout(summaryRetryTimer.current); };
+  }, []);
   const summaryLoadVersion = useRef(0);
+  const cancelSummaryRetry = useRef(null);
   const loadedClubId = summary?.club?.id && summary.club.id !== "admin-club-preview" ? summary.club.id : "";
   const actionClubId = adminClubId || loadedClubId || user?.clubId || "";
   const clubUnreadCount = useClubUnreadCount(actionClubId);
@@ -554,8 +569,9 @@ function ClubDashboardBody() {
   const calendarEnabled=!accessLost && Boolean(loadedClubId || isAdmin && summary) && ['calendar','dashboard'].includes(pageKind);
   const calendarScope=JSON.stringify([user?.uid,user?.role,user?.clubId,actionClubId]);
   const mobileCalendar=useBreakpointValue({base:true,md:false},{ssr:false});
-  const period=useClubCalendarPeriod(calendarEnabled,withAdminClub,calendarDate,mobileCalendar?'week':calendarView,calendarScope);
-  const overview=useClubCalendarPeriod(calendarEnabled && pageKind==='dashboard',withAdminClub,new Date(),'upcoming',calendarScope);
+  const period=useClubCalendarPeriod(calendarEnabled,withAdminClub,calendarDate,mobileCalendar?'week':calendarView,calendarScope,pageKind==='dashboard'?'dashboard':'live');
+  const overview=useClubCalendarPeriod(calendarEnabled && pageKind==='dashboard',withAdminClub,new Date(),'upcoming',calendarScope,'upcoming');
+  const refreshClubCalendars=()=>{period.refresh();overview.refresh();};
   useEffect(()=>{
     if(period.denied || overview.denied){
       setAccessLost(true);summaryLoadVersion.current++;setSummary(null);setGroupClients([]);setSelectedAppointment(null);
@@ -1171,30 +1187,64 @@ function ClubDashboardBody() {
   
 
   const summaryView=pageKind==='calendar'?'calendar':pageKind==='dashboard'?'overview':'full';
-  const loadSummary = useCallback(async () => {
+  const loadSummary = useCallback(async function refreshSummary(manual = false) {
+    cancelSummaryRetry.current?.();
+    cancelSummaryRetry.current = null;
     const version = ++summaryLoadVersion.current;
     setError("");
     try {
-      const data = await apiFetch(withAdminClub("/clubs/summary?view="+summaryView));
+      const data = await apiFetch(withAdminClub("/clubs/summary?view="+summaryView), { retryThrottledRead: manual === true });
       if (version !== summaryLoadVersion.current) return;
+      setSummaryDeferred(false);
       setSummary(data);
       setIdentityForm({
         name: data?.club?.name || "",
         logoUrl: data?.club?.logoUrl || "",
       });
     } catch (err) {
-      if (version === summaryLoadVersion.current) setError(friendlyError(err));
+      if (version !== summaryLoadVersion.current) return;
+      if (err?.status === 429 && (summaryView === "overview" || summaryView === "calendar")) {
+        // A scheduled retry isn't a failed action. Preserve confirmed data
+        // and avoid a red error banner for a background read.
+        setSummaryDeferred(true);
+        cancelSummaryRetry.current = scheduleReadRetry(err.retryAt, () => {
+          if (version === summaryLoadVersion.current) void refreshSummary();
+        });
+      } else {
+        setSummaryDeferred(false);
+        setError(friendlyError(err));
+      }
     } finally {
       if (version === summaryLoadVersion.current) setLoading(false);
     }
-  }, [withAdminClub, user?.uid, user?.clubId,summaryView]);
+  }, [withAdminClub, user?.uid, user?.clubId, summaryView]);
+
+  async function retrySummaryManually() {
+    if (summaryRetryInFlight.current || summaryRetryLocked) return;
+    summaryRetryInFlight.current = true;
+    setSummaryRetryBusy(true);
+    setSummaryRetryLocked(true);
+    try { await loadSummary(true); }
+    finally {
+      summaryRetryInFlight.current = false;
+      if (summaryMounted.current) {
+        setSummaryRetryBusy(false);
+        summaryRetryTimer.current = setTimeout(() => setSummaryRetryLocked(false), 30_000);
+      }
+    }
+  }
 
   useEffect(() => {
     // Blank only when changing identity/club, not after every saved action.
     setSummary(null);
+    setSummaryDeferred(false);
     setLoading(true);
     loadSummary();
-    return () => { summaryLoadVersion.current += 1; };
+    return () => {
+      summaryLoadVersion.current += 1;
+      cancelSummaryRetry.current?.();
+      cancelSummaryRetry.current = null;
+    };
   }, [loadSummary]);
 
   
@@ -1590,6 +1640,7 @@ function ClubDashboardBody() {
       setAppointmentForm({ coachUid: "", clientId: "", type: "sport", capacity: 10, participantIds: [], programId: "", sessionIndex: "", appointmentKind: "suivi", durationMin: 60, title: "", startsAt: "", note: "" });
       setIsAddAppointmentModalOpen(false);
       if (!calendarEnabled) await loadSummary();
+      else refreshClubCalendars();
     } catch (err) {
       setError(friendlyError(err) || clubText("Création du rendez-vous impossible."));
       toast({ title: err?.data?.error || friendlyError(err) || clubText("Création du rendez-vous impossible."), status: "error", isClosable: true });
@@ -1656,6 +1707,7 @@ function ClubDashboardBody() {
       if (patch.notifyParticipants) toast({status:result.emailDelivery?.failed ? 'warning':'info', title:clubText('Inscription enregistrée'), description:t('calendar.email_delivery_result', '{{sent}} envoyé(s) · {{skipped}} non envoyé(s) (préférences ou adresse) · {{failed}} échec(s)', {sent:result.emailDelivery?.sent || 0, skipped:result.emailDelivery?.skipped || 0, failed:result.emailDelivery?.failed || 0})});
       if (close) appointmentDetailModal.onClose();
       if (refresh && !calendarEnabled) await loadSummary();
+      else if (refresh) refreshClubCalendars();
     } catch (err) {
       setError(friendlyError(err) || clubText("Mise à jour du rendez-vous impossible."));
       toast({ title: err?.data?.error || friendlyError(err) || clubText("Mise à jour du rendez-vous impossible."), status: "error", isClosable: true });
@@ -1692,6 +1744,7 @@ function ClubDashboardBody() {
       });
       appointmentDetailModal.onClose();
       if (!calendarEnabled) await loadSummary();
+      else refreshClubCalendars();
     } catch (err) {
       setError(friendlyError(err) || clubText("Suppression du rendez-vous impossible."));
     } finally {
@@ -1902,6 +1955,17 @@ function ClubDashboardBody() {
 
   if(accessLost)return <Text role="alert">{clubText("Vous n’avez plus accès à ce club.")}</Text>;
   if (loading) return <AppLoading label={t("auto.ClubDashboard.chargement_de_l_espace_club", "Chargement de l’espace club...")} />;
+  if (summaryDeferred && !summary) {
+    return <Box as="section" px={{ base: 4, md: 8 }} py={8}>
+      <Heading size="md">{summaryView === "calendar" ? clubText("Calendrier de l’équipe") : clubText("Tableau de bord")}</Heading>
+      <Text role="status" mt={2} color={theme.mutedText}>
+        {clubText("Trop de requêtes. Attends un instant avant de réessayer.")}
+      </Text>
+      <Button mt={4} {...theme.primaryButtonProps} isLoading={summaryRetryBusy} isDisabled={summaryRetryLocked} onClick={retrySummaryManually}>
+        {clubText("Réessayer")}
+      </Button>
+    </Box>;
+  }
 
   return (
     <Box data-tour-page="club-dashboard" bg={theme.pageBg} color={theme.textColor} minH="100vh" position="relative" overflow="clip"
@@ -1909,6 +1973,8 @@ function ClubDashboardBody() {
       sx={{ "& .chakra-button": { borderRadius: "14px" }, "& th": { color: theme.mutedText }, "& .chakra-heading": { letterSpacing: "-0.025em" } }}>
       {period.loading && <Text role="status">{t("common.loading","Chargement…")}</Text>}
       {(period.error || overview.error) && <Text role="alert">{clubText('Synchronisation du calendrier indisponible.')}</Text>}
+      {((period.paused && !period.confirmed) || (overview.paused && !overview.confirmed)) &&
+        <Text role="status" color={theme.mutedText}>{t("clubDashboard.calendarSyncPending", "Les rendez-vous s’afficheront dès la reprise de la synchronisation.")}</Text>}
       <ClubCalendarSlotHint ref={calendarSlotHintRef} formatTime={formatCalendarSlotTime} disabled={isAddAppointmentModalOpen || appointmentDetailModal.isOpen || !["week", "day"].includes(calendarView)} />
       <Box aria-hidden="true" position="absolute" top="-140px" right="-100px" w="420px" h="420px" borderRadius="full" bg="rgba(59,130,246,0.10)" filter="blur(90px)" pointerEvents="none" />
       <Portal>
@@ -2027,7 +2093,7 @@ function ClubDashboardBody() {
                     <Text fontWeight="600">{t("clubDashboard.todaySchedule.title", "Suivi des rendez-vous du jour")}</Text>
                     <Text mt={1} fontSize="sm" color={theme.mutedText}>{todayAppointmentSummary.total
                       ? t("clubDashboard.todaySchedule.remaining", "{{count}} rendez-vous restant(s)", { count: todayAppointmentSummary.total - todayAppointmentSummary.done })
-                      : t("clubDashboard.todaySchedule.empty", "Aucun rendez-vous planifié aujourd’hui.")}</Text>
+                      : period.paused && !period.confirmed ? "—" : t("clubDashboard.todaySchedule.empty", "Aucun rendez-vous planifié aujourd’hui.")}</Text>
                   </Box>
                   <Box flex="1" minW={0}>
                     <HStack justify="space-between" mb={2} fontSize="sm">
@@ -2050,7 +2116,7 @@ function ClubDashboardBody() {
                       <Flex justify="flex-end" mt={4}><Button size="sm" {...theme.primaryButtonProps} onClick={() => openAppointmentDetail(event)}>{t("programs.open", "Ouvrir")}</Button></Flex>
                     </>;
                   })() : <>
-                    <Text color={theme.mutedText} fontSize="sm">{t("clubDashboard.clarity.noUpcoming", "Aucun rendez-vous à venir.")}</Text>
+                    <Text color={theme.mutedText} fontSize="sm">{overview.paused && !overview.confirmed ? "—" : t("clubDashboard.clarity.noUpcoming", "Aucun rendez-vous à venir.")}</Text>
                     <Button mt={4} size="sm" variant="outline" onClick={openCalendarAppointmentModal}>{t("nav.new_appointment", "Nouveau rendez-vous")}</Button>
                   </>}
                 </Box>
@@ -2215,7 +2281,9 @@ function ClubDashboardBody() {
                       week: t("calendar.week", "Semaine"),
                       day: t("calendar.day", "Jour"),
                       agenda: t("calendar.agenda", "Agenda"),
-                      noEventsInRange: t("calendar.no_events_in_range", "Aucun rendez-vous sur cette période."),
+                      noEventsInRange: period.paused && !period.confirmed
+                        ? t("clubDashboard.calendarSyncPending", "Les rendez-vous s’afficheront dès la reprise de la synchronisation.")
+                        : t("calendar.no_events_in_range", "Aucun rendez-vous sur cette période."),
                       showMore: (total) => t("calendar.show_more", { count: total, defaultValue: `+${total}` }),
                     }}
                   />}
@@ -2838,7 +2906,9 @@ function ClubDashboardBody() {
                     week: t("calendar.week", "Semaine"),
                     day: t("calendar.day", "Jour"),
                     agenda: t("calendar.agenda", "Agenda"),
-                    noEventsInRange: t("calendar.no_events_in_range", "Aucun rendez-vous sur cette période."),
+                    noEventsInRange: period.paused && !period.confirmed
+                        ? t("clubDashboard.calendarSyncPending", "Les rendez-vous s’afficheront dès la reprise de la synchronisation.")
+                        : t("calendar.no_events_in_range", "Aucun rendez-vous sur cette période."),
                     showMore: (total) => t("calendar.show_more", { count: total, defaultValue: `+${total}` }),
                   }}
                 />}

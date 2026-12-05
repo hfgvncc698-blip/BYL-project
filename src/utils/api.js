@@ -4,14 +4,29 @@ import { enabled as metricsEnabled, recordMetric } from './browserMetrics';
 import { getApiBase } from './apiBase';
 import { getAuthHeaders } from './authHeaders';
 import { createRequestCoordinator } from './requestCoordinator.js';
+import { createApiCooldown, isGlobalThrottle, reportThrottleError, retryDeadline } from './apiRateLimit.mjs';
 const API_BASE = getApiBase();
 const requests = createRequestCoordinator();
+const cooldown = createApiCooldown();
 
-export async function apiFetch(path, { json = true, timeoutMs = 20000, ...opts } = {}) {
+export async function apiFetch(path, { json = true, timeoutMs = 20000, retryThrottledRead = false, ...opts } = {}) {
   const ticket = privateTicket();
   const url = path.startsWith('http') ? path :
               path.startsWith('/api/') ? `${API_BASE}${path.slice(4)}` : // évite /api/api
               `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+
+  const origin = globalThis.location?.origin || "http://localhost";
+  const destination = new URL(url, origin);
+  const apiOrigin = new URL(API_BASE, origin).origin;
+  const isAppApi = destination.origin === apiOrigin && /^\/api(?:\/|$)/.test(destination.pathname);
+  // An explicit recovery GET still goes through the server limiter.
+  const recovery = retryThrottledRead === true && String(opts.method || 'GET').toUpperCase() === 'GET';
+  const observedDeadline = isAppApi ? cooldown.until(apiOrigin) : 0;
+  const ensureAvailable = () => {
+    const deadline = isAppApi ? cooldown.until(apiOrigin) : 0;
+    if (deadline && !recovery) throw reportThrottleError(deadline, { error: 'too-many-requests' });
+  };
+  ensureAvailable();
 
   const headers = new Headers(opts.headers || {});
   if (json && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -29,8 +44,10 @@ export async function apiFetch(path, { json = true, timeoutMs = 20000, ...opts }
   const run = async () => {
     assertPrivateTicket(ticket);
     if (activity) recordMetric(activity, 'http');
-    const result = await performRequest(url, headers, opts, timeoutMs);
+    ensureAvailable();
+    const result = await performRequest(url, headers, opts, timeoutMs, isAppApi ? { apiOrigin, pathname: destination.pathname } : null);
     assertPrivateTicket(ticket);
+    if (recovery && isAppApi) cooldown.clearObserved(apiOrigin, observedDeadline);
     return result;
   };
   const method = String(opts.method || 'GET').toUpperCase();
@@ -41,7 +58,7 @@ export async function apiFetch(path, { json = true, timeoutMs = 20000, ...opts }
   // A caller-owned AbortSignal has independent cancellation semantics.
   // Include authentication and every request option to keep scopes isolated.
   const key = !opts.signal && !opts.body
-    ? JSON.stringify([url, [...headers.entries()].sort(), timeoutMs,
+    ? JSON.stringify([url, [...headers.entries()].sort(), timeoutMs, recovery,
         Object.entries(opts).filter(([name]) => name !== 'headers').sort(([a], [b]) => a.localeCompare(b))])
     : null;
   const result = await requests.read(key, run, activity ? () => recordMetric(activity, 'joined') : undefined);
@@ -49,7 +66,7 @@ export async function apiFetch(path, { json = true, timeoutMs = 20000, ...opts }
   return typeof structuredClone === 'function' ? structuredClone(result) : JSON.parse(JSON.stringify(result));
 }
 
-async function performRequest(url, headers, opts, timeoutMs) {
+async function performRequest(url, headers, opts, timeoutMs, target) {
   const externalSignal = opts.signal;
   const timeoutController = !externalSignal && timeoutMs > 0 ? new AbortController() : null;
   let timeoutId;
@@ -98,6 +115,15 @@ async function performRequest(url, headers, opts, timeoutMs) {
     throw err;
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
+  }
+  if (res.status === 429) {
+    let deadline = retryDeadline(res.headers.get('Retry-After'));
+    if (target && isGlobalThrottle(res.headers.get('RateLimit-Policy'), data, target.pathname, res.headers.get('RateLimit'))) {
+      deadline = cooldown.stopUntil(target.apiOrigin, deadline);
+    }
+    const error = reportThrottleError(deadline, data);
+    error.url = url;
+    throw error;
   }
   if (!res.ok) {
     const err = new Error(data?.error || `HTTP ${res.status}`);
