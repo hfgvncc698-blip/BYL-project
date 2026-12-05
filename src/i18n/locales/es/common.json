@@ -8554,7 +8554,9 @@
     "t8erirs": "La sincronización del calendario no está disponible.",
     "t1y1nl4p": "Ya no tienes acceso a este club.",
     "t1w0h468": "Dificultad",
-    "tj7mvfr": "Participantes"
+    "tj7mvfr": "Participantes",
+    "t18kww8d": "Demasiadas solicitudes. Espera un momento antes de volver a intentarlo.",
+    "t1wt4e6z": "Calendario del equipo"
   },
   "offerReminder": {
     "subject": "Recordatorio de pago · {{offer}}",

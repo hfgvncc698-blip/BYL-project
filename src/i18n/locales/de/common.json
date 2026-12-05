@@ -8712,7 +8712,9 @@
     "t8erirs": "Die Kalendersynchronisierung ist nicht verfügbar.",
     "t1y1nl4p": "Du hast keinen Zugriff mehr auf diesen Club.",
     "t1w0h468": "Schwierigkeit",
-    "tj7mvfr": "Teilnehmende"
+    "tj7mvfr": "Teilnehmende",
+    "t18kww8d": "Zu viele Anfragen. Warte einen Moment, bevor du es erneut versuchst.",
+    "t1wt4e6z": "Teamkalender"
   },
   "offerReminder": {
     "subject": "Zahlungserinnerung · {{offer}}",

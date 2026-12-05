@@ -8555,7 +8555,9 @@
     "t8erirs": "Calendar synchronization is unavailable.",
     "t1y1nl4p": "You no longer have access to this club.",
     "t1w0h468": "Difficulty",
-    "tj7mvfr": "Participants"
+    "tj7mvfr": "Participants",
+    "t18kww8d": "Too many requests. Wait a moment before trying again.",
+    "t1wt4e6z": "Team calendar"
   },
   "offerReminder": {
     "subject": "Payment reminder · {{offer}}",
