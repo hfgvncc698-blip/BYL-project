@@ -5,7 +5,7 @@ const values=new Map();
 const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
 globalThis.window={localStorage:storage};
 globalThis.location={origin:'http://demo.test'};
-const origin=location.origin;
+const origin=globalThis.location.origin;
 const cooldown=createApiCooldown(()=>storage);
 const now=Date.now();
 cooldown.stopUntil(origin,now+60000);
