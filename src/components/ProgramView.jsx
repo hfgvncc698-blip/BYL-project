@@ -3783,16 +3783,16 @@ function TopBar({
     label: `PDF : ${PDF_I18N[k]?.langName || k.toUpperCase()}`,
   }));
 
+  // Give the actions their full row in WebKit; only the title can shrink.
   return (
-    <Flex
-      direction={{ base: "column", lg: "row" }}
+    <Box
+      display="grid"
+      gridTemplateColumns={{ base: "minmax(0, 1fr)", lg: "minmax(0, 1fr) max-content" }}
       gap={3}
-      align={{ base: "stretch", lg: "center" }}
-      justify="space-between"
-      flexWrap="wrap"
+      alignItems={{ base: "stretch", lg: "center" }}
       minW={0}
     >
-      <HStack spacing={3} align={{ base: "flex-start", lg: "center" }} minW={0} flex={{ lg: "1 1 180px" }}>
+      <HStack spacing={3} align={{ base: "flex-start", lg: "center" }} minW={0}>
         <Tooltip label={t("autoPreview.back", "Retour")} shouldWrapChildren>
           <PageBackButton
             label={t("autoPreview.back", "Retour")}
@@ -3806,7 +3806,7 @@ function TopBar({
 
       <Box
         display="flex"
-        flexWrap="wrap"
+        flexWrap={{ base: "wrap", lg: "nowrap" }}
         gap={{ base: 2, md: 3, lg: 2, xl: 3 }}
         alignItems="center"
         justifyContent={{ base: "flex-start", lg: "flex-end" }}
@@ -3830,7 +3830,7 @@ function TopBar({
           >
             <Button
               size="sm"
-              minH="44px" h="auto" py={2} whiteSpace="normal"
+              minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
               justifyContent="center"
               borderRadius="9999px"
               px={{ base: 3, md: 4 }}
@@ -3902,7 +3902,7 @@ function TopBar({
           flex="1"
           minW="150px"
           w="full"
-          minH="44px" h="auto" py={2} whiteSpace="normal"
+          minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
           borderRadius="full"
           value={pdfLang}
           onChange={(e) => setPdfLang(e.target.value)}
@@ -3936,7 +3936,7 @@ function TopBar({
 
         <HStack
           w={{ base: "full", md: "auto" }}
-          flexWrap="wrap"
+          flexWrap={{ base: "wrap", lg: "nowrap" }}
           spacing={2}
           justify={{ base: "center", md: "flex-end" }}
         >
@@ -3946,7 +3946,7 @@ function TopBar({
               leftIcon={<EditIcon />}
               variant="outline"
               size="sm"
-              minH="44px" h="auto" py={2} whiteSpace="normal"
+              minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
               borderRadius="full"
               px={{ base: 4, md: 3 }}
               onClick={onEdit}
@@ -3958,7 +3958,7 @@ function TopBar({
           <Button
             size="sm"
             w={{ base: "full", md: "auto" }}
-            minH="44px" h="auto" py={2} whiteSpace="normal"
+            minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
             px={{ base: 4, md: 3 }}
             onClick={onPlay}
             borderRadius="full"
@@ -3974,6 +3974,6 @@ function TopBar({
           </Button>
         </HStack>
       </Box>
-    </Flex>
+    </Box>
   );
 }
