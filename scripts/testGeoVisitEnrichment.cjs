@@ -46,11 +46,12 @@ async function send({ visitId = 'opening-one', visitorId = 'uid:one', lat = null
   const context = vm.createContext({
     cleanText: (value, max, fallback) => String(value || fallback).slice(0, max),
     db, req: { body: { visitId } }, geoVisitEventId, isGeoVisitRegression,
+    latestOpeningRef: null, openingPointer: () => ({}),
     FieldValue: { serverTimestamp: () => clock, increment: n => ({ increment: n }) },
     day: '2026-09-09', hour: 12, visitorTimeZone: 'Europe/Paris', visitorId,
     uid: visitorId, role: 'coach', path: '/coach-dashboard', country, city, lat, lng,
     accuracy: lat === null ? null : 15, geoCapturedAt: captured ? new Date(captured) : null,
-    geoSource: lat === null ? 'network' : 'browser', analyticsAllowed: true,
+    locationConsent: true, geoSource: lat === null ? 'network' : 'browser', analyticsAllowed: true,
     geoStatus: lat === null ? 'pending' : 'granted', hasUsableCoords: lat !== null && lng !== null,
     geoId: `${country}-${city}`, hasGeoLabel: country !== 'UN' && city !== 'unknown', safeKey: value => value,
   });
@@ -86,7 +87,7 @@ const day = () => stored.get('analytics_daily/2026-09-09');
   await send({ visitId: 'opening-two' });
   assert.equal(events().length, 2, 'a genuine new opening remains separate');
   const storedVisitor = stored.get('analytics_daily/2026-09-09/visitors/uid:one');
-  assert.equal(storedVisitor.lat, 43.5, 'a missing new GPS fix keeps the last known location in the visitor summary');
+  assert.equal(storedVisitor.lat, undefined, 'new positions are not copied into the daily visitor summary');
   assert.equal(storedVisitor.geoStatus, 'pending', 'the new visit still records the missing fix');
   await send({ visitorId: 'uid:two' });
   assert.equal(events().length, 3, 'another user cannot overwrite this visit');

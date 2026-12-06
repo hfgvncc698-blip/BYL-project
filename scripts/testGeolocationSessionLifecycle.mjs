@@ -275,54 +275,14 @@ await test("permission errors clear the cache even without Permissions API", asy
   assert.equal(h.storage.has("BYL_LAT"), false);
 });
 
-await test("late geocoding cannot republish a position after permission is denied", async () => {
-  let finishGeocoding;
-  const h = createHarness({ geocode: () => new Promise((resolve) => { finishGeocoding = resolve; }) });
+await test("a permitted measurement is published without an external geocoding request", async () => {
+  let calls = 0;
+  const h = createHarness({ geocode: () => { calls++; throw Error("external lookup unexpected"); } });
   await h.start();
-  const pending = h.publish();
-  assert.equal(h.storage.get("BYL_LAT"), "43.552", "coordinates are available before geocoding finishes");
-  h.fail(1);
-  finishGeocoding({ city: "Cannes", country: "FR" });
-  await pending;
-  assert.equal(h.storage.has("BYL_LAT"), false);
-  assert.equal(h.events.length, 2, "GPS and refusal are reported, late geocoding is ignored");
-});
-
-await test("identity changes preserve in-flight geocoding and newer measurements", async () => {
-  const completions = [];
-  const h = createHarness({ geocode: () => new Promise((resolve) => completions.push(resolve)) });
-  await h.start();
-  const oldRequest = h.publish();
-  h.render({ uid: "authenticated-user" });
-  const replacement = h.publish();
-  assert.equal(completions.length, 2);
-  completions[0]({ city: "Old result", country: "FR" });
-  await oldRequest;
-  assert.equal(h.events.length, 2, "both GPS measurements were published without waiting for their city");
-  completions[1]({ city: "Cannes", country: "FR" });
-  await replacement;
-  assert.equal(h.storage.get("BYL_CITY"), "Cannes");
+  await h.publish();
   assert.equal(h.storage.get("BYL_LAT"), "43.552");
-});
-
-await test("out-of-order geocoding never overwrites a newer published position", async () => {
-  const completions = [];
-  const h = createHarness({ geocode: () => new Promise((resolve) => completions.push(resolve)) });
-  await h.start();
-  const older = h.publish();
-  const newerSample = {
-    coords: { latitude: 43.601, longitude: 6.995, accuracy: 12 },
-    timestamp: sample.timestamp + 60_000,
-  };
-  const newer = h.publish(newerSample);
-  completions[1]({ city: "Mougins", country: "FR" });
-  await newer;
-  completions[0]({ city: "Cannes", country: "FR" });
-  await older;
-  assert.equal(h.storage.get("BYL_CITY"), "Mougins");
-  assert.equal(h.storage.get("BYL_LAT"), "43.601");
-  assert.equal(h.storage.get("BYL_GEO_UPDATED_AT"), String(newerSample.timestamp));
-  assert.equal(h.events.length, 3, "two immediate positions and only the newest city enrichment");
+  assert.equal(h.storage.has("BYL_CITY"), false);
+  assert.equal(calls, 0);
 });
 
 for (const option of ["saveAnalytics", "enabled"]) {
@@ -340,18 +300,7 @@ for (const option of ["saveAnalytics", "enabled"]) {
     assert.equal(h.events.length, 1);
   });
 
-  await test(`turning ${option} off invalidates in-flight geocoding`, async () => {
-    let finishGeocoding;
-    const h = createHarness({ geocode: () => new Promise((resolve) => { finishGeocoding = resolve; }) });
-    await h.start();
-    const pending = h.publish();
-    h.render({ [option]: false });
-    finishGeocoding({ city: "Cannes", country: "FR" });
-    await pending;
-    assert.equal(h.storage.has("BYL_LAT"), false);
-    assert.equal(h.storage.has(PAGE_LOAD_KEY), false);
-    assert.equal(h.events.length, 1, "pending city cannot republish after disabling");
-  });
+
 }
 
 

@@ -1054,6 +1054,11 @@ service cloud.firestore {
       }
     }
 
+    // Read through the dedicated, verified-admin API only.
+    match /analytics_latest_openings/{uid} {
+      allow read, write: if false;
+    }
+
     match /analytics_geo/{document=**} {
       allow read: if isAdmin();
       allow write: if false;

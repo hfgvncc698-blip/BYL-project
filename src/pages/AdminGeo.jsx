@@ -1,6 +1,6 @@
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { recordMetric } from '../utils/browserMetrics';
-import VisitAddress from '../components/admin/VisitAddress';
+import LocalMapBackground from '../components/admin/LocalMapBackground';
 // src/pages/AdminGeo.jsx
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -43,11 +43,12 @@ import {
   AlertIcon,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { LastOpeningDetails, useLastOpeningLocation } from "../components/admin/LastOpeningLocation";
 
 // ====== Carte 2D (Leaflet)
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, CircleMarker, Circle, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, CircleMarker, Circle, Popup, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { collection, doc, limit, orderBy } from "firebase/firestore";
 import { geoGetDoc as getDoc, geoGetDocs as getDocs, geoQuery as query } from "../utils/firestoreMetrics.js";
 
@@ -495,7 +496,45 @@ const WINDOWS = [
 ];
 
 /* ------------------------------------ Page ------------------------------------ */
+function PersonOpeningMap({ uid, clientId }) {
+  const navigate = useNavigate();
+  const theme = useAppTheme();
+  const result = useLastOpeningLocation(uid);
+  const position = result.visit?.position;
+  const point = position ? [position.lat, position.lng] : null;
+  return (
+    <VStack as="section" align="stretch" mx="auto" maxW="1000px" px={{ base: 4, md: 8 }} py={6} spacing={4}>
+      <HStack justify="space-between" flexWrap="wrap">
+        <Button variant="ghost" leftIcon={<MdArrowBack />} onClick={() => navigate(clientId ? `/admin/client/${encodeURIComponent(clientId)}` : `/admin/coach/${encodeURIComponent(uid)}`)}>Retour à la fiche</Button>
+        <Button variant="outline" onClick={() => navigate("/admin/geo")}>Carte générale</Button>
+      </HStack>
+      <Box {...theme.cardProps} p={{ base: 4, md: 6 }}>
+        <LastOpeningDetails result={result} />
+        {point && (
+          <Box aria-label="Carte de la position enregistrée lors de la visite" role="region" h={{ base: "330px", md: "470px" }} mt={4} borderRadius="lg" overflow="hidden">
+            <MapContainer key={uid + result.visit.at} center={point} zoom={8} maxZoom={12} scrollWheelZoom={false} style={{ width: "100%", height: "100%", background: "#c5ddec" }}>
+              <LocalMapBackground />
+              {position.accuracy > 0 && <Circle center={point} radius={position.accuracy} />}
+              <CircleMarker center={point} radius={8} pathOptions={{ color: "#6b46c1", fillOpacity: 0.9 }}>
+                <Tooltip>Position enregistrée, pas en direct</Tooltip>
+              </CircleMarker>
+            </MapContainer>
+          </Box>
+        )}
+      </Box>
+    </VStack>
+  );
+}
+
 export default function AdminGeo() {
+  const [params] = useSearchParams();
+  const uid = params.get("coach") || params.get("person");
+  const clientId = params.get("client");
+  return uid && /^[a-zA-Z0-9:_-]{1,120}$/.test(uid)
+    ? <PersonOpeningMap key={uid} uid={uid} clientId={clientId} /> : <GeneralAdminGeo />;
+}
+
+function GeneralAdminGeo() {
   const navigate = useNavigate();
   const { user, loading: authLoading, isAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -1057,7 +1096,7 @@ export default function AdminGeo() {
                             <Text fontWeight="600">{person.personName || 'Visiteur anonyme'}</Text>
                             <Text fontSize="sm">{person.email}</Text>
                             <Text fontSize="sm">{getVisitLocationDisplay(person).label}</Text>
-                            <VisitAddress visit={person} />
+
                             <Text fontSize="sm">Position mesurée : {formatDateTime(person.geoCapturedAt || person.lastSeenAt)}</Text>
                             <Box as="details" mt={2} onToggle={event => { const id = person.uid || person.visitorId || person.id; if (event.currentTarget.open) { setExpandedHistory(id); setHistoryLimit(20); } else setExpandedHistory(current => current === id ? null : current); }}>
                               <Box as="summary" cursor="pointer" fontWeight="600" fontSize="sm">Visites enregistrées · {windowLabel}</Box>
@@ -1395,17 +1434,14 @@ export default function AdminGeo() {
             <Box w="100%" h={{ base: "340px", md: "480px" }} borderRadius="lg" overflow="hidden">
               <MapContainer
                 ref={mapRef}
-                style={{ width: "100%", height: "100%" }}
+                style={{ width: "100%", height: "100%", background: "#c5ddec" }}
                 center={[20, 0]}
                 zoom={2}
                 minZoom={2}
                 worldCopyJump
                 preferCanvas
               >
-                <TileLayer
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                />
+                <LocalMapBackground />
                 <FitToMarkers points={mapBoundsPoints} requestKey={mapFitRequestKey} pending={false} />
                 <MapZoomListener onZoomChange={handleMapZoomChange} />
                 <MapFocusController target={mapFocus} markerRefs={markerRefs} />

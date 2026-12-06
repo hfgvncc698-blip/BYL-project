@@ -3785,14 +3785,14 @@ function TopBar({
 
   return (
     <Flex
-      direction={{ base: "column", xl: "row" }}
+      direction={{ base: "column", lg: "row" }}
       gap={3}
-      align={{ base: "stretch", xl: "center" }}
+      align={{ base: "stretch", lg: "center" }}
       justify="space-between"
       flexWrap="wrap"
       minW={0}
     >
-      <HStack spacing={3} align="flex-start" minW={0} flex={{ xl: "1 1 260px" }}>
+      <HStack spacing={3} align={{ base: "flex-start", lg: "center" }} minW={0} flex={{ lg: "1 1 180px" }}>
         <Tooltip label={t("autoPreview.back", "Retour")} shouldWrapChildren>
           <PageBackButton
             label={t("autoPreview.back", "Retour")}
@@ -3807,10 +3807,10 @@ function TopBar({
       <Box
         display="flex"
         flexWrap="wrap"
-        gap={{ base: 2, md: 3 }}
+        gap={{ base: 2, md: 3, lg: 2, xl: 3 }}
         alignItems="center"
-        justifyContent={{ base: "flex-start", xl: "flex-end" }}
-        w={{ base: "full", xl: "auto" }}
+        justifyContent={{ base: "flex-start", lg: "flex-end" }}
+        w={{ base: "full", lg: "auto" }}
       >
         {showAutoFollowToggle && (
           <Tooltip
@@ -3895,7 +3895,7 @@ function TopBar({
           />
         )}
 
-        <HStack spacing={2} flex={{ base: "1 1 220px", md: "0 0 252px" }} minW="220px">
+        <HStack spacing={2} flex={{ base: "1 1 220px", md: "0 0 252px", lg: "0 0 216px", xl: "0 0 252px" }} minW={{ base: "220px", lg: 0 }}>
         <Select
           size="sm"
           aria-label={t("clientCreation.language", "Langue")}

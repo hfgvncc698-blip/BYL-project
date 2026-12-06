@@ -5,6 +5,7 @@ const { geoVisitEventId, isGeoVisitRegression } = require("../utils/geoVisitEven
 const { getBearerToken, getUserRole, safeSecretEqual } = require("../utils/firebaseAuth");
 
 const { formatGeoAddress } = require("../utils/geoAddress");
+const { canRecordVisitGeo, readLatestOpeningLocation } = require("../utils/latestOpeningLocation");
 
 const router = express.Router();
 
@@ -15,17 +16,6 @@ const hits = new Map();
 function cleanText(value, max = 120, fallback = "") {
   const text = String(value || "").trim();
   return (text || fallback).slice(0, max);
-}
-
-function headerText(req, name, max = 120) {
-  const raw = req.headers[name.toLowerCase()];
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (!value) return null;
-  try {
-    return decodeURIComponent(String(value)).slice(0, max);
-  } catch {
-    return String(value).slice(0, max);
-  }
 }
 
 function safeKey(value) {
@@ -514,6 +504,7 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
       return {
         id: `event:${docSnap.ref.path}`,
         eventId: docSnap.id,
+        locationConsentVersion: x.locationConsentVersion || null,
         visitorId,
         uid,
         role: cleanText(x.role, 40, "unknown"),
@@ -620,6 +611,7 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
         const lng = visit.lng;
 
         if (
+          visit.locationConsentVersion !== 2 &&
           lat != null &&
           lng != null &&
           (country === "UN" || city.toLowerCase() === "unknown")
@@ -784,6 +776,28 @@ router.get("/admin/geo/:geoId/visitors", requireAnalyticsAdmin, async (req, res)
   }
 });
 
+router.get("/admin/last-opening/:uid", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  let requester;
+  try {
+    const token = getBearerToken(req);
+    if (token) requester = await admin.auth().verifyIdToken(token);
+    if (requester?.email_verified !== true || await getUserRole(requester.uid) !== "admin") {
+      return res.status(403).json({ error: "forbidden" });
+    }
+  } catch {
+    return res.status(403).json({ error: "forbidden" });
+  }
+  try {
+    const uid = normalizeUid(req.params.uid);
+    if (!uid || uid !== req.params.uid) return res.status(400).json({ error: "invalid-uid" });
+    const data = await readLatestOpeningLocation(admin.firestore(), uid);
+    return res.json({ ok: true, ...data });
+  } catch {
+    return res.status(500).json({ error: "last-opening-unavailable" });
+  }
+});
+
 router.get("/admin/visitor/:uid", requireAnalyticsAdmin, async (req, res) => {
   try {
     res.set("Cache-Control", "no-store");
@@ -891,6 +905,7 @@ router.get("/admin/visitor/:uid", requireAnalyticsAdmin, async (req, res) => {
     let city = cleanText(latest.data.city, 120, "unknown");
 
     if (
+      latest.data.locationConsentVersion !== 2 &&
       lat != null &&
       lng != null &&
       !isNullIsland(lat, lng) &&
@@ -1018,33 +1033,6 @@ router.post("/pageview", async (req, res) => {
     const hour = localHour(now, visitorTimeZone);
     const path = cleanText(req.body?.path, 180, "/");
     const role = cleanText(req.body?.roleEffectif || req.body?.role, 40, "unknown");
-    const rawLat = cleanCoordinate(req.body?.lat, -90, 90);
-    const rawLng = cleanCoordinate(req.body?.lng, -180, 180);
-    const hasUsableCoords = rawLat != null && rawLng != null && !isNullIsland(rawLat, rawLng);
-    const lat = hasUsableCoords ? rawLat : null;
-    const lng = hasUsableCoords ? rawLng : null;
-    const accuracy = cleanCoordinate(req.body?.accuracy, 0, 100000);
-    const geoCapturedAtMs = Number(req.body?.geoCapturedAt);
-    const geoCapturedAt = Number.isFinite(geoCapturedAtMs) && geoCapturedAtMs > 0
-      ? new Date(geoCapturedAtMs)
-      : null;
-    const geoSource = cleanText(req.body?.geoSource, 40, hasUsableCoords ? "browser" : "network");
-    const allowedGeoStatuses = new Set(["granted", "denied", "unavailable", "timeout", "unsupported", "pending", "disabled", "consent-off", "error", "analytics_disabled", "browser_denied", "remembered_denied", "permission_error", "checking", "renewal_required", "prompt", "requesting"]);
-    const requestedGeoStatus = cleanText(req.body?.geoStatus, 30, "unknown");
-    const geoStatus = hasUsableCoords ? "granted" : allowedGeoStatuses.has(requestedGeoStatus) ? requestedGeoStatus : "unknown";
-    const reverseGeo = await reverseGeocode({ lat, lng });
-    const countrySource =
-      reverseGeo?.country ||
-      req.body?.country ||
-      headerText(req, "cf-ipcountry", 2) ||
-      headerText(req, "x-vercel-ip-country", 2);
-    const citySource =
-      reverseGeo?.city ||
-      req.body?.city ||
-      headerText(req, "x-vercel-ip-city") ||
-      headerText(req, "x-appengine-city");
-    const country = cleanText(countrySource, 2, "UN").toUpperCase();
-    const city = cleanText(citySource, 120, "unknown");
     let verifiedUid = "";
     let verifiedEmail = "";
     try {
@@ -1058,6 +1046,27 @@ router.post("/pageview", async (req, res) => {
       console.warn("[analytics/pageview] invalid auth token:", error?.message || error);
     }
 
+    const analyticsAllowed = req.body?.analyticsAllowed !== false;
+    const locationConsent = !!verifiedUid && req.body?.analyticsAllowed === true && req.body?.locationConsentVersion === 2;
+    const freshGeo = Boolean(verifiedUid) && canRecordVisitGeo(req.body, now.getTime());
+    const rawLat = freshGeo ? cleanCoordinate(req.body?.lat, -90, 90) : null;
+    const rawLng = freshGeo ? cleanCoordinate(req.body?.lng, -180, 180) : null;
+    const hasUsableCoords = rawLat != null && rawLng != null && !isNullIsland(rawLat, rawLng);
+    const lat = hasUsableCoords ? rawLat : null;
+    const lng = hasUsableCoords ? rawLng : null;
+    const accuracy = hasUsableCoords ? cleanCoordinate(req.body?.accuracy, 0, 100000) : null;
+    const geoCapturedAt = hasUsableCoords ? new Date(Number(req.body.geoCapturedAt)) : null;
+    const geoSource = hasUsableCoords ? "browser" : "none";
+    const allowedGeoStatuses = new Set(["denied", "unavailable", "timeout", "unsupported", "pending", "error", "browser_denied", "remembered_denied", "permission_error", "checking", "renewal_required", "prompt", "requesting"]);
+    const requestedGeoStatus = cleanText(req.body?.geoStatus, 30, "unknown");
+    const geoStatus = !analyticsAllowed || requestedGeoStatus === "analytics_disabled" ? "analytics_disabled" :
+      !locationConsent ? (requestedGeoStatus === "disabled" ? "disabled" : "location_consent_missing") :
+      hasUsableCoords ? "granted" :
+      req.body?.lat != null || req.body?.lng != null ? "measurement_unusable" :
+      allowedGeoStatuses.has(requestedGeoStatus) ? requestedGeoStatus : "unknown";
+    // Coordinates in a consented event stay inside BYL. No IP city and no reverse lookup.
+    const country = "UN";
+    const city = "unknown";
     const requestedVisitorId = normalizeVisitorId(req.body?.visitorId);
     const uid = verifiedUid;
     const visitorId = uid
@@ -1065,33 +1074,18 @@ router.post("/pageview", async (req, res) => {
       : requestedVisitorId.startsWith("uid:")
         ? anonVisitorIdFromRequest(req)
         : requestedVisitorId;
-    const analyticsAllowed = req.body?.analyticsAllowed !== false;
     const hasGeoLabel = country !== "UN" && city.toLowerCase() !== "unknown";
     const geoId = `${country}-${slug(city)}`.slice(0, 100);
 
     const FieldValue = admin.firestore.FieldValue;
-    const lastVisitPatch = () => {
-      const patch = {
-        lastVisitAt: FieldValue.serverTimestamp(),
-        lastSeenAt: FieldValue.serverTimestamp(),
-        lastVisitedPath: path,
-          lastVisitSource: analyticsAllowed ? "pageview-analytics" : "pageview-last-seen",
-          lastVisitActorUid: uid,
-          lastVisitTimeZone: visitorTimeZone,
-      };
-      if (analyticsAllowed && (hasGeoLabel || lat != null || lng != null)) {
-        patch.location = {
-          ...(hasGeoLabel ? { country, city } : {}),
-          ...(lat != null ? { lat } : {}),
-          ...(lng != null ? { lng } : {}),
-          ...(accuracy != null ? { accuracy } : {}),
-          source: geoSource,
-          ...(geoCapturedAt ? { capturedAt: geoCapturedAt } : {}),
-          updatedAt: FieldValue.serverTimestamp(),
-        };
-      }
-      return patch;
-    };
+    const lastVisitPatch = () => ({
+      lastVisitAt: FieldValue.serverTimestamp(),
+      lastSeenAt: FieldValue.serverTimestamp(),
+      lastVisitedPath: path,
+      lastVisitSource: analyticsAllowed ? "pageview-analytics" : "pageview-last-seen",
+      lastVisitActorUid: uid,
+      lastVisitTimeZone: visitorTimeZone,
+    });
 
     const addProfileRef = (refs, ref) => {
       if (!ref?.path) return;
@@ -1141,11 +1135,17 @@ router.post("/pageview", async (req, res) => {
       const linkedRefs = await findLinkedProfileRefs();
       const batch = db.batch();
       batch.set(db.collection("users").doc(uid), patch, { merge: true });
+
       linkedRefs.forEach((ref) => batch.set(ref, patch, { merge: true }));
       await batch.commit();
     };
 
+    const latestOpeningRef = uid ? db.collection("analytics_latest_openings").doc(uid) : null;
+    const openingPointer = (eventId) => ({
+      version: 2, at: FieldValue.serverTimestamp(), day, eventId, status: geoStatus,
+    });
     if (!analyticsAllowed) {
+      if (latestOpeningRef) await latestOpeningRef.set(openingPointer(null));
       await updateUserLastVisit();
       return res.json({
         ok: true,
@@ -1163,7 +1163,9 @@ router.post("/pageview", async (req, res) => {
     const visitEventRef = visitEventId ? dailyRef.collection("events").doc(visitEventId) : dailyRef.collection("events").doc();
     const visitEvent = {
       visitorId, uid: uid || null, role, path, country, city, lat, lng,
-      accuracy, geoCapturedAt, geoSource, geoStatus, timeZone: visitorTimeZone, analyticsAllowed,
+      accuracy: hasUsableCoords ? accuracy : null, geoCapturedAt: hasUsableCoords ? geoCapturedAt : null,
+      geoSource, geoStatus, timeZone: visitorTimeZone, analyticsAllowed,
+      locationConsentVersion: locationConsent ? 2 : null,
       geoId: hasGeoLabel ? geoId : null,
     };
     const dailyVisitorRef = dailyRef.collection("visitors").doc(visitorId);
@@ -1176,13 +1178,20 @@ router.post("/pageview", async (req, res) => {
     const geoHourlyVisitorRef = geoHourlyRef ? geoHourlyRef.collection("visitors").doc(visitorId) : null;
 
     const acceptedVisit = await db.runTransaction(async (tx) => {
-      const [dailySnap, dailyVisitorSnap, visitEventSnap] = await Promise.all([
+      const [dailySnap, dailyVisitorSnap, visitEventSnap, latestOpeningSnap] = await Promise.all([
         tx.get(dailyRef),
         tx.get(dailyVisitorRef),
         tx.get(visitEventRef),
+        latestOpeningRef ? tx.get(latestOpeningRef) : Promise.resolve(null),
       ]);
       const previousEvent = visitEventSnap.exists ? visitEventSnap.data() : null;
-      if (previousEvent && isGeoVisitRegression(previousEvent, visitEvent)) return false;
+      const latestOpening = latestOpeningSnap?.data();
+      const sameOpening = latestOpening?.day === day && latestOpening?.eventId === visitEventRef.id;
+      if (previousEvent && isGeoVisitRegression(previousEvent, visitEvent)) {
+        // Withdrawal clears the current pointer while leaving historical visits intact.
+        if (latestOpeningRef && sameOpening && !locationConsent) tx.set(latestOpeningRef, openingPointer(null));
+        return false;
+      }
       const newVisit = !visitEventSnap.exists;
       const newGeoVisit = hasGeoLabel && previousEvent?.geoId !== geoId;
 
@@ -1203,6 +1212,11 @@ router.post("/pageview", async (req, res) => {
             tx.get(geoHourlyVisitorRef),
           ])
         : [];
+
+      // A late measurement may update its own visit, not displace a newer one.
+      if (latestOpeningRef && (newVisit || sameOpening || !latestOpening)) {
+        tx.set(latestOpeningRef, openingPointer(visitEventRef.id));
+      }
 
       if (!dailySnap.exists) {
         tx.set(dailyRef, {
@@ -1246,11 +1260,6 @@ router.post("/pageview", async (req, res) => {
           country,
           city,
           role,
-          lat,
-          lng,
-          accuracy,
-          geoCapturedAt,
-          geoSource,
           geoStatus,
           timeZone: visitorTimeZone,
         });
@@ -1261,7 +1270,6 @@ router.post("/pageview", async (req, res) => {
           pathLast: path,
           ...(hasGeoLabel ? { country, city } : {}),
           role,
-          ...(hasUsableCoords ? { lat, lng, accuracy, geoCapturedAt, geoSource } : {}),
           geoStatus,
           timeZone: visitorTimeZone,
         }, { merge: true });
@@ -1415,7 +1423,7 @@ router.post("/pageview", async (req, res) => {
       geoId,
       geolocated: lat != null && lng != null,
       timeZone: visitorTimeZone,
-      geocodingProvider: reverseGeo?.provider || null,
+      geocodingProvider: null,
     });
   } catch (error) {
     console.error("[analytics/pageview] error:", error);

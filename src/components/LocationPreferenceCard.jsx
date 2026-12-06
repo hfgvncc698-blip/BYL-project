@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Box, Flex, Heading, Text, Switch, FormControl, FormLabel, Badge, Button, useToast } from "@chakra-ui/react";
-import { useAuth } from "../AuthContext";
 import { useConsent } from "../consent/ConsentContext";
 import useLocationPreference from "../hooks/useLocationPreference";
 import { useTranslation } from "react-i18next";
@@ -9,9 +8,8 @@ export default function LocationPreferenceCard({ surfaceProps = {}, mutedText })
   const { t } = useTranslation("common", { keyPrefix: "locationPrivacy" });
   const [preference, setPreference] = useLocationPreference();
   const { prefs } = useConsent();
-  const { isAdmin, effectiveRole } = useAuth();
-  const analyticsOn = !!prefs?.analytics || isAdmin || effectiveRole === "admin";
-  const enabled = preference ?? analyticsOn;
+  const analyticsOn = prefs?.analytics === true;
+  const enabled = preference === true;
   const [permission, setPermission] = useState("unknown");
   const toast = useToast();
   useEffect(() => {
@@ -33,7 +31,9 @@ export default function LocationPreferenceCard({ surfaceProps = {}, mutedText })
   return (
     <Box {...surfaceProps}>
       <Heading size="md">{t("title")}</Heading>
-      <Text color={mutedText} mt={2}>{t("description")}</Text>
+      <Text color={mutedText} mt={2}>
+        {t("description")} {t("adminPurpose", { defaultValue: "Si vous l’autorisez, Boost Your Life enregistre une mesure ponctuelle à l’ouverture pour situer la visite dans sa carte d’administration. Refuser ne bloque aucune fonctionnalité." })}
+      </Text>
       <FormControl display="flex" alignItems="center" justifyContent="space-between" gap={4} mt={5}>
         <FormLabel htmlFor="location-preference" mb={0}>{t("toggle")}</FormLabel>
         <Switch id="location-preference" size="lg" flexShrink={0} isChecked={enabled}

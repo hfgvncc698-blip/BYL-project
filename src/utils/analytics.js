@@ -68,6 +68,8 @@ export async function trackPageView({
   geoCapturedAt,
   geoSource,
   geoStatus,
+  locationConsentVersion,
+  canSendLocation,
   visitId,
   analyticsAllowed = true,
 }) {
@@ -86,6 +88,7 @@ export async function trackPageView({
     visitorId,
     uid: uid || null,
     analyticsAllowed: analyticsAllowed !== false,
+    locationConsentVersion: locationConsentVersion ?? null,
     lat: includeCoords ? cleanLat : null,
     lng: includeCoords ? cleanLng : null,
     accuracy: includeCoords && Number.isFinite(Number(accuracy)) ? Number(accuracy) : null,
@@ -106,6 +109,12 @@ export async function trackPageView({
     Object.assign(headers, authHeaders);
   }
 
+  // Token restoration may have taken time. Do not send a captured position
+  // if consent was withdrawn or the authenticated account changed meanwhile.
+  if (payload.locationConsentVersion && (auth.currentUser?.uid !== user?.uid || canSendLocation?.() !== true)) {
+    Object.assign(payload, { lat: null, lng: null, accuracy: null, geoCapturedAt: null, geoSource: null,
+      country: null, city: null, locationConsentVersion: null, geoStatus: "unknown" });
+  }
   try {
     const response = await fetch(`${API_BASE}/analytics/pageview`, {
       method: "POST",

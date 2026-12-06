@@ -21,6 +21,8 @@ export function getVisitLocationDisplay(visit = {}) {
     timeout: "délai dépassé",
     unavailable: "position introuvable",
     disabled: "localisation désactivée",
+    location_consent_missing: "accord de localisation non donné",
+    measurement_unusable: "mesure trop ancienne ou inexploitable",
     analytics_disabled: "statistiques désactivées",
     unsupported: "navigateur non compatible",
   }[visit.geoStatus];
@@ -35,6 +37,9 @@ export function getVisitLocationDisplay(visit = {}) {
       !hasCoordinates ? ({
         analytics_disabled: 'Collecte désactivée : le consentement aux statistiques n’est pas activé. Aucune demande de position n’a été lancée.',
         disabled: 'Localisation désactivée dans les préférences du site.',
+        legacy_consent_unverified: 'Ancien enregistrement : aucun point affiché sans accord de localisation vérifiable.',
+        measurement_unusable: 'La mesure ne permet pas de situer cette ouverture. Aucun ancien point n’a été repris.',
+        location_consent_missing: 'Aucun accord de localisation enregistré pour cette visite. Aucun refus dans le navigateur ne peut en être déduit.',
         denied: 'Ancien diagnostic : accès à la localisation non autorisé. Le motif précis n’a pas été enregistré ; impossible de savoir si la personne a cliqué sur « Refuser ».',
         browser_denied: 'Permission du navigateur : bloquée. Le navigateur ne précise pas si cela vient d’un ancien refus, de ses réglages ou du système ; aucun clic sur « Refuser » n’est confirmé pour cette visite.',
         remembered_denied: 'Un précédent accès refusé est mémorisé par le site. Aucune nouvelle demande de localisation n’a été lancée lors de cette ouverture.',

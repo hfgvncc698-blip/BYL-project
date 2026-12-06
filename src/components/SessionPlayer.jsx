@@ -185,26 +185,6 @@ function getProgrammeDocRef({ clientId, programId }) {
   return null;
 }
 
-function getCachedVisitLocation() {
-  try {
-    const country = String(localSessionStorage.getItem("BYL_COUNTRY") || "").trim().toUpperCase();
-    const city = String(localSessionStorage.getItem("BYL_CITY") || "").trim();
-    const lat = Number(localSessionStorage.getItem("BYL_LAT"));
-    const lng = Number(localSessionStorage.getItem("BYL_LNG"));
-    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
-    const hasLabel = !!country || !!city;
-    if (!hasCoords && !hasLabel) return null;
-    return {
-      ...(country ? { country } : {}),
-      ...(city ? { city } : {}),
-      ...(hasCoords ? { lat, lng } : {}),
-      updatedAt: serverTimestamp(),
-    };
-  } catch {
-    return null;
-  }
-}
-
 const toSeconds = (v) => {
   if (v == null) return 0;
   if (typeof v === "number") return Math.max(0, v);
@@ -3633,14 +3613,12 @@ function SessionPlayerBody({accessScope}) {
           );
 
         if (isClientSelfVisit && !isPartial) {
-          const location = getCachedVisitLocation();
           const visitPatch = {
             lastVisitAt: serverTimestamp(),
             lastSeenAt: serverTimestamp(),
             lastVisitedPath: window.location.pathname,
             lastVisitSource: "client-self",
             lastVisitActorUid: user.uid,
-            ...(location ? { location } : {}),
             updatedAt: serverTimestamp(),
           };
           const visitBatch = writeBatch(db);

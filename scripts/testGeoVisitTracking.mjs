@@ -9,12 +9,15 @@ const source = fs.readFileSync(new URL('../src/components/RouteAnalyticsListener
 const storage = new Map([['BYL_GEO_PAGE_LOAD_ID', 'test-opening']]);
 const slots = [], effects = [], sent = [], timers = new Map(), listeners = new Map();
 let cursor = 0, timerId = 0;
+let preference = true, analytics = true;
 let location = { key: 'a', pathname: '/coach-dashboard', search: '' };
 const context = vm.createContext({
   console, Date, Math, Number, Promise,
   GEO_PAGE_LOAD_ID: 'test-opening', GEO_PAGE_LOAD_STORAGE_KEY: 'BYL_GEO_PAGE_LOAD_ID',
   localSessionStorage: { getItem: key => storage.get(key) ?? null },
   useLocation: () => location, useAuth: () => ({ user: { uid: 'one' }, effectiveRole: 'coach' }),
+  useConsent: () => ({ prefs: { analytics }, loaded: true }),
+  LOCATION_CONSENT_VERSION: 2, readLocationConsent: () => preference,
   trackPageView: async payload => { sent.push(payload); return { ok: true }; },
   setTimeout: callback => { const id = ++timerId; timers.set(id, callback); return id; },
   clearTimeout: id => timers.delete(id),
@@ -59,4 +62,17 @@ const nextMeasurement = sent.at(-1).visitId;
 location = { ...location, key: 'new-navigation' };
 await render();
 assert.notEqual(sent.at(-1).visitId, nextMeasurement, 'reopening the same route is a new visit');
+preference = false;
+await notify();
+assert.equal(sent.at(-1).lat, null, 'revocation strips even already cached coordinates');
+assert.equal(sent.at(-1).geoStatus, 'disabled');
+assert.equal(sent.at(-1).locationConsentVersion, null);
+preference = null;
+await notify();
+assert.equal(sent.at(-1).geoStatus, 'location_consent_missing');
+assert.equal(sent.at(-1).lat, null);
+analytics = false;
+await notify();
+assert.equal(sent.at(-1).geoStatus, 'analytics_disabled');
+assert.equal(sent.at(-1).lat, null);
 console.log('Real route listener: late GPS/city enrichment, deduplication, new measurement and navigation identity OK.');

@@ -57,7 +57,7 @@ import {
 } from "react-icons/md";
 import AdminAccessSummary from "../components/admin/AdminAccessSummary";
 import AdminClientDiagnostics from "../components/admin/AdminClientDiagnostics";
-import AdminLocationSummary from "../components/admin/AdminLocationSummary";
+import { LastOpeningDetails, LastOpeningMapButton, useLastOpeningLocation } from "../components/admin/LastOpeningLocation";
 import AdminProfileActions, { openAdminProfileTab } from "../components/admin/AdminProfileActions";
 import AppLoading from "../components/ui/AppLoading";
 import AdminClientLocationSettings from "../components/admin/AdminClientLocationSettings";
@@ -404,7 +404,6 @@ export default function AdminClient() {
   const [coachMeta, setCoachMeta] = useState(null);
   const [linkedUserByEmail, setLinkedUserByEmail] = useState(null);
   const [unifiedProfile, setUnifiedProfile] = useState(null);
-  const [analyticsVisit, setAnalyticsVisit] = useState(null);
   const [programs, setPrograms] = useState([]); // programmes liés (clients/{id}/programmes)
   const [premiumCatalog, setPremiumCatalog] = useState([]);
   const [premiumProgramId, setPremiumProgramId] = useState("");
@@ -580,30 +579,8 @@ export default function AdminClient() {
     };
   }, [clientData, id, userData]);
 
-  useEffect(() => {
-    let mounted = true;
-    const uid = userData?.id || linkedUserByEmail?.id || (kind === "Compte" ? id : "");
-
-    (async () => {
-      setAnalyticsVisit(null);
-      if (!uid || loading) return;
-      try {
-        const r = await fetch(`${getApiBase()}/analytics/admin/visitor/${encodeURIComponent(uid)}?days=90`, {
-          headers: { ...(await getAuthHeaders()) },
-          credentials: "include",
-        });
-        const data = await readJsonResponse(r);
-        if (!mounted || !r.ok || !data?.found) return;
-        setAnalyticsVisit(data.visit || null);
-      } catch (e) {
-        console.warn("AdminClient analytics visitor unavailable", e);
-      }
-    })();
-
-    return () => {
-      mounted = false;
-    };
-  }, [id, kind, loading, linkedUserByEmail?.id, userData?.id]);
+  const openingUid = userData?.id || linkedUserByEmail?.id || (kind === "Compte" ? id : "");
+  const lastOpening = useLastOpeningLocation(openingUid);
 
   const titleName = useMemo(() => pickName(userData || clientData || {}, id), [userData, clientData, id]);
 
@@ -629,7 +606,7 @@ export default function AdminClient() {
     () =>
       lastVisitAfterCreation(
         userData?.createdAt || clientData?.createdAt,
-        analyticsVisit?.lastSeenAt,
+        lastOpening.visit?.at,
         userData?.lastVisitAt,
         userData?.lastLoginAt,
         userData?.lastSeenAt,
@@ -644,13 +621,10 @@ export default function AdminClient() {
         clientData?.lastActiveAt,
         clientData?.location?.updatedAt
       ),
-    [analyticsVisit, clientData, latestCompletedSessionAt, userData]
+    [lastOpening.visit?.at, clientData, latestCompletedSessionAt, userData]
   );
-  const profileLocation = userData?.location || clientData?.location;
-  const visitPlace = getVisitLocationDisplay(analyticsVisit && toMillis(analyticsVisit.lastSeenAt) === toMillis(lastVisitValue)
-    ? analyticsVisit
-    : { knownLocation: profileLocation ? { ...profileLocation, capturedAt: toMillis(profileLocation.capturedAt || profileLocation.updatedAt) } : null });
-  const lastVisitLocation = visitPlace.label;
+  const visitPlace = getVisitLocationDisplay({ ...lastOpening.visit?.position, geoStatus: lastOpening.visit?.geoStatus });
+  const lastVisitLocation = lastOpening.visit ? visitPlace.label : "—";
 
   const assignPremiumProgram = async () => {
     if (!premiumProgramId) return;
@@ -1184,14 +1158,15 @@ export default function AdminClient() {
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
-              <Text fontSize="sm" color={muted}>{i18n.t("auto.ClubDashboard.derniere_visite", "Dernière visite")}</Text>
-              <Text fontWeight="600">{toLocale(lastVisitValue)}</Text>
-              {lastVisitLocation !== "—" && (
-                <Box>
-                  <Text fontSize="sm">{lastVisitLocation}</Text>
-
+              {openingUid ? <>
+                <LastOpeningDetails result={lastOpening} />
+                <Box mt={3}>
+                  <LastOpeningMapButton onClick={() => navigate(`/admin/geo?person=${encodeURIComponent(openingUid)}&client=${encodeURIComponent(id)}`)} />
                 </Box>
-              )}
+              </> : <>
+                <Text fontSize="sm" color={muted}>Dernière visite</Text>
+                <Text fontSize="sm">Aucun compte utilisateur lié à cette fiche.</Text>
+              </>}
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
@@ -1211,7 +1186,6 @@ export default function AdminClient() {
         </Alert>
       )}
 
-      <AdminLocationSummary location={lastVisitLocation} />
       <AdminProfileActions items={[
         { label: i18n.t('clientsList.table.programs', 'Programmes'), value: programsCount, icon: MdPlaylistAdd, color: 'purple.500', onClick: () => openAdminProfileTab(setAdminTab, 1) },
         { label: i18n.t('adminLayout.manageAccount'), icon: MdPayment, color: 'teal.500', onClick: () => openAdminProfileTab(setAdminTab, 2) },

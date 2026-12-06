@@ -1,7 +1,6 @@
 import { localSessionStorage, tabSessionStorage } from "../utils/privateStorage.js";
 // src/hooks/useGeolocation.js
 import { useState, useEffect, useRef } from "react";
-import { resolveCityCountry } from "../utils/geocoding";
 import { GEO_PAGE_LOAD_ID, GEO_PAGE_LOAD_STORAGE_KEY } from "../utils/geolocationSession";
 
 export const GEO_PERMISSION_DECISION_KEY = "BYL_GEO_PERMISSION_DECISION_V1";
@@ -258,7 +257,6 @@ export default function useGeolocation({
 
     let active = true;
     let requestDenied = false;
-    let latestPositionRequest = 0;
 
     const success = async (pos) => {
       if (!active || requestDenied) return;
@@ -278,8 +276,6 @@ export default function useGeolocation({
         });
         return;
       }
-      const positionRequest = ++latestPositionRequest;
-
       writeStoredGeoDecision("granted");
       publishGeoStatus("granted", false);
       setState({ status: "granted", position: base, error: null });
@@ -298,20 +294,7 @@ export default function useGeolocation({
         }
         // Publish the actual measurement before any network lookup of its city.
         writeGeoToStorageAndNotify({ country: null, city: null, ...base });
-        lastPublishedGeoRef.current = { ...base, publishedAt: Date.now(), geocoded: false };
-        try {
-          let cityCountry = await resolveCityCountry(base.lat, base.lng);
-          if (!cityCountry) cityCountry = { city: null, country: null };
-          if (!active || requestDenied || positionRequest !== latestPositionRequest) return;
-
-          // ✅ localStorage pour RouteAnalyticsListener + event
-          if (cityCountry.city || cityCountry.country) writeGeoToStorageAndNotify({ ...cityCountry, ...base });
-          lastPublishedGeoRef.current = { ...base, publishedAt: Date.now(), geocoded: true };
-        } catch (err) {
-          if (!active || requestDenied || positionRequest !== latestPositionRequest) return;
-          console.error("Failed to save analytics geo:", err);
-          lastPublishedGeoRef.current = { ...base, publishedAt: Date.now(), geocoded: true };
-        }
+        lastPublishedGeoRef.current = { ...base, publishedAt: Date.now(), geocoded: true };
       }
     };
 
@@ -398,18 +381,7 @@ export default function useGeolocation({
         writeStoredGeoDecision("granted");
         setState({ status: "granted", position: base, error: null });
 
-        // Si on veut aussi mettre à jour la geo analytics lors d’un refresh
-        if (saveAnalytics) {
-          try {
-            let cityCountry = await resolveCityCountry(base.lat, base.lng);
-            if (!cityCountry) cityCountry = { city: null, country: null };
-
-            writeGeoToStorageAndNotify({ ...cityCountry, ...base });
-          } catch (err) {
-            console.error("Failed to refresh analytics geo:", err);
-            writeGeoToStorageAndNotify({ country: null, city: null, ...base });
-          }
-        }
+        if (saveAnalytics) writeGeoToStorageAndNotify({ country: null, city: null, ...base });
       },
       (err) => {
         if (err?.code === 1) {

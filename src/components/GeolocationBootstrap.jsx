@@ -12,8 +12,8 @@ import { useTranslation } from "react-i18next";
 
 export default function GeolocationBootstrap() {
   const { t } = useTranslation("common", { keyPrefix: "locationPrivacy" });
-  const { effectiveRole, isAdmin, user, loading } = useAuth();
-  const { prefs } = useConsent();
+  const { user, loading } = useAuth();
+  const { prefs, loaded } = useConsent();
   const [locationPreference] = useLocationPreference();
   const [helpSession, setHelpSession] = useState(null);
   const [showReactivationHelp, setShowReactivationHelp] = useState(false);
@@ -22,20 +22,18 @@ export default function GeolocationBootstrap() {
     : "anonymous";
   const background = useColorModeValue("white", "gray.800");
 
-  const analyticsOn = !!prefs?.analytics || isAdmin || effectiveRole === "admin";
+  const analyticsOn = loaded && prefs?.analytics === true;
   useLocationSettingsReport(loading ? null : user?.uid, locationPreference, analyticsOn);
-  const locationOn = !loading && analyticsOn && locationPreference !== false;
+  const locationOn = !loading && !!user?.uid && analyticsOn && locationPreference === true;
 
   const { permissionBlocked } = useGeolocation({
     // ✅ On demande la géoloc uniquement si consentement analytics = true
     enabled: locationOn,
     sessionKey,
-    disabledReason: locationPreference === false ? "disabled" : "analytics_disabled",
+    disabledReason: !analyticsOn ? "analytics_disabled" : locationPreference === false ? "disabled" : "location_consent_missing",
 
-    // Garde la position à jour quand l'utilisateur change réellement de lieu
-    // (voyage, sortie de veille, changement de réseau) au lieu de figer la
-    // première mesure de la session.
-    watch: true,
+    // A one-shot reading on opening, never continuous location tracking.
+    watch: false,
 
     // La position est publiée pour RouteAnalyticsListener, qui gère l'identité.
     saveAnalytics: locationOn,

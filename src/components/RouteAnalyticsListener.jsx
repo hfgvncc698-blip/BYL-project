@@ -3,6 +3,8 @@ import { localSessionStorage, tabSessionStorage } from "../utils/privateStorage.
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useConsent } from "../consent/ConsentContext";
+import { LOCATION_CONSENT_VERSION, readLocationConsent } from "../utils/locationConsent";
 import { trackPageView } from "../utils/analytics";
 import { GEO_PAGE_LOAD_ID, GEO_PAGE_LOAD_STORAGE_KEY } from "../utils/geolocationSession";
 
@@ -62,13 +64,16 @@ function waitForGeoReady(timeoutMs = 2500) {
 export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLoaded = true, country, city }) {
   const location = useLocation();
   const { user, effectiveRole } = useAuth();
+  const { prefs, loaded } = useConsent();
+  const allowsLocationAnalytics = loaded && prefs?.analytics === true;
+  const locationAnalyticsRef = useRef(false);
+  locationAnalyticsRef.current = allowsLocationAnalytics;
 
   // Permet de relancer l'effet quand la géoloc devient disponible
   const [geoTick, setGeoTick] = useState(0);
 
   // Empêche les doublons exacts, mais laisse passer une nouvelle visite quand la géoloc arrive.
   const lastKeyRef = useRef(null);
-  const inFlightRef = useRef(false);
   const authRetryCountRef = useRef(0);
   const authRetryTimerRef = useRef(null);
   const visitRef = useRef(null);
@@ -99,7 +104,9 @@ export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLo
     if (!consentLoaded && !hasAuthenticatedUser) return;
     if (!isAnalyticsOn && !hasAuthenticatedUser) return;
 
-    const geo = getGeoFromStorage();
+    const preference = readLocationConsent(user?.uid);
+    const locationAllowed = isAnalyticsOn && allowsLocationAnalytics && preference === true;
+    const geo = locationAllowed ? getGeoFromStorage() : {};
     let geoStatus = "unknown";
     try { geoStatus = tabSessionStorage.getItem("BYL_GEO_STATUS") || "unknown"; } catch { /* optional storage */ }
     const cc = isAnalyticsOn ? country ?? geo.country : null;
@@ -114,6 +121,8 @@ export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLo
     const key = [
       navigationKey,
       geoStatus,
+      preference,
+      allowsLocationAnalytics,
       location.pathname,
       location.search || "",
       uid,
@@ -136,33 +145,33 @@ export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLo
       visitRef.current.id = `${GEO_PAGE_LOAD_ID}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     if (capturedAt) visitRef.current.capturedAt = capturedAt;
-    inFlightRef.current = true;
     const visitId = visitRef.current.id;
 
     (async () => {
       try {
-        const readyGeo = isAnalyticsOn ? await waitForGeoReady() : {};
-        const finalCountry = isAnalyticsOn ? country ?? readyGeo.country ?? cc : null;
-        const finalCity = isAnalyticsOn ? city ?? readyGeo.city ?? ct : null;
-        const finalLat = isAnalyticsOn ? readyGeo.lat ?? lat : null;
-        const finalLng = isAnalyticsOn ? readyGeo.lng ?? lng : null;
-
-        // Re-check after waiting for GPS: a settings change may have revoked
-        // collection while this visit was in flight. Never send captured fallbacks.
-        let locationDisabled = false;
-        try { locationDisabled = localSessionStorage.getItem("BYL_LOCATION_ENABLED_V1") === "false"; } catch { /* optional storage */ }
+        const readyGeo = locationAllowed ? await waitForGeoReady() : {};
+        const currentPreference = readLocationConsent(user?.uid);
+        const locationConsent = locationAllowed && locationAnalyticsRef.current && currentPreference === true;
+        const finalGeo = locationConsent ? readyGeo : {};
+        // Read status after the position wait, including a prompt or an explicit browser failure.
+        let currentGeoStatus = geoStatus;
+        try { currentGeoStatus = tabSessionStorage.getItem("BYL_GEO_STATUS") || geoStatus; } catch { /* optional storage */ }
+        if (visitRef.current.id !== visitId) return;
         const result = await trackPageView({
           visitId,
           user,
           path: `${location.pathname}${location.search || ""}`,
-          country: locationDisabled ? null : finalCountry,
-          city: locationDisabled ? null : finalCity,
-          lat: locationDisabled ? null : finalLat,
-          lng: locationDisabled ? null : finalLng,
-          accuracy: locationDisabled ? null : readyGeo.accuracy ?? geo.accuracy,
-          geoCapturedAt: locationDisabled ? null : readyGeo.capturedAt ?? geo.capturedAt,
-          geoSource: locationDisabled ? null : readyGeo.source ?? geo.source,
-          geoStatus: locationDisabled ? "disabled" : geoStatus,
+          country: locationConsent ? finalGeo.country ?? cc : null,
+          city: locationConsent ? finalGeo.city ?? ct : null,
+          lat: locationConsent ? finalGeo.lat ?? lat : null,
+          lng: locationConsent ? finalGeo.lng ?? lng : null,
+          accuracy: locationConsent ? finalGeo.accuracy ?? geo.accuracy : null,
+          geoCapturedAt: locationConsent ? finalGeo.capturedAt ?? geo.capturedAt : null,
+          geoSource: locationConsent ? finalGeo.source ?? geo.source : null,
+          locationConsentVersion: locationConsent ? LOCATION_CONSENT_VERSION : null,
+          canSendLocation: () => locationAnalyticsRef.current && readLocationConsent(user?.uid) === true,
+          geoStatus: !locationAnalyticsRef.current ? "analytics_disabled" :
+            currentPreference === false ? "disabled" : !locationConsent ? "location_consent_missing" : currentGeoStatus,
           roleEffectif: roleEff,
           analyticsAllowed: !!isAnalyticsOn,
         });
@@ -174,8 +183,6 @@ export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLo
           authRetryTimerRef.current = setTimeout(() => setGeoTick((tick) => tick + 1), 1200);
         }
         if (import.meta?.env?.DEV) console.warn("trackPageView error:", e);
-      } finally {
-        inFlightRef.current = false;
       }
     })();
   }, [
@@ -184,6 +191,7 @@ export default function RouteAnalyticsListener({ isAnalyticsOn = true, consentLo
     location.key,
     navigationKey,
     isAnalyticsOn,
+    allowsLocationAnalytics,
     consentLoaded,
     country,
     city,

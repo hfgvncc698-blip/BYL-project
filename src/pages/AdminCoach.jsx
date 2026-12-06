@@ -68,7 +68,7 @@ import {
   MdReport,
 } from "react-icons/md";
 import AdminAccessSummary from "../components/admin/AdminAccessSummary";
-import AdminLocationSummary from "../components/admin/AdminLocationSummary";
+import { LastOpeningDetails, LastOpeningMapButton, useLastOpeningLocation } from "../components/admin/LastOpeningLocation";
 import AdminProfileActions, { openAdminProfileTab } from "../components/admin/AdminProfileActions";
 import AppLoading from "../components/ui/AppLoading";
 import { useAppTheme } from "../styles/appTheme";
@@ -288,6 +288,7 @@ function getProgramOpenPath(p) {
 
 export default function AdminCoach() {
   const { id } = useParams(); // uid coach
+  const lastOpening = useLastOpeningLocation(id);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const toast = useToast();
@@ -1049,13 +1050,10 @@ export default function AdminCoach() {
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
-              <Text fontSize="sm" color={muted}>{i18n.t("clientView.lastActivity", "Dernière activité")}</Text>
-              <Text fontWeight="600">{toLocale(lastActivityValue)}</Text>
-              {lastActivityLocation !== "—" && (
-                <Text fontSize="sm" color={muted}>
-                  {lastActivityLocation}
-                </Text>
-              )}
+              <LastOpeningDetails result={lastOpening} />
+              <Box mt={3}>
+                <LastOpeningMapButton onClick={() => navigate(`/admin/geo?coach=${encodeURIComponent(id)}`)} />
+              </Box>
             </Box>
 
             <Box p={3} bg={softBg} borderRadius="xl" border="1px solid" borderColor={borderCol}>
@@ -1085,7 +1083,7 @@ export default function AdminCoach() {
           {/* Résumé */}
           <TabPanel px={0}>
             <VStack align="stretch" spacing={5} mb={5}>
-      <AdminLocationSummary location={lastActivityLocation} />
+
 
 
       <AdminProfileActions items={[
