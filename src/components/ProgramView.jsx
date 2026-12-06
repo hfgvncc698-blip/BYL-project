@@ -3830,7 +3830,13 @@ function TopBar({
           >
             <Button
               size="sm"
-              minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
+              minH="44px" h="auto" py={2}
+              w="max-content"
+              minW="max-content"
+              flex="0 0 auto"
+              whiteSpace="nowrap"
+              gap={{ base: 1.5, md: 2 }}
+              aria-pressed={autoFollow}
               justifyContent="center"
               borderRadius="9999px"
               px={{ base: 3, md: 4 }}
@@ -3838,7 +3844,6 @@ function TopBar({
               onClick={() => onToggleAutoFollow?.(!autoFollow)}
               isLoading={!!savingAutoFollow}
               loadingText={t("autoPreview.saving", "Sauvegarde")}
-              leftIcon={<Icon as={MdAutoAwesome} />}
               colorScheme={autoFollow ? "purple" : "gray"}
               variant={autoFollow ? "solid" : "outline"}
               bg={autoFollow ? autoFollowBg : "transparent"}
@@ -3851,32 +3856,29 @@ function TopBar({
               }}
               transition="background-color .15s ease"
             >
-              <HStack spacing={{ base: 1.5, md: 2 }} justify="center">
-                <Text lineHeight="1" noOfLines={1}>
-                  <Box as="span" display={{ base: "none", md: "inline" }}>
-                    {t("autoPreview.autoFollowShort", "Suivi")} IA
-                  </Box>
-                  <Box as="span" display={{ base: "inline", md: "none" }}>
-                    IA
-                  </Box>
-                </Text>
-
-                <Badge
-                  borderRadius="full"
-                  px={2}
-                  py="2px"
-                  fontSize={{ base: "0.62rem", md: "0.72rem" }}
-                  variant={autoFollow ? "solid" : "subtle"}
-                  colorScheme={autoFollow ? "green" : "gray"}
-                >
-                  <Box as="span" display={{ base: "none", md: "inline" }}>
-                    {autoFollow ? t("autoPreview.enabled", "Activé") : t("autoPreview.disabled", "Désactivé")}
-                  </Box>
-                  <Box as="span" display={{ base: "inline", md: "none" }}>
-                    {autoFollow ? "ON" : "OFF"}
-                  </Box>
-                </Badge>
-              </HStack>
+              <Icon as={MdAutoAwesome} aria-hidden="true" flexShrink={0} />
+              <Box as="span" flexShrink={0} lineHeight="1">
+                <Box as="span" display={{ base: "none", md: "inline" }}>
+                  {t("autoPreview.autoFollowShort", "Suivi")} IA
+                </Box>
+                <Box as="span" display={{ base: "inline", md: "none" }}>IA</Box>
+              </Box>
+              <Badge
+                flexShrink={0}
+                borderRadius="full"
+                px={2}
+                py="2px"
+                fontSize={{ base: "0.62rem", md: "0.72rem" }}
+                variant={autoFollow ? "solid" : "subtle"}
+                colorScheme={autoFollow ? "green" : "gray"}
+              >
+                <Box as="span" display={{ base: "none", md: "inline" }}>
+                  {autoFollow ? t("autoPreview.enabled", "Activé") : t("autoPreview.disabled", "Désactivé")}
+                </Box>
+                <Box as="span" display={{ base: "inline", md: "none" }}>
+                  {autoFollow ? "ON" : "OFF"}
+                </Box>
+              </Badge>
             </Button>
           </Tooltip>
         )}
