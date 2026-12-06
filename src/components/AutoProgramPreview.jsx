@@ -10,7 +10,6 @@ import {
   Text,
   SimpleGrid,
   Button,
-  IconButton,
   HStack,
   Flex,
   Badge,
@@ -23,7 +22,6 @@ import {
   useColorModeValue,
   useDisclosure,
   useToast,
-  Tooltip,
   Divider,
   Select,
   Tag,
@@ -41,7 +39,7 @@ import {
   Image as ChakraImage,
 } from "@chakra-ui/react";
 import { useNavigate, useParams, useLocation, useSearchParams } from "react-router-dom";
-import { InfoOutlineIcon, RepeatIcon, DownloadIcon, EditIcon } from "@chakra-ui/icons";
+import { InfoOutlineIcon, RepeatIcon } from "@chakra-ui/icons";
 import {
   MdOutlineMenuBook,
   MdOutlineAccessibilityNew,
@@ -50,12 +48,12 @@ import {
   MdSelfImprovement,
   MdOutlineAccessTime,
   MdCheckCircle,
-  MdAutoAwesome,
 } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../AuthContext";
 import AppLoading from "./ui/AppLoading";
 import PageBackButton from "./ui/PageBackButton";
+import ProgramTopBar from "./ProgramTopBar";
 import { notify } from "../utils/notify";
 import { localizeExercise } from "../utils/exerciseI18n";
 import { getExerciseNoteLines } from "../utils/exerciseNotes";
@@ -3120,7 +3118,9 @@ function AutoProgramBody() {
     <Box bg={bg} minH="100vh" p={{ base: 3, md: 6 }}>
       <PageLoadingStatus state={loadState} />
       <Box {...theme.cardProps} p={{ base: 4, md: 6 }} maxW="7xl" mx="auto">
-        <TopBar
+        <ProgramTopBar
+          pdfLanguages={PDF_I18N}
+          mb={6}
           programmeName={programmeTitleDisplay}
           onBack={goBack}
           onEdit={goEdit}
@@ -3386,183 +3386,5 @@ function AutoProgramBody() {
 
       </Box>
     </Box>
-  );
-}
-
-/* ----------- Topbar ----------- */
-function TopBar({
-  programmeName,
-  onBack,
-  onEdit,
-  onPlay,
-  onPdf,
-  pdfGenerating = false,
-  canEdit,
-  pdfLang,
-  setPdfLang,
-  showAutoFollowToggle,
-  autoFollow,
-  savingAutoFollow,
-  onToggleAutoFollow,
-}) {
-  const { t } = useTranslation("common");
-  const iconButtonBg = useColorModeValue("white", "#1f2937");
-  const iconButtonBorder = useColorModeValue("#e2e8f0", "#334155");
-  const iconButtonHoverBg = useColorModeValue("gray.100", "#273449");
-  const primaryButtonBg = "action";
-  const primaryButtonHoverBg = "actionHover";
-  const primaryButtonActiveBg = "actionPressed";
-  const autoFollowBg = useColorModeValue("purple.600", "purple.400");
-  const autoFollowText = useColorModeValue("gray.800", "gray.100");
-  const autoFollowBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
-  const autoFollowHoverBg = useColorModeValue("purple.700", "purple.500");
-  const autoFollowInactiveHoverBg = useColorModeValue("gray.100", "#233055");
-
-  const options = Object.keys(PDF_I18N).map((k) => ({
-    value: k,
-    label: `PDF : ${PDF_I18N[k]?.langName || k.toUpperCase()}`,
-  }));
-
-  return (
-    <Flex
-      direction={{ base: "column", md: "row" }}
-      gap={3}
-      align={{ base: "stretch", md: "center" }}
-      justify="space-between"
-      mb={6}
-    >
-      <HStack spacing={3} align="center">
-        <Tooltip label={t("autoPreview.back", "Retour")}>
-          <PageBackButton
-            label={t("autoPreview.back", "Retour")}
-            onClick={onBack}
-          />
-        </Tooltip>
-        <Heading fontSize={{ base: "xl", md: "2xl" }} noOfLines={2} wordBreak="break-word">
-          {programmeName}
-        </Heading>
-      </HStack>
-
-      <HStack spacing={3} justify={{ base: "flex-start", md: "flex-end" }} wrap="wrap">
-        {showAutoFollowToggle && (
-          <Tooltip
-            hasArrow
-            placement="bottom"
-            label={
-              autoFollow
-                ? t(
-                    "autoPreview.autoFollowHintOn",
-                    "IA activée : BYL ajuste automatiquement la progression (si disponible) selon tes séances validées."
-                  )
-                : t(
-                    "autoPreview.autoFollowHintOff",
-                    "IA désactivée : aucune progression automatique n’est appliquée."
-                  )
-            }
-          >
-            <Button
-              size="sm"
-              borderRadius="9999px"
-              px={4}
-              fontWeight={600}
-              onClick={() => onToggleAutoFollow?.(!autoFollow)}
-              isLoading={!!savingAutoFollow}
-              loadingText={t("autoPreview.saving", "Sauvegarde")}
-              leftIcon={<Icon as={MdAutoAwesome} />}
-              colorScheme={autoFollow ? "purple" : "gray"}
-              variant={autoFollow ? "solid" : "outline"}
-              bg={autoFollow ? autoFollowBg : "transparent"}
-              color={autoFollow ? "white" : autoFollowText}
-              border={
-                autoFollow ? "1px solid transparent" : autoFollowBorder
-              }
-              _hover={{
-                transform: "translateY(-1px)",
-                boxShadow: "md",
-                bg: autoFollow ? autoFollowHoverBg : autoFollowInactiveHoverBg,
-              }}
-              _active={{ transform: "translateY(0px)" }}
-              transition="all .15s ease"
-            >
-              <HStack spacing={2}>
-                <Text lineHeight="1" noOfLines={1}>
-                  {t("autoPreview.autoFollowShort", "Suivi")}
-                </Text>
-
-                <Tag
-                  size="sm"
-                  borderRadius="full"
-                  variant={autoFollow ? "solid" : "subtle"}
-                  colorScheme={autoFollow ? "purple" : "gray"}
-                  fontWeight={600}
-                  letterSpacing="0.6px"
-                >
-                  IA
-                </Tag>
-
-                <Badge
-                  borderRadius="full"
-                  px={2}
-                  py="2px"
-                  fontSize="0.72rem"
-                  variant={autoFollow ? "solid" : "subtle"}
-                  colorScheme={autoFollow ? "green" : "gray"}
-                >
-                  {autoFollow ? t("autoPreview.enabled", "Activé") : t("autoPreview.disabled", "Désactivé")}
-                </Badge>
-              </HStack>
-            </Button>
-          </Tooltip>
-        )}
-
-        <Select
-          size="sm"
-          w={{ base: "180px", md: "200px" }}
-          value={pdfLang}
-          onChange={(e) => setPdfLang(e.target.value)}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
-
-        {canEdit && (
-          <Button leftIcon={<EditIcon />} variant="outline" size="sm" onClick={onEdit}>
-            {t("autoPreview.edit", "Modifier")}
-          </Button>
-        )}
-
-        <Button
-          size="sm"
-          onClick={onPlay}
-          borderRadius="full"
-          bg={primaryButtonBg}
-          color="white"
-          _hover={{ bg: primaryButtonHoverBg }}
-          _active={{ bg: primaryButtonActiveBg }}
-        >
-          {t("autoPreview.start", "Démarrer séance")}
-        </Button>
-
-        <Tooltip label={t("autoPreview.downloadPdf", "Télécharger le PDF")}>
-          <IconButton
-            icon={<DownloadIcon />}
-            aria-label={t("autoPreview.downloadPdf", "Télécharger le PDF")}
-            onClick={onPdf}
-            isLoading={pdfGenerating}
-            isDisabled={pdfGenerating}
-            size="sm"
-            borderRadius="full"
-            bg={iconButtonBg}
-            color={useColorModeValue("gray.700", "white")}
-            border="1px solid"
-            borderColor={iconButtonBorder}
-            _hover={{ bg: iconButtonHoverBg }}
-          />
-        </Tooltip>
-      </HStack>
-    </Flex>
   );
 }
