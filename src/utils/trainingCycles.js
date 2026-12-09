@@ -1,3 +1,4 @@
+import { cycleSessionTime } from './cycleActivity.js';
 import { getProgramPlannedSessionTotal, getProgramValidatedSessionCount, readProgramActiveWeeks } from './programDuration.js';
 import { isSessionValidatedRecord } from './sessionCompletion.js';
 import { adaptCycleSessions } from './cyclePrescription.js';
@@ -101,11 +102,7 @@ export function cycleTimeline(plan, programmes = []) {
   return (plan.cycles || []).map(cycle => {
     const program = programmes.find(item => item.id === cycle.programId);
     const dates = (program?._progressSessionsEffectuees || program?.sessionsEffectuees || [])
-      .filter(isSessionValidatedRecord)
-      .map(record => {
-        const value = record.startedAt || record.dateEffectuee || record.completedAt || record.validatedAt || record.finishedAt || record.playedAt;
-        return typeof value === 'number' ? value : value?.toMillis?.() || (value?.seconds ? value.seconds * 1000 : Date.parse(value));
-      }).filter(value => Number.isFinite(value) && value > 0);
+      .map(cycleSessionTime).filter(value => value > 0);
     // Actual activity anchors each started cycle; assignments are not starts.
     if (dates.length) cursor = new Date(new Date(Math.min(...dates)).toISOString().slice(0, 10) + 'T12:00:00Z');
     const start = cursor.toISOString().slice(0, 10);

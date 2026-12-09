@@ -65,7 +65,7 @@ export default function TrainingCycles({ clientId, client, programmes, programme
   const history = coachCycleHistory(client, programmes, plan);
   const displayNumbers = cycleDisplayNumbers(history, timeline);
   const cycleNumber = cycle => String(displayNumbers.get(cycle.id)).padStart(2, '0');
-  const active = [...timeline, ...(!draft ? history : [])].find(cycle => cycle.id === selected) || timeline.find(cycle => !cycle.closedAt) || timeline[0];
+  const active = [...timeline, ...(!draft ? history : [])].find(cycle => cycle.id === selected) || timeline.find(cycle => !cycle.closedAt) || timeline.at(-1);
   const stripRef = useCenteredCycle(active?.id, JSON.stringify([clientId, !!draft, [...displayNumbers.keys()]]));
   useEffect(() => { setSelected(null); }, [clientId]);
   const program = programmes.find(item => item.id === active?.programId);

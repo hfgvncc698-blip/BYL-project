@@ -1,45 +1,47 @@
 import {getProgramPlannedSessionTotal, getProgramValidatedSessionCount, readProgramActiveWeeks} from './programDuration.js';
-import { isSessionValidatedRecord } from './sessionCompletion.js';
-import {inferCycleType} from './trainingCycles.js';
+import {inferCycleType, cycleTimeline} from './trainingCycles.js';
+import {cycleActivity, cycleTime} from './cycleActivity.js';
 
-const millis = value => typeof value === 'number' ? value : value?.toMillis?.() || (value?.seconds ? value.seconds * 1000 : Date.parse(value)) || 0;
-const assigned = program => millis(program?.assignedAt || program?.createdAt || program?._assignedAtMs);
-const activity = program => Math.max(millis(program?._lastSessionMs), ...(program?._progressSessionsEffectuees || program?.sessionsEffectuees || []).filter(isSessionValidatedRecord).map(record =>
-  millis(record.completedAt || record.validatedAt || record.dateEffectuee || record.finishedAt || record.updatedAt || record.createdAt)));
+const assigned = program => cycleTime(program?.assignedAt || program?.createdAt || program?._assignedAtMs);
+const eligible = program => program && program.status !== 'draft' && !program.excludeFromCyclePlanning;
 
-// Reconcile legacy open cycles from real session history, without writing on
-// page load. Future assignments alone never change the current cycle.
+// Pure projection: completion closes a cycle without waiting for the next one.
+// Real activity in a later cycle also supersedes an unfinished predecessor.
+// Dates and a new assignment alone never complete an unfinished programme.
 export function reconcileStartedCycle(plan, programs = []) {
-  const index = plan?.cycles?.findIndex(cycle => !cycle.closedAt) ?? -1;
-  if (index < 0) return plan;
-  const current = programs.find(program => program.id === plan.cycles[index].programId);
-  const total = current && getProgramPlannedSessionTotal(current);
-  // A following programme already linked by the coach used to be excluded
-  // by the legacy "unlinked programme" search below, leaving completed cycles open.
-  const followingProgram = programs.find(program => program.id === plan.cycles[index + 1]?.programId);
-  if (followingProgram && followingProgram.status !== 'draft' && !followingProgram.excludeFromCyclePlanning &&
-      getProgramValidatedSessionCount(followingProgram) > 0 && activity(followingProgram) > 0 &&
-      activity(followingProgram) >= activity(current)) {
-    const cycles = plan.cycles.map((cycle, position) => position === index
-      ? { ...cycle, closedAt: new Date(activity(current) || activity(followingProgram)).toISOString() }
-      : cycle);
-    return reconcileStartedCycle({ ...plan, cycles }, programs);
+  let result = plan;
+  for (;;) {
+    const index = result?.cycles?.findIndex(cycle => !cycle.closedAt) ?? -1;
+    if (index < 0) return result;
+    const current = programs.find(program => program.id === result.cycles[index].programId);
+    const total = eligible(current) && getProgramPlannedSessionTotal(current);
+    const finished = total > 0 && getProgramValidatedSessionCount(current) >= total;
+    const lastActivity = cycleActivity(current);
+    const linked = new Set(result.cycles.map(cycle => cycle.programId).filter(Boolean));
+    const later = result.cycles.slice(index + 1).filter(cycle => !cycle.closedAt)
+      .map(cycle => programs.find(program => program.id === cycle.programId))
+      .filter(program => eligible(program) && cycleActivity(program) > 0 && cycleActivity(program) >= lastActivity)
+      .sort((a, b) => cycleActivity(a) - cycleActivity(b))[0];
+    // Recover older unlinked assignments in chronological order, including ones
+    // already completed, without replacing prepared or explicitly linked cycles.
+    const next = current && programs.filter(program => eligible(program) && !linked.has(program.id) &&
+      assigned(program) > assigned(current) && cycleActivity(program) > 0 && cycleActivity(program) >= lastActivity &&
+      (!later || cycleActivity(program) < cycleActivity(later)))
+      .sort((a, b) => cycleActivity(a) - cycleActivity(b) || assigned(a) - assigned(b))[0];
+    if (!finished && !later && !next) return result;
+    const cycles = result.cycles.map(cycle => ({...cycle}));
+    const closedAt = lastActivity || cycleActivity(next || later) ||
+      cycleTime(cycleTimeline(result, programs)[index]?.end) || assigned(current) || 1;
+    cycles[index].closedAt = new Date(closedAt).toISOString();
+    if (next) {
+      const type = inferCycleType(next);
+      const following = cycles[index + 1];
+      if (following && !following.closedAt && !following.programId && !following.draftProgramId && following.type === type) {
+        cycles[index + 1] = {...following, programId: next.id, weeks: readProgramActiveWeeks(next)};
+      } else {
+        cycles.splice(index + 1, 0, {id: `started:${next.id}`, type, programId: next.id, weeks: readProgramActiveWeeks(next), notes: ''});
+      }
+    }
+    result = {...result, cycles};
   }
-  if (!total || getProgramValidatedSessionCount(current) < total) return plan;
-  const linked = new Set(plan.cycles.map(cycle => cycle.programId).filter(Boolean));
-  const next = programs.filter(program => !linked.has(program.id) && program.status !== 'draft' && !program.excludeFromCyclePlanning &&
-    assigned(program) > assigned(current) && activity(program) > 0 && activity(program) >= activity(current) &&
-    getProgramValidatedSessionCount(program) > 0 && getProgramValidatedSessionCount(program) < getProgramPlannedSessionTotal(program))
-    .sort((a, b) => activity(b) - activity(a) || assigned(b) - assigned(a))[0];
-  if (!next) return plan;
-  const cycles = plan.cycles.map(cycle => ({...cycle}));
-  cycles[index].closedAt = new Date(activity(current) || assigned(next)).toISOString();
-  const type = inferCycleType(next);
-  const following = cycles[index + 1];
-  if (following && !following.closedAt && !following.programId && !following.draftProgramId && following.type === type) {
-    cycles[index + 1] = {...following, programId: next.id, weeks: readProgramActiveWeeks(next)};
-  } else {
-    cycles.splice(index + 1, 0, {id: `started:${next.id}`, type, programId: next.id, weeks: readProgramActiveWeeks(next), notes: ''});
-  }
-  return {...plan, cycles};
 }

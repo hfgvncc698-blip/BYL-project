@@ -10,7 +10,7 @@ function block(start, end) {
   assert.ok(first >= 0 && last > first, 'notification source markers must exist');
   return source.slice(first, last);
 }
-function scenario({ client = {}, failDelivery = false } = {}) {
+function scenario({ client = {}, failDelivery = false, collectionId = 'programmes' } = {}) {
   const sent = [], events = [];
   const profile = { email: 'client@example.invalid', prenom: 'Synthetic', ...client };
   const stored = {};
@@ -21,7 +21,10 @@ function scenario({ client = {}, failDelivery = false } = {}) {
       parent[fields.at(-1)] = value;
     }
   };
-  const ref = { set: update, update };
+  const ref = { id: 'program', parent: { id: collectionId, parent: {
+    id: 'synthetic_élève', parent: { id: 'clients' },
+    get: async () => ({ exists: true, data: () => profile }),
+  } }, set: update, update };
   const mail = async payload => {
     sent.push(payload);
     if (failDelivery) throw new Error('synthetic-SMTP-failure');
@@ -30,6 +33,7 @@ function scenario({ client = {}, failDelivery = false } = {}) {
   const template = () => ({ subject: 'Synthetic subject', html: '<p>Synthetic</p>', text: 'Synthetic body' });
   const capture = (options, handler) => ({ options, handler });
   const context = vm.createContext({
+    require: require('node:module').createRequire(path.join(__dirname, '../functions/index.js')),
     exports: {}, onDocumentCreated: capture, onDocumentWritten: capture,
     SMTP_HOST: '', SMTP_PORT: '', SMTP_SECURE: '', SMTP_USER: '', SMTP_PASS: '', APP_BASE_URL: '',
     db: { doc: () => ({ get: async () => ({ exists: true, data: () => profile }) }), runTransaction: async work => work({ get: async () => ({ exists: true, data: () => stored }), update: (_ref, patch) => update(patch) }) },
@@ -53,7 +57,7 @@ function scenario({ client = {}, failDelivery = false } = {}) {
   vm.runInContext(block('exports.onNutritionProgramAttached =', '/* =======================================================================\n * 6)'), context);
   return { sent, events, stored,
     programOptions: context.exports.onProgramAssigned.options,
-    program: data => context.exports.onProgramAssigned.handler({ params: { clientId: 'client', programmeId: 'program' }, data: { data: () => data, ref } }),
+    program: data => context.exports.onProgramAssigned.handler({ params: { clientId: Buffer.from('synthetic_élève','utf8').toString('latin1'), programmeId: 'wrong-transport-id' }, data: { data: () => data, ref } }),
     nutrition: (data, before = null) => context.exports.onNutritionProgramAttached.handler({ params: { clientId: 'client', assessmentId: 'assessment' }, data: { before: { exists: !!before, data: () => before }, after: { exists: !!data, data: () => data, ref } } }),
   };
 }
@@ -66,6 +70,16 @@ async function test(name, run) { await run(); passed++; console.log(`PASS ${name
   await test('program notification sends once on trigger replay', async () => {
     const s = scenario(); await s.program({ assignedBy: 'coach' }); await s.program({ assignedBy: 'coach' });
     assert.equal(s.sent.length, 1); assert.equal(s.events[0].status, 'sent');
+  });
+  await test('program recipient and log identity use snapshot path, never divergent event params', async () => {
+    const s = scenario(); await s.program({ assignedBy: 'coach' });
+    assert.equal(s.sent.length, 1);
+    assert.equal(s.events[0].clientId, 'synthetic_élève');
+    assert.equal(s.events[0].programmeId, 'program');
+  });
+  await test('a snapshot outside the assigned programmes collection cannot send', async () => {
+    const s = scenario({collectionId:'other'}); await s.program({});
+    assert.equal(s.sent.length,0);
   });
   await test('program noNotify suppresses automatic mail', async () => {
     const s = scenario(); await s.program({ noNotify: true }); assert.equal(s.sent.length, 0);

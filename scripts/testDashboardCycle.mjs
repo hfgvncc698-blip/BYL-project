@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {dashboardCycle} from '../src/utils/dashboardCycle.js';
 import {dashboardCycleLabels} from '../src/i18n/dashboardCycle.js';
-const programs=[{id:'old',_total:8,_done:2,_hasResumePoint:true},{id:'current',_total:3,_done:1},{id:'future',_total:12,_done:0}];
+const programs=[{id:'old',_total:8,_done:2,_hasResumePoint:true},{id:'current',activeWeeks:1,_total:3,_done:1},{id:'future',_total:12,_done:0}];
 const profile={currentProgramme:'old',trainingPlan:{cycles:[{programId:'old',closedAt:'2026-01-01'},{programId:'current'},{programId:'future'}]}};
 assert.equal(dashboardCycle(profile,programs).program.id,'current');
 assert.equal(dashboardCycle({...profile,sportFollowView:'programs'},programs),null);
 assert.equal(dashboardCycle({},programs),null);
-assert.equal(dashboardCycle(profile,programs.map(p=>p.id==='current'?{...p,_done:3}:p)).state,'transition');
+assert.equal(dashboardCycle(profile,programs.map(p=>p.id==='current'?{...p,_done:3}:p)).program.id,'future');
 assert.equal(dashboardCycle(profile,programs.map(p=>p.id==='current'?{...p,status:'draft'}:p)).program,null);
 assert.equal(dashboardCycle({...profile,trainingPlan:{cycles:[{draftProgramId:'draft'}]}},programs).state,'waiting');
 assert.equal(dashboardCycle({...profile,trainingPlan:{cycles:[{closedAt:'2026-01-01'}]}},programs).state,'finished');

@@ -69,6 +69,7 @@ export default function Login() {
   const [authLoading, setAuthLoading] = useState(false);
 
   const routeAfterAuth = (role, profile) => {
+    if (role === "admin") return "/coach-dashboard";
     if (profile?.accountType === "club_owner" || profile?.clubRole === "owner") return "/club-dashboard";
     return role === "coach" ? "/coach-dashboard" : "/user-dashboard";
   };

@@ -1,0 +1,326 @@
+{
+  "environment": "macOS headless Chrome 540x900; local synthetic media; real extracted media panels; 5 runs per variant; not iPad or full app",
+  "baseline": "ccc4d725",
+  "samples": [
+    {
+      "case": "ProgramView-before",
+      "run": 0,
+      "mountMs": 35.199999999953434,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 97
+      },
+      "scrollFrameP95": 33.400000000000546,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 1,
+      "longTaskMs": 259,
+      "resources": 97
+    },
+    {
+      "case": "ProgramView-after",
+      "run": 1,
+      "mountMs": 12.5,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "AutoProgramPreview-before",
+      "run": 2,
+      "mountMs": 15.29999999993015,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "AutoProgramPreview-after",
+      "run": 3,
+      "mountMs": 9.800000000046566,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "ProgramView-before",
+      "run": 4,
+      "mountMs": 9.300000000046566,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "ProgramView-after",
+      "run": 5,
+      "mountMs": 9.800000000046566,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.400000000000546,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "AutoProgramPreview-before",
+      "run": 6,
+      "mountMs": 11.900000000023283,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "AutoProgramPreview-after",
+      "run": 7,
+      "mountMs": 11.79999999993015,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "ProgramView-before",
+      "run": 8,
+      "mountMs": 9.199999999953434,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "ProgramView-after",
+      "run": 9,
+      "mountMs": 8.800000000046566,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "AutoProgramPreview-before",
+      "run": 10,
+      "mountMs": 10.5,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.400000000000546,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "AutoProgramPreview-after",
+      "run": 11,
+      "mountMs": 14.599999999976717,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "ProgramView-before",
+      "run": 12,
+      "mountMs": 13.300000000046566,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "ProgramView-after",
+      "run": 13,
+      "mountMs": 12.599999999976717,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "AutoProgramPreview-before",
+      "run": 14,
+      "mountMs": 9.5,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "AutoProgramPreview-after",
+      "run": 15,
+      "mountMs": 13.79999999993015,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "ProgramView-before",
+      "run": 16,
+      "mountMs": 13.699999999953434,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "ProgramView-after",
+      "run": 17,
+      "mountMs": 12.300000000046566,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    },
+    {
+      "case": "AutoProgramPreview-before",
+      "run": 18,
+      "mountMs": 13.599999999976717,
+      "initial": {
+        "playing": 12,
+        "loadedImages": 12,
+        "resources": 100
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 100
+    },
+    {
+      "case": "AutoProgramPreview-after",
+      "run": 19,
+      "mountMs": 13.099999999976717,
+      "initial": {
+        "playing": 2,
+        "loadedImages": 3,
+        "resources": 5
+      },
+      "scrollFrameP95": 33.40000000000009,
+      "framesOver50ms": 0,
+      "frames": 77,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "resources": 24
+    }
+  ]
+}

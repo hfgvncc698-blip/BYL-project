@@ -368,4 +368,16 @@ await test("logging out after refusing does not reopen the native prompt", async
   h.render({ sessionKey: "user:login-2" });
   assert.equal(h.watches.length, 2);
 });
+await test("one-shot location can retry after timeout even with browser permission granted", async () => {
+  const h = createHarness();
+  h.render({ watch: false });
+  await h.start();
+  assert.equal(h.watches.length, 1);
+  h.fail(3);
+  h.render().retryPermission();
+  h.render();
+  assert.equal(h.watches.length, 2);
+  await h.publish();
+  assert.equal(h.storage.get('BYL_LAT'), '43.552');
+});
 console.log(`${passed} geolocation lifecycle checks passed.`);

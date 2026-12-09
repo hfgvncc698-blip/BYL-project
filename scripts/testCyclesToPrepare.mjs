@@ -7,7 +7,7 @@ assert.equal(cyclesToPrepare([client('completed','2026-10-01',4)],now)[0].finish
 assert.equal(cyclesToPrepare([client('today','2026-10-15')],now)[0].days,0);
 assert.equal(cyclesToPrepare([client('seven','2026-10-22')],now)[0].days,7);
 assert.equal(cyclesToPrepare([client('eight','2026-10-23')],now).length,0);
-const ready=client('ready','2026-10-15',4); ready.trainingPlan.cycles[1].programId='next';ready.programmesAssignes.push(program('next'));
+const ready=client('ready','2026-10-15',4); ready.trainingPlan.cycles[1].programId='next';ready.programmesAssignes.push({...program('next'),activeWeeks:4});
 assert.equal(cyclesToPrepare([ready],now).length,0);
 ready.programmesAssignes[1].status='draft';assert.equal(cyclesToPrepare([ready],now).length,1);
 const closed=client('closed','2026-10-01',4);closed.trainingPlan.cycles[0].closedAt='2026-10-07';

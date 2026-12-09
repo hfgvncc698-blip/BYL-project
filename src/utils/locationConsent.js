@@ -1,6 +1,17 @@
 export const LOCATION_CONSENT_VERSION = 2;
 const KEY = "BYL_LOCATION_CONSENT_V2";
 export const LOCATION_CONSENT_EVENT = "BYL_LOCATION_PREFERENCE_CHANGED";
+const DISMISSED_KEY = "BYL_LOCATION_OFFER_DISMISSED_V1";
+
+export function isLocationOfferDismissed(sessionKey) {
+  try { return window.sessionStorage.getItem(DISMISSED_KEY) === sessionKey; }
+  catch { return false; }
+}
+
+export function dismissLocationOffer(sessionKey) {
+  try { window.sessionStorage.setItem(DISMISSED_KEY, sessionKey); }
+  catch { /* The component still dismisses it in memory. */ }
+}
 
 export function readLocationConsent(uid) {
   if (!uid) return null;

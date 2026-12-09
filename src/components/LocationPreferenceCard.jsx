@@ -43,7 +43,7 @@ export default function LocationPreferenceCard({ surfaceProps = {}, mutedText })
           }} />
       </FormControl>
       <Flex mt={3}><Badge whiteSpace="normal">{label}</Badge></Flex>
-      {enabled && analyticsOn && permission !== 'granted' && permission !== 'denied' && permission !== 'unsupported' && <Button mt={3} size="sm" onClick={() => window.dispatchEvent(new Event('BYL_GEO_REQUEST'))}>{t('retry')}</Button>}
+      {enabled && analyticsOn && permission !== 'denied' && permission !== 'unsupported' && <Button mt={3} size="sm" onClick={() => window.dispatchEvent(new Event('BYL_GEO_REQUEST'))}>{t('retry')}</Button>}
       <Text id="location-preference-help" color={mutedText} fontSize="sm" mt={3}>
         {t("scope")}
         {permission === "denied" && ` ${t("browserSettings")}`}

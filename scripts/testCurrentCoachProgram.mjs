@@ -20,7 +20,7 @@ const history = [
 assert.equal(currentCoachProgram(staleCycle,history).id,'new');
 assert.equal(currentCoachProgram({currentProgramme:'old'},history).id,'new');
 assert.equal(currentCoachProgram(staleCycle,[history[0],history[2]]).id,'old');
-assert.equal(currentCoachProgram(staleCycle,[{...history[0],_done:7},history[1]]).id,'old');
+assert.equal(currentCoachProgram(staleCycle,[{...history[0],_done:7},history[1]]).id,'new');
 assert.equal(currentCoachProgram(staleCycle,[history[0],{...history[1],_lastSessionMs:200}]).id,'old');
 const plan = {revision:3,start:'2026-08-18',cycles:[
   {id:'first',programId:'old',type:'general',weeks:4},
@@ -40,7 +40,7 @@ assert.equal(reconciled.cycles.length,3,'reuse the matching empty next cycle');
 assert.deepEqual(reconcileStartedCycle(reconciled,assignedPrograms),reconciled,'idempotent');
 assert.equal(selectJourneyProgram({trainingPlan:plan},assignedPrograms).id,'new');
 assert.equal(clientCycleTimeline({trainingPlan:plan},assignedPrograms).find(c=>c.state==='current').program.id,'new');
-assert.equal(reconcileStartedCycle(plan,[assignedPrograms[0],{...assignedPrograms[1],sessionsEffectuees:[]}]),plan,'unstarted assignment stays available');
+assert.ok(reconcileStartedCycle(plan,[assignedPrograms[0],{...assignedPrograms[1],sessionsEffectuees:[]}]).cycles[0].closedAt,'completed cycle closes even before next programme starts');
 const protectedPlan = {...plan,cycles:plan.cycles.map(c=>c.id==='second'?{...c,draftProgramId:'prepared'}:c)};
 const inserted = reconcileStartedCycle(protectedPlan,assignedPrograms);
 assert.equal(inserted.cycles[1].programId,'new');
@@ -55,9 +55,9 @@ assert.equal(linkedResult.cycles[1].draftProgramId,'prepared');
 assert.equal(linkedResult.cycles.length,linkedPlan.cycles.length,'no duplicate cycle');
 assert.deepEqual(linkedPlan,linkedOriginal,'saved plan is not mutated');
 assert.deepEqual(reconcileStartedCycle(linkedResult,assignedPrograms),linkedResult);
-assert.equal(reconcileStartedCycle(linkedPlan,[assignedPrograms[0],{...assignedPrograms[1],sessionsEffectuees:[]}]),linkedPlan,'a future linked assignment alone does not advance');
+assert.equal(reconcileStartedCycle(linkedPlan,[assignedPrograms[0],{...assignedPrograms[1],sessionsEffectuees:[]}]).cycles.find(c=>!c.closedAt).id,'second','completed predecessor yields to linked successor');
 assert.equal(reconcileStartedCycle(linkedPlan,[{...assignedPrograms[0],sessionsEffectuees:[{completedAt:'2026-09-15'}]},assignedPrograms[1]]).cycles.find(c => !c.closedAt).programId,'new','started linked cycle takes over even with missing validations in previous cycle');
-assert.equal(reconcileStartedCycle(linkedPlan,[assignedPrograms[0],{...assignedPrograms[1],sessionsEffectuees:[{completedAt:'2026-08-01'}]}]),linkedPlan,'older activity does not advance');
+assert.equal(reconcileStartedCycle(linkedPlan,[{...assignedPrograms[0],sessionsEffectuees:[{completedAt:'2026-09-15'}]},{...assignedPrograms[1],sessionsEffectuees:[{completedAt:'2026-08-01'}]}]),linkedPlan,'older activity does not supersede incomplete predecessor');
 assert.equal(clientCycleTimeline({trainingPlan:linkedPlan},assignedPrograms).find(c=>c.state==='current').program.id,'new');
 console.log('Already-linked next cycle: actual progression, preserved coach plan, idempotency and future/older activity guards OK');
 const chainPrograms = [
@@ -72,7 +72,7 @@ assert.ok(chainResult.cycles[1].closedAt);
 assert.equal(chainResult.cycles.find(c=>!c.closedAt).id,'c','multiple completed cycles catch up to the actual current programme');
 assert.deepEqual(reconcileStartedCycle(chainResult,chainPrograms),chainResult);
 const partialNext = {...chainPrograms[1],sessionsEffectuees:[{completedAt:'2026-10-03',isPartial:true}]};
-assert.equal(reconcileStartedCycle(chainPlan,[chainPrograms[0],partialNext,chainPrograms[2]]),chainPlan,'partial session must not start next cycle');
+assert.equal(reconcileStartedCycle(chainPlan,[{...chainPrograms[0],sessions:[{},{}]},partialNext,{...chainPrograms[2],sessionsEffectuees:[]}]),chainPlan,'partial without start evidence does not supersede incomplete predecessor');
 console.log('Multi-cycle catch-up and partial-validation guards OK');
 
 // A stale programme pointer must not override the actual cycle, including when
@@ -95,8 +95,8 @@ assert.equal(currentCoachProgram(cycleClient, [recovery, endurance]).id, enduran
 assert.equal(currentCoachProgram({...cycleClient, currentProgramme:{id:recovery.id}}, [recovery, endurance]).id, endurance.id);
 assert.equal(currentCoachProgram({...cycleClient, sportFollowView:'programs'}, [recovery, endurance]).id, recovery.id);
 assert.equal(currentCoachProgram({...cycleClient, trainingPlan:{cycles:[{}]}}, [recovery, endurance]), null);
-assert.equal(currentCoachProgram(cycleClient, [recovery, {...endurance, _done:0, _progressSessionsEffectuees:[]}]).id, recovery.id);
-assert.equal(currentCoachProgram(cycleClient, [recovery, {...endurance, status:'draft'}]).id, recovery.id);
+assert.equal(currentCoachProgram(cycleClient, [recovery, {...endurance, _done:0, _progressSessionsEffectuees:[]}]).id, endurance.id);
+assert.equal(currentCoachProgram(cycleClient, [recovery, {...endurance, status:'draft'}]), null);
 console.log('Cycle priority over stale pointers and complete-history reconciliation: OK');
 
 const {readFileSync} = await import('node:fs');

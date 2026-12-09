@@ -1,0 +1,42 @@
+{
+  "ProgramView-before": {
+    "mountMs": 11.3,
+    "scrollFrameP95": 33.4,
+    "framesOver50ms": 0.0,
+    "longTaskCount": 0.0,
+    "longTaskMs": 0.0,
+    "resources": 100.0,
+    "initialResources": 100.0,
+    "playing": 12.0
+  },
+  "ProgramView-after": {
+    "mountMs": 11.05,
+    "scrollFrameP95": 33.4,
+    "framesOver50ms": 0.0,
+    "longTaskCount": 0.0,
+    "longTaskMs": 0.0,
+    "resources": 24.0,
+    "initialResources": 5.0,
+    "playing": 2.0
+  },
+  "AutoProgramPreview-before": {
+    "mountMs": 11.2,
+    "scrollFrameP95": 33.4,
+    "framesOver50ms": 0.0,
+    "longTaskCount": 0.0,
+    "longTaskMs": 0.0,
+    "resources": 100.0,
+    "initialResources": 100.0,
+    "playing": 12.0
+  },
+  "AutoProgramPreview-after": {
+    "mountMs": 13.45,
+    "scrollFrameP95": 33.4,
+    "framesOver50ms": 0.0,
+    "longTaskCount": 0.0,
+    "longTaskMs": 0.0,
+    "resources": 24.0,
+    "initialResources": 5.0,
+    "playing": 2.0
+  }
+}

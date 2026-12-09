@@ -1,3 +1,4 @@
+import { observeVisibleVideo } from "../utils/visibleVideoPlayback.js";
 import { tabSessionStorage } from "../utils/privateStorage.js";
 import { EXERCISE_PARAMETER_KEYS } from "../utils/exerciseParameterOrder";
 import { loadProgramPdfLogos } from "../utils/programPdfLogos.js";
@@ -461,23 +462,6 @@ async function anyImageSourceToDataUrl(raw) {
   if (result) genericImageDataUrlCache.set(value, result);
   else genericImageDataUrlCache.delete(value);
   return result;
-}
-
-function preloadImage(url) {
-  const src = String(url || "").trim();
-  if (!src) return;
-  const img = new window.Image();
-  img.decoding = "async";
-  img.loading = "eager";
-  img.src = src;
-}
-
-function preloadVideo(url) {
-  const src = String(url || "").trim();
-  if (!src || typeof document === "undefined") return;
-  const video = document.createElement("video");
-  video.preload = "metadata";
-  video.src = src;
 }
 
 /* ---------------- media helpers ---------------- */
@@ -1939,7 +1923,7 @@ function MediaThumb({ media, active, onClick }) {
             src={media.url}
             muted
             playsInline
-            preload="metadata"
+            preload="none"
             style={{
               width: "100%",
               height: "100%",
@@ -1979,7 +1963,7 @@ function MediaThumb({ media, active, onClick }) {
           h="100%"
           objectFit="contain"
           bg={thumbBg}
-          loading="eager"
+          loading="lazy"
           decoding="async"
         />
       )}
@@ -1994,31 +1978,7 @@ function GifLikeLoopVideo({ src }) {
     const video = ref.current;
     if (!video || !src) return;
 
-    const handleTimeUpdate = () => {
-      if (video.currentTime >= 10) {
-        video.currentTime = 0;
-        const p = video.play();
-        if (p?.catch) p.catch(() => {});
-      }
-    };
-
-    const handleEnded = () => {
-      video.currentTime = 0;
-      const p = video.play();
-      if (p?.catch) p.catch(() => {});
-    };
-
-    video.addEventListener("timeupdate", handleTimeUpdate);
-    video.addEventListener("ended", handleEnded);
-
-    video.currentTime = 0;
-    const p = video.play();
-    if (p?.catch) p.catch(() => {});
-
-    return () => {
-      video.removeEventListener("timeupdate", handleTimeUpdate);
-      video.removeEventListener("ended", handleEnded);
-    };
+    return observeVisibleVideo(video);
   }, [src]);
 
   return (
@@ -2028,8 +1988,7 @@ function GifLikeLoopVideo({ src }) {
       src={src}
       muted
       playsInline
-      autoPlay
-      preload="auto"
+      preload="none"
       style={{
         width: "100%",
         height: "100%",
@@ -2056,19 +2015,6 @@ function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
   useEffect(() => {
     setSelectedIndex(0);
   }, [exercise?.id, exercise?.nom, exercise?.name, preferredSex]);
-
-  useEffect(() => {
-    if (!displayItems.length) return;
-
-    const selected = displayItems[selectedIndex] || displayItems[0];
-    if (selected?.type === "image" && selected?.url) preloadImage(selected.url);
-    if (selected?.type === "video" && selected?.url) preloadVideo(selected.url);
-
-    displayItems.slice(0, Math.min(displayItems.length, 3)).forEach((item) => {
-      if (item?.type === "image" && item?.url) preloadImage(item.url);
-      if (item?.type === "video" && item?.url) preloadVideo(item.url);
-    });
-  }, [displayItems, selectedIndex]);
 
   if (!exercise || !displayItems.length) return null;
 
@@ -2114,9 +2060,8 @@ function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
             objectFit="contain"
             bg={imageBg}
             borderRadius="md"
-            loading="eager"
+            loading="lazy"
             decoding="async"
-            fetchpriority="high"
           />
         ) : null}
       </Box>
@@ -2161,9 +2106,8 @@ function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
               objectFit="contain"
               bg={imageBg}
               borderRadius="lg"
-              loading="eager"
+              loading="lazy"
               decoding="async"
-              fetchpriority="high"
             />
           ) : null}
         </Box>
@@ -2456,21 +2400,6 @@ function AutoProgramBody() {
       cancelled = true;
     };
   }, [sessions, preferredSex]);
-
-  useEffect(() => {
-    const currentSession = sessions?.[tabIndex];
-    if (!currentSession) return;
-
-    const exercises = Object.values(asSections(currentSession)).flatMap((arr) => arr || []);
-    exercises.slice(0, 8).forEach((exercise, idx) => {
-      const resolved = resolvedExerciseMap[getExerciseCacheKey(exercise, `visible-${idx}`)] || exercise;
-      const media = extractExerciseMedia(resolved, preferredSex);
-      media.slice(0, 3).forEach((m) => {
-        if (m?.type === "image" && m?.url) preloadImage(m.url);
-        if (m?.type === "video" && m?.url) preloadVideo(m.url);
-      });
-    });
-  }, [sessions, tabIndex, resolvedExerciseMap, preferredSex]);
 
   const customProgramName = useMemo(() => {
     const raw =

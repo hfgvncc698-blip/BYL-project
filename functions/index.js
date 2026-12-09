@@ -2647,8 +2647,13 @@ exports.onProgramAssigned = onDocumentCreated(
     secrets: [SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, APP_BASE_URL],
   },
   async (event) => {
-    const clientId = event.params.clientId;
-    const programmeId = event.params.programmeId;
+    // The snapshot carries the canonical Firestore path. Eventarc path params
+    // can contain misdecoded non-ASCII IDs from transport headers.
+    const programRef = event.data?.ref;
+    const clientRef = programRef?.parent?.parent;
+    if (!clientRef || programRef.parent.id !== "programmes" || clientRef.parent.id !== "clients" || clientRef.parent.parent) return;
+    const clientId = clientRef.id;
+    const programmeId = programRef.id;
 
     const progData = event.data?.data?.() || null;
     if (!progData) {
@@ -2663,7 +2668,7 @@ exports.onProgramAssigned = onDocumentCreated(
 
     let clientEmailForEvent = "";
     try {
-      const clientSnap = await db.doc(`clients/${clientId}`).get();
+      const clientSnap = await clientRef.get();
       const client = clientSnap.exists ? clientSnap.data() : null;
 
       const clientEmail = safeTrim(client?.email).toLowerCase();
@@ -2701,7 +2706,6 @@ exports.onProgramAssigned = onDocumentCreated(
       const programName = pickProgramName(progData);
       const baseUrl = getBaseUrlFromSecret();
       const dashboardUrl = `${baseUrl}/user-dashboard`;
-      const programRef = event.data.ref;
       const lifecycleKind = isPremiumProgram(progData) ? "premiumPurchase" : "programAssigned";
 
       if (!isAutomaticEmailEnabled(client, lifecycleKind)) {
@@ -2808,7 +2812,7 @@ exports.onProgramAssigned = onDocumentCreated(
       });
     } catch (err) {
       const bounced = await suspendAutomaticEmailDelivery(
-        db.doc(`clients/${clientId}`),
+        clientRef,
         err,
         err?.trackingEventId || null
       ).catch(() => false);

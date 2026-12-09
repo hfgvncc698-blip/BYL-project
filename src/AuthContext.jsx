@@ -709,7 +709,7 @@ export const AuthProvider = ({ children }) => {
   /* -- Rôle effectif utilisé par l’UI -- */
   const effectiveRole = useMemo(() => {
     if (!user?.role) return null;
-    if (user.role === "admin") return viewAs || "admin";
+    if (user.role === "admin") return viewAs || "coach";
     return user.role;
   }, [user?.role, viewAs]);
 
@@ -806,7 +806,7 @@ export const AuthProvider = ({ children }) => {
 
                 // Ajuster viewAs en fonction du rôle réel
                 if (normalized.role === "admin") {
-                  // admin : conserver la dernière vue ou défaut "admin"
+                  // Admin : ouvrir l'espace coach par défaut, garder une vue choisie dans cet onglet.
                   if (viewAs === null) {
                     const saved = (() => {
                       try {
@@ -815,7 +815,7 @@ export const AuthProvider = ({ children }) => {
                         return null;
                       }
                     })();
-                    _setViewAs(saved === "coach" ? "coach" : "admin");
+                    _setViewAs(saved === "admin" ? "admin" : "coach");
                   }
                 } else if (normalized.role === "coach") {
                   // coach : forcer coach
