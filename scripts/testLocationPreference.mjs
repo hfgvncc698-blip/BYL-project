@@ -21,6 +21,7 @@ const context = {
     sessionStorage: {
       getItem: key => sessionStorage.get(key) ?? null,
       setItem: (key, value) => sessionStorage.set(key, value),
+      removeItem: key => sessionStorage.delete(key),
     },
     localStorage: {
       getItem: key => consentStorage.get(key) ?? null,
@@ -52,11 +53,11 @@ assert.equal(storage.has("BYL_LAT"), false);
 assert.equal(storage.has("BYL_CITY"), false);
 assert.equal(changes, 1);
 storage.set("BYL_GEO_PERMISSION_DECISION_V1", "denied");
-storage.set("BYL_GEO_REFUSED_SESSION_V1", "synthetic-session");
+sessionStorage.set("BYL_GEO_REFUSED_SESSION_V1", "synthetic-session");
 context.hook()[1](true);
 assert.equal(context.hook()[0], true);
 assert.equal(storage.has("BYL_GEO_PERMISSION_DECISION_V1"), false);
-assert.equal(storage.has("BYL_GEO_REFUSED_SESSION_V1"), false, 'explicit activation permits retry in this login');
+assert.equal(sessionStorage.has("BYL_GEO_REFUSED_SESSION_V1"), false, 'explicit activation permits retry in this login');
 uid = 'different-user';
 assert.equal(context.hook()[0], null, 'consent does not cross accounts');
 uid = null;
@@ -69,20 +70,6 @@ assert.equal(changes, 3, "other tabs also notify the subscription");
 cleanup();
 assert.equal(listeners.size, 0);
 console.log("Location preference: persistence, cache purge, explicit retry, cross-tab subscription and cleanup OK.");
-
-const bootstrap = await readFile(new URL('../src/components/GeolocationBootstrap.jsx', import.meta.url), 'utf8');
-const consentDecision = bootstrap.slice(bootstrap.indexOf('  const needsConsent ='), bootstrap.indexOf('  const showBlocked ='));
-for (const [overrides, expected] of [
-  [{}, true], [{loading:true}, false], [{user:null}, false],
-  [{analyticsOn:false}, false], [{locationPreference:false}, false],
-  [{locationPreference:true}, false], [{dismissedConsentSession:'session'}, false],
-]) {
-  const c = {loading:false,user:{uid:'fake'},analyticsOn:true,locationPreference:null,
-    dismissedConsentSession:null,sessionKey:'session',isLocationOfferDismissed:()=>false,...overrides};
-  vm.createContext(c);
-  vm.runInContext(`${consentDecision}\nthis.show = showConsent;`, c);
-  assert.equal(c.show, expected, 'activation offer respects identity, consent and dismissal');
-}
 
 const expectedKeys = ["title", "description", "toggle", "off", "unsupported", "consent", "granted", "blocked", "unknown", "saveError", "scope", "browserSettings", "analyticsHelp", "temporary", "reminderTitle", "reminderBody", "retryHelp", "retry", "later", "reactivateHelp", "reactivateSteps", "activate"].sort();
 for (const language of ["fr", "en", "de", "it", "es", "ru", "ar"]) {

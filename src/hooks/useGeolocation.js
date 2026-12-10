@@ -65,7 +65,7 @@ export default function useGeolocation({
   useEffect(() => {
     const request = () => {
       if (!enabled || browserPermission === 'denied') return;
-      try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); localSessionStorage.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
+      try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); window.sessionStorage?.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
       setRetryAttempt(value => value + 1);
     };
     window.addEventListener?.('BYL_GEO_REQUEST', request);
@@ -228,7 +228,7 @@ export default function useGeolocation({
     if (permissionAccess === "checking") return;
     if (permissionAccess === "denied") {
       writeStoredGeoDecision("denied");
-      try { localSessionStorage.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
+      try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
       clearCachedGeo();
       publishGeoStatus("browser_denied");
       setState({
@@ -242,7 +242,7 @@ export default function useGeolocation({
     // A reload or route remount is not a new login. Only an explicit retry
     // or a new authentication session may ask again after a refusal.
     let refusedThisSession = false;
-    try { refusedThisSession = localSessionStorage.getItem(GEO_REFUSED_SESSION_KEY) === sessionKey; } catch { /* optional storage */ }
+    try { refusedThisSession = window.sessionStorage?.getItem(GEO_REFUSED_SESSION_KEY) === sessionKey; } catch { /* optional storage */ }
     if (browserPermission !== "granted" && (refusedThisSession || (sessionKey === "anonymous" && storedDecision === "denied"))) {
       clearCachedGeo();
       publishGeoStatus("remembered_denied");
@@ -278,7 +278,7 @@ export default function useGeolocation({
       }
       writeStoredGeoDecision("granted");
       publishGeoStatus("granted", false);
-      setState({ status: "granted", position: base, error: null });
+      setState({ status: "granted", position: base, error: null, requestSessionKey: sessionKey });
 
       // L'écriture Firestore se fait côté backend via /api/analytics/pageview.
       if (saveAnalytics) {
@@ -312,7 +312,7 @@ export default function useGeolocation({
       if (err?.code === 1) {
         requestDenied = true;
         writeStoredGeoDecision("denied");
-        try { localSessionStorage.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
+        try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
         clearCachedGeo();
       }
       publishGeoStatus(err?.code === 1 ? "permission_error" : err?.code === 2 ? "unavailable" : err?.code === 3 ? "timeout" : "error");
@@ -352,7 +352,7 @@ export default function useGeolocation({
   // be changed in the browser's site settings before it can succeed.
   const retryPermission = () => {
     if (!enabled || browserPermission === "denied") return;
-    try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); localSessionStorage.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
+    try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); window.sessionStorage?.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
     setRetryAttempt((attempt) => attempt + 1);
   };
 
@@ -379,14 +379,14 @@ export default function useGeolocation({
         }
 
         writeStoredGeoDecision("granted");
-        setState({ status: "granted", position: base, error: null });
+        setState({ status: "granted", position: base, error: null, requestSessionKey: sessionKey });
 
         if (saveAnalytics) writeGeoToStorageAndNotify({ country: null, city: null, ...base });
       },
       (err) => {
         if (err?.code === 1) {
           writeStoredGeoDecision("denied");
-          try { localSessionStorage.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
+          try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
         }
         setState({ status: "denied", position: null, error: err });
       },

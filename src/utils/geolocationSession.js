@@ -1,4 +1,3 @@
-import { localSessionStorage } from "./privateStorage.js";
 export const GEO_PAGE_LOAD_ID =
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -13,8 +12,8 @@ export function claimGeolocationHelp(sessionKey) {
   const key = "BYL_GEO_HELP_SESSION_V1";
   if (shownHelpSessions.has(sessionKey)) return false;
   try {
-    if (localSessionStorage.getItem(key) === sessionKey) return false;
-    localSessionStorage.setItem(key, sessionKey);
+    if (window.sessionStorage.getItem(key) === sessionKey) return false;
+    window.sessionStorage.setItem(key, sessionKey);
   } catch { /* In-memory protection when browser storage is unavailable. */ }
   shownHelpSessions.add(sessionKey);
   return true;

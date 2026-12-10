@@ -74,6 +74,7 @@ function createHarness({ permission = "granted", permissionsSupported = true, st
       }
     },
   };
+  context.window.sessionStorage = context.localStorage;
   context.localSessionStorage = context.localStorage;
   context.tabSessionStorage = context.sessionStorage;
   vm.createContext(context);
@@ -353,7 +354,7 @@ await test("browser-block help is shown once per login, including after a reload
   const context = vm.createContext({ Date, Math, localStorage: {
     getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value),
   } });
-  const claim = () => vm.runInContext(`${source}; claimGeolocationHelp`, vm.createContext({ Date, Math, localSessionStorage: context.localStorage }));
+  const claim = () => vm.runInContext(`${source}; claimGeolocationHelp`, vm.createContext({ Date, Math, window: { sessionStorage: context.localStorage } }));
   assert.equal(claim()("user:login-1"), true);
   assert.equal(claim()("user:login-1"), false);
   assert.equal(claim()("user:login-2"), true);
@@ -379,5 +380,18 @@ await test("one-shot location can retry after timeout even with browser permissi
   assert.equal(h.watches.length, 2);
   await h.publish();
   assert.equal(h.storage.get('BYL_LAT'), '43.552');
+});
+await test("late callbacks cannot publish coordinates across login sessions", async () => {
+  const h = createHarness();
+  h.render({ watch: false });
+  await h.start();
+  const oldRequest = h.watches[0];
+  h.render({ sessionKey: "another-user:login-2" });
+  const eventsBefore = h.events.length;
+  await oldRequest.success(sample);
+  assert.equal(h.storage.has("BYL_LAT"), false);
+  assert.equal(h.events.length, eventsBefore);
+  await h.publish();
+  assert.equal(h.render().requestSessionKey, "another-user:login-2");
 });
 console.log(`${passed} geolocation lifecycle checks passed.`);

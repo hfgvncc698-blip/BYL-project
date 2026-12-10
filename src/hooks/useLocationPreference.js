@@ -22,7 +22,7 @@ export default function useLocationPreference() {
       ["BYL_COUNTRY", "BYL_CITY", "BYL_LAT", "BYL_LNG", "BYL_GEO_ACCURACY", "BYL_GEO_SOURCE", "BYL_GEO_UPDATED_AT", "BYL_GEO_PAGE_LOAD_ID"].forEach((key) => localSessionStorage.removeItem(key));
     } else {
       localSessionStorage.removeItem("BYL_GEO_PERMISSION_DECISION_V1");
-      localSessionStorage.removeItem("BYL_GEO_REFUSED_SESSION_V1");
+      window.sessionStorage?.removeItem("BYL_GEO_REFUSED_SESSION_V1");
     }
     window.dispatchEvent(new Event(EVENT));
     window.dispatchEvent(new Event("BYL_GEO_READY"));
