@@ -7,6 +7,11 @@ const { getBearerToken, getUserRole, safeSecretEqual } = require("../utils/fireb
 const { formatGeoAddress } = require("../utils/geoAddress");
 const { canRecordVisitGeo, readLatestOpeningLocation } = require("../utils/latestOpeningLocation");
 
+const { createCityResolver, enrichRecordedCity } = require("../utils/visitCityResolver");
+const resolveVisitCity = createCityResolver(coords => reverseGeocode({ ...coords, allowPublicFallback: false }));
+
+const { parseGeoWindow } = require("../utils/adminGeoWindow");
+
 const router = express.Router();
 
 const WINDOW_MS = 60 * 1000;
@@ -200,7 +205,7 @@ function pickCity(components = {}) {
   );
 }
 
-async function reverseGeocode({ lat, lng, detailed = false }) {
+async function reverseGeocode({ lat, lng, detailed = false, allowPublicFallback = true }) {
   if (lat == null || lng == null) return null;
 
   const openCageKey = process.env.OPENCAGE_API_KEY || process.env.VITE_GEOCODING_KEY;
@@ -237,6 +242,8 @@ async function reverseGeocode({ lat, lng, detailed = false }) {
       clearTimeout(timeout);
     }
   }
+
+  if (!allowPublicFallback) return null;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3500);
@@ -380,6 +387,8 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
     res.set("Cache-Control", "no-store");
     const db = admin.firestore();
     const today = fmtDay(new Date());
+    const selectedWindow = parseGeoWindow(_req.query.window, today);
+    if (!selectedWindow) return res.status(400).json({ error: "invalid-geo-window" });
     const [geoSnap, dailySnap, hourlySnap, globalDailySnap] = await Promise.all([
       db.collection("analytics_geo").get(),
       db.collection("analytics_geo_daily").get(),
@@ -459,12 +468,12 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
       };
     }));
 
-    const windowKey = _req.query.window || "today";
+    const windowKey = selectedWindow.key;
     const count = windowKey === "7d" ? 7 : windowKey === "30d" ? 30 : 1;
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - count + 1);
     const firstDay = fmtDay(startDate);
-    const days = [...new Set([today, ...globalDailySnap.docs.map(d => d.id)])]
+    const days = selectedWindow.day ? [selectedWindow.day] : [...new Set([today, ...globalDailySnap.docs.map(d => d.id)])]
       .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && day <= today && (windowKey === "all" || day >= firstDay));
     const loadVisits = async (name, field) => ({ docs: (await Promise.all(days.map(day =>
       db.collection("analytics_daily").doc(day).collection(name).orderBy(field, "desc").limit(120).get()
@@ -477,6 +486,7 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
       const visitorId = x.visitorId || docSnap.id;
       const uid = String(visitorId || "").startsWith("uid:") ? String(visitorId).slice(4) : "";
       return {
+        day: docSnap.ref.parent.parent.id,
         id: docSnap.ref.path,
         visitorId,
         uid,
@@ -497,12 +507,14 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
       };
     });
     const todayVisitEventSnap = await loadVisits("events", "seenAt");
+    const visitEventSources = new Map(todayVisitEventSnap.docs.map(snap => [`event:${snap.ref.path}`, snap]));
     const recentVisitEventsBase = todayVisitEventSnap.docs.map((docSnap) => {
       const x = docSnap.data() || {};
       const visitorId = x.visitorId || "";
       const uid = cleanText(x.uid, 120, "") || (String(visitorId).startsWith("uid:") ? String(visitorId).slice(4) : "");
       return {
         id: `event:${docSnap.ref.path}`,
+        day: docSnap.ref.parent.parent.id,
         eventId: docSnap.id,
         locationConsentVersion: x.locationConsentVersion || null,
         visitorId,
@@ -610,6 +622,12 @@ router.get("/admin/geo", requireAnalyticsAdmin, async (_req, res) => {
         const lat = visit.lat;
         const lng = visit.lng;
 
+        if (visit.locationConsentVersion === 2 && (country === "UN" || city.toLowerCase() === "unknown")) {
+          const source = visitEventSources.get(visit.id);
+          const resolved = source ? await enrichRecordedCity(db, source.ref, source.data(), resolveVisitCity).catch(() => null) : null;
+          if (resolved) { country = resolved.country; city = resolved.city; }
+        }
+
         if (
           visit.locationConsentVersion !== 2 &&
           lat != null &&
@@ -662,16 +680,16 @@ router.get("/admin/geo/:geoId/visitors", requireAnalyticsAdmin, async (req, res)
   try {
     res.set("Cache-Control", "no-store");
     const geoId = cleanText(req.params.geoId, 120, "");
-    const windowKey = ["today", "7d", "30d", "all"].includes(String(req.query.window || ""))
-      ? String(req.query.window)
-      : "today";
+    const selectedWindow = parseGeoWindow(req.query.window, fmtDay(new Date()));
+    if (!selectedWindow) return res.status(400).json({ error: "invalid-geo-window" });
+    const windowKey = selectedWindow.key;
     if (!geoId || !/^[A-Z]{2}(?:__|-)[a-z0-9-]+$/.test(geoId)) {
       return res.status(400).json({ error: "invalid-geo-id" });
     }
 
     const db = admin.firestore();
     const dayCount = windowKey === "today" ? 1 : windowKey === "7d" ? 7 : windowKey === "30d" ? 30 : 120;
-    const dayKeys = recentDayKeys(dayCount);
+    const dayKeys = selectedWindow.day ? [selectedWindow.day] : recentDayKeys(dayCount);
     const [dailySnapshots, legacyDailySnapshots] = await Promise.all([
       Promise.all(dayKeys.map((day) => db
         .collection("analytics_geo_daily")
@@ -1064,9 +1082,11 @@ router.post("/pageview", async (req, res) => {
       hasUsableCoords ? "granted" :
       req.body?.lat != null || req.body?.lng != null ? "measurement_unusable" :
       allowedGeoStatuses.has(requestedGeoStatus) ? requestedGeoStatus : "unknown";
-    // Coordinates in a consented event stay inside BYL. No IP city and no reverse lookup.
-    const country = "UN";
-    const city = "unknown";
+    // Only fresh, authenticated and consented GPS measurements reach the configured city provider.
+    const resolvedCity = hasUsableCoords && locationConsent && analyticsAllowed
+      ? await resolveVisitCity({ lat, lng }) : null;
+    const country = resolvedCity?.country || "UN";
+    const city = resolvedCity?.city || "unknown";
     const requestedVisitorId = normalizeVisitorId(req.body?.visitorId);
     const uid = verifiedUid;
     const visitorId = uid

@@ -1,0 +1,5 @@
+# Décisions v2
+Fond OSM officiel rétabli, attribution visible, chargement sur zone affichée ; aucun préchargement carte hors viewport. CSP origine wildcard remplacée par origine exacte dans index/nginx.
+Résolution villes V2 via OpenCage configuré uniquement, aucune fallback Nominatim publique pour nouvelles mesures. Coordonnées seulement, aucun identifiant/email/adresse. Conditions : mesure fraîche, identité vérifiée, analytics/consentement.
+Cache mémoire 500 entrées max/24h (échec30s), coalescence, file8max, espacement1s, deadline appelant4s incluse attente, fetch3,5s. Une indisponibilité laisse coordonnées et nom inconnu sans inventer de ville.
+Anciens événements consentis : labels uniquement, transaction compare identité/coordonnées/instant/consentement avant écriture ; pas timestamps ni compteurs historiques modifiés. Tableau utilise maximum des compteurs canoniques et observations disponibles, jamais leur somme ; déduplication PV événement/UV personne et jour (global unique pour tout historique). Limite120visites/jour existante signalée. Futures visites nommées utilisent transaction de comptage idempotente existante.

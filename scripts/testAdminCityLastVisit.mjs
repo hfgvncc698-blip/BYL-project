@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync('src/pages/AdminGeo.jsx','utf8');
+const code=source.slice(source.indexOf('  const lastVisitByGeoId ='),source.indexOf('  // Eligible for geocoding'));
+const run=extra=>vm.runInNewContext(`${code};lastVisitByGeoId`,{useMemo:fn=>fn(),geoDaily:[],geoHourly:[],metric:'uv',daySet:new Set(['2026-12-09']),recentVisitors:[],toDate:v=>v?new Date(v):null,fmtDay:d=>d.toISOString().slice(0,10),makeGeoId:(c,n)=>`${c}-${n.toLowerCase()}`,isKnownGeo:(c,n)=>c&&c!=='UN'&&n&&n!=='unknown',...extra});
+const visit={city:'Paris',country:'FR',day:'2026-12-09',lastSeenAt:'2026-12-09T14:12:00Z'};
+assert.equal(run({recentVisitors:[visit]})['FR-paris'].lastSeenAt,visit.lastSeenAt,'newly resolved city has exact visit time without aggregate');
+assert.equal(run({recentVisitors:[visit,{...visit,lastSeenAt:'2026-12-09T15:22:00Z'}]})['FR-paris'].lastSeenAt,'2026-12-09T15:22:00Z');
+assert.equal(Object.keys(run({recentVisitors:[{...visit,day:'2026-12-10'}]})).length,0);
+assert.equal(run({recentVisitors:[{...visit,lastSeenAt:'2026-12-10T01:00:00Z'}]})['FR-paris'].lastSeenAt,'2026-12-10T01:00:00Z','stored visitor-local day prevails over UTC date');
+assert.equal(run({recentVisitors:[visit],geoDaily:[{geoId:'FR-paris',day:'2026-12-09',lastSeenAt:'2026-12-09T20:00:00Z',uniqueVisitors:1}]})['FR-paris'].lastSeenAt,visit.lastSeenAt,'actual visit preferred over aggregate update');
+assert.equal(run({geoDaily:[{geoId:'FR-paris',day:'2026-12-09',lastSeenAt:visit.lastSeenAt,uniqueVisitors:1}]})['FR-paris'].lastSeenAt,visit.lastSeenAt);
+console.log('PASS city last visit: newly named cities, latest real timestamp, selected day/time zones, aggregate fallback.');

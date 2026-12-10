@@ -247,8 +247,8 @@ function normalizedRole(role) {
 
 async function loadAdminGeoFromFirestore(windowKey) {
   const dailyDocs = await getDocs(collection(db, "analytics_daily"));
-  const daySet = windowKey === "all" ? null : new Set(lastNDays(windowKey === "7d" ? 7 : windowKey === "30d" ? 30 : 1));
-  const days = [...new Set([fmtDay(new Date()), ...dailyDocs.docs.map(d => d.id)])].filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && (!daySet || daySet.has(day)));
+  const daySet = windowKey.startsWith("date:") ? new Set([windowKey.slice(5)]) : windowKey === "all" ? null : new Set(lastNDays(windowKey === "7d" ? 7 : windowKey === "30d" ? 30 : 1));
+  const days = windowKey.startsWith("date:") ? [windowKey.slice(5)] : [...new Set([fmtDay(new Date()), ...dailyDocs.docs.map(d => d.id)])].filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && (!daySet || daySet.has(day)));
   const loadVisits = async (name, field) => ({ docs: (await Promise.all(days.map(day => getDocs(query(collection(db, "analytics_daily", day, name), orderBy(field, "desc"), limit(120)))))).flatMap(snap => snap.docs) });
   const today = fmtDay(new Date());
   const [geoSnap, dailySnap, hourlySnap, globalDailySnap, todayEventsSnap, todayVisitorsSnap] = await Promise.all([
@@ -333,6 +333,7 @@ async function loadAdminGeoFromFirestore(windowKey) {
     const visitorId = x.visitorId || docSnap.id;
     const uid = String(visitorId || "").startsWith("uid:") ? String(visitorId).slice(4) : "";
     return {
+      day: docSnap.ref.parent.parent.id,
       id: docSnap.id,
       visitorId,
       uid,
@@ -360,6 +361,7 @@ async function loadAdminGeoFromFirestore(windowKey) {
     const uid = cleanText(x.uid, 120, "") || (String(visitorId).startsWith("uid:") ? String(visitorId).slice(4) : "");
     return {
       id: `event:${docSnap.ref.path}`,
+      day: docSnap.ref.parent.parent.id,
       eventId: docSnap.id,
       visitorId,
       uid,
@@ -493,6 +495,7 @@ const WINDOWS = [
   { key: "7d", label: "7 jours" },
   { key: "30d", label: "30 jours" },
   { key: "all", label: "Toujours" },
+  { key: "date", label: "Jour précis" },
 ];
 
 /* ------------------------------------ Page ------------------------------------ */
@@ -512,7 +515,7 @@ function PersonOpeningMap({ uid, clientId }) {
         <LastOpeningDetails result={result} />
         {point && (
           <Box aria-label="Carte de la position enregistrée lors de la visite" role="region" h={{ base: "330px", md: "470px" }} mt={4} borderRadius="lg" overflow="hidden">
-            <MapContainer key={uid + result.visit.at} center={point} zoom={8} maxZoom={12} scrollWheelZoom={false} style={{ width: "100%", height: "100%", background: "#c5ddec" }}>
+            <MapContainer key={uid + result.visit.at} center={point} zoom={13} maxZoom={19} scrollWheelZoom={false} style={{ width: "100%", height: "100%", background: "#c5ddec" }}>
               <LocalMapBackground />
               {position.accuracy > 0 && <Circle center={point} radius={position.accuracy} />}
               <CircleMarker center={point} radius={8} pathOptions={{ color: "#6b46c1", fillOpacity: 0.9 }}>
@@ -561,6 +564,7 @@ function GeneralAdminGeo() {
   const [localPageviewDay, setLocalPageviewDay] = useState(getLocalPageviewDay);
 
   const [metric, setMetric] = useState("uv"); // pv | uv
+  const [loadedContext, setLoadedContext] = useState(null);
   const [windowKey, setWindowKey] = useState("today"); // today | 7d | 30d | all
 
   const [minVal, setMinVal] = useState(1);
@@ -628,7 +632,10 @@ function GeneralAdminGeo() {
     },
   };
 
-  const todayKey = useMemo(() => fmtDay(new Date()), []);
+  const todayKey = useMemo(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()), []);
+  const contextKey = `${user?.uid || ""}:${windowKey}`;
+  const activeContext = useRef(contextKey);
+  activeContext.current = contextKey;
   const handleMapZoomChange = useCallback((zoom) => setMapZoom(zoom), []);
 
   useEffect(() => {
@@ -646,7 +653,9 @@ function GeneralAdminGeo() {
     (async () => {
       if (authLoading) return;
       setLoading(true);
+      setRefreshing(false);
       setLoadError("");
+      setRecentVisitors([]); setCitiesBase([]); setGeoDaily([]); setGeoHourly([]); setGlobalDaily([]);
       try {
         if (!user?.uid || !isAdmin) {
           throw new Error("admin-session-required");
@@ -670,28 +679,30 @@ function GeneralAdminGeo() {
         if (mounted) setLoadError(message);
         toast({ status: "error", description: message });
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) { setLoadedContext(contextKey); setLoading(false); }
       }
     })();
 
     return () => { mounted = false; };
-  }, [toast, authLoading, user?.uid, isAdmin, windowKey]);
+  }, [toast, authLoading, user?.uid, isAdmin, windowKey, contextKey]);
 
   const reloadAnalytics = useCallback(async ({ silent = false } = {}) => {
     if (!user?.uid || !isAdmin) throw new Error("admin-session-required");
     if (!silent) setRefreshing(true);
     try {
       const data = await loadAdminGeoData(windowKey);
+      if (activeContext.current !== contextKey) return;
       setCitiesBase(mergeCanonicalCities(Array.isArray(data.citiesBase) ? data.citiesBase : []));
       setGeoDaily(mergeCanonicalPeriods(Array.isArray(data.geoDaily) ? data.geoDaily : [], ["day"]));
       setGeoHourly(mergeCanonicalPeriods(Array.isArray(data.geoHourly) ? data.geoHourly : [], ["day", "hour"]));
       setGlobalDaily(Array.isArray(data.globalDaily) ? data.globalDaily : []);
       setRecentVisitors(Array.isArray(data.recentVisitors) ? data.recentVisitors : []);
       setLastLoadedAt(new Date());
+      setLoadError("");
     } finally {
-      if (!silent) setRefreshing(false);
+      if (!silent && activeContext.current === contextKey) setRefreshing(false);
     }
-  }, [user?.uid, isAdmin, windowKey]);
+  }, [user?.uid, isAdmin, windowKey, contextKey]);
 
   const loadMapVisitors = useCallback(async (point) => {
     if (!point?.geoId || !user?.uid || !isAdmin) return;
@@ -731,6 +742,7 @@ function GeneralAdminGeo() {
 
   useEffect(() => {
     if (authLoading || !user?.uid || !isAdmin) return undefined;
+    if (windowKey.startsWith("date:") && windowKey.slice(5) !== todayKey) return undefined;
     let refreshTimer;
     const onLocalVisitSaved = () => {
       window.clearTimeout(refreshTimer);
@@ -745,57 +757,45 @@ function GeneralAdminGeo() {
       window.clearTimeout(refreshTimer);
       window.removeEventListener("BYL_PAGEVIEW_MARKED", onLocalVisitSaved);
     };
-  }, [authLoading, user?.uid, isAdmin, reloadAnalytics]);
+  }, [authLoading, user?.uid, isAdmin, reloadAnalytics, windowKey, todayKey]);
 
   // Compute day set for selected window
   const daySet = useMemo(() => {
-    if (windowKey === "today") return new Set([fmtDay(new Date())]);
+    if (windowKey.startsWith("date:")) return new Set([windowKey.slice(5)]);
+    if (windowKey === "today") return new Set([todayKey]);
     if (windowKey === "7d") return new Set(lastNDays(7));
     if (windowKey === "30d") return new Set(lastNDays(30));
     return null; // all-time
-  }, [windowKey]);
+  }, [windowKey, todayKey]);
 
   // Aggregate values per geoId depending on window + metric
   const aggByGeoId = useMemo(() => {
-    // all-time comes from analytics_geo directly
-    if (windowKey === "all") {
-      const out = {};
-      citiesBase.forEach((c) => {
-        out[c.geoId] = metric === "pv" ? (c.pv || 0) : (c.usersAllTime || 0);
-      });
-      return out;
-    }
-
-    // otherwise use analytics_geo_daily
     const out = {};
-    geoDaily.forEach((d) => {
-      if (!d.geoId || !d.day) return;
-      if (!daySet?.has(d.day)) return;
-
-      const val = metric === "pv" ? (d.pv || 0) : (d.uniqueVisitors || 0);
-      out[d.geoId] = (out[d.geoId] || 0) + val;
-    });
-
-    if (metric === "uv" && windowKey === "today") {
-      const seenTodayVisitors = new Set();
-      const fallbackByGeoId = {};
-      recentVisitors.forEach((visit) => {
-        const visitDate = toDate(visit.lastSeenAt || visit.firstSeenAt);
-        if (!visitDate || fmtDay(visitDate) !== todayKey) return;
-        if (!isKnownGeo(visit.country, visit.city)) return;
-        const visitorKey = visit.visitorId || visit.uid || visit.id;
-        const geoId = visit.geoId || makeGeoId(visit.country, visit.city);
-        const uniqueKey = `${geoId}__${visitorKey || `${visit.country}-${visit.city}`}`;
-        if (seenTodayVisitors.has(uniqueKey)) return;
-        seenTodayVisitors.add(uniqueKey);
-        fallbackByGeoId[geoId] = (fallbackByGeoId[geoId] || 0) + 1;
-      });
-      Object.entries(fallbackByGeoId).forEach(([geoId, count]) => {
-        out[geoId] = Math.max(out[geoId] || 0, count);
+    if (windowKey === "all") {
+      citiesBase.forEach(c => { out[c.geoId] = metric === "pv" ? (c.pv || 0) : (c.usersAllTime || 0); });
+    } else {
+      geoDaily.forEach(d => {
+        if (!d.geoId || !daySet?.has(d.day)) return;
+        out[d.geoId] = (out[d.geoId] || 0) + (metric === "pv" ? (d.pv || 0) : (d.uniqueVisitors || 0));
       });
     }
+    // Historical visits may receive a city after their counters were recorded.
+    // Use observed counts as a lower bound, never add them to canonical counters.
+    const seen = new Set(), observed = {};
+    recentVisitors.forEach(visit => {
+      const date = toDate(visit.lastSeenAt || visit.firstSeenAt);
+      if (!date || (daySet && !daySet.has(visit.day || fmtDay(date))) || !isKnownGeo(visit.country, visit.city)) return;
+      const geoId = visit.geoId || makeGeoId(visit.country, visit.city);
+      const visitor = visit.visitorId || visit.uid || visit.id;
+      const key = metric === "pv" ? `${geoId}:${visit.id}`
+        : `${geoId}:${windowKey === "all" ? "" : (visit.day || fmtDay(date))}:${visitor}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      observed[geoId] = (observed[geoId] || 0) + 1;
+    });
+    Object.entries(observed).forEach(([key, count]) => { out[key] = Math.max(out[key] || 0, count); });
     return out;
-  }, [windowKey, metric, citiesBase, geoDaily, daySet, recentVisitors, todayKey]);
+  }, [windowKey, metric, citiesBase, geoDaily, daySet, recentVisitors]);
 
   // Merge base (coords/city) + aggregated value
   const cities = useMemo(() => {
@@ -808,10 +808,10 @@ function GeneralAdminGeo() {
         },
       ])
     );
-    if (metric === "uv" && windowKey === "today") {
+    {
       recentVisitors.forEach((visit) => {
         const visitDate = toDate(visit.lastSeenAt || visit.firstSeenAt);
-        if (!visitDate || fmtDay(visitDate) !== todayKey) return;
+        if (!visitDate || (daySet && !daySet.has(visit.day || fmtDay(visitDate)))) return;
         if (!isKnownGeo(visit.country, visit.city)) return;
         const geoId = visit.geoId || makeGeoId(visit.country, visit.city);
         if (byGeoId.has(geoId)) return;
@@ -833,12 +833,12 @@ function GeneralAdminGeo() {
     }
     const arr = [...byGeoId.values()];
     return arr.sort((a, b) => (b.value || 0) - (a.value || 0));
-  }, [citiesBase, aggByGeoId, metric, windowKey, recentVisitors, todayKey]);
+  }, [citiesBase, aggByGeoId, daySet, recentVisitors]);
 
   // KPI (global)
   const kpi = useMemo(() => {
     const total = cities.reduce((a, c) => a + (c.value || 0), 0);
-    const nbCities = citiesBase.length;
+    const nbCities = cities.filter(city => city.value > 0).length;
 
     const byCountry = {};
     cities.forEach((c) => {
@@ -965,7 +965,7 @@ function GeneralAdminGeo() {
     if (point) setMapFocus({ ...point, visit: point, requestId: Date.now() });
   }, [measuredPoints]);
 
-  // Dernière visite active aujourd’hui par ville (selon métrique)
+  // Latest actual visit in the selected period, with aggregate fallback.
   const lastVisitByGeoId = useMemo(() => {
     const out = {}; // geoId -> { lastHour, lastValue, lastSeenAt }
     geoHourly.forEach((h) => {
@@ -1002,8 +1002,20 @@ function GeneralAdminGeo() {
         };
       }
     });
-    return out;
-  }, [geoDaily, geoHourly, daySet, metric]);
+    const eventLatest = {};
+    recentVisitors.forEach(visit => {
+      if (!isKnownGeo(visit.country, visit.city)) return;
+      const date = toDate(visit.lastSeenAt || visit.firstSeenAt);
+      if (!date || (daySet && !daySet.has(visit.day || fmtDay(date)))) return;
+      const seenMs = date.getTime();
+      if (!Number.isFinite(seenMs)) return;
+      const geoId = visit.geoId || makeGeoId(visit.country, visit.city);
+      if (!eventLatest[geoId] || seenMs > eventLatest[geoId].seenMs) {
+        eventLatest[geoId] = { lastSeenAt: visit.lastSeenAt || visit.firstSeenAt, seenMs, lastHour: date.getHours() };
+      }
+    });
+    return { ...out, ...eventLatest };
+  }, [geoDaily, geoHourly, daySet, metric, recentVisitors]);
 
   // Eligible for geocoding
   const eligibleToGeocode = (c) =>
@@ -1073,7 +1085,7 @@ function GeneralAdminGeo() {
      
   }, [loading, autoEnrich, filtered]);
 
-  const windowLabel = WINDOWS.find((w) => w.key === windowKey)?.label || "30 jours";
+  const windowLabel = windowKey.startsWith("date:") ? new Date(`${windowKey.slice(5)}T12:00:00`).toLocaleDateString("fr-FR") : WINDOWS.find((w) => w.key === windowKey)?.label || "30 jours";
 
   const maxVal = useMemo(() => {
     const m = Math.max(1, ...cities.map((c) => c.value || 0));
@@ -1116,7 +1128,7 @@ function GeneralAdminGeo() {
                       </Box>);
   };
 
-  if (loading) {
+  if (loading || loadedContext !== contextKey) {
     return <AppLoading label={i18n.t("auto.AdminGeo.chargement_de_la_geographie", "Chargement de la géographie...")} />;
   }
 
@@ -1213,13 +1225,24 @@ function GeneralAdminGeo() {
               <Box>
                 <Text fontSize="sm" color={theme.mutedText} mb={1}>{i18n.t("auto.AdminGeo.fenetre", "Fenêtre")}</Text>
                 <Select
-                  value={windowKey}
-                  onChange={(e) => { setWindowKey(e.target.value); setMinVal(1); }}
+                  aria-label="Période affichée"
+                  value={windowKey.startsWith("date:") ? "date" : windowKey}
+                  onChange={(e) => { setWindowKey(e.target.value === "date" ? `date:${todayKey}` : e.target.value); setMinVal(1); }}
                 >
                   {WINDOWS.map((w) => (
                     <option key={w.key} value={w.key}>{w.label}</option>
                   ))}
                 </Select>
+                {windowKey.startsWith("date:") && <FormControl mt={3}>
+                  <FormLabel htmlFor="admin-geo-day">Jour à consulter</FormLabel>
+                  <Input id="admin-geo-day" type="date" min="2000-01-01" max={todayKey}
+                    value={windowKey.slice(5)} onChange={event => {
+                      const day = event.target.value;
+                      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= "2000-01-01" && day <= todayKey) {
+                        setWindowKey(`date:${day}`); setMinVal(1);
+                      }
+                    }} />
+                </FormControl>}
               </Box>
             </SimpleGrid>
 
@@ -1547,11 +1570,6 @@ function GeneralAdminGeo() {
                         ? (
                           <Text as="span">
                             {lastLabel}
-                            <Text as="span" color="gray.500"> (</Text>
-                            <Text as="span" color="gray.500">
-                              {metric === "pv" ? `${last.lastValue} visites` : `${last.lastValue} uniques`}
-                            </Text>
-                            <Text as="span" color="gray.500">)</Text>
                           </Text>
                         )
                         : <Text as="span" color="gray.500">—</Text>}
@@ -1575,6 +1593,7 @@ function GeneralAdminGeo() {
           <Box as="details" mt={3} fontSize="sm" color={theme.mutedText}>
           <Box as="summary" cursor="pointer">Comprendre les données</Box>
           <Stack spacing={2} mt={3} overflowWrap="anywhere">
+            <Text color="gray.500" fontSize="sm">Les villes associées après coup sont complétées à partir des visites disponibles (jusqu’à 120 par jour). Leurs compteurs peuvent être partiels pour les anciennes périodes.</Text>
             <Text color="gray.500" fontSize="sm">{i18n.t("auto.AdminGeo.l_enrichissement_ecrit", "L’enrichissement écrit")}<code>{i18n.t("auto.AdminGeo.lat", "lat")}</code>/<code>{i18n.t("auto.AdminGeo.lon", "lon")}</code>{i18n.t("auto.AdminGeo.dans", "dans")}<code>{i18n.t("auto.AdminGeo.analytics_geo", "analytics_geo")}</code>{i18n.t("auto.AdminGeo.une_fois_pour_toutes", "(une fois pour toutes).")}</Text>
             <Text color="gray.500" fontSize="sm">{i18n.t("auto.AdminGeo.aujourd_hui_7j_30j_utilisent", "Aujourd’hui/7j/30j utilisent")}<code>{i18n.t("auto.AdminGeo.analytics_geo_daily", "analytics_geo_daily")}</code>{i18n.t("auto.AdminGeo.pv", "(PV +")}<code>{i18n.t("auto.AdminGeo.uniquevisitors", "uniqueVisitors")}</code>{i18n.t("auto.AdminGeo.par_ville_et_par_jour", "par ville et par jour).")}</Text>
             <Text color="gray.500" fontSize="sm">{i18n.t("auto.AdminGeo.toujours_utilise", "Toujours utilise")}<code>{i18n.t("auto.AdminGeo.analytics_geo_pv", "analytics_geo.pv")}</code>{i18n.t("auto.AdminGeo.et", "et")}<code>{i18n.t("auto.AdminGeo.analytics_geo_users", "analytics_geo.users")}</code>{i18n.t("auto.AdminGeo.uniques_all_time_par_ville", "(uniques all-time par ville).")}</Text>
