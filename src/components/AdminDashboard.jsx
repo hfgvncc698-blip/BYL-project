@@ -65,7 +65,6 @@ import {
   collectionGroup,
   getDocs,
   onSnapshot,
-  getCountFromServer,
   query,
   where,
   limit,
@@ -1167,8 +1166,6 @@ export default function AdminDashboard() {
           clubs: getDocs(collection(db, "clubs")),
           clubMembers: getDocs(collectionGroup(db, "members")).catch(() => null),
           coaches: getDocs(query(collection(db, "users"), where("role", "==", "coach"))),
-          programCount: getCountFromServer(progCol),
-          clientCount: getCountFromServer(clientsCol),
           clients: getDocs(clientsCol),
           programs: getDocs(progCol),
           particulars: getDocs(query(collection(db, "users"), where("role", "==", "particulier"))),
@@ -1260,11 +1257,6 @@ export default function AdminDashboard() {
           });
         });
         const coachMetaById = Object.fromEntries(coachList.map((c) => [c.id, c]));
-
-        const [progCountSnap, clientsCountSnap] = await Promise.all([
-          initialReads.programCount,
-          initialReads.clientCount,
-        ]);
 
         const clientCounts = Object.fromEntries(coachList.map((c) => [c.id, 0]));
         const progCounts = Object.fromEntries(coachList.map((c) => [c.id, 0]));
@@ -1651,8 +1643,8 @@ export default function AdminDashboard() {
           setClubRows(rows => rows.map(club => ({ ...club, coaches: club.coaches.map(enrich) })));
         });
 
-        setTotalPrograms(progCountSnap.data().count || 0);
-        setTotalClients(mergedClients.length || (clientsCountSnap.data().count || 0) + clientsComptes.length);
+        setTotalPrograms(progDocs.size || 0);
+        setTotalClients(mergedClients.length || (clientsFichesSnap.size || 0) + clientsComptes.length);
         setProgramRows(
           baseProgramRows
             .map((p) => ({
@@ -2073,13 +2065,11 @@ export default function AdminDashboard() {
       clubRows
     );
 
-  const quickSearchResults = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-    if (!term) return [];
+  const quickSearchIndex = useMemo(() => {
     const byKey = new Map();
-    const add = (row) => {
+    const add = (row, haystack) => {
       const key = `${row.kind}:${row.id}:${row.source || ""}`;
-      if (!byKey.has(key)) byKey.set(key, row);
+      if (!byKey.has(key)) byKey.set(key, { row, haystack });
     };
 
     coaches.forEach((coach) => {
@@ -2087,14 +2077,14 @@ export default function AdminDashboard() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      if (haystack.includes(term)) {
+      {
         add({
           id: coach.id,
           email: coach.email,
           name: coach.name || coach.email || coach.id,
           source: "coaches",
           kind: "coach",
-        });
+        }, haystack);
       }
     });
 
@@ -2103,7 +2093,7 @@ export default function AdminDashboard() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      if (haystack.includes(term)) {
+      {
         add({
           id: client.id,
           email: client.email,
@@ -2114,7 +2104,7 @@ export default function AdminDashboard() {
           ficheIds: client.ficheIds,
           coach: client.coach || client.coachName || "BYL",
           kind: "client",
-        });
+        }, haystack);
       }
     });
 
@@ -2130,7 +2120,7 @@ export default function AdminDashboard() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      if (haystack.includes(term)) {
+      {
         add({
           id: club.id,
           email: club.ownerEmail,
@@ -2138,12 +2128,24 @@ export default function AdminDashboard() {
           source: "clubs",
           ownerName: club.ownerName,
           kind: "club",
-        });
+        }, haystack);
       }
     });
 
-    return Array.from(byKey.values()).slice(0, 12);
-  }, [clientsRows, clubRows, coaches, searchTerm]);
+    return Array.from(byKey.values());
+  }, [clientsRows, clubRows, coaches]);
+
+
+  const quickSearchResults = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return [];
+    const matches = [];
+    for (const { row, haystack } of quickSearchIndex) {
+      if (haystack.includes(term)) matches.push(row);
+      if (matches.length === 12) break;
+    }
+    return matches;
+  }, [quickSearchIndex, searchTerm]);
 
   const displayedSearchResults = searchTerm.trim() ? quickSearchResults : results;
 

@@ -334,6 +334,8 @@ export default function AdminCoach() {
 
   const [adminTab, setAdminTab] = useState(searchParams.get("tab") === "emails" ? 5 : 0);
   const [loading, setLoading] = useState(true);
+  const [loadedProfileId, setLoadedProfileId] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(true);
   const [userData, setUserData] = useState(null); // users/:id (si existe)
   const [coachData, setCoachData] = useState(null); // coachs/:id (si existe)
   const [clients, setClients] = useState([]); // clients créés par le coach
@@ -404,6 +406,7 @@ export default function AdminCoach() {
 
     (async () => {
       setLoading(true);
+      setDetailsLoading(true);
       setError("");
       setUserData(null);
       setCoachData(null);
@@ -412,15 +415,15 @@ export default function AdminCoach() {
       setStripeInfo(null);
 
       try {
-        // 1) users/{uid}
-        const uSnap = await getDoc(doc(db, "users", id));
+        const [uSnap, cSnap] = await Promise.all([
+          getDoc(doc(db, "users", id)),
+          getDoc(doc(db, "coachs", id)),
+        ]);
         if (!mounted) return;
         if (uSnap.exists()) setUserData({ id, ...(uSnap.data() || {}) });
-
-        // 2) coachs/{uid}
-        const cSnap = await getDoc(doc(db, "coachs", id));
-        if (!mounted) return;
         if (cSnap.exists()) setCoachData({ id, ...(cSnap.data() || {}) });
+        setLoadedProfileId(id);
+        setLoading(false);
 
         // 3) clients créés par ce coach (createdBy == uid)
         let cl = [];
@@ -438,6 +441,7 @@ export default function AdminCoach() {
           const cs = await getDocs(qC);
           cs.forEach((d) => cl.push({ id: d.id, ...(d.data() || {}) }));
         }
+        if (!mounted) return;
         setClients(cl);
 
         // 4) programmes créés par ce coach (createdBy == uid) (fallback coachId/coachUid)
@@ -486,16 +490,18 @@ export default function AdminCoach() {
           } catch {}
         }
 
+        if (!mounted) return;
         setPrograms(pr);
 
         if (!uSnap.exists() && !cSnap.exists()) {
           setError("Aucun document trouvé : ni users/{id} ni coachs/{id}.");
         }
       } catch (e) {
+        if (!mounted) return;
         console.error("AdminCoach error:", e);
         setError("Erreur de chargement du coach.");
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) { setLoadedProfileId(id); setLoading(false); setDetailsLoading(false); }
       }
     })();
 
@@ -976,7 +982,7 @@ export default function AdminCoach() {
     }
   };
 
-  if (loading) {
+  if (loading || loadedProfileId !== id) {
     return <AppLoading label={i18n.t("auto.AdminCoach.chargement_du_coach", "Chargement du coach...")} />;
   }
 
@@ -1025,12 +1031,12 @@ export default function AdminCoach() {
                 )}
                 <WrapItem>
                   <Badge as="button" type="button" colorScheme="blue" onClick={openCapacity} cursor="pointer" _hover={{ filter: "brightness(0.95)" }} _focusVisible={{ outline: "2px solid", outlineColor: "blue.500", outlineOffset: "2px" }}>
-                    {i18n.t("dashboard.stats_total_clients", "Clients")} : {clients.length} / {savedClientLimit === undefined ? "—" : savedClientLimit === null ? i18n.t("adminLayout.unlimited") : savedClientLimit}
+                    {i18n.t("dashboard.stats_total_clients", "Clients")} : {detailsLoading ? "…" : clients.length} / {savedClientLimit === undefined ? "—" : savedClientLimit === null ? i18n.t("adminLayout.unlimited") : savedClientLimit}
                   </Badge>
                 </WrapItem>
                 <WrapItem>
                   <Badge as="button" type="button" colorScheme="purple" onClick={openCapacity} cursor="pointer" _hover={{ filter: "brightness(0.95)" }} _focusVisible={{ outline: "2px solid", outlineColor: "purple.500", outlineOffset: "2px" }}>
-                    {i18n.t("clientsList.table.programs", "Programmes")} : {programs.length}
+                    {i18n.t("clientsList.table.programs", "Programmes")} : {detailsLoading ? "…" : programs.length}
                   </Badge>
                 </WrapItem>
               </Wrap>
@@ -1087,14 +1093,14 @@ export default function AdminCoach() {
 
 
       <AdminProfileActions items={[
-        { label: i18n.t('dashboard.stats_total_clients', 'Clients'), value: clients.length, icon: MdPeople, color: 'blue.500', onClick: () => openAdminProfileTab(setAdminTab, 1) },
-        { label: i18n.t('clientsList.table.programs', 'Programmes'), value: programs.length, icon: MdFitnessCenter, color: 'purple.500', onClick: () => openAdminProfileTab(setAdminTab, 2) },
+        { label: i18n.t('dashboard.stats_total_clients', 'Clients'), value: detailsLoading ? "…" : clients.length, icon: MdPeople, color: 'blue.500', onClick: () => openAdminProfileTab(setAdminTab, 1) },
+        { label: i18n.t('clientsList.table.programs', 'Programmes'), value: detailsLoading ? "…" : programs.length, icon: MdFitnessCenter, color: 'purple.500', onClick: () => openAdminProfileTab(setAdminTab, 2) },
         { label: i18n.t('adminLayout.manageAccount'), icon: MdManageAccounts, color: 'teal.500', onClick: () => openAdminProfileTab(setAdminTab, 3) },
         { label: i18n.t('auto.AdminEmails.emails', 'E-mails'), icon: MdSend, onClick: () => openAdminProfileTab(setAdminTab, 5) },
       ]} />
       <AdminAccessSummary uid={id} account={userData} profile={coachData} onEmails={() => openAdminProfileTab(setAdminTab, 5)} onAccess={() => openAdminProfileTab(setAdminTab, 3)} />
       {clients.length > 0 && <Box as="details" {...theme.cardProps} p={5}>
-        <Box as="summary" cursor="pointer" fontWeight="600">{i18n.t('adminSupport.consistency')} · {clients.length}</Box>
+        <Box as="summary" cursor="pointer" fontWeight="600">{i18n.t('adminSupport.consistency')} · {detailsLoading ? "…" : clients.length}</Box>
         <Text fontSize="sm" my={2}>{i18n.t('adminSupport.chooseClient')}</Text>
         <Wrap>{clients.map(client => <WrapItem key={client.id}><Button size="sm" variant="outline" onClick={() => navigate(`/admin/client/${encodeURIComponent(client.id)}#admin-consistency`)}>{`${client.prenom || client.firstName || ''} ${client.nom || client.lastName || ''}`.trim() || client.email || client.id}</Button></WrapItem>)}</Wrap>
       </Box>}
@@ -1168,11 +1174,11 @@ export default function AdminCoach() {
                     <Text color={muted} fontSize="sm">{i18n.t("auto.AdminCoach.recherche_clients_createdby", "Recherche: clients.createdBy ==")}{id}
                     </Text>
                   </Box>
-                  <Tag colorScheme="blue">{clients.length}{i18n.t("auto.AdminCoach.trouve_s", "trouvé(s)")}</Tag>
+                  <Tag colorScheme="blue">{detailsLoading ? "…" : clients.length}{i18n.t("auto.AdminCoach.trouve_s", "trouvé(s)")}</Tag>
                 </HStack>
               </CardHeader>
               <CardBody>
-                {clients.length === 0 ? (
+                {detailsLoading ? <AppLoading label="Chargement des clients…" /> : clients.length === 0 ? (
                   <Text color={muted}>{i18n.t("auto.AdminCoach.aucun_client", "Aucun client.")}</Text>
                 ) : (
                   <Box overflowX="auto" borderRadius="lg" border="1px solid" borderColor={borderCol}>
@@ -1223,11 +1229,11 @@ export default function AdminCoach() {
                   <Box>
                     <Heading size="md">{i18n.t("auto.ClubDashboard.programmes_crees", "Programmes créés")}</Heading>
                   </Box>
-                  <Tag colorScheme="purple">{programs.length}{i18n.t("auto.AdminCoach.trouve_s", "trouvé(s)")}</Tag>
+                  <Tag colorScheme="purple">{detailsLoading ? "…" : programs.length}{i18n.t("auto.AdminCoach.trouve_s", "trouvé(s)")}</Tag>
                 </HStack>
               </CardHeader>
               <CardBody>
-                {programs.length === 0 ? (
+                {detailsLoading ? <AppLoading label="Chargement des programmes…" /> : programs.length === 0 ? (
                   <Text color={muted}>{i18n.t("auto.AdminCoach.aucun_programme", "Aucun programme.")}</Text>
                 ) : (
                   <Box overflowX="auto" borderRadius="lg" border="1px solid" borderColor={borderCol}>

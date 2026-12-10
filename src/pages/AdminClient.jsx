@@ -198,7 +198,7 @@ function buildLocalBillingInfo(record, fallbackReason = "stripe-unavailable") {
 /** =======================
  *  Chargement programmes
  *  ======================= */
-async function loadClientPrograms(clientId) {
+async function loadClientPrograms(clientId, { enrichSessions = true } = {}) {
   const out = [];
 
   // 1) ✅ VRAIE SOURCE: clients/{id}/programmes
@@ -218,7 +218,7 @@ async function loadClientPrograms(clientId) {
   }
 
   // Si on en a déjà, on peut retourner direct (priorité totale)
-  if (out.length > 0) return enrichProgramsWithLatestSessions(clientId, out);
+  if (out.length > 0) return enrichSessions ? enrichProgramsWithLatestSessions(clientId, out) : out;
 
   // 2) Fallback: collection globale programmes (legacy / anciens cas)
   const tryQueries = [
@@ -244,7 +244,7 @@ async function loadClientPrograms(clientId) {
     }
   }
 
-  return enrichProgramsWithLatestSessions(clientId, out);
+  return enrichSessions ? enrichProgramsWithLatestSessions(clientId, out) : out;
 }
 
 async function loadUnifiedProfile({ id, userData, clientData }) {
@@ -294,7 +294,7 @@ async function loadUnifiedProfile({ id, userData, clientData }) {
 
   const clients = await Promise.all(
     [...clientMap.values()].map(async (client) => {
-      const programsForClient = await loadClientPrograms(client.id).catch(() => []);
+      const programsForClient = await loadClientPrograms(client.id, { enrichSessions: false }).catch(() => []);
       return {
         ...client,
         programCount: programsForClient.length,
@@ -398,6 +398,8 @@ export default function AdminClient() {
 
   const [adminTab, setAdminTab] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadedProfileId, setLoadedProfileId] = useState(null);
+  const [programsLoading, setProgramsLoading] = useState(true);
   const [kind, setKind] = useState(null); // "Compte" | "Fiche" | null
   const [userData, setUserData] = useState(null); // users/:id
   const [clientData, setClientData] = useState(null); // clients/:id (si existe)
@@ -445,14 +447,14 @@ export default function AdminClient() {
       setUserData(null);
       setClientData(null);
       setPrograms([]);
+      setProgramsLoading(true);
 
       try {
         // 1) users/:id ?
-        const uSnap = await getDoc(doc(db, "users", id));
-        if (!mounted) return;
-
-        // On charge aussi la fiche clients/:id si elle existe (même id)
-        const cSnap = await getDoc(doc(db, "clients", id));
+        const [uSnap, cSnap] = await Promise.all([
+          getDoc(doc(db, "users", id)),
+          getDoc(doc(db, "clients", id)),
+        ]);
         if (!mounted) return;
 
         if (uSnap.exists()) {
@@ -462,6 +464,7 @@ export default function AdminClient() {
             linkedClientId && linkedClientId !== id
               ? await getDoc(doc(db, "clients", linkedClientId)).catch(() => null)
               : cSnap;
+          if (!mounted) return;
           const effectiveClientId = linkedClientSnap?.exists() ? linkedClientSnap.id : id;
           setKind("Compte");
           setUserData({ id, ...u });
@@ -471,6 +474,9 @@ export default function AdminClient() {
             setClientData({ id, ...(cSnap.data() || {}) });
           }
 
+          // Identity is ready; programme/session history must not block the profile.
+          setLoadedProfileId(id);
+          setLoading(false);
           // ✅ programmes: source = clients/{id}/programmes (prioritaire)
           const progs = await loadClientPrograms(effectiveClientId);
           if (!mounted) return;
@@ -483,6 +489,9 @@ export default function AdminClient() {
           setKind("Fiche");
           setClientData({ id, ...c });
 
+          // Identity is ready; programme/session history must not block the profile.
+          setLoadedProfileId(id);
+          setLoading(false);
           // ✅ programmes: source = clients/{id}/programmes (prioritaire)
           const progs = await loadClientPrograms(id);
           if (!mounted) return;
@@ -492,10 +501,11 @@ export default function AdminClient() {
 
         setError("Aucun document trouvé : ni users/{id} (Compte) ni clients/{id} (Fiche).");
       } catch (e) {
+        if (!mounted) return;
         console.error("AdminClient error:", e);
         setError("Erreur de chargement du profil.");
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) { setLoadedProfileId(id); setLoading(false); setProgramsLoading(false); }
       }
     })();
 
@@ -594,7 +604,7 @@ export default function AdminClient() {
     return { color: "gray", label: "free" };
   }, [userData]);
 
-  const programsCount = programs.length;
+  const programsCount = programsLoading ? "…" : programs.length;
   const latestCompletedSessionAt = useMemo(() => {
     return programs.reduce((latest, program) => {
       const value = program?._latestSessionAt;
@@ -1073,7 +1083,7 @@ export default function AdminClient() {
     }
   };
 
-  if (loading) {
+  if (loading || loadedProfileId !== id) {
     return <AppLoading label={i18n.t("auto.AdminClient.chargement_du_client", "Chargement du client...")} />;
   }
 
@@ -1412,7 +1422,7 @@ export default function AdminClient() {
               </CardHeader>
 
               <CardBody>
-                {programs.length === 0 ? (
+                {programsLoading ? <AppLoading label="Chargement des programmes…" /> : programs.length === 0 ? (
                   <Text color={muted}>{i18n.t("auto.AdminClient.aucun_programme_lie", "Aucun programme lié.")}</Text>
                 ) : (
                   <Box overflowX="auto" borderRadius="lg" border="1px solid" borderColor={borderCol}>
