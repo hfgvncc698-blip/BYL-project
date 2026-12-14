@@ -79,6 +79,7 @@ import {
   Wrap,
   Kbd,
   Tooltip,
+  VisuallyHidden,
   SimpleGrid,
   useToast,
 } from "@chakra-ui/react";
@@ -90,9 +91,9 @@ import {
   CheckCircleIcon,
   SettingsIcon,
   ChevronDownIcon,
-  RepeatIcon,
   DeleteIcon,
 } from "@chakra-ui/icons";
+import { MdSwapHoriz } from "react-icons/md";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   getVibrationFeedbackAvailability,
@@ -107,6 +108,7 @@ import PageBackButton from "./ui/PageBackButton";
 import { useAppTheme } from "../styles/appTheme";
 import { localizeExercise } from "../utils/exerciseI18n";
 import { getExerciseNotesText } from "../utils/exerciseNotes";
+import { getPreviousLoads } from "../utils/playerPreviousLoads";
 import EXERCISE_TRANSLATION_ALIASES from "../data/exerciseTranslationAliases.json";
 import {
   exerciseHistoryMatches,
@@ -148,13 +150,20 @@ import {
   getTrackedTimerSeconds,
 } from "../utils/playerTimerEditing";
 import {
-  applyProgressionStrategyToDecision,
+  buildProgressionDecision,
+  readAutoProgressionEnabled,
+  readProgressionStrategy,
   applySportProgressionToSession,
   estimateExerciseDurationSeconds,
   estimateSessionDurationSeconds,
-  evaluateSportAdaptation,
-  getExerciseTimingAdjustmentTargets,
 } from "../utils/trainingEngine";
+import { latestPlayerAdjustment, formatPlayerDelta } from "../utils/playerProgressionDelta";
+import { buildAssistedPlan, commitAssistedReview } from "../utils/assistedProgression";
+import ProgressionModeSelect from "./ProgressionModeSelect";
+import { useProgramProgression } from "../hooks/useProgramProgression";
+import { programFingerprint } from "../utils/programFingerprint";
+import { invalidateCoachProgram } from "../utils/coachPageSource";
+import { progressionSummary } from "../utils/playerProgressionFeedback";
 import {
   buildFrozenElapsedState,
   clearSessionResumeState,
@@ -794,7 +803,7 @@ const estimateExercisePlannedSeconds = (exercise) => {
 
 /* ---------------------- Editable metric ---------------------- */
 
-const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, compact = false }) => {
+const EditableMetric = ({ label, delta, isTime = false, value, onChange, step = 1, compact = false }) => {
   const metricBg = useColorModeValue("gray.50", "gray.800");
   const border = useColorModeValue("gray.200", "gray.600");
   const textMute = useColorModeValue("gray.600", "gray.300");
@@ -810,6 +819,7 @@ const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, comp
   const padding = compact ? 2 : 3;
 
   const [text, setText] = useState(isTime ? toClockMMSS(value) : String(value ?? 0));
+  const descriptionId = React.useId();
   const isEditingRef = useRef(false);
   const editCommitRef = useRef(null);
   const commitValue = (next) => (editCommitRef.current || onChange)(next);
@@ -843,10 +853,25 @@ const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, comp
   };
 
   return (
-    <Box p={padding} borderRadius="xl" bg={metricBg} border="1px solid" borderColor={border} w="100%" minW={0}>
-      <Text fontSize={labelSize} color={textMute} mb={2} noOfLines={1}>
-        {label}
-      </Text>
+    <Box
+      p={padding} borderRadius="xl" bg={metricBg} border="1px solid" borderColor={border} w="100%" minW={0}
+      sx={{ "&:has(input:focus) [data-metric-delta]": { visibility: "hidden" } }}
+    >
+      <Flex align="center" justify="space-between" gap={1} mb={2} wrap="wrap">
+        <Text fontSize={labelSize} color={textMute} overflowWrap="anywhere">{label}</Text>
+        {delta && (
+          <>
+            <Badge
+              dir="ltr" title={delta.description} borderRadius="full" px={2} py={0.5}
+              textTransform="none" fontSize="xs" fontWeight="600" colorScheme="gray"
+              data-metric-delta=""
+            >
+              {delta.text}
+            </Badge>
+            <VisuallyHidden id={descriptionId}>{delta.description}</VisuallyHidden>
+          </>
+        )}
+      </Flex>
       <HStack justify="space-between" align="center" spacing={3}>
         <IconButton
           size={btnSize}
@@ -863,6 +888,7 @@ const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, comp
         {isTime ? (
           <Input
             value={text}
+            aria-describedby={delta ? descriptionId : undefined}
             onChange={(e) => setText(e.target.value)}
             onFocus={() => {
               isEditingRef.current = true;
@@ -885,6 +911,7 @@ const EditableMetric = ({ label, isTime = false, value, onChange, step = 1, comp
         ) : (
           <Input
             value={text}
+            aria-describedby={delta ? descriptionId : undefined}
             onChange={(e) => {
               const next = e.target.value;
               setText(next);
@@ -1391,39 +1418,6 @@ function getHistoryFieldLabel(label = "", t) {
   const key = HISTORY_FIELD_LABEL_KEYS[clean];
   return key ? translate(`sessionPlayer.historyFields.${key}`, clean) : clean || label;
 }
-
-/* ====================== AUTO PROGRESSION ====================== */
-
-
-
-
-
-
-function readAutoProgressionEnabled(programData) {
-  const pd = programData || {};
-  const v1 = pd?.auto_suivi;
-  if (typeof v1 === "boolean") return v1;
-
-  const v2 = pd?.options?.auto_suivi;
-  if (typeof v2 === "boolean") return v2;
-
-  const v3 = pd?.autoProgressionEnabled;
-  if (typeof v3 === "boolean") return v3;
-
-  return true;
-}
-
-function readProgressionStrategy(programData) {
-  const value =
-    programData?.progressionStrategy ||
-    programData?.progression?.strategy ||
-    programData?.progressionTemplate?.strategy;
-  return ["secure", "linear", "undulating"].includes(value) ? value : "linear";
-}
-
-
-
-
 
 /* ---------------------- MEDIA HELPERS ---------------------- */
 
@@ -2581,6 +2575,133 @@ const loadCountdownVoice = () => countdownVoiceLoading ||= import("../utils/play
   .catch(() => { countdownVoiceLoading = null; return null; });
 const stopCountdownVoice = () => countdownVoice?.stopCountdownVoice();
 
+function UpcomingExercises({ isMobile, exercises, translateExercise, shortInfos, textMute, border }) {
+  const { t } = useTranslation("common");
+  const track = React.useRef(null);
+  const [index, setIndex] = React.useState(0);
+  const reduceMotion = useReducedMotion();
+  const title = t("sessionPlayer.remainingExercises", "Exercices à venir");
+  const multiple = exercises.length > 1;
+
+  const [expanded, setExpanded] = React.useState(false);
+  const listId = React.useId();
+  const touchStart = React.useRef(null);
+  const compact = multiple && !expanded;
+  const nameOnly = isMobile && !expanded;
+  const upNext = t("sessionPlayer.upNext", "À suivre");
+
+  const move = (step) => {
+    const node = track.current;
+    const target = node.children[index + step];
+    if (target) node.scrollTo({
+      top: target.offsetTop,
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  };
+
+  const handleKeyDown = (event) => {
+    // Keep the player's workout shortcuts out of the preview.
+    if (event.code === "Space" || event.key.startsWith("Arrow")) event.stopPropagation();
+    if (!compact || !event.key.startsWith("Arrow")) return;
+    event.preventDefault();
+    move(event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1);
+  };
+
+  const handleTouchEnd = (event) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!compact || !start || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(36, Math.abs(end.clientY - start.clientY))) {
+      const rtl = getComputedStyle(track.current).direction === "rtl";
+      move((dx < 0) !== rtl ? 1 : -1);
+    }
+  };
+
+  return (
+    <Box
+      role="group" aria-label={title} onKeyDown={handleKeyDown}
+      w="full" minW={0} display="grid" alignItems="center"
+      gridTemplateColumns={isMobile ? "minmax(0, 1fr) auto 44px" : "minmax(0, 1fr)"}
+      ps={{ base: 3, md: 4 }} pe={{ base: 1, md: 4 }}
+      pt={{ base: 1, md: 3 }} pb={multiple || isMobile ? 1 : 3}
+      border="1px dashed" borderColor={border} borderRadius="xl" textAlign="start"
+    >
+      <Flex gridColumn={nameOnly ? 2 : isMobile ? "1 / 3" : 1} gridRow="1" align="center" justify="space-between" gap={2} mb={nameOnly ? 0 : 1}>
+        {!nameOnly && (
+          <Text fontWeight="600" fontSize={{ base: "sm", md: "md" }}>
+            {!expanded && index === 0 ? upNext : title}
+          </Text>
+        )}
+        {multiple && (
+          <Text fontSize={nameOnly ? "xs" : "sm"} color={textMute} flexShrink={0}
+            aria-live="polite" aria-atomic="true" ms="auto">
+            {compact ? `${index + 1} / ${exercises.length}` : exercises.length}
+          </Text>
+        )}
+      </Flex>
+      <Box
+        id={listId} ref={track} position="relative"
+        gridColumn={nameOnly ? 1 : "1 / -1"} gridRow={nameOnly ? 1 : 2}
+        me={isMobile ? 2 : 0}
+        h={compact ? (isMobile ? "2.75rem" : "6.25rem") : "auto"}
+        overflowY={compact ? "auto" : "visible"}
+        tabIndex={compact ? 0 : undefined}
+        sx={{ scrollSnapType: "y mandatory", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
+        onTouchStart={(event) => {
+          touchStart.current = event.touches.length === 1 ? event.touches[0] : null;
+        }}
+        onTouchEnd={handleTouchEnd}
+        onScroll={({ currentTarget }) => {
+          if (!compact) return;
+          const middle = currentTarget.scrollTop + currentTarget.clientHeight / 2;
+          const visible = Array.from(currentTarget.children).findIndex(
+            (child) => child.offsetTop + child.offsetHeight > middle
+          );
+          if (visible >= 0) setIndex(visible);
+        }}
+      >
+        {exercises.map((exercise, position) => {
+          const item = translateExercise(exercise);
+          return (
+            <Box
+              key={position} minH={compact ? "100%" : undefined} overflowWrap="anywhere"
+              display="flex" flexDirection="column" justifyContent="center"
+              sx={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
+              aria-hidden={compact && position !== index}
+              borderTop={expanded && position ? "1px solid" : undefined} borderColor={border}
+              py={expanded ? 2 : 0}
+            >
+              <Text mb={nameOnly ? 0 : 1} fontSize={{ base: "sm", md: "md" }}>
+                {nameOnly && position === 0 && <Text as="span" fontWeight="600">{upNext} : </Text>}
+                {getExerciseDisplayName(item)}
+              </Text>
+              {!nameOnly && shortInfos(item).map((line, i) => (
+                <Text key={i} fontSize="sm" color={textMute}>{line}</Text>
+              ))}
+            </Box>
+          );
+        })}
+      </Box>
+      {(multiple || isMobile) && (
+        <IconButton
+          type="button" variant="ghost" boxSize="44px" borderRadius="full"
+          gridColumn={isMobile ? 3 : 1} gridRow={isMobile ? 1 : 3}
+          justifySelf="center" color={textMute}
+          aria-label={title} aria-expanded={expanded} aria-controls={listId}
+          icon={<ChevronDownIcon boxSize={5} transform={expanded ? "rotate(180deg)" : undefined} />}
+          onClick={() => {
+            track.current.scrollTop = 0;
+            setIndex(0);
+            setExpanded(!expanded);
+          }}
+        />
+      )}
+    </Box>
+  );
+}
+
 export default function SessionPlayer() {
   const {user,effectiveRole}=useAuth();
   const params=useParams();
@@ -2790,6 +2911,7 @@ function SessionPlayerBody({accessScope}) {
     [clientId, programId]
   );
 
+  const confirmedProgram = useRef(null);
   const autoProgEnabled = useMemo(() => readAutoProgressionEnabled(programData), [programData]);
 
   useEffect(() => {
@@ -3510,6 +3632,7 @@ function SessionPlayerBody({accessScope}) {
           ...(exerciseSnapshots.length ? { exerciseSnapshots } : {}),
           ...(meta.clearDifficulty
             ? {
+                feedback: { progression: deleteField() },
                 difficultyRating: deleteField(),
                 rating: deleteField(),
                 difficultyAt: deleteField(),
@@ -3517,6 +3640,9 @@ function SessionPlayerBody({accessScope}) {
               }
             : completionDifficultyRating
               ? {
+                  ...(meta.feedback?.adaptationDecision && {
+                    feedback: { progression: progressionSummary(programData, meta.feedback.adaptationDecision) },
+                  }),
                   difficultyRating: completionDifficultyRating,
                   rating: completionDifficultyRating,
                   difficultyAt: serverTimestamp(),
@@ -3921,52 +4047,35 @@ function SessionPlayerBody({accessScope}) {
     }
   }
 
-  async function applyAutoProgressionAfterRating(input) {
+  async function applyAutoProgressionAfterRating(decision, completionId) {
     try {
-      if (!programDocRef) return;
-      if (!programData?.sessions?.length) return;
-      if (!sessionObj) return;
-      if (!readAutoProgressionEnabled(programData)) return;
-
-      const feedback = typeof input === "object" && input !== null ? input : { rating: input };
-      const decision = applyProgressionStrategyToDecision(
-        evaluateSportAdaptation(feedback),
-        readProgressionStrategy(programData)
-      );
-      if (!decision.shouldAdapt || decision.direction === 0) return decision;
-      const targetExerciseIndexes = getExerciseTimingAdjustmentTargets(feedback.exerciseTimings, decision.direction);
-      const progressionDecision = targetExerciseIndexes.length
-        ? { ...decision, targetExerciseIndexes }
-        : decision;
-
-      const sessionsCopy = structuredClone(programData.sessions || []);
-      const sessCopy = sessionsCopy[sessionIndex] || {};
-      const { session: nextSession, changedCount, changedFields } =
-        applySportProgressionToSession(sessCopy, progressionDecision);
-
-      if (!changedCount) return;
-
-      sessionsCopy[sessionIndex] = nextSession;
-
-      await updateProgramDoc(programDocRef, {
-        sessions: sessionsCopy,
-        lastAutoProgression: {
-          sessionIndex,
-          decision: progressionDecision,
-          changedCount,
+      if (!programDocRef || !completionId || !autoProgEnabled || !decision.shouldAdapt || !decision.direction) return;
+      // The client may have switched OFF while the validated sets were syncing.
+      await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(programDocRef);
+        if (!snapshot.exists()) return;
+        const fresh = snapshot.data();
+        if (!readAutoProgressionEnabled(fresh) ||
+            readProgressionStrategy(fresh) !== readProgressionStrategy(programData) ||
+            fresh.lastAutoProgression?.completionId === completionId ||
+            (fresh.lastPlayerSyncCompletionId && fresh.lastPlayerSyncCompletionId !== completionId &&
+              fresh.lastPlayerSyncCompletionId !== programData?.lastPlayerSyncCompletionId)) return;
+        const field = Array.isArray(fresh.sessions) ? "sessions" : "seances";
+        if (!Array.isArray(fresh[field]) || !fresh[field][sessionIndex]) return;
+        const sessions = [...fresh[field]];
+        const { session, changedCount, changedFields, changedDetails } =
+          applySportProgressionToSession(sessions[sessionIndex], decision);
+        if (!changedCount) return;
+        sessions[sessionIndex] = session;
+        const lastAutoProgression = {
+          sessionIndex, completionId, decision, changedCount, changedDetails,
           changedFields: Array.from(new Set(changedFields)).filter(Boolean),
           updatedAt: new Date().toISOString(),
-        },
-        updatedAt: serverTimestamp(),
+        };
+        const patch = { [field]: sessions, lastAutoProgression, updatedAt: serverTimestamp() };
+        assertProgramSize({ ...fresh, ...patch }, programDocRef.path);
+        transaction.update(programDocRef, patch);
       });
-
-      setProgramData((prev) => ({ ...(prev || {}), sessions: sessionsCopy }));
-      setSessionObj(nextSession);
-
-      const updated = flattenSession(nextSession);
-      setFlat(updated.flat);
-      setMapIdx(updated.map);
-      return { ...decision, changedCount, changedFields };
     } catch (e) {
       console.error("applyAutoProgressionAfterRating error:", e);
     }
@@ -4137,10 +4246,7 @@ function SessionPlayerBody({accessScope}) {
       completionPct: 100,
       exerciseTimings,
     };
-    const adaptationDecision = applyProgressionStrategyToDecision(
-      evaluateSportAdaptation(feedbackPayload),
-      readProgressionStrategy(programData)
-    );
+    const adaptationDecision = buildProgressionDecision(programData, feedbackPayload);
     const completionResult = clientId && programId
       ? await withPlayerDeadline(saveSessionCompletion(100, {
           exerciseIndex: Math.max(0, flat.length - 1),
@@ -4159,7 +4265,7 @@ function SessionPlayerBody({accessScope}) {
     if (!(await confirmCalendarCompletion({ ratingOverride: rating }))) return;
     const progressionPromise = clientId && programId
       ? Promise.resolve(completionResult.secondarySyncPromise)
-          .then(() => applyAutoProgressionAfterRating(feedbackPayload))
+          .then(() => applyAutoProgressionAfterRating(adaptationDecision, feedbackPayload.completionId))
       : Promise.resolve();
     void Promise.allSettled([progressionPromise]);
     await showScheduleSuggestionOrLeave();
@@ -4551,12 +4657,14 @@ function SessionPlayerBody({accessScope}) {
       setLoading(false);
       setProgramLoadError("Le programme met trop longtemps à répondre. Vérifiez votre connexion puis réessayez.");
     }, 15000);
+    confirmedProgram.current = null;
     const unsub = onSnapshot(programDocRef, {includeMetadataChanges:true}, (snap) => {
       if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
       clearTimeout(timer);
       setProgramLoadError("");
       setLoading(false);
       if (!snap.exists()) {
+        confirmedProgram.current = null;
         setProgramData(null);
         setSessionObj(null);
         setFlat([]);
@@ -4564,6 +4672,13 @@ function SessionPlayerBody({accessScope}) {
         return;
       }
       const data = snap.data();
+      const previous = confirmedProgram.current;
+      confirmedProgram.current = data;
+      // A settings-only snapshot must not reset timers, set edits or a local prescription.
+      if (previous && programFingerprint(getProgramSessionList(previous)) === programFingerprint(getProgramSessionList(data))) {
+        setProgramData(local => local && local !== previous ? { ...data, sessions: local.sessions } : data);
+        return;
+      }
       setProgramData(data);
       const sessions = getProgramSessionList(data);
       const sess = sessions?.[sessionIndex];
@@ -4650,10 +4765,10 @@ function SessionPlayerBody({accessScope}) {
           rowsByProgram.set(
             pid,
             snap.docs.map((docSnap) => ({
+              ...docSnap.data(),
               id: `${pid}:${docSnap.id}`,
               completionId: docSnap.id,
               programId: pid,
-              ...docSnap.data(),
             }))
           );
           awaitingFirstSnapshot.delete(`completion:${pid}`);
@@ -4748,8 +4863,10 @@ function SessionPlayerBody({accessScope}) {
         const previous = performanceDraftsRef.current.get(key);
         if (Object.prototype.hasOwnProperty.call(previous?.values || {}, "Charge (kg)")) continue;
         performanceDraftsRef.current.set(key, {
+          ...previous,
           exerciseIndex,
           setIndex,
+          autoFilledLoad: true,
           values: {
             ...(previous?.values || {}),
             "Charge (kg)": latestLoad,
@@ -5108,8 +5225,16 @@ function SessionPlayerBody({accessScope}) {
 
   /* ---------------------- Value read ---------------------- */
 
-  const getPerformanceDraft = (exerciseIndex, setIndex) =>
-    performanceDraftsRef.current.get(getPerformanceSetKey(exerciseIndex, setIndex));
+  const getPerformanceDraft = (exerciseIndex, setIndex) => {
+    const draft = performanceDraftsRef.current.get(getPerformanceSetKey(exerciseIndex, setIndex));
+    // Keep recalled loads scoped to the original exercise, even after a swap or resume.
+    const recall = draft?.recalledLoad;
+    if (!recall || autoProgEnabled || getSeriesDiffFlag(flat[exerciseIndex]) ||
+        recall.viewKey !== getPlayerExerciseViewKey(flat[exerciseIndex], { sessionIndex, exerciseIndex })) {
+      return draft;
+    }
+    return { ...draft, values: { ...draft.values, "Charge (kg)": recall.kg } };
+  };
 
   const getCurrentPerformanceValue = (label, fallback) => {
     const draft = getPerformanceDraft(exIndex, currentSet);
@@ -5122,6 +5247,7 @@ function SessionPlayerBody({accessScope}) {
     const key = getPerformanceSetKey(exIndex, currentSet);
     const previous = performanceDraftsRef.current.get(key);
     const nextDraft = {
+      ...previous,
       exerciseIndex: exIndex,
       setIndex: currentSet,
       values: {
@@ -5129,11 +5255,16 @@ function SessionPlayerBody({accessScope}) {
         [field]: value,
       },
     };
+    if (field === "Charge (kg)") {
+      delete nextDraft.autoFilledLoad;
+      delete nextDraft.recalledLoad;
+    }
     performanceDraftsRef.current.set(key, nextDraft);
     if (performedSetsRef.current.has(key) && flat[exIndex]) {
       const recorded = performedSetsRef.current.get(key).set;
       const corrected = buildExercisePerformanceSet(
-        flat[exIndex], Math.max(0, currentSet - 1), nextDraft.values
+        flat[exIndex], Math.max(0, currentSet - 1),
+        nextDraft.recalledLoad ? getPerformanceDraft(exIndex, currentSet).values : nextDraft.values
       );
       // A late weight correction must not reset the measured rest duration.
       if (field !== "Repos (min:sec)" && recorded?.restSec != null) {
@@ -5165,6 +5296,7 @@ function SessionPlayerBody({accessScope}) {
     const targetKey = getPerformanceSetKey(exerciseIndex, targetSet);
     const target = performanceDraftsRef.current.get(targetKey);
     performanceDraftsRef.current.set(targetKey, {
+      ...target,
       exerciseIndex,
       setIndex: targetSet,
       values: {
@@ -5188,7 +5320,7 @@ function SessionPlayerBody({accessScope}) {
     const exercise = flat[exIndex];
     if (!exercise) return null;
     const key = getPerformanceSetKey(exIndex, currentSet);
-    const draft = performanceDraftsRef.current.get(key);
+    const draft = getPerformanceDraft(exIndex, currentSet);
     const set = buildExercisePerformanceSet(
       exercise,
       Math.max(0, currentSet - 1),
@@ -5743,6 +5875,27 @@ function SessionPlayerBody({accessScope}) {
     [exIndex, performanceDraftRevision]
   );
 
+  const { coachMode, saveProgression, savingAutoFollow } = useProgramProgression({
+    program: programData, programRef: programDocRef, assignedClientId: clientId, coachUid: actingCoachId,
+  });
+  const assistedPlan = useMemo(() => {
+    if (!clientId || coachMode !== "assisted" || historyLoading || programData !== confirmedProgram.current) return null;
+    const record = completionHistory.find(row => row.programId === programId &&
+      row.sessionIndex === sessionIndex && row.completionId);
+    if (!record || record.completionId === completionDocIdRef.current) return null;
+    return buildAssistedPlan(programData, { ...record, id: record.completionId });
+  }, [clientId, coachMode, completionHistory, programData, programId, sessionIndex, historyLoading]);
+
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const reviewBusy = useRef(false);
+  const reviewContext = useRef(null);
+  useEffect(() => {
+    const context = {};
+    reviewContext.current = context;
+    return () => { reviewContext.current = null; };
+  }, [programDocRef, sessionIndex, exIndex, phase, currentSet, coachMode, user?.uid,
+    exerciseEditSaving, completionSubmitting, performanceDraftRevision]);
+
   if (programLoadError) return (
     <VStack p={8} spacing={4} role="alert">
       <Heading size="md">Chargement du player interrompu</Heading>
@@ -5755,20 +5908,20 @@ function SessionPlayerBody({accessScope}) {
   if (!flat.length) return <Text p={6}>{t("sessionPlayer.empty", "Séance introuvable ou vide.")}</Text>;
 
   const ex = flat[exIndex];
-  const translatedExercise = enrichExerciseWithTranslation(
-    visibleResolvedExercise || ex,
-    exerciseTranslationMaps,
+  const translateExercise = (exercise) => localizeExercise(
+    enrichExerciseWithTranslation(exercise, exerciseTranslationMaps, activeLanguage),
     activeLanguage
   );
-  const displayExercise = localizeExercise(translatedExercise, activeLanguage);
+  const displayExercise = translateExercise(visibleResolvedExercise || ex);
   const preferredSex = inferSexPreference(clientData, user, programData);
 
-	  const exNext = localizeExercise(
-	    enrichExerciseWithTranslation(flat[exIndex + 1], exerciseTranslationMaps, activeLanguage),
-	    activeLanguage
-	  );
-	  const chain = buildChainInfo(sessionObj, flat, exIndex);
-	  const timerOnlyChain = isTimerOnlyChain(chain, flat);
+  const chain = buildChainInfo(sessionObj, flat, exIndex);
+  const timerOnlyChain = isTimerOnlyChain(chain, flat);
+  // Show each remaining position once, in order of its next appearance.
+  const repeatsChain = chain.inChain && currentSet < chain.refSeries;
+  const upcoming = repeatsChain
+    ? [...flat.slice(exIndex + 1, chain.end + 1), ...flat.slice(chain.start, exIndex + 1), ...flat.slice(chain.end + 1)]
+    : flat.slice(exIndex + 1);
   const isTimedEffort = phase === "effort" && durSecRef.current > 0;
   const canPauseCurrentPhase =
     phase === "rest"
@@ -5786,6 +5939,24 @@ function SessionPlayerBody({accessScope}) {
   const setCursor = getPlayerSetCursor({ currentSet, totalSets: setCount, phase });
   const performanceSetNumber = setCursor.editableSet;
 
+  const adjustment = latestPlayerAdjustment(programData, sessionIndex, flat, exIndex);
+  const metricDelta = (key, label, raw, value, isTime) => {
+    if (adjustment?.key !== key) return null;
+    const draft = getPerformanceDraft(exIndex, performanceSetNumber);
+    if (Object.hasOwn(draft?.values || {}, label)) return null;
+    const unit = isTime ? "s" : key === "charge" ? (units.weight === "lb" ? "lb" : "kg")
+      : key === "distance" ? (units.distance === "miles" ? "mi" : "m") : "";
+    const delta = formatPlayerDelta(adjustment, {
+      prescribed: isTime ? toSeconds(raw) : Number(raw),
+      value, unit, time: isTime, locale: i18n.language || "fr",
+      convert: (amount) => isTime ? amount : displayFromBase({ units, label, value: amount }),
+    });
+    if (!delta) return null;
+    const source = adjustment.source === "auto"
+      ? t("sessionPlayer.autoProgression", "Auto-progression")
+      : t("dashboard.copilot.title", "Copilote Coach");
+    return { ...delta, description: `${source} · ${delta.range} (${delta.text})` };
+  };
   const metrics = [];
   effectiveOrder.forEach((key) => {
     const label = OPTION_FLAG[key] || key;
@@ -5800,6 +5971,7 @@ function SessionPlayerBody({accessScope}) {
       const value = valueFor(ex, key, OPTION_FLAG[key] || label, performanceSetNumber, units);
       metrics.push({
         key,
+        delta: metricDelta(key, label, raw, value, meta.isTime),
         label: OPTION_FLAG[key] || label,
         field: OPTION_FLAG[key] || label,
         step: meta.step,
@@ -5894,6 +6066,82 @@ function SessionPlayerBody({accessScope}) {
     currentSet: performanceSetNumber,
   });
 
+  const proposed = assistedPlan?.changedDetails.find(change => change.exerciseIndex === exIndex);
+  const proposedKey = proposed && ({ rest: "repos", duration: "temps" }[proposed.field] || proposed.field);
+  const proposedMetric = metrics.find(metric => metric.key === proposedKey);
+  const previewSuggestion = () => {
+    if (!proposedMetric || phase !== "ready" || currentSet !== 1 || completionSubmitting ||
+        exerciseEditSaving || currentExerciseSessionSets.length || !programDocRef) return null;
+    const { field, isTime, value } = proposedMetric;
+    for (let index = 1; index <= renderedSetCount; index++) {
+      const draft = performanceDraftsRef.current.get(getPerformanceSetKey(exIndex, index));
+      if (draft?.recalledLoad || Object.keys(draft?.values || {}).some(label =>
+        !draft.autoFilledLoad || label !== "Charge (kg)" || label === field)) return null;
+    }
+    const convert = amount => isTime ? amount : displayFromBase({ units, label: field, value: amount });
+    const before = convert(proposed.before);
+    const after = convert(proposed.after);
+    if (before !== value || before === after) return null;
+    const format = amount => isTime ? toClockMMSS(amount) : amount.toLocaleString(activeLanguage);
+    return { label: labelWithUnit(units, field, t), range: `${format(before)} → ${format(after)}` };
+  };
+  const suggestion = previewSuggestion();
+  const reviewExercise = async accept => {
+    const context = reviewContext.current;
+    if (!context || reviewBusy.current || !previewSuggestion()) return;
+    const isCurrent = () => context === reviewContext.current;
+    reviewBusy.current = true;
+    setReviewSaving(true);
+    try {
+      // The confirmed programme snapshot refreshes both the prescription and its audit.
+      await commitAssistedReview({ db, programRef: programDocRef, plan: assistedPlan,
+        exerciseIndex: exIndex, accept, isCurrent });
+      invalidateCoachProgram(clientId, programId, user?.uid);
+      if (isCurrent()) toast({ status: "success", title: t(accept ? "progression.applied" : "progression.declined") });
+    } catch (error) {
+      if (isCurrent()) toast({ status: "warning", title: error.code === "dashboard-program-changed"
+        ? t("progression.conflict") : t("settings.toasts.update_error", "Erreur de mise à jour.") });
+    } finally {
+      reviewBusy.current = false;
+      setReviewSaving(false);
+    }
+  };
+
+  const canRecallLoads = () => {
+    if (suggestion || adjustment?.key === "charge" && metrics.some(m => m.key === "charge" && m.delta) ||
+        autoProgEnabled || seriesDiff || historyLoading || exerciseEditSaving ||
+        phase !== "ready" || currentSet !== 1 || renderedSetCount < 2 ||
+        !activeParameterLabels.has("Charge (kg)")) return false;
+    return playerSetRows.every((_, index) => {
+      const key = getPerformanceSetKey(exIndex, index + 1);
+      const draft = performanceDraftsRef.current.get(key);
+      return !performedSetsRef.current.has(key) &&
+        (draft?.autoFilledLoad || !Object.hasOwn(draft?.values || {}, "Charge (kg)"));
+    });
+  };
+  const eligible = canRecallLoads();
+  const loadsApplied = eligible &&
+    getPerformanceDraft(exIndex, 1)?.recalledLoad?.viewKey === currentExerciseViewKey;
+  const previousLoads = eligible && !loadsApplied && getPreviousLoads({
+    history: completionHistory, programId, sessionIndex, exerciseIndex: exIndex,
+    exercise: ex, completionId: completionDocIdRef.current, setCount: renderedSetCount,
+  });
+
+  const recallLoads = () => {
+    if (!previousLoads || !canRecallLoads()) return;
+    previousLoads.forEach((kg, index) => {
+      const setIndex = index + 1;
+      const key = getPerformanceSetKey(exIndex, setIndex);
+      performanceDraftsRef.current.set(key, {
+        ...performanceDraftsRef.current.get(key),
+        exerciseIndex: exIndex,
+        setIndex,
+        recalledLoad: { viewKey: currentExerciseViewKey, kg },
+      });
+    });
+    refreshPerformanceDrafts((revision) => revision + 1);
+  };
+
   const restHint = chain.inChain
     ? !chain.isLast && (chain.mode === "each" || chain.mode === "both")
       ? t("sessionPlayer.restBetween", "Entre les exercices")
@@ -5902,9 +6150,7 @@ function SessionPlayerBody({accessScope}) {
         : t("sessionPlayer.restIgnored", "Ignoré (enchaînement)")
     : null;
 
-  const autoProgTooltip = autoProgEnabled
-    ? t("sessionPlayer.autoProgressionOn", "Activée pour ce programme.")
-    : t("sessionPlayer.autoProgressionOff", "Désactivée pour ce programme.");
+  const progressionDisabled = savingAutoFollow || reviewSaving || completionSubmitting || exerciseEditSaving || !programDocRef;
 
   return (
     <Box ref={topAnchorRef} minH="100vh" bg={pageBg} py={{ base: 2, md: 6 }}>
@@ -5950,28 +6196,18 @@ function SessionPlayerBody({accessScope}) {
             align={{ base: "stretch", md: "center" }}
           >
             <HStack flex="1" minW={0}>
-              <Tooltip label={autoProgTooltip} placement="bottom-start" hasArrow>
-                <Tag
-                  size="sm"
-                  variant="subtle"
-                  borderRadius="full"
-                  px={3}
-                  py={1}
-                  cursor="default"
-                >
-                  <Box
-                    w="7px"
-                    h="7px"
-                    borderRadius="full"
-                    bg={autoProgEnabled ? "green.400" : "red.400"}
-                    mr={2}
-                    flexShrink={0}
-                  />
-                  <Text fontSize="xs" fontWeight={600} lineHeight="1">
-                    {t("sessionPlayer.autoProgression", "Auto-progression")}
-                  </Text>
-                </Tag>
-              </Tooltip>
+              {coachMode ? (
+                <ProgressionModeSelect compact value={coachMode} onChange={saveProgression} disabled={progressionDisabled} />
+              ) : (
+                <Button type="button" size="sm" minH="44px" h="auto" borderRadius="full" gap={2}
+                  aria-pressed={autoProgEnabled} isDisabled={progressionDisabled}
+                  onKeyDown={event => event.stopPropagation()} onClick={() => saveProgression(!autoProgEnabled)}>
+                  {t("sessionPlayer.autoProgression", "Auto-progression")}
+                  <Badge colorScheme={autoProgEnabled ? "green" : "gray"} borderRadius="full" px={2}>
+                    {autoProgEnabled ? "ON" : "OFF"}
+                  </Badge>
+                </Button>
+              )}
             </HStack>
           </Flex>
 
@@ -6226,41 +6462,16 @@ function SessionPlayerBody({accessScope}) {
                       </Button>
                     </HStack>
 
-                    {exNext && (
-                      <Box
-                        w="full"
-                        p={{ base: 2.5, md: 4 }}
-                        border="1px dashed"
-                        borderColor={border}
-                        borderRadius="xl"
-                        textAlign="left"
-                        minW={0}
-                      >
-                        {isMobile ? (
-                          <Text fontSize="sm" noOfLines={1}>
-                            <Text as="span" fontWeight="600">
-                              {t("sessionPlayer.upNext", "À suivre")} :
-                            </Text>{" "}
-                            <Text as="span" color={textMute}>
-                              {exNext.nom || exNext.name}
-                            </Text>
-                          </Text>
-                        ) : (
-                          <>
-                            <Text fontWeight="600" mb={1} fontSize="md">
-                              {t("sessionPlayer.upNext", "À suivre")} :
-                            </Text>
-                            <Text mb={1} overflowWrap="anywhere" fontSize="md">
-                              {exNext.nom || exNext.name}
-                            </Text>
-                            {shortInfos(exNext).slice(0, 3).map((l, i) => (
-                              <Text key={i} fontSize="sm" color={textMute}>
-                                {l}
-                              </Text>
-                            ))}
-                          </>
-                        )}
-                      </Box>
+                    {upcoming.length > 0 && (
+                      <UpcomingExercises
+                        key={exIndex}
+                        isMobile={isMobile}
+                        exercises={upcoming}
+                        translateExercise={translateExercise}
+                        shortInfos={shortInfos}
+                        textMute={textMute}
+                        border={border}
+                      />
                     )}
 
                     <Divider my={{ base: 0, md: 1 }} />
@@ -6336,8 +6547,10 @@ function SessionPlayerBody({accessScope}) {
                   w="full"
                 >
                   <VStack align="stretch" spacing={{ base: 3, md: 4 }}>
-                    <HStack align="center" spacing={1.5} flexWrap="wrap">
-                      <Heading size="sm" letterSpacing="0">{t("sessionPlayer.settings", "Paramètres de l’exercice")}</Heading>
+                    <HStack align="center" spacing={1.5} flexWrap="nowrap">
+                      <Heading size="sm" letterSpacing="0" flex="1" minW={0} overflowWrap="anywhere">
+                        {t("sessionPlayer.settings", "Paramètres de l’exercice")}
+                      </Heading>
                       <Tooltip
                         label={t("sessionPlayer.settingsShort", "Réglages")}
                         hasArrow
@@ -6356,14 +6569,14 @@ function SessionPlayerBody({accessScope}) {
                       </Tooltip>
                       {canEditPlayerExercises && (
                         <Tooltip
-                          label={t("sessionPlayer.adapt", "Adapter")}
+                          label={t("programView.replaceExercise", "Remplacer l’exercice")}
                           hasArrow
                           placement="top"
                         >
                           <IconButton
                             data-testid="player-exercise-editor"
-                            aria-label={t("sessionPlayer.adapt", "Adapter")}
-                            icon={<RepeatIcon />}
+                            aria-label={t("programView.replaceExercise", "Remplacer l’exercice")}
+                            icon={<MdSwapHoriz size={20} aria-hidden="true" />}
                             variant="outline"
                             size="xs"
                             boxSize="44px"
@@ -6416,6 +6629,51 @@ function SessionPlayerBody({accessScope}) {
                       </FormControl>
                     </Grid>
 
+                    {suggestion && (
+                      <Box borderWidth="1px" borderColor={border} borderRadius="16px" p={3}
+                        minW={0} overflowWrap="anywhere" onKeyDown={event => event.stopPropagation()}>
+                        <Text fontWeight="semibold" fontSize="sm">{t("progression.suggestion")}</Text>
+                        <Text fontSize="sm" my={2}>{suggestion.label} <bdi dir="ltr">{suggestion.range}</bdi></Text>
+                        <Flex wrap="wrap" gap={2}>
+                          <Button size="sm" minH="44px" h="auto" flex="1 1 auto" whiteSpace="normal"
+                            variant="programPrimary" isDisabled={reviewSaving} onClick={() => reviewExercise(true)}>
+                            {t("progression.accept")}
+                          </Button>
+                          <Button size="sm" minH="44px" h="auto" flex="1 1 auto" whiteSpace="normal"
+                            variant="ghost" isDisabled={reviewSaving} onClick={() => reviewExercise(false)}>
+                            {t("progression.reject")}
+                          </Button>
+                        </Flex>
+                      </Box>
+                    )}
+                    {(previousLoads || loadsApplied) && (
+                      <Box minW={0} overflowWrap="anywhere">
+                        <Text fontSize="sm" fontWeight="600" role="status">
+                          {loadsApplied
+                            ? t("sessionPlayer.loadsApplied", "Charges reprises pour cette séance")
+                            : t("sessionPlayer.previousLoads", "Dernière séance")}
+                        </Text>
+                        {previousLoads && (
+                          <>
+                            <Text fontSize="sm" color={textMute} mb={2} dir="ltr">
+                              {previousLoads.map((value) =>
+                                displayFromBase({ units, label: "Charge (kg)", value })
+                              ).join(" · ")} {units.weight === "lb" ? "lb" : "kg"}
+                            </Text>
+                            <Button
+                              variant="outline" size="sm" w="full" minH="44px" h="auto"
+                              py={2} whiteSpace="normal" type="button" onClick={recallLoads}
+                              onKeyDown={(event) => {
+                                if (event.code === "Space" || event.key.startsWith("Arrow")) event.stopPropagation();
+                              }}
+                            >
+                              {t("sessionPlayer.recallLoads", "Reprendre ces charges")}
+                            </Button>
+                          </>
+                        )}
+                      </Box>
+                    )}
+
                     <Grid
                       key="player-metric-editor"
                       templateColumns={{
@@ -6427,7 +6685,7 @@ function SessionPlayerBody({accessScope}) {
                       alignItems="stretch"
                       w="full"
                     >
-                      {metrics.map(({ field, step, isTime, value }) => field === "Tempo" ? (
+                      {metrics.map(({ field, step, isTime, value, delta }) => field === "Tempo" ? (
                         <Box key={`${currentExerciseViewKey}-${performanceSetNumber}-tempo`} minW={0}>
                           <Text fontSize="sm" color={textMute} mb={2}>{labelWithUnit(units, field, t)}</Text>
                           <TempoInput value={value} onChange={(next) => updateValue(field, next)} language={i18n.language} bg={cardBg} borderColor={border} />
@@ -6435,6 +6693,7 @@ function SessionPlayerBody({accessScope}) {
                       ) : (
                         <EditableMetric
                           key={field}
+                          delta={delta}
                           label={
                             field === "Repos (min:sec)" && chain.inChain
                               ? `${labelWithUnit(units, field, t)} ${restHint ? `— ${restHint}` : ""}`

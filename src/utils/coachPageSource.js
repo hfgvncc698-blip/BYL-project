@@ -10,6 +10,48 @@ import {coachDirectoryFeed} from './coachDirectoryFeed';
 import {clearCoachViewCache} from './pageDataCache';
 const sources = new Map();
 const onLogout = new Set();
+// A programme write may finish while the dashboard is cached or open in a
+// different tab. Send identifiers only. Each view reloads through its own scope.
+const programObservers = new Set();
+let programChannel;
+const validKey = key => typeof key === "string" && key.length > 0 && key.length <= 1500 && !key.includes("/");
+function notifyProgramChange(account, change) {
+  if (!account || auth.currentUser !== account || !validKey(change?.clientId) || !validKey(change?.programId)) return;
+  for (const source of sources.values()) {
+    if (source.account === account) source.purgeSport(change.clientId);
+  }
+  for (const callback of programObservers) callback(change, account);
+}
+function connectProgramChannel(account) {
+  programChannel?.close();
+  programChannel = null;
+  if (!account || !programObservers.size || typeof BroadcastChannel !== "function") return;
+  try {
+    programChannel = new BroadcastChannel("byl-program-" + account.uid);
+    programChannel.onmessage = event => notifyProgramChange(account, event.data);
+  } catch { /* Local invalidation still works when browser storage is restricted. */ }
+}
+export function onCoachProgramChange(callback) {
+  programObservers.add(callback);
+  if (programObservers.size === 1) connectProgramChannel(auth.currentUser);
+  return () => {
+    programObservers.delete(callback);
+    if (!programObservers.size) connectProgramChannel(null);
+  };
+}
+export function invalidateCoachProgram(clientId, programId, uid) {
+  const account = auth.currentUser;
+  if (!account || account.uid !== uid || !validKey(clientId) || !validKey(programId)) return;
+  const change = { clientId, programId };
+  notifyProgramChange(account, change);
+  if (typeof BroadcastChannel !== "function") return;
+  try {
+    const channel = programChannel || new BroadcastChannel("byl-program-" + uid);
+    channel.postMessage(change);
+    if (!programChannel) channel.close();
+  } catch { /* Existing dashboard reconciliation remains available. */ }
+}
+
 export function onCoachSessionEnd(callback) {onLogout.add(callback);}
 
 const sessions = new WeakMap();
@@ -163,6 +205,7 @@ export function coachPageSource(scope, target, admin=false) {
 let previous = auth.currentUser;
 onAuthStateChanged(auth, account => {
   if (account !== previous) {
+    connectProgramChannel(account);
     for(const [key,source] of sources) if(source.account!==account){source.close();sources.delete(key);}
     clearCoachViewCache();for(const clear of onLogout)clear();
   }

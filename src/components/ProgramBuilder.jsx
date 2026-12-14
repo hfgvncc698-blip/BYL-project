@@ -106,7 +106,9 @@ import { useAuth } from "../AuthContext";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { useAppTheme } from "../styles/appTheme";
-import { estimateSessionDurationSeconds, formatDuration } from "../utils/trainingEngine";
+import { estimateSessionDurationSeconds, formatDuration, readAutoProgressionEnabled } from "../utils/trainingEngine";
+import { canManageProgression, isCoachAssignedProgramme, progressionFlags, readProgressionMode } from "../utils/progressionMode";
+import ProgressionModeSelect from "./ProgressionModeSelect";
 import {
   findCompletionExerciseSnapshot,
 } from "../utils/exerciseHistoryIdentity";
@@ -1950,22 +1952,6 @@ function applyAutoSessionNumbering(sessions = [], t) {
   });
 }
 
-/* ===================== AUTO-SUIVI / AUTO-PROGRESSION ===================== */
-const readAutoFollowFlag = (data) => {
-  const cands = [data?.auto_suivi, data?.options?.auto_suivi, data?.autoProgressionEnabled];
-  const v = cands.find((x) => x === true || x === false);
-  return v === true;
-};
-
-const buildAutoFollowUpdate = (nextVal, existingOptions = {}) => {
-  const v = !!nextVal;
-  return {
-    auto_suivi: v,
-    options: { ...(existingOptions || {}), auto_suivi: v },
-    autoProgressionEnabled: v,
-  };
-};
-
 const EMPTY_EXERCISE_HISTORY = Object.freeze([]);
 
 function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t, language }) {
@@ -2928,7 +2914,7 @@ export default function ProgramBuilder({
   const searchParams = new URLSearchParams(location.search);
   const adminCreatedBy = searchParams.get("adminCreatedBy") || "";
   const adminCoachId = searchParams.get("adminCoachId") || "";
-  const { user } = useAuth();
+  const { user, effectiveRole } = useAuth();
   const isAdminCoachMode = user?.role === "admin" && !!adminCoachId;
   const HOME_PATH = isAdminCoachMode
     ? `/coach-dashboard?adminCoachId=${encodeURIComponent(adminCoachId)}`
@@ -2979,8 +2965,12 @@ export default function ProgramBuilder({
   const [activeWeeksSaving, setActiveWeeksSaving] = useState(false);
   const [progressionStrategy, setProgressionStrategy] = useSessionDraft(draftKey("progressionStrategy"), "linear");
 
-  const [autoProgressionEnabled, setAutoProgressionEnabled] = useSessionDraft(draftKey("autoProgressionEnabled"), true);
-  const [programOptions, setProgramOptions] = useSessionDraft(draftKey("programOptions"), {});
+  const [coachAssigned, setCoachAssigned] = useState(false);
+  const canChooseMode = canManageProgression(user, effectiveRole) && (!isAssignedClientProgram || coachAssigned);
+  const [autoProgressionEnabled, setAutoProgressionEnabled] = useSessionDraft(draftKey("autoProgressionEnabled"), false);
+  const [programOptions, setProgramOptions] = useSessionDraft(draftKey("programOptions"),
+    () => isNewRoute && canChooseMode ? { progressionMode: "assisted" } : {});
+  const progressionMode = readProgressionMode({ auto_suivi: autoProgressionEnabled, options: programOptions });
 
   const [sessions, setSessions] = useSessionDraft(draftKey("sessions"), () => [
     {
@@ -3346,7 +3336,8 @@ export default function ProgramBuilder({
         Number(data.nbSeances) || Number(normalizedWithNames?.length) || 1;
       const defaultName = makeDefaultProgramName(objectifUiKey, objectifTech, nbSeances);
 
-      const incomingAuto = readAutoFollowFlag(data);
+      setCoachAssigned(isCoachAssignedProgramme(data, isAdminCoachMode ? adminCoachId : user?.uid));
+      const incomingAuto = readAutoProgressionEnabled(data);
       const incomingDisplayUnits = readDisplayUnits(data);
 
       const incomingState = {
@@ -3667,7 +3658,7 @@ export default function ProgramBuilder({
           activeWeeks: sanitizeActiveWeeks(programActiveWeeks),
           durationWeeks: sanitizeActiveWeeks(programActiveWeeks),
           ...buildProgressionTemplateData(progressionStrategy),
-          ...buildAutoFollowUpdate(autoProgressionEnabled, programOptions || {}),
+          ...progressionFlags(autoProgressionEnabled, programOptions),
           displayUnits: sanitizeDisplayUnits({
             weight: weightUnit,
             speed: speedUnit,
@@ -3729,7 +3720,7 @@ export default function ProgramBuilder({
             ...(isAssignedClientProgram
               ? buildAssignedProgressionUpdate(progressionStrategy, progressionPlan)
               : buildProgressionTemplateUpdate(progressionStrategy)),
-            ...buildAutoFollowUpdate(autoProgressionEnabled, programOptions || {}),
+            ...progressionFlags(autoProgressionEnabled, programOptions),
             displayUnits: sanitizeDisplayUnits({
               weight: weightUnit,
               speed: speedUnit,
@@ -3839,7 +3830,7 @@ export default function ProgramBuilder({
         totalSessions: sessionsToSave.length, nbSeances: sessionsToSave.length,
         displayUnits: sanitizeDisplayUnits({ weight: weightUnit, speed: speedUnit, distance: distanceUnit }),
         ...buildAssignedProgressionUpdate(progressionStrategy, buildProgressionPlan(weeks, progressionStrategy)),
-        ...buildAutoFollowUpdate(autoProgressionEnabled, programOptions || {}),
+        ...progressionFlags(autoProgressionEnabled, programOptions),
         _rev: Date.now(),
       };
       await confirmOperation(cycleValidationOperation, `${programId}:${preparedClientId}:${localEditTimeRef.current}`, () => createCycleValidationOperation({ db, programId, clientId: preparedClientId, payload, expectedRevision: loadedTemplateRevision.current }));
@@ -4777,13 +4768,18 @@ export default function ProgramBuilder({
                   ))}
                 </Box>
                 <Flex align="center" gap={2} wrap="wrap" borderTop="1px solid" borderColor={border} pt={2}>
-                <Tooltip
-                  label={t(
-                    "programBuilder.autoProgression.tip",
-                    "Si activé, le programme peut évoluer automatiquement selon les validations du client (si le coach ne gère pas manuellement)."
-                  )}
-                >
-                  <HStack spacing={2} minH="44px" flexShrink={0}>
+                {canChooseMode ? (
+                  <ProgressionModeSelect
+                    value={progressionMode}
+                    onChange={(mode) => {
+                      if (!canChooseMode) return;
+                      setAutoProgressionEnabled(mode === "auto");
+                      setProgramOptions((previous) => ({ ...previous, progressionMode: mode }));
+                      markDirty();
+                    }}
+                  />
+                ) : (
+                  <HStack spacing={2} minH="44px">
                     <Text fontSize="sm" fontWeight="semibold" color={textMute}>
                       {t("programBuilder.autoProgression.label", "Progression auto")}
                     </Text>
@@ -4797,9 +4793,9 @@ export default function ProgramBuilder({
                       isDisabled={!isCoach}
                     />
                   </HStack>
-                </Tooltip>
+                )}
 
-                {autoProgressionEnabled && (
+                {(autoProgressionEnabled || (canChooseMode && progressionMode === "assisted")) && (
                   <>
 
                     <HStack spacing={1} wrap="wrap" marginInlineStart="auto">
@@ -5314,7 +5310,7 @@ export default function ProgramBuilder({
               </ModalBody>
               <ModalFooter gap={3} flexDirection={{ base: 'column', sm: 'row' }} alignItems="stretch">
                 <Button variant="outline" onClick={closePublicationDialog} isDisabled={publishingProgram} minH="44px" whiteSpace="normal" h="auto" py={2}>{createdForPublication ? publicationText.finish : publicationText.cancel}</Button>
-                <Button flex="1" bg="action" color="white" _hover={{ bg: 'actionHover' }} onClick={submitPublication} isLoading={publishingProgram} isDisabled={publicationMode === 'assign' && (!selectedClient || loadingClients || clientsLoadError)} minH="44px" whiteSpace="normal" h="auto" py={2}>
+                <Button flex="1" variant="programPrimary" onClick={submitPublication} isLoading={publishingProgram} isDisabled={publicationMode === 'assign' && (!selectedClient || loadingClients || clientsLoadError)} minH="44px" whiteSpace="normal" h="auto" py={2}>
                   {publicationMode === 'library' ? publicationText.saveLibrary : createdForPublication && !hasModifications && !activeWeeksDirty ? publicationText.retry : !programId || hasModifications || activeWeeksDirty ? publicationText.saveAssign : publicationText.assign}
                 </Button>
               </ModalFooter>

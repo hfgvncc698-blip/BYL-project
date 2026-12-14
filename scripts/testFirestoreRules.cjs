@@ -16,7 +16,7 @@ async function test(name, run) { await run(); passed++; console.log(`PASS ${name
 (async () => {
   // Use the ESM SDK consistently with the actual browser operation module.
   const { initializeTestEnvironment, assertSucceeds, assertFails } = await import('@firebase/rules-unit-testing');
-  const { collection, query, where, or, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, Timestamp, serverTimestamp } = await import('firebase/firestore');
+  const { collection, query, where, or, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, writeBatch, Timestamp, serverTimestamp } = await import('firebase/firestore');
   const [emulatorHost, port] = host.split(':');
   const env = await initializeTestEnvironment({ projectId, firestore: { host: emulatorHost, port: Number(port), rules: fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf8') } });
   const { createProgramCreationOperation, createProgramAssignmentOperation } = await import('../src/utils/programWriteOperations.js');
@@ -55,6 +55,8 @@ async function test(name, run) { await run(); passed++; console.log(`PASS ${name
         'clients/owned-client/nutrition_assessments/shared': { notes: 'fixture', clientShare: { enabled: true } },
         'clients/owned-client/nutrition_assessments/private': { notes: 'fixture', clientShare: { enabled: false } },
         'clients/owned-client/programmes/copy': { title: 'Copy', sessions: [] },
+        'users/nutrition-only': { ...coach(null), modules: ['nutrition'] },
+        'clients/nutrition-owned': client('nutrition-only'),
         'programmes/public': { isActive: true, visibility: 'public', createdBy: 'coach-b', title: 'Public', clubId: null },
         'programmes/private': { isActive: true, visibility: 'private', origine: 'manual', source: 'manual', isPremiumOnly: false, createdBy: 'coach-a', clubId: null, title: 'Private' },
         'programmes/assigned': { isActive: true, visibility: 'private', origine: 'manual', source: 'manual', isPremiumOnly: false, createdBy: 'coach-a', clientId: 'assigned-reader', clubId: null, title: 'Assigned root' },
@@ -192,6 +194,57 @@ async function test(name, run) { await run(); passed++; console.log(`PASS ${name
     await test('read-only assignee can read assigned root model', () => assertSucceeds(read(dbFor('assigned-reader'), 'programmes/assigned')));
     await test('read-only assignee cannot modify root model', () => assertFails(patch(dbFor('assigned-reader'), 'programmes/assigned')));
     await test('client can update own assigned copy', () => assertSucceeds(patch(dbFor('patient'), 'clients/owned-client/programmes/copy', { progression: 1 })));
+    await test('coach progression decisions stay protected while the client can switch automatic progression freely', async () => {
+      const path = 'clients/owned-client/programmes/assisted';
+      const owner = dbFor('coach-a'), patient = dbFor('patient');
+      const clientRef = doc(patient, path);
+      const mode = { options: { progressionMode: 'assisted' } };
+      const audit = { alertId: 'fixture' };
+      const reviews = { progressionReviews: { '0': { completionId: 'fixture' } } };
+      for (const data of [mode, reviews, { lastCopilotAdjustment: audit }, { lastRadarAdjustment: audit }]) {
+        await assertFails(setDoc(clientRef, data));
+      }
+      await assertSucceeds(setDoc(doc(owner, path), mode));
+      await assertFails(patch(dbFor('coach-b'), path, reviews));
+      await assertFails(patch(dbFor('assigned-reader'), path, { auto_suivi: true }));
+      await assertFails(setDoc(doc(dbFor('nutrition-only'), 'clients/nutrition-owned/programmes/p'), mode));
+      await assertFails(setDoc(doc(dbFor('expired'), 'clients/expired-client/programmes/p'), mode));
+      await assertSucceeds(setDoc(doc(dbFor('trial'), 'clients/trial-client/programmes/p'), mode));
+      await assertSucceeds(patch(owner, path, { 'options.progressionMode': 'manual' }));
+      await assertSucceeds(patch(dbFor('admin'), path, mode));
+      for (const data of [
+        { 'options.progressionMode': 'manual' }, { 'options.progressionMode': deleteField() },
+        { options: null }, { options: { auto_suivi: true } }, { options: deleteField() },
+        reviews, { lastRadarAdjustment: audit }, { lastCopilotAdjustment: audit },
+      ]) await assertFails(patch(patient, path, data));
+      await assertFails(setDoc(clientRef, { options: { progressionMode: 'auto' } }, { merge: true }));
+      await assertFails(setDoc(clientRef, { sessions: [] }));
+      await assertFails(deleteDoc(clientRef));
+      await assertSucceeds(patch(owner, path, { ...reviews, lastCopilotAdjustment: audit, lastRadarAdjustment: audit }));
+      await assertFails(patch(patient, path, { 'progressionReviews.0.completionId': 'other' }));
+      await assertFails(patch(patient, path, { lastRadarAdjustment: deleteField() }));
+      await assertFails(patch(patient, path, { lastCopilotAdjustment: deleteField() }));
+      for (const enabled of [true, false]) {
+        await assertSucceeds(patch(patient, path, {
+          auto_suivi: enabled, 'options.auto_suivi': enabled, autoProgressionEnabled: enabled,
+        }));
+        const data = (await read(patient, path)).data();
+        assert.equal(data.options.progressionMode, 'assisted');
+        assert.equal(data.auto_suivi, enabled);
+      }
+      await assertSucceeds(patch(patient, path, { sessions: [], lastAutoProgression: { changedCount: 1 } }));
+      for (const collectionName of ['sessionsEffectuees', 'difficulté_notes']) {
+        const child = path + '/' + collectionName + '/fixture';
+        await assertSucceeds(setDoc(doc(patient, child), { rating: 2 }));
+        await assertSucceeds(read(owner, child));
+        await assertFails(read(dbFor('coach-b'), child));
+      }
+      await assertSucceeds(deleteDoc(doc(owner, path)));
+      await assertSucceeds(setDoc(clientRef, { options: null, auto_suivi: false }));
+      await assertSucceeds(patch(patient, path, { options: { auto_suivi: true } }));
+      await assertFails(patch(patient, path, mode));
+      await assertSucceeds(deleteDoc(clientRef));
+    });
     await test('verified admin can edit root model', () => assertSucceeds(patch(dbFor('admin'), 'programmes/public')));
     await test('unverified admin cannot edit root model', () => assertFails(patch(dbFor('admin', { email_verified: false }), 'programmes/public')));
     for (const link of [undefined, null, '', 'new-user']) {

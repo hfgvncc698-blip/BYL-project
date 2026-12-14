@@ -1,7 +1,6 @@
 import {doc} from 'firebase/firestore';
-import {applySportProgressionToSession} from './trainingEngine.js';
 
-export async function applyDashboardAdjustment(item,{clients,toast,t,source,db,setClients,dismissRadarItem,recordCopilotEvent,getProgrammeSessionTitle,RADAR_SESSION_ADJUSTMENT_DECISION}) {
+export async function applyDashboardAdjustment(item,{clients,toast,t,source,db,setClients,dismissRadarItem,recordCopilotEvent,getProgrammeSessionTitle}) {
       if (!item?.clientId || !item?.programId) {
         toast({
           status: "warning",
@@ -31,44 +30,25 @@ export async function applyDashboardAdjustment(item,{clients,toast,t,source,db,s
         return;
       }
 
-      const targetExerciseIndexes = Array.isArray(item.adjustmentPlan?.targetExerciseIndexes)
-        ? item.adjustmentPlan.targetExerciseIndexes
-        : [];
-      const decision = targetExerciseIndexes.length
-        ? { ...RADAR_SESSION_ADJUSTMENT_DECISION, targetExerciseIndexes }
-        : { ...RADAR_SESSION_ADJUSTMENT_DECISION };
-      if (Array.isArray(item.adjustmentPlan?.fieldPriority) && item.adjustmentPlan.fieldPriority.length) {
-        decision.fieldPriority = item.adjustmentPlan.fieldPriority;
-        decision.strictFieldPriority = item.adjustmentPlan.strictFieldPriority === true;
-      }
-      const { changedCount, changedFields, changedDetails } = applySportProgressionToSession(
-        session,
-        decision
-      );
-      if (!changedCount) {
-        toast({
-          status: "info",
-          title: t("dashboard.radar.toasts.no_adjustable_title", "Aucun paramètre ajustable"),
-          description: t("dashboard.radar.toasts.no_adjustable_description", "Cette séance ne contient pas de charge, répétition, durée, distance ou repos modifiable automatiquement."),
-          duration: 5200,
-          isClosable: true,
-        });
-        return;
-      }
-
+      const { decision, details } = item.adjustmentPlan || {};
+      const { reviewedAdjustment, writeDashboardAdjustment } = await import('./dashboardPrescriptionWrite.js');
+      if (source.signal.aborted) return false;
       let nextSessions;
-      const adjustmentAudit = {
-        alertId: item.id,
-        sessionIndex,
-        sessionTitle: item.sessionTitle || getProgrammeSessionTitle(programme, sessionIndex, t),
-        changedCount,
-        changedFields: Array.from(new Set(changedFields)).filter(Boolean),
-        changedDetails: changedDetails || [],
-        targetExerciseIndexes,
-        createdAt: new Date().toISOString(),
-      };
-      const {writeDashboardAdjustment}=await import('./dashboardPrescriptionWrite');
+      let adjustmentAudit;
       try {
+        const { changedCount, changedFields, changedDetails } = reviewedAdjustment(
+          programme, session, decision, details, item.id
+        );
+        adjustmentAudit = {
+          alertId: item.id,
+          sessionIndex,
+          sessionTitle: item.sessionTitle || getProgrammeSessionTitle(programme, sessionIndex, t),
+          changedCount,
+          changedFields: Array.from(new Set(changedFields)).filter(Boolean),
+          changedDetails,
+          targetExerciseIndexes: decision.targetExerciseIndexes || [],
+          createdAt: new Date().toISOString(),
+        };
         nextSessions=await writeDashboardAdjustment(db,doc(db,"clients",item.clientId,"programmes",item.programId),{
           sessionKey,index:sessionIndex,expected:session,decision,audit:adjustmentAudit,
         },()=>!source.signal.aborted);
@@ -77,6 +57,7 @@ export async function applyDashboardAdjustment(item,{clients,toast,t,source,db,s
         toast({status:"warning",title:error.message});return false;
       }
       if(source.signal.aborted)return false;
+      const { changedCount } = adjustmentAudit;
       source.purge(item.clientId);
 
       setClients((prev) =>

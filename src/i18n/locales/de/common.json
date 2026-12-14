@@ -1,4 +1,22 @@
 {
+  "progression": {
+    "mode": "Progressionsmodus",
+    "manual": "Manuell",
+    "assisted": "Assistiert",
+    "auto": "Automatisch",
+    "manualHint": "Du passt den Plan selbst an.",
+    "assistedHint": "Prüfe Vorschläge im Copilot oder pro Übung im Player.",
+    "autoHint": "Anpassungen erfolgen nach dem Trainingsfeedback.",
+    "saved": "Einstellung gespeichert",
+    "applied": "Anpassung übernommen",
+    "declined": "Vorschlag abgelehnt",
+    "conflict": "Plan oder Feedback geändert. Lade die Einheit neu.",
+    "rejectAll": "Alle ablehnen",
+    "acceptAll": "Alle übernehmen ({{count}})",
+    "suggestion": "Copilot-Vorschlag",
+    "accept": "Annehmen",
+    "reject": "Ablehnen"
+  },
   "adminExerciseNotice": {
     "pending_one": "Eine neue Übung zu vervollständigen",
     "pending_other": "{{count}} neue Übungen zu vervollständigen",
@@ -681,7 +699,7 @@
       },
       "copilot": {
         "label": "Coach-Copilot",
-        "description": "Freizugebende Entscheidungen, Coach-Gedächtnis und Wochenübersicht."
+        "description": "Entscheidungen zur Prüfung und Wochenübersicht."
       }
     },
     "radar": {
@@ -800,6 +818,7 @@
       },
       "adjustment_plan": {
         "fields": {
+          "series": "die Anzahl der Sätze",
           "charge": "die Last",
           "repetitions": "die Wiederholungen",
           "duration": "die Belastungsdauer",
@@ -840,7 +859,7 @@
     },
     "copilot": {
       "title": "Coach-Copilot",
-      "subtitle": "Freizugebende Entscheidungen, Wochenübersicht und Coaching-Gedächtnis.",
+      "subtitle": "Entscheidungen zur Prüfung und Wochenübersicht.",
       "decision_queue": "Entscheidungswarteschlange",
       "decision_queue_hint": "Der Copilot schlägt vor, der Coach behält die finale Freigabe.",
       "pending_count": "{{count}} offen",
@@ -2579,11 +2598,15 @@
     "done": "Fertig",
     "prev": "Zurück",
     "skip": "Überspringen Sie die Übung",
+    "remainingExercises": "Nächste Übungen",
     "upNext": "Fortsetzung folgt",
     "finishWorkout": "Beenden Sie die Sitzung",
     "advSets": "Verschiedene Serien",
     "customSets": "Individuelle Sätze",
     "identicalSets": "Identische Sätze",
+    "previousLoads": "Letzte Einheit",
+    "recallLoads": "Diese Gewichte übernehmen",
+    "loadsApplied": "Gewichte für diese Einheit übernommen",
     "automaticSetDetection": "Automatische Erkennung",
     "inProgress": "Laufend",
     "notes": "Notizen",

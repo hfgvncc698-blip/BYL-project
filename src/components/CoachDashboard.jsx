@@ -101,7 +101,7 @@ import {
   orderBy,
 } from "firebase/firestore";
 import { db } from "../firebaseConfig";
-import { coachPageScope, coachPageSource, onCoachSessionEnd } from "../utils/coachPageSource";
+import { coachPageScope, coachPageSource, onCoachProgramChange, onCoachSessionEnd } from "../utils/coachPageSource";
 import CoachPageAccess from "./dashboard/CoachPageAccess";
 import {useCoachPageViewer} from '../utils/useCoachPageViewer';
 import { coachConfirmedSnapshot, coachServerDocs } from "../utils/firestoreMetrics";
@@ -142,8 +142,11 @@ import CalendarClientPicker from "./calendar/CalendarClientPicker.jsx";
 import {
   applySportProgressionToSession,
   formatDuration,
-  getExerciseTimingAdjustmentTargets,
+  buildProgressionDecision,
+  readAutoProgressionEnabled,
 } from "../utils/trainingEngine";
+import { buildAssistedPlan, commitAssistedReview } from "../utils/assistedProgression";
+import { canManageProgression, isCoachAssignedProgramme, readProgressionMode } from "../utils/progressionMode";
 import {
   MdOutlinePeopleAlt,
   MdOutlineFitnessCenter,
@@ -255,14 +258,6 @@ const DAYS_ACTIVE_CUTOFF = 30;
 const FORCE_SESSION_DURATION_MIN = 60;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const RADAR_SESSION_ADJUSTMENT_DECISION = {
-  action: "coach_radar_reduce",
-  direction: -1,
-  intensity: "light",
-  reason: "Ajustement rapide depuis le Radar Coach.",
-  shouldAdapt: true,
-  alertCoach: false,
-};
 const NUTRITION_APPOINTMENT_DURATIONS = [15, 30, 60];
 const NUTRITION_APPOINTMENT_TYPES = [
   { value: "bilan", label: "Bilan nutrition" },
@@ -276,7 +271,7 @@ const DASHBOARD_WIDGETS = [
     labelKey: "dashboard.widgets.copilot.label",
     fallbackLabel: "Copilote Coach",
     descriptionKey: "dashboard.widgets.copilot.description",
-    fallbackDescription: "Décisions à valider, mémoire coach et résumé hebdo.",
+    fallbackDescription: "Décisions à valider et résumé hebdomadaire.",
   },
   {
     id: "radar",
@@ -368,6 +363,11 @@ const DASHBOARD_DATA_STALE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const DASHBOARD_NUTRITION_CACHE_TTL_MS = 10 * 60 * 1000;
 const dashboardDataMemoryCache = new Map();
 onCoachSessionEnd(()=>dashboardDataMemoryCache.clear());
+onCoachProgramChange(({ clientId }) => {
+  for (const [key, entry] of dashboardDataMemoryCache) {
+    if (entry.data.clients?.some(client => client.id === clientId)) dashboardDataMemoryCache.delete(key);
+  }
+});
 const rememberDashboardData = (key, entry) => {
   dashboardDataMemoryCache.delete(key);
   dashboardDataMemoryCache.set(key, entry);
@@ -528,6 +528,7 @@ function getSessionExerciseCount(session) {
   return total > 0 ? total : 0;
 }
 const RADAR_ADJUSTMENT_FIELD_LABELS = {
+  series: "le nombre de séries",
   charge: "la charge",
   repetitions: "les répétitions",
   duration: "la durée d'effort",
@@ -608,78 +609,6 @@ const translateRadarDecisionReason = (reason, t) => {
     `dashboard.radar.decision_reasons.${knownReason.key}`,
     knownReason.fallback
   );
-};
-const DEFAULT_COPILOT_MEMORY =
-  "Je garde les séances personnelles des clients hors du Copilote. Les changements proposés doivent rester validés par le coach avant application.";
-const COPILOT_ADJUSTMENT_POINTS = [
-  { value: "charge", labelKey: "dashboard.copilot.memory_points.charge", fallback: "Charge" },
-  { value: "repetitions", labelKey: "dashboard.copilot.memory_points.repetitions", fallback: "Répétitions" },
-  { value: "duration", labelKey: "dashboard.copilot.memory_points.duration", fallback: "Durée d'effort" },
-  { value: "distance", labelKey: "dashboard.copilot.memory_points.distance", fallback: "Distance" },
-  { value: "rest", labelKey: "dashboard.copilot.memory_points.rest", fallback: "Temps de repos" },
-];
-const DEFAULT_COPILOT_ADJUSTMENT_ORDER = COPILOT_ADJUSTMENT_POINTS.map((point) => point.value);
-const DEFAULT_COPILOT_MEMORY_RULES = {
-  primaryAdjustment: "auto",
-  adjustmentOrder: DEFAULT_COPILOT_ADJUSTMENT_ORDER,
-  disabledAdjustmentPoints: [],
-};
-const COPILOT_ADJUSTMENT_RULES = [
-  { value: "auto", labelKey: "dashboard.copilot.memory_rules.auto", fallback: "Automatique selon la séance" },
-  { value: "reps_first", labelKey: "dashboard.copilot.memory_rules.reps_first", fallback: "Réduire les répétitions avant la charge" },
-  { value: "load_first", labelKey: "dashboard.copilot.memory_rules.load_first", fallback: "Ajuster la charge avant les répétitions" },
-  { value: "rest_first", labelKey: "dashboard.copilot.memory_rules.rest_first", fallback: "Augmenter le repos en priorité" },
-];
-const normalizeCopilotMemoryText = (memory = "") =>
-  String(memory || DEFAULT_COPILOT_MEMORY)
-    .replaceAll("hors du radar", "hors du Copilote")
-    .replaceAll("hors du Radar", "hors du Copilote")
-    .replaceAll("Radar Coach", "Copilote Coach");
-const normalizeCopilotMemoryRules = (rules = {}) => {
-  const primaryAdjustment = COPILOT_ADJUSTMENT_RULES.some((rule) => rule.value === rules?.primaryAdjustment)
-    ? rules.primaryAdjustment
-    : DEFAULT_COPILOT_MEMORY_RULES.primaryAdjustment;
-  const allowed = new Set(DEFAULT_COPILOT_ADJUSTMENT_ORDER);
-  let adjustmentOrder = Array.isArray(rules?.adjustmentOrder)
-    ? rules.adjustmentOrder.filter((value) => allowed.has(value))
-    : [];
-  if (!adjustmentOrder.length) {
-    adjustmentOrder = getCopilotFieldPriorityFromRule(primaryAdjustment);
-  }
-  if (!adjustmentOrder.length) adjustmentOrder = DEFAULT_COPILOT_ADJUSTMENT_ORDER;
-  DEFAULT_COPILOT_ADJUSTMENT_ORDER.forEach((value) => {
-    if (!adjustmentOrder.includes(value)) adjustmentOrder.push(value);
-  });
-  const disabledAdjustmentPoints = Array.isArray(rules?.disabledAdjustmentPoints)
-    ? rules.disabledAdjustmentPoints.filter((value) => allowed.has(value))
-    : [];
-  return { primaryAdjustment, adjustmentOrder, disabledAdjustmentPoints };
-};
-const getCopilotFieldPriorityFromRule = (ruleValue) => {
-  if (ruleValue === "reps_first") return ["repetitions", "charge", "duration", "distance", "rest"];
-  if (ruleValue === "load_first") return ["charge", "repetitions", "duration", "distance", "rest"];
-  if (ruleValue === "rest_first") return ["rest", "charge", "repetitions", "duration", "distance"];
-  return [];
-};
-const getCopilotFieldPriorityFromRules = (rules = DEFAULT_COPILOT_MEMORY_RULES) => {
-  const normalized = normalizeCopilotMemoryRules(rules);
-  const disabled = new Set(normalized.disabledAdjustmentPoints || []);
-  return (normalized.adjustmentOrder || []).filter((value) => !disabled.has(value));
-};
-const parseCopilotMemoryPreferences = (_memory = "", rules = DEFAULT_COPILOT_MEMORY_RULES) => {
-  const normalizedRules = normalizeCopilotMemoryRules(rules);
-  const fieldPriority = getCopilotFieldPriorityFromRules(normalizedRules);
-  const labels = fieldPriority
-    .map((field) => COPILOT_ADJUSTMENT_POINTS.find((point) => point.value === field)?.fallback)
-    .filter(Boolean);
-
-  return {
-    raw: "",
-    fieldPriority,
-    labels,
-    hasActionableRules: fieldPriority.length > 0,
-    ignoredText: false,
-  };
 };
 const normalizeCopilotHistory = (history = []) =>
   (Array.isArray(history) ? history : [])
@@ -872,34 +801,14 @@ const buildRadarAdjustmentPlan = (session, context = {}) => {
   const exerciseTimings = Array.isArray(context.exerciseTimings)
     ? context.exerciseTimings.map(normalizeRadarExerciseTiming).filter(Boolean)
     : [];
-  const targetExerciseIndexes = getExerciseTimingAdjustmentTargets(
-    exerciseTimings,
-    RADAR_SESSION_ADJUSTMENT_DECISION.direction
-  );
+  const adjustmentDecision = context.decision;
+  if (!adjustmentDecision?.shouldAdapt) return null;
   const timingByIndex = new Map(exerciseTimings.map((entry) => [entry.exerciseIndex, entry]));
-  const adjustmentDecision = targetExerciseIndexes.length
-    ? { ...RADAR_SESSION_ADJUSTMENT_DECISION, targetExerciseIndexes }
-    : { ...RADAR_SESSION_ADJUSTMENT_DECISION };
-  if (Array.isArray(context.memoryPreferences?.fieldPriority) && context.memoryPreferences.fieldPriority.length) {
-    adjustmentDecision.fieldPriority = context.memoryPreferences.fieldPriority;
-    adjustmentDecision.strictFieldPriority = true;
-  }
-  const { changedCount, changedDetails = [] } = applySportProgressionToSession(
-    session,
-    adjustmentDecision
-  );
+  const changedDetails = context.assistedPlan?.changedDetails ??
+    applySportProgressionToSession(session, adjustmentDecision).changedDetails;
+  const changedCount = changedDetails.length;
   const firstChange = changedDetails[0];
-  if (!firstChange || !changedCount) {
-    return {
-      summary: translateRadarText(
-        t,
-        "dashboard.radar.adjustment_plan.no_adjustable_summary",
-        "Ajuster séance vérifiera la séance et appliquera une baisse uniquement si un paramètre modifiable est disponible."
-      ),
-      details: [],
-      changedCount: 0,
-    };
-  }
+  if (!firstChange || !changedCount) return null;
 
   const details = changedDetails.map((change) => {
     const fieldLabel = translateRadarText(
@@ -909,7 +818,7 @@ const buildRadarAdjustmentPlan = (session, context = {}) => {
     );
     const before = formatRadarAdjustmentValue(change.field, change.before);
     const after = formatRadarAdjustmentValue(change.field, change.after);
-    const actionVerb = change.field === "rest"
+    const actionVerb = change.after > change.before
       ? translateRadarText(t, "dashboard.radar.adjustment_plan.verbs.increase", "augmenter")
       : translateRadarText(t, "dashboard.radar.adjustment_plan.verbs.decrease", "diminuer");
     const exerciseName = change.exerciseName || translateRadarText(t, "dashboard.radar.adjustment_plan.generic_exercise", "Exercice");
@@ -945,7 +854,7 @@ const buildRadarAdjustmentPlan = (session, context = {}) => {
     firstDetail.beforeLabel && firstDetail.afterLabel
       ? ` (${firstDetail.beforeLabel} → ${firstDetail.afterLabel})`
       : "";
-  const actionVerb = firstDetail.field === "rest"
+  const actionVerb = firstDetail.after > firstDetail.before
     ? translateRadarText(t, "dashboard.radar.adjustment_plan.verbs.increase", "augmenter")
     : translateRadarText(t, "dashboard.radar.adjustment_plan.verbs.decrease", "diminuer");
 
@@ -972,21 +881,16 @@ const buildRadarAdjustmentPlan = (session, context = {}) => {
     summary = stoppedExercise
       ? `${observedPrefix || translateRadarText(t, "dashboard.radar.adjustment_plan.partial_stopped_prefix", "Constat : la séance s'est arrêtée autour de {{exercise}}. ", { exercise: stoppedExercise })}${proposal}`
       : `${observedPrefix || translateRadarText(t, "dashboard.radar.adjustment_plan.partial_incomplete_prefix", "Constat : la séance n'a pas été terminée. ")}${proposal}`;
-  } else if (context.kind === "pain") {
-    summary = `${observedPrefix || translateRadarText(t, "dashboard.radar.adjustment_plan.pain_prefix", "Constat : une douleur a été signalée après cette séance. ")}${proposal}`;
-  } else if (context.energy === "low") {
-    summary = `${observedPrefix || translateRadarText(t, "dashboard.radar.adjustment_plan.low_energy_prefix", "Constat : énergie basse sur cette séance. ")}${proposal}`;
   } else {
-    summary = `${observedPrefix || translateRadarText(t, "dashboard.radar.adjustment_plan.difficult_prefix", "Constat : séance jugée trop difficile. ")}${proposal}`;
+    summary = observedPrefix + proposal;
   }
 
   return {
     summary,
     details,
     changedCount,
-    targetExerciseIndexes,
-    fieldPriority: adjustmentDecision.fieldPriority || [],
-    strictFieldPriority: adjustmentDecision.strictFieldPriority === true,
+    decision: adjustmentDecision,
+    assistedPlan: context.assistedPlan,
   };
 };
 const toMillis = (ts) =>
@@ -1779,23 +1683,6 @@ const isCoachVisibleSessionRecord = (session) => {
     Boolean(session.coachId)
   );
 };
-const isCoachAssignedProgramme = (programme, coachUid) => {
-  if (!programme || typeof programme !== "object") return false;
-  const uid = String(coachUid || "");
-  const markers = [
-    programme.coachId,
-    programme.assignedBy,
-    programme.createdBy,
-    programme.ownerId,
-  ].map((value) => String(value || ""));
-  const origin = String(programme.origine || programme.origin || programme.source || "").toLowerCase();
-  return (
-    origin === "coach-assign" ||
-    origin === "coach" ||
-    markers.some((value) => uid && value === uid)
-  );
-};
-
 const coachSessionKey = (clientId, assignedProgrammeId, sessionDocId) =>
   `${clientId || ""}__${assignedProgrammeId || ""}__${sessionDocId || ""}`;
 const coachSessionIndexKey = (clientId, assignedProgrammeId, sessionIndex) =>
@@ -2013,7 +1900,6 @@ end && now < end;
   const eventModal = useDisclosure();
   const upcomingSessionsModal = useDisclosure();
   const radarAdjustmentModal = useDisclosure();
-  const copilotMemoryModal = useDisclosure();
   const copilotHistoryModal = useDisclosure();
   const relaunchModal = useDisclosure();
   const confirmClientModal = useDisclosure();
@@ -2119,6 +2005,10 @@ end && now < end;
   ]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [radarAdjustmentReviewItem, setRadarAdjustmentReviewItem] = useState(null);
+  const reviewView = useRef(null);
+  useEffect(() => {
+    reviewView.current = { clients, item: radarAdjustmentReviewItem, close: radarAdjustmentModal.onClose };
+  }, [clients, radarAdjustmentReviewItem, radarAdjustmentModal.onClose]);
   const [radarAdjustmentApplying, setRadarAdjustmentApplying] = useState(false);
   const [eventEditOpen, setEventEditOpen] = useState(false);
   const [sessionCreditMode,setSessionCreditMode]=useState('auto');
@@ -2218,16 +2108,12 @@ useState(() => initialDashboardCache?.assignedClientsMap || {});
   const [dashboardWidgetPrefs, setDashboardWidgetPrefs] = useState(DEFAULT_DASHBOARD_WIDGET_PREFS);
   const [dashboardWidgetPrefsReady, setDashboardWidgetPrefsReady] = useState(false);
   const dashboardPrefsOwnerRef = useRef(null);
-  const [copilotMemory, setCopilotMemory] = useState(DEFAULT_COPILOT_MEMORY);
-  const [copilotMemoryRules, setCopilotMemoryRules] = useState(DEFAULT_COPILOT_MEMORY_RULES);
-  const [copilotMemoryRulesDraft, setCopilotMemoryRulesDraft] = useState(DEFAULT_COPILOT_MEMORY_RULES);
   const [copilotHistory, setCopilotHistory] = useState([]);
   const [copilotSuppressions, setCopilotSuppressions] = useState([]);
   const [copilotReady, setCopilotReady] = useState(false);
   useEffect(() => {
     markDashboardTiming("preferences", dashboardWidgetPrefsReady ? "ready" : "loading");
   }, [dashboardWidgetPrefsReady, markDashboardTiming]);
-  const [copilotSaving, setCopilotSaving] = useState(false);
   const [birthdayMessageClient, setBirthdayMessageClient] = useState(null);
   const [birthdayMessageDraft, setBirthdayMessageDraft] = useState("");
   const [mobileCalendarWeekOffset, setMobileCalendarWeekOffset] = useState(0);
@@ -2374,9 +2260,6 @@ useState(false);
 
   useEffect(() => {
     if (!effectiveCoachUid) {
-      setCopilotMemory(DEFAULT_COPILOT_MEMORY);
-      setCopilotMemoryRules(DEFAULT_COPILOT_MEMORY_RULES);
-      setCopilotMemoryRulesDraft(DEFAULT_COPILOT_MEMORY_RULES);
       setCopilotHistory([]);
       setCopilotSuppressions([]);
       setCopilotReady(false);
@@ -2390,11 +2273,6 @@ useState(false);
     let failed = false;
     const applyCopilotProfile = (data = {}) => {
       const settings = data.settings || {};
-      const memory = normalizeCopilotMemoryText(settings.coachCopilotMemory || DEFAULT_COPILOT_MEMORY);
-      const rules = normalizeCopilotMemoryRules(settings.coachCopilotMemoryRules);
-      setCopilotMemory(memory);
-      setCopilotMemoryRules(rules);
-      setCopilotMemoryRulesDraft(rules);
       setCopilotHistory(normalizeCopilotHistory(settings.coachCopilotHistory));
       setCopilotSuppressions(normalizeCopilotSuppressions(settings.coachCopilotSuppressions));
     };
@@ -2416,9 +2294,6 @@ useState(false);
         failed = true;
         console.warn("[coach copilot] settings read failed", error);
         if (!alive || previewShown) return;
-        setCopilotMemory(DEFAULT_COPILOT_MEMORY);
-        setCopilotMemoryRules(DEFAULT_COPILOT_MEMORY_RULES);
-        setCopilotMemoryRulesDraft(DEFAULT_COPILOT_MEMORY_RULES);
         setCopilotHistory([]);
         setCopilotSuppressions([]);
       } finally {
@@ -2435,17 +2310,14 @@ useState(false);
   }, [effectiveCoachUid, markDashboardTiming]);
 
   const saveCopilotSettings = useCallback(
-    async ({ memory = copilotMemory, rules = copilotMemoryRules, history = copilotHistory, suppressions = copilotSuppressions } = {}) => {
+    async ({ history = copilotHistory, suppressions = copilotSuppressions } = {}) => {
       if (!effectiveCoachUid) return;
       const normalizedHistory = normalizeCopilotHistory(history);
-      const normalizedRules = normalizeCopilotMemoryRules(rules);
       const normalizedSuppressions = normalizeCopilotSuppressions(suppressions);
       await setDoc(
         doc(db, "users", effectiveCoachUid),
         {
           settings: {
-            coachCopilotMemory: memory,
-            coachCopilotMemoryRules: normalizedRules,
             coachCopilotHistory: normalizedHistory,
             coachCopilotSuppressions: normalizedSuppressions,
             coachCopilotUpdatedAt: serverTimestamp(),
@@ -2454,7 +2326,7 @@ useState(false);
         { merge: true }
       );
     },
-    [copilotHistory, copilotMemory, copilotMemoryRules, copilotSuppressions, effectiveCoachUid]
+    [copilotHistory, copilotSuppressions, effectiveCoachUid]
   );
 
   const recordCopilotEvent = useCallback(
@@ -2566,59 +2438,6 @@ useState(false);
     },
     [saveCopilotSettings, t, toast]
   );
-
-  const handleSaveCopilotMemory = useCallback(async () => {
-    const nextRules = normalizeCopilotMemoryRules(copilotMemoryRulesDraft);
-    setCopilotSaving(true);
-    try {
-      await saveCopilotSettings({ memory: DEFAULT_COPILOT_MEMORY, rules: nextRules });
-      setCopilotMemory(DEFAULT_COPILOT_MEMORY);
-      setCopilotMemoryRules(nextRules);
-      setCopilotMemoryRulesDraft(nextRules);
-      copilotMemoryModal.onClose();
-      toast({
-        status: "success",
-        title: t("dashboard.copilot.toasts.memory_saved", "Mémoire du Copilote enregistrée"),
-        duration: 2800,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.warn("[coach copilot] memory save failed", error);
-      toast({
-        status: "error",
-        title: t("dashboard.copilot.toasts.memory_error", "Mémoire non enregistrée"),
-        description: t("dashboard.copilot.toasts.memory_error_description", "Réessaie dans quelques instants."),
-        duration: 4200,
-        isClosable: true,
-      });
-    } finally {
-      setCopilotSaving(false);
-    }
-  }, [copilotMemoryRulesDraft, copilotMemoryModal, saveCopilotSettings, t, toast]);
-  const copilotMemoryPreferences = useMemo(
-    () => parseCopilotMemoryPreferences("", copilotMemoryRules),
-    [copilotMemoryRules]
-  );
-  const moveCopilotMemoryPoint = useCallback((field, direction) => {
-    setCopilotMemoryRulesDraft((prev) => {
-      const normalized = normalizeCopilotMemoryRules(prev);
-      const order = [...normalized.adjustmentOrder];
-      const index = order.indexOf(field);
-      const nextIndex = index + direction;
-      if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return normalized;
-      [order[index], order[nextIndex]] = [order[nextIndex], order[index]];
-      return { ...normalized, adjustmentOrder: order };
-    });
-  }, []);
-  const toggleCopilotMemoryPoint = useCallback((field) => {
-    setCopilotMemoryRulesDraft((prev) => {
-      const normalized = normalizeCopilotMemoryRules(prev);
-      const disabled = new Set(normalized.disabledAdjustmentPoints || []);
-      if (disabled.has(field)) disabled.delete(field);
-      else disabled.add(field);
-      return { ...normalized, disabledAdjustmentPoints: Array.from(disabled) };
-    });
-  }, []);
 
   const isDashboardWidgetVisible = useCallback((widgetId) => {
     return dashboardWidgetPrefs?.[widgetId]?.visible !== false;
@@ -3182,7 +3001,7 @@ sessionIndex = null }) => {
       subSnap.docs.map(async (d) => {
         const prog = { ...d.data(), id: d.id };
         const sessSnap = await getDocs(collection(db, "clients", client.id, "programmes", d.id, "sessionsEffectuees"));
-        const sessionsEffectuees = dedupeCalendarCompletions(sessSnap.docs.map((docu) => ({ id: docu.id, ...docu.data() })));
+        const sessionsEffectuees = dedupeCalendarCompletions(sessSnap.docs.map((docu) => ({ ...docu.data(), id: docu.id })));
         const hint = clientProgramHints.get(d.id) || {};
         return {
           ...enrichAssignedProgram(prog, sessionsEffectuees),
@@ -3606,7 +3425,7 @@ prettyAssignedProgramName, selectedEvent, eventModal]);
                    if (isCoachAssignedProgramme(prog, effectiveCoachUid) && assignMs > latestAssignMs) latestAssignMs =
 assignMs;
                 const sessSnap=bundle.histories.get(d.id);
-                const sessionsEffectuees = dedupeCalendarCompletions(sessSnap.docs.map((docu) => ({ id: docu.id, ...docu.data() })));
+                const sessionsEffectuees = dedupeCalendarCompletions(sessSnap.docs.map((docu) => ({ ...docu.data(), id: docu.id })));
                 const latestSessionRecord = getLatestSessionRecord(sessionsEffectuees);
                 const latestCompletedRecord = getLatestCompletedSessionRecord(sessionsEffectuees);
                 const finishedIdx = new Set();
@@ -4375,6 +4194,22 @@ effectiveCoachUid, dashboardPerfFresh, dashboardPerfEnabled, markDashboardTiming
       // Program and completion revisions invalidate their own bundles.
       refresh();
     }});
+    const detachProgression = onCoachProgramChange(({ clientId, programId }, account) => {
+      if (source.signal.aborted || source.account !== account || !hasSportAccess ||
+          !source.roots.current()?.docs.some(row => row.id === clientId)) return;
+      const view = reviewView.current;
+      const client = view?.clients.find(row => row.id === clientId);
+      // During initial hydration the root may already be authorized while its
+      // programme list is still in flight. Invalidate that load as well.
+      if (client?.programmesAssignes?.length && !client.programmesAssignes.some(program => program.id === programId)) return;
+      if (view?.item?.clientId === clientId && view.item.programId === programId) {
+        view.close();
+        setRadarAdjustmentReviewItem(null);
+      }
+      // Discard any older response and coalesce with calendar / revision events.
+      dashboardLoadSeqRef.current++;
+      refresh();
+    });
     const foreground=()=>{if(document.visibilityState!=='hidden') refresh();};
     const reconcile=setInterval(foreground,5*60000);
     window.addEventListener('focus',foreground);window.addEventListener('online',foreground);
@@ -4382,11 +4217,11 @@ effectiveCoachUid, dashboardPerfFresh, dashboardPerfEnabled, markDashboardTiming
     fetchData();
     return ()=>{
       dashboardLoadSeqRef.current++;
-      clearTimeout(timer);clearInterval(reconcile);detachRoots();detachCalendar();detachTemplates();detachAppointments?.();
+      clearTimeout(timer);clearInterval(reconcile);detachProgression();detachRoots();detachCalendar();detachTemplates();detachAppointments?.();
       window.removeEventListener('focus',foreground);window.removeEventListener('online',foreground);
       window.removeEventListener('offline',stale);document.removeEventListener('visibilitychange',foreground);
     };
-  },[source,fetchData,effectiveCoachUid]);
+  },[source,fetchData,effectiveCoachUid,hasSportAccess]);
   const getClubAppointmentIdFromEvent = useCallback((event) => {
     if (!event) return "";
     if (event.clubAppointmentId) return event.clubAppointmentId;
@@ -5973,6 +5808,7 @@ to);
     [mobileCalendarDayExpanded, mobileCalendarDaySessions]
   );
 
+  const canReviewProgression = hasSportAccess && canManageProgression(user, effectiveRole);
   const coachRadarItems = useMemo(() => {
     const items = [];
     const nowMs = Date.now();
@@ -6120,6 +5956,54 @@ const DAY_MS = 24 * 60 * 60 * 1000;
           ? Number(programme._done)
           : sessionsEffectuees.filter(isSessionValidatedRecord).length;
 
+        // A rated completion carries a bounded decision, never the detailed answers.
+        const lastBySession = new Map();
+        const pendingSessions = new Set();
+        const completedAt = row => toMillis(row.dateEffectuee) || toMillis(row.completedAt) ||
+          toMillis(row.validatedAt) || toMillis(row.updatedAt) || toMillis(row.createdAt) || toMillis(row.startedAt);
+        for (const row of programme._progressSessionsEffectuees ?? sessionsEffectuees) {
+          if (!Number.isInteger(row.sessionIndex) || !isSessionValidatedRecord(row)) continue;
+          const previous = lastBySession.get(row.sessionIndex);
+          if (!previous || completedAt(row) > completedAt(previous)) {
+            lastBySession.set(row.sessionIndex, row);
+          }
+        }
+        for (const [index, completed] of lastBySession) {
+          const feedback = completed.feedback?.progression;
+          if (!feedback || !canReviewProgression) continue;
+          const session = programmeSessions[index];
+          const id = `feedback__${client.id}__${programme.id}__${completed.id}`;
+          const assistedPlan = buildAssistedPlan(programme, completed);
+          if (assistedPlan) pendingSessions.add(index);
+          const plan = session && assistedPlan
+            ? buildRadarAdjustmentPlan(session, { t, assistedPlan, decision: assistedPlan.decision, exerciseTimings: completed.exerciseTimings })
+            : null;
+          const rating = getSessionDifficultyRating(completed);
+          const review = feedback.review === true || rating >= 4;
+          const reviewed = programme.progressionReviews?.[index]?.completionId === completed.id ||
+            programme.lastCopilotAdjustment?.alertId === id;
+          if (session && completed.id && (plan || (review && !reviewed))) {
+            const analyze = t("dashboard.radar.actions.analyze_session", "Analyser séance");
+            items.push({
+              id, clientId: client.id, clientPath: `/clients/${client.id}`,
+              programId: programme.id, sessionIndex: index, programWeekLabel,
+              sessionTitle: getProgrammeSessionTitle(programme, index, t),
+              title: clientName,
+              reason: [programmeName, getProgrammeSessionTitle(programme, index, t), rating && `${rating}/5`].filter(Boolean).join(" · "),
+              eyebrow: plan ? t("dashboard.radar.adjustment_review.title", "Revue des ajustements") : analyze,
+              score: review ? 88 : 56, severity: review ? "high" : "medium",
+              detail: plan?.summary || analyze, adjustmentPlan: plan,
+              explanation: plan?.summary || t("dashboard.radar.details.check_load_recovery", "Vérifier la charge et la récupération."),
+              nextStep: plan ? t("dashboard.copilot.decision_notes.adjust_session") : analyze,
+              analysisPath: `/clients/${client.id}/programmes/${programme.id}`,
+              targetPath: `/clients/${client.id}/programmes/${programme.id}`,
+              targetState: { from: "coachDashboard", sessionIndex: index },
+              actionLabel: analyze,
+              quickActions: plan ? ["adjust_session", "open_program", "plan_session"] : ["open_program"],
+            });
+          }
+        }
+
         const latestRiskNote = [...(programme.difficultyNotes || [])]
           .map((note) => ({
             ...note,
@@ -6131,7 +6015,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
           .filter((note) => note._alertCoach || note._pain || note._rating >= 4 || String(note?.energy || note?.energyLevel || "").toLowerCase() === "low")
           .sort((a, b) => b._ms - a._ms)[0];
 
-        if (latestRiskNote) {
+        if (latestRiskNote && !latestSession?.feedback?.progression) {
           const severePain = String(latestRiskNote.painLevel || "").toLowerCase() === "severe";
           const painAreaValue = String(latestRiskNote.painArea || "").trim();
           const painLevelValue = String(latestRiskNote.painLevel || "").trim().toLowerCase();
@@ -6147,7 +6031,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             || painLevelValue
             || t("dashboard.radar.details.not_specified", "Non renseignée");
           const riskSessionIndex = Number(latestRiskNote.sessionIndex);
-          const riskSession = Number.isFinite(riskSessionIndex) ? programmeSessions[riskSessionIndex] : null;
           const riskSessionTitle = Number.isFinite(riskSessionIndex)
             ? getProgrammeSessionTitle(programme, riskSessionIndex, t)
             : "";
@@ -6158,15 +6041,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             analysisPath: `/clients/${client.id}/programmes/${programme.id}`,
             programId: programme.id,
             sessionIndex: Number.isFinite(riskSessionIndex) ? riskSessionIndex : null,
-            adjustmentPlan: riskSession
-              ? buildRadarAdjustmentPlan(riskSession, {
-                  t,
-                  kind: latestRiskNote._pain ? "pain" : "difficulty",
-                  energy: String(latestRiskNote.energy || latestRiskNote.energyLevel || "").toLowerCase(),
-                  exerciseTimings: latestRiskNote.exerciseTimings,
-                  memoryPreferences: copilotMemoryPreferences,
-                })
-              : null,
             score: severePain ? 94 : latestRiskNote._pain ? 88 : 78,
             severity: severePain || latestRiskNote._pain ? "high" : "medium",
             eyebrow: latestRiskNote._pain
@@ -6192,7 +6066,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             targetPath: `/clients/${client.id}/programmes/${programme.id}`,
             targetState: { from: "coachDashboard" },
             actionLabel: t("dashboard.radar.actions.analyze_session", "Analyser séance"),
-            quickActions: ["adjust_session", "open_program", "plan_session"],
+            quickActions: ["open_program"],
           });
         }
 
@@ -6210,6 +6084,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
           const partialSessionTitle = Number.isFinite(Number(latestSessionIndex))
             ? getProgrammeSessionTitle(programme, latestSessionIndex, t)
             : "";
+          const partialDecision = buildProgressionDecision(programme, {
+            completionPct: latestPct, exerciseTimings: latestSession.exerciseTimings,
+          });
+          const partialPlan = canReviewProgression && !pendingSessions.has(Number(latestSessionIndex)) &&
+            readProgressionMode(programme) === "assisted" && partialSession && buildRadarAdjustmentPlan(partialSession, {
+            t, kind: "partial", lastExerciseIndex: latestSession.lastExerciseIndex,
+            exerciseTimings: latestSession.exerciseTimings,
+            decision: { ...partialDecision, mode: "assisted", autoEnabled: readAutoProgressionEnabled(programme) },
+          });
           items.push({
             id: `partial__${client.id}__${programme.id}__${latestSession.id || latestSessionMs}`,
             clientId: client.id,
@@ -6217,15 +6100,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             analysisPath: `/clients/${client.id}/programmes/${programme.id}`,
             programId: programme.id,
             sessionIndex: latestSessionIndex,
-            adjustmentPlan: partialSession
-              ? buildRadarAdjustmentPlan(partialSession, {
-                  t,
-                  kind: "partial",
-                  lastExerciseIndex: latestSession.lastExerciseIndex,
-                  exerciseTimings: latestSession.exerciseTimings,
-                  memoryPreferences: copilotMemoryPreferences,
-                })
-              : null,
+            adjustmentPlan: partialPlan,
             score: latestStatus === "en_cours" ? 74 : 70,
             severity: "medium",
             eyebrow: t("dashboard.radar.eyebrows.incomplete_session", "Séance incomplète"),
@@ -6239,7 +6114,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
             targetPath: `/clients/${client.id}/programmes/${programme.id}`,
             targetState: { from: "coachDashboard", sessionIndex: getSessionIndex(latestSession) },
             actionLabel: t("dashboard.radar.actions.resume", "Reprendre"),
-            quickActions: ["adjust_session", "open_program", "plan_session"],
+            quickActions: partialPlan ? ["adjust_session", "open_program", "plan_session"] : ["open_program"],
           });
         }
 
@@ -6302,7 +6177,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
       .slice(0, 6)
       .filter((item) => !hiddenIds.has(item.id))
       .filter((item) => !isCopilotItemSuppressed(item, copilotSuppressions, nowMs));
-  }, [clients, copilotMemoryPreferences, copilotSuppressions, dismissedRadarIds, effectiveCoachUid, hasNutritionCalendarAccess, nutritionRows, prettyAssignedProgramName, sessions, t]);
+  }, [canReviewProgression, clients, copilotSuppressions, dismissedRadarIds, effectiveCoachUid, hasNutritionCalendarAccess, nutritionRows, prettyAssignedProgramName, sessions, t]);
 
   const copilotDecisionItems = useMemo(() => {
     return coachRadarItems.slice(0, 6).map((item) => {
@@ -6453,7 +6328,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
           primaryLabel: getCopilotPrimaryLabel(item, primaryAction, t),
         };
       });
-  }, [clients, copilotSuppressions, dismissedRadarIds, hasNutritionCalendarAccess, nutritionFeedbackRows, nutritionRows, t]);
+  }, [canReviewProgression, clients, copilotSuppressions, dismissedRadarIds, hasNutritionCalendarAccess, nutritionFeedbackRows, nutritionRows, t]);
 
   const copilotQueueItems = useMemo(() => {
     const byId = new Map();
@@ -6742,8 +6617,51 @@ month;
     const {applyDashboardAdjustment}=await import('../utils/applyDashboardAdjustment');
     if(source.signal.aborted)return false;
     return applyDashboardAdjustment(item,{clients,toast,t,source,db,setClients,dismissRadarItem,
-      recordCopilotEvent,getProgrammeSessionTitle,RADAR_SESSION_ADJUSTMENT_DECISION});
+      recordCopilotEvent,getProgrammeSessionTitle});
   },[clients,dismissRadarItem,recordCopilotEvent,source,t,toast]);
+
+  const reviewRadarChanges = async (accept) => {
+    const item = radarAdjustmentReviewItem;
+    if (!item || !canReviewProgression || radarAdjustmentApplying || source.signal.aborted) return;
+    setRadarAdjustmentApplying(true);
+    try {
+      const plan = item.adjustmentPlan?.assistedPlan;
+      if (plan) {
+        const patch = await commitAssistedReview({
+          db, programRef: doc(db, "clients", item.clientId, "programmes", item.programId),
+          plan, accept, isCurrent: () => !source.signal.aborted,
+        });
+        if (source.signal.aborted) return;
+        source.purgeSport(item.clientId);
+        setClients((prev) => prev.map((client) => client.id !== item.clientId ? client : {
+          ...client,
+          programmesAssignes: client.programmesAssignes.map((program) =>
+            program.id === item.programId ? { ...program, ...patch } : program),
+        }));
+        const title = t(accept ? "progression.applied" : "progression.declined");
+        recordCopilotEvent({
+          type: accept ? "adjustment_applied" : "adjustment_rejected",
+          title, detail: item.adjustmentPlan.summary, clientId: item.clientId,
+        });
+        toast({ status: "success", title });
+      } else if (accept) {
+        if (!await applyRadarSessionAdjustment(item)) return;
+      } else {
+        dismissRadarItem(item, { title: t("progression.declined") });
+      }
+      radarAdjustmentModal.onClose();
+      setRadarAdjustmentReviewItem(null);
+    } catch {
+      if (!source.signal.aborted) {
+        toast({ status: "warning", title: t("progression.conflict") });
+        radarAdjustmentModal.onClose();
+        setRadarAdjustmentReviewItem(null);
+        void refreshDashboardData(item.clientId);
+      }
+    } finally {
+      setRadarAdjustmentApplying(false);
+    }
+  };
 
   const handleRadarQuickAction = useCallback(
     async (item, action) => {
@@ -6825,7 +6743,7 @@ month;
           }
         );
       }
-      if (item?.quickActions?.includes("adjust_session")) {
+      if (item?.adjustmentPlan?.decision?.direction < 0) {
         return fixedT(
           "dashboard.copilot.messages.adjustment_followup",
           {
@@ -7139,7 +7057,7 @@ position="relative" zIndex={1} h="100%">
   }) => (
      <Box
        {...props}
-       minW={{ base: featured ? "78vw" : "68vw", md: "auto" }}
+       minW={{ base: featured ? "78vw" : "68vw", md: naturalHeight ? 0 : "auto" }}
        bg={surfaceBgStrong}
        border="1px solid"
        borderColor={borderColor}
@@ -7149,19 +7067,19 @@ position="relative" zIndex={1} h="100%">
        position="relative"
        overflow="hidden"
        h={naturalHeight ? "auto" : "100%"}
-       flex={naturalHeight ? "1 0 auto" : undefined}
+       flex={naturalHeight ? "1 1 auto" : undefined}
        minH={minH}
        scrollSnapAlign="start"
        cursor="default"
 
      >
       <Flex direction="column" justify="space-between"
-position="relative" zIndex={1} h={naturalHeight ? "auto" : "100%"}>
+        position="relative" zIndex={1} h={naturalHeight ? "auto" : "100%"}>
         <Box
           flex={summaryLayout ? (naturalHeight ? "1 0 auto" : "1") : undefined}
           display={summaryLayout ? "flex" : "block"}
           flexDirection={summaryLayout ? "column" : undefined}
-          minH={0}
+          minH={naturalHeight ? "auto" : 0}
         >
           <HStack justify="space-between" align="center"
 spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
@@ -7197,6 +7115,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
               ) : null}
               <Heading
                 size={summaryLayout ? "md" : "sm"}
+                overflowWrap="anywhere"
                 color={textColor}
 
                 letterSpacing="-0.02em"
@@ -7213,7 +7132,8 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                   color={subtleText}
                   fontWeight="400"
                   lineHeight="1.25"
-                  noOfLines={1}
+                  noOfLines={naturalHeight ? undefined : 1}
+                  overflowWrap="anywhere"
                 >
                   {eyebrow}
                 </Text>
@@ -7254,7 +7174,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
                   flexDirection={summaryLayout ? "column" : undefined}
                   justifyContent={summaryLayout ? "center" : undefined}
                   w="full"
-                  minH={0}
+                  minH={naturalHeight ? "auto" : 0}
                 >
                   {children}
                 </Box>
@@ -7459,14 +7379,14 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
           _hover={{ bg: modeValue("rgba(15,23,42,0.025)", "rgba(255,255,255,0.035)") }}
         >
           <HStack spacing={2} align="center">
-            <Text minW="40px" fontSize="xs" fontWeight="600" color={accent}>
+            <Text minW="40px" flexShrink={0} fontSize="xs" fontWeight="600" color={accent}>
               {timeLabel}
             </Text>
             <Box minW={0}>
-              <Text fontSize="xs" fontWeight="600" color={textColor} noOfLines={1}>
+              <Text fontSize="xs" fontWeight="600" color={textColor} overflowWrap="anywhere">
                 {clientLabel}
               </Text>
-              <Text fontSize="11px" fontWeight="400" color={subtleText} noOfLines={1}>
+              <Text fontSize="11px" fontWeight="400" color={subtleText} overflowWrap="anywhere">
                 {event?.type === "group" ? clubText("Cours collectifs") : sessionLabel}
               </Text>
             </Box>
@@ -8601,31 +8521,13 @@ noOfLines={2}>
                   {...{ surfaceBg, borderColor, glassShadow, modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subtleText }}
           data-tour="coach-copilot"
           title={t("dashboard.copilot.title", "Copilote Coach")}
-          subtitle={t("dashboard.copilot.subtitle", "Décisions à valider, résumé de la semaine et mémoire de coaching.")}
+          subtitle={t("dashboard.copilot.subtitle", "Décisions à valider et résumé hebdomadaire.")}
           icon={MdOutlineBolt}
           stackHeaderOnMobile
           mb={2.5}
           action={renderDashboardWidgetAction(
             "copilot",
             <HStack spacing={2}>
-              <Tooltip label={t("dashboard.copilot.memory_title", "Mémoire coach")} hasArrow>
-                <IconButton
-                  aria-label={t("dashboard.copilot.memory_title", "Mémoire coach")}
-                  isDisabled={dashboardTiming.copilot?.status === "loading"}
-                  icon={<Icon as={MdOutlineLibraryBooks} boxSize="17px" />}
-                  size="sm"
-                  minW="44px"
-                  h="44px"
-                  borderRadius="full"
-                  variant="outline"
-                  borderColor={borderColor}
-                  onClick={() => {
-                    setCopilotMemoryRulesDraft(copilotMemoryRules);
-                    if (dashboardTiming.copilot?.status === "loading") return;
-                    copilotMemoryModal.onOpen();
-                  }}
-                />
-              </Tooltip>
               <Tooltip label={t("dashboard.copilot.history_title", "Dernières décisions")} hasArrow>
                 <IconButton
                   aria-label={t("dashboard.copilot.history_title", "Dernières décisions")}
@@ -9784,14 +9686,11 @@ bg={modeValue("rgba(15,23,42,0.06)",
                                   gridColumn={{ base: "1 / -1", md: "auto" }}
                                   aria-label={isProgramCompleted ? t("clientView.viewProfile", "Voir la fiche client") : t("dashboard.banner.start_now", "Démarrer la séance")}
                                   title={isProgramCompleted ? t("clientView.viewProfile", "Voir la fiche client") : t("dashboard.banner.start_now", "Démarrer la séance")}
-                                  bg={"action"}
-                                  color="white"
-                                  _hover={{ bg: "actionHover" }}
-                                  _active={{ bg: "actionPressed" }}
+                                  variant="programPrimary"
                                   borderRadius="16px"
                                   leftIcon={
                                     !isProgramCompleted ? (
-                                      <Icon as={MdPlayArrow} boxSize="18px" color="white" />
+                                      <Icon as={MdPlayArrow} boxSize="18px" />
                                     ) : undefined
                                   }
                                   onClick={(e) => {
@@ -10871,101 +10770,6 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={copilotMemoryModal.isOpen}
-onClose={copilotMemoryModal.onClose} isCentered size="lg">
-        <ModalOverlay />
-        <ModalContent bg={surfaceBgStrong} color={textColor}
-borderRadius="22px" border="1px solid" borderColor={borderColor}>
-          <ModalHeader>{t("dashboard.copilot.memory_modal_title", "Mémoire du Copilote Coach")}</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody>
-            <Text mb={3} fontSize="sm" color={mutedText}>
-              {t("dashboard.copilot.memory_modal_description", "Classe les points que le Copilote doit vérifier, dans l'ordre. Aucun changement ne sera appliqué sans validation du coach.")}
-            </Text>
-            <VStack align="stretch" spacing={2}>
-              {normalizeCopilotMemoryRules(copilotMemoryRulesDraft).adjustmentOrder.map((field, index) => {
-                const point = COPILOT_ADJUSTMENT_POINTS.find((entry) => entry.value === field);
-                if (!point) return null;
-                const disabled = normalizeCopilotMemoryRules(copilotMemoryRulesDraft).disabledAdjustmentPoints.includes(field);
-                return (
-                  <Flex
-                    key={field}
-                    align="center"
-                    gap={2}
-                    p={3}
-                    borderRadius="16px"
-                    bg={disabled ? modeValue("rgba(15,23,42,0.02)", "rgba(255,255,255,0.025)") : surfaceSoft}
-                    border="1px solid"
-                    borderColor={borderColor}
-                  >
-                    <Badge borderRadius="full" px={2} py={0.5} colorScheme={disabled ? "gray" : "blue"}>
-                      {index + 1}
-                    </Badge>
-                    <Box minW={0} flex="1">
-                      <Text fontWeight="600" color={disabled ? subtleText : textColor} noOfLines={1}>
-                        {t(point.labelKey, point.fallback)}
-                      </Text>
-                      <Text fontSize="xs" color={mutedText}>
-                        {disabled
-                          ? t("dashboard.copilot.memory_points_disabled", "Ignoré dans les propositions")
-                          : t("dashboard.copilot.memory_points_enabled", "Pris en compte dans les propositions")}
-                      </Text>
-                    </Box>
-                    <HStack spacing={1}>
-                      <Button
-                        size="xs"
-                        borderRadius="full"
-                        variant="outline"
-                        isDisabled={index === 0}
-                        onClick={() => moveCopilotMemoryPoint(field, -1)}
-                      >
-                        ↑
-                      </Button>
-                      <Button
-                        size="xs"
-                        borderRadius="full"
-                        variant="outline"
-                        isDisabled={index === normalizeCopilotMemoryRules(copilotMemoryRulesDraft).adjustmentOrder.length - 1}
-                        onClick={() => moveCopilotMemoryPoint(field, 1)}
-                      >
-                        ↓
-                      </Button>
-                      <Button
-                        size="xs"
-                        borderRadius="full"
-                        variant={disabled ? "outline" : "solid"}
-                        bg={disabled ? undefined : "action"}
-                        color={disabled ? textColor : "white"}
-                        onClick={() => toggleCopilotMemoryPoint(field)}
-                      >
-                        {disabled
-                          ? t("dashboard.copilot.memory_enable", "Activer")
-                          : t("dashboard.copilot.memory_disable", "Désactiver")}
-                      </Button>
-                    </HStack>
-                  </Flex>
-                );
-              })}
-            </VStack>
-          </ModalBody>
-          <ModalFooter gap={2} flexWrap="wrap">
-            <Button variant="ghost" borderRadius="14px" onClick={copilotMemoryModal.onClose}>
-              {t("common.cancel", "Annuler")}
-            </Button>
-            <Button
-              borderRadius="14px"
-              bg={"action"}
-              color="white"
-              _hover={{ bg: "actionHover" }}
-              isLoading={copilotSaving}
-              onClick={handleSaveCopilotMemory}
-            >
-              {t("common.save", "Enregistrer")}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
-
       <Modal isOpen={copilotHistoryModal.isOpen} onClose={copilotHistoryModal.onClose} isCentered size="lg">
         <ModalOverlay />
         <ModalContent bg={surfaceBgStrong} color={textColor} borderRadius="22px" border="1px solid" borderColor={borderColor}>
@@ -12028,10 +11832,7 @@ px={3} py={1}>
               {selectedEvent?.eventType !== "nutrition_appointment" && selectedEvent?.type !== "group" && (
 	                <Button
 	                  w="full"
-	                  bg={"action"}
-	                  color="white"
-	                  _hover={{ bg: "actionHover" }}
-	                  _active={{ bg: "actionPressed" }}
+	                  variant="programPrimary"
 	                  borderRadius="16px"
 	                  onClick={handleStartSelectedEventSession}
 	                >
@@ -12367,11 +12168,12 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
           setRadarAdjustmentReviewItem(null);
         }}
         size="xl"
+        scrollBehavior="inside"
         isCentered
       >
         <ModalOverlay />
         <ModalContent bg={surfaceBgStrong} color={textColor} borderRadius="22px" border="1px solid" borderColor={borderColor}>
-          <ModalHeader>{t("dashboard.radar.adjustment_review.title", "Revue des ajustements")}</ModalHeader>
+          <ModalHeader pe={12}>{t("dashboard.radar.adjustment_review.title", "Revue des ajustements")}</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <VStack align="stretch" spacing={3}>
@@ -12387,9 +12189,9 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
               <VStack align="stretch" spacing={2}>
                 {(radarAdjustmentReviewItem?.adjustmentPlan?.details || []).map((change, index) => (
                   <Box key={`${change.exerciseName}-${change.field}-${index}`} p={3} borderRadius="14px" border="1px solid" borderColor={borderColor} bg={modeValue("rgba(15,23,42,0.025)", "rgba(255,255,255,0.035)")}>
-                    <HStack justify="space-between" align="flex-start" spacing={3}>
-                      <Box minW={0}>
-                        <Text fontWeight="600" noOfLines={1}>
+                    <HStack justify="space-between" align="flex-start" spacing={3} flexWrap="wrap">
+                      <Box minW={0} flex="1 1 130px">
+                        <Text fontWeight="600" overflowWrap="anywhere">
                           {index + 1}. {change.exerciseName}
                         </Text>
                         <Text mt={1} fontSize="sm" color={mutedText}>
@@ -12401,7 +12203,7 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
                           </Text>
                         ) : null}
                       </Box>
-                      <Badge borderRadius="full" px={2.5} py={1} colorScheme={change.field === "rest" ? "green" : "orange"}>
+                      <Badge whiteSpace="normal" borderRadius="full" px={2.5} py={1} colorScheme={change.field === "rest" ? "green" : "orange"}>
                         {change.beforeLabel} → {change.afterLabel}
                       </Badge>
                     </HStack>
@@ -12415,41 +12217,18 @@ modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)")
               variant="ghost"
               borderRadius="16px"
               isDisabled={radarAdjustmentApplying}
-              onClick={() => {
-                toast({
-                  status: "info",
-                  title: t("dashboard.radar.toasts.adjustments_rejected_title", "Modifications refusées"),
-                  description: t("dashboard.radar.toasts.adjustments_rejected_description", "Rien n'a été appliqué à la séance."),
-                  duration: 3000,
-                  isClosable: true,
-                });
-                radarAdjustmentModal.onClose();
-                setRadarAdjustmentReviewItem(null);
-              }}
+              minH="44px" h="auto" py={2} whiteSpace="normal"
+              onClick={() => reviewRadarChanges(false)}
             >
-              {t("dashboard.radar.adjustment_review.reject", "Refuser")}
+              {t("progression.rejectAll")}
             </Button>
             <Button
-              borderRadius="16px"
-              bg={"action"}
-              color="white"
-              _hover={{ bg: "actionHover" }}
+              borderRadius="16px" variant="programPrimary"
+              minH="44px" h="auto" py={2} whiteSpace="normal"
               isLoading={radarAdjustmentApplying}
-              onClick={async () => {
-                if (!radarAdjustmentReviewItem) return;
-                setRadarAdjustmentApplying(true);
-                try {
-                  const applied = await applyRadarSessionAdjustment(radarAdjustmentReviewItem);
-                  if (applied) {
-                    radarAdjustmentModal.onClose();
-                    setRadarAdjustmentReviewItem(null);
-                  }
-                } finally {
-                  setRadarAdjustmentApplying(false);
-                }
-              }}
+              onClick={() => reviewRadarChanges(true)}
             >
-              {t("dashboard.radar.adjustment_review.apply", "Appliquer les ajustements")}
+              {t("progression.acceptAll", { count: radarAdjustmentReviewItem?.adjustmentPlan?.changedCount || 0 })}
             </Button>
           </ModalFooter>
         </ModalContent>

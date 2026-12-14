@@ -10,12 +10,25 @@ const exerciseFields = [
   'optionsOrder','seriesDetails','series_sets','sets',
 ];
 const sections=['echauffement','corps','bonus','retourCalme','exercises','exercices'];
+const exerciseFlags = [
+  'linkNext','chainNext','linkedNext','linkWithNext','link','suivantLie','chain',
+  'seriesDiff','series_differentes','seriesDifferentes','seriesDifferent','perSet',
+];
 const sessionFields=['id','name','nom','title','titre','label','sessionTitle','sessionName','nomSeance','libelle','duration','durationMin'];
 function pick(value, fields){return Object.fromEntries(fields.filter(key=>value?.[key]!==undefined).map(key=>[key,value[key]]));}
+function dashboardExerciseSummary(exercise) {
+  const result = pick(exercise, exerciseFields);
+  // Links can contain whole exercise objects. Only membership matters here.
+  for (const key of exerciseFlags) if (exercise?.[key]) result[key] = true;
+  if (exercise?.seriesDiffSource === 'builder') result.seriesDiffSource = 'builder';
+  const configuredSeriesDiff = exercise?._playerValidatedSync?.configuredSeriesDiff;
+  if (typeof configuredSeriesDiff === 'boolean') result._playerValidatedSync = {configuredSeriesDiff};
+  return result;
+}
 export function dashboardSessionSummary(session) {
   if(!session || typeof session!=='object')return session;
   const result=pick(session,sessionFields);
-  for(const section of sections)if(Array.isArray(session[section]))result[section]=session[section].map(exercise=>pick(exercise,exerciseFields));
+  for(const section of sections)if(Array.isArray(session[section]))result[section]=session[section].map(dashboardExerciseSummary);
   return result;
 }
 export function dashboardPrescriptionSummary(data) {

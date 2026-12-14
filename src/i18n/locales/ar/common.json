@@ -1,4 +1,22 @@
 {
+  "progression": {
+    "mode": "وضع التدرج",
+    "manual": "يدوي",
+    "assisted": "بمساعدة",
+    "auto": "تلقائي",
+    "manualHint": "تعدّل البرنامج بنفسك.",
+    "assistedHint": "راجع الاقتراحات في المساعد أو لكل تمرين في المشغّل.",
+    "autoHint": "تُطبّق التعديلات بعد تقييم الحصة.",
+    "saved": "تم حفظ التفضيل",
+    "applied": "تم تطبيق التعديل",
+    "declined": "تم رفض الاقتراح",
+    "conflict": "تغيّر البرنامج أو التقييم. أعد تحميل الحصة.",
+    "rejectAll": "رفض الكل",
+    "acceptAll": "تطبيق الكل ({{count}})",
+    "suggestion": "اقتراح المساعد",
+    "accept": "قبول",
+    "reject": "رفض"
+  },
   "adminExerciseNotice": {
     "pending_one": "تمرين جديد يحتاج إلى استكمال",
     "pending_other": "تمارين جديدة تحتاج إلى استكمال: {{count}}",
@@ -685,7 +703,7 @@
       },
       "copilot": {
         "label": "مساعد المدرب",
-        "description": "قرارات للموافقة، ذاكرة المدرب وملخص أسبوعي."
+        "description": "قرارات للمراجعة وملخص أسبوعي."
       }
     },
     "radar": {
@@ -804,6 +822,7 @@
       },
       "adjustment_plan": {
         "fields": {
+          "series": "عدد المجموعات",
           "charge": "الحمل",
           "repetitions": "التكرارات",
           "duration": "مدة الجهد",
@@ -844,7 +863,7 @@
     },
     "copilot": {
       "title": "مساعد المدرب",
-      "subtitle": "قرارات للموافقة، ملخص الأسبوع وذاكرة التدريب.",
+      "subtitle": "قرارات للمراجعة وملخص أسبوعي.",
       "decision_queue": "قائمة القرارات",
       "decision_queue_hint": "المساعد يقترح، والمدرب يحتفظ بالموافقة النهائية.",
       "pending_count": "{{count}} قيد المعالجة",
@@ -2582,11 +2601,15 @@
     "done": "تم",
     "prev": "السابق",
     "skip": "تخطي التمرين",
+    "remainingExercises": "التمارين القادمة",
     "upNext": "يجب أن يستمر",
     "finishWorkout": "قم بإنهاء الجلسة",
     "advSets": "سلسلة مختلفة",
     "customSets": "مجموعات مخصصة",
     "identicalSets": "مجموعات متطابقة",
+    "previousLoads": "الحصة السابقة",
+    "recallLoads": "استخدام هذه الأوزان",
+    "loadsApplied": "تم تطبيق الأوزان على هذه الحصة",
     "automaticSetDetection": "اكتشاف تلقائي",
     "inProgress": "قيد التنفيذ",
     "notes": "ملاحظات",

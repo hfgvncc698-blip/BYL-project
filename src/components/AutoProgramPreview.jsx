@@ -1867,32 +1867,6 @@ const getNbSeancesUIFromProg = (prog) => {
 };
 
 /* =========================
-   Suivi auto
-   ========================= */
-const readAutoFollowFlag = (prog) => {
-  const cands = [
-    prog?.auto_suivi,
-    prog?.autoSuivi,
-    prog?.auto_progression,
-    prog?.autoProgression,
-    prog?.suivi_auto,
-    prog?.suiviAuto,
-    prog?.progression_auto,
-    prog?.progressionAuto,
-    prog?.options?.auto_suivi,
-    prog?.options?.autoSuivi,
-    prog?.options?.auto_progression,
-    prog?.options?.autoProgression,
-    prog?.options?.suivi_auto,
-    prog?.options?.suiviAuto,
-    prog?.questionnaire?.auto_suivi,
-    prog?.meta?.auto_suivi,
-  ];
-  const v = cands.find((x) => x === true || x === false);
-  return v === true;
-};
-
-/* =========================
    Media block
    ========================= */
 function MediaThumb({ media, active, onClick }) {
@@ -2298,9 +2272,6 @@ function AutoProgramBody() {
   const canEdit = Boolean(progRef) && (user?.role === "coach" || user?.role === "admin");
   const viewerIsCoach = user?.role === "coach" || user?.role === "admin";
 
-  const [autoFollow, setAutoFollow] = useState(false);
-  const [savingAutoFollow, setSavingAutoFollow] = useState(false);
-
   const theme = useAppTheme();
   const bg = theme.pageBg;
   const surface = theme.surfaceBg;
@@ -2582,40 +2553,6 @@ function AutoProgramBody() {
       alive = false;
     };
   }, [prog, user, viewerIsCoach]);
-
-  useEffect(() => {
-    if (!prog) return;
-    setAutoFollow(readAutoFollowFlag(prog));
-  }, [prog]);
-
-  const persistAutoFollow = async (nextVal) => {
-    if (!progRef) return;
-    setSavingAutoFollow(true);
-    try {
-      await updateDoc(progRef, {
-        auto_suivi: !!nextVal,
-        options: { ...(prog?.options || {}), auto_suivi: !!nextVal },
-      });
-      notify(toast, "saveSuccess", {
-        title: nextVal
-          ? t("autoPreview.autoFollowOn", "Suivi automatique activé")
-          : t("autoPreview.autoFollowOff", "Suivi automatique désactivé"),
-        description: nextVal
-          ? "Les prochaines validations mettront la progression à jour automatiquement."
-          : "Le programme restera inchangé sans suivi automatique.",
-      });
-    } catch (e) {
-      console.error(e);
-      notify(toast, "saveError", {
-        title: t("settings.toasts.update_error", "Erreur de mise à jour."),
-      });
-      setAutoFollow(readAutoFollowFlag(prog));
-    } finally {
-      setSavingAutoFollow(false);
-    }
-  };
-
-
 
   const resolveExerciseForDisplay = (exercise, fallback = "", lng = i18n.language || "fr") => {
     const cacheKey = getExerciseCacheKey(exercise, fallback);
@@ -2996,9 +2933,6 @@ function AutoProgramBody() {
   const badgeColor = useColorModeValue("gray.700", "gray.100");
   const badgeBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
   const subtleBadgeColor = useColorModeValue("gray.600", "gray.200");
-  const replaceButtonBg = "action";
-  const replaceButtonHoverBg = "actionHover";
-  const replaceButtonActiveBg = "actionPressed";
 
   if (loading) {
     return <AppLoading label={t("common.loading", "Chargement...")} />;
@@ -3041,7 +2975,6 @@ function AutoProgramBody() {
 
   const currentSession = sessions[tabIndex] || null;
   const currentSessionTitle = getSessionDisplayName(currentSession || {}, tabIndex, L);
-  const showAutoFollowToggle = true;
 
   return (
     <Box bg={bg} minH="100vh" p={{ base: 3, md: 6 }}>
@@ -3059,13 +2992,10 @@ function AutoProgramBody() {
           canEdit={canEdit}
           pdfLang={pdfLang}
           setPdfLang={setPdfLang}
-          showAutoFollowToggle={showAutoFollowToggle}
-          autoFollow={autoFollow}
-          savingAutoFollow={savingAutoFollow}
-          onToggleAutoFollow={(v) => {
-            setAutoFollow(v);
-            persistAutoFollow(v);
-          }}
+          program={prog}
+          programRef={progRef}
+          assignedClientId={clientId}
+          coachUid={user?.role === "admin" && adminCoachId ? adminCoachId : user?.uid}
         />
 
         <HStack spacing={2} mb={4} wrap="wrap">
@@ -3294,10 +3224,7 @@ function AutoProgramBody() {
                         onClick={() => doReplacePersist(selVariant)}
                         isDisabled={!selVariant || replacementVariantsLoading}
                         borderRadius="full"
-                        bg={replaceButtonBg}
-                        color="white"
-                        _hover={{ bg: replaceButtonHoverBg }}
-                        _active={{ bg: replaceButtonActiveBg }}
+                        variant="programPrimary"
                       >
                         {t("autoPreview.replace", "Remplacer")}
                       </Button>

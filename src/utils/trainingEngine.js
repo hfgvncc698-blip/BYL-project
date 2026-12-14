@@ -341,13 +341,33 @@ function normalizePainLevel(value) {
   return "";
 }
 
-export function evaluateSportAdaptation({ rating, energy = "normal", energyLevel, pain = false, painLevel = "", completionPct = 100 } = {}) {
+const STRATEGIES = ["secure", "linear", "undulating"];
+
+export function readProgressionStrategy(program) {
+  const strategy = program?.progressionStrategy || program?.progression?.strategy || program?.progressionTemplate?.strategy;
+  return STRATEGIES.includes(strategy) ? strategy : "linear";
+}
+
+export function readAutoProgressionEnabled(program) {
+  const flags = [
+    program?.auto_suivi, program?.options?.auto_suivi, program?.autoProgressionEnabled,
+    program?.autoSuivi, program?.auto_progression, program?.autoProgression, program?.suivi_auto,
+    program?.suiviAuto, program?.progression_auto, program?.progressionAuto, program?.options?.autoSuivi,
+    program?.options?.auto_progression, program?.options?.autoProgression, program?.options?.suivi_auto,
+    program?.options?.suiviAuto, program?.questionnaire?.auto_suivi, program?.meta?.auto_suivi,
+  ];
+  return flags.find((flag) => typeof flag === "boolean") ?? true;
+}
+
+export function evaluateSportAdaptation({ rating, energy, energyLevel, pain, painLevel, completionPct } = {}) {
   const r = Number(rating);
-  const safeRating = Number.isFinite(r) ? clamp(Math.round(r), 1, 5) : null;
-  const safeEnergy = normalizeEnergy(energyLevel || energy);
+  const safeRating = Number.isInteger(r) && r >= 1 && r <= 5 && typeof rating !== "boolean" ? r : null;
+  const rawEnergy = String(energyLevel || energy || "").trim().toLowerCase();
+  const safeEnergy = normalizeEnergy(rawEnergy);
   const safePainLevel = normalizePainLevel(painLevel);
   const hasPain = Boolean(pain) || Boolean(safePainLevel);
-  const pct = clamp(Number(completionPct) || 0, 0, 100);
+  const pct = completionPct == null || typeof completionPct === "boolean" || !String(completionPct).trim()
+    ? NaN : Number(completionPct);
 
   if (hasPain && (safePainLevel === "moderate" || safePainLevel === "severe")) {
     return {
@@ -357,6 +377,17 @@ export function evaluateSportAdaptation({ rating, energy = "normal", energyLevel
       reason: "Douleur signalée : l'intensité est sécurisée et le coach doit vérifier.",
       shouldAdapt: safePainLevel !== "severe",
       alertCoach: true,
+    };
+  }
+
+  if (pct >= 0 && pct < 70) {
+    return {
+      action: "repeat_or_reduce",
+      direction: -1,
+      intensity: "light",
+      reason: "Séance incomplète : on privilégie une répétition ou une légère baisse.",
+      shouldAdapt: true,
+      alertCoach: false,
     };
   }
 
@@ -371,14 +402,13 @@ export function evaluateSportAdaptation({ rating, energy = "normal", energyLevel
     };
   }
 
-  if (pct < 70) {
+  // An absent rating, pain answer or completion must never imply an easy session.
+  const completeFeedback = pct === 100 && pain === false && !String(painLevel || "").trim() &&
+    (safeEnergy === "high" || ["normal", "normale"].includes(rawEnergy));
+  if (safeRating <= 2 && !hasPain && safeEnergy !== "low" && !completeFeedback) {
     return {
-      action: "repeat_or_reduce",
-      direction: -1,
-      intensity: "light",
-      reason: "Séance incomplète : on privilégie une répétition ou une légère baisse.",
-      shouldAdapt: true,
-      alertCoach: false,
+      action: "no_feedback", direction: 0, intensity: "none",
+      reason: "Bilan incomplet.", shouldAdapt: false, alertCoach: false,
     };
   }
 
@@ -428,7 +458,7 @@ export function evaluateSportAdaptation({ rating, energy = "normal", energyLevel
 }
 
 export function applyProgressionStrategyToDecision(decision = {}, strategyValue = "linear") {
-  const strategy = ["secure", "linear", "undulating"].includes(strategyValue)
+  const strategy = STRATEGIES.includes(strategyValue)
     ? strategyValue
     : "linear";
   const next = {
@@ -445,7 +475,7 @@ export function applyProgressionStrategyToDecision(decision = {}, strategyValue 
   }
 
   if (strategy === "undulating" && next.direction > 0) {
-    next.fieldPriority = ["repetitions", "duration", "charge", "distance", "rest"];
+    next.fieldPriority = progressionFieldPriority(strategy, next.direction, "repetitions");
     next.reason = `${next.reason || "Progression proposée."} Mode ondulatoire : priorité au volume avant la charge.`;
     return next;
   }
@@ -455,6 +485,42 @@ export function applyProgressionStrategyToDecision(decision = {}, strategyValue 
   }
 
   return next;
+}
+
+const DEFAULT_PRIORITY = ["charge", "repetitions", "duration", "distance", "rest", "series"];
+
+// Rebuild the same field order from the compact decision stored with a completion.
+// Do not accept arbitrary priority lists from a saved coach preference or a client.
+export function progressionFieldPriority(strategy, direction, focus) {
+  if (!STRATEGIES.includes(strategy) || ![-1, 0, 1].includes(direction)) return null;
+  if (direction === 1 && strategy === "undulating") {
+    return focus === "repetitions" ? ["repetitions", "duration", "distance", "series", "charge", "rest"] : null;
+  }
+  if (focus === "charge") return [...DEFAULT_PRIORITY];
+  if (direction !== -1) return null;
+  switch (focus) {
+    case "series": return ["series", "repetitions", "duration", "distance", "charge", "rest"];
+    case "rest": return ["rest", "repetitions", "duration", "distance", "charge", "series"];
+    case "repetitions": return ["repetitions", "duration", "distance", "charge", "series", "rest"];
+    default: return null;
+  }
+}
+
+export function buildProgressionDecision(program, feedback = {}) {
+  const strategy = readProgressionStrategy(program);
+  const decision = applyProgressionStrategyToDecision(evaluateSportAdaptation(feedback), strategy);
+  let focus = decision.fieldPriority?.[0] || "charge";
+  if (decision.action === "repeat_or_reduce") focus = "series";
+  if (decision.action === "reduce") {
+    focus = normalizeEnergy(feedback.energyLevel || feedback.energy) === "low" ? "rest" : "repetitions";
+  }
+  return {
+    ...decision,
+    fieldPriority: progressionFieldPriority(strategy, decision.direction, focus),
+    targetExerciseIndexes: decision.shouldAdapt
+      ? getExerciseTimingAdjustmentTargets(feedback.exerciseTimings, decision.direction)
+      : [],
+  };
 }
 
 function isTrainingLike(exercise, sectionKey = "") {
@@ -472,84 +538,80 @@ function getAdaptationScale(decision = {}) {
   return 0;
 }
 
-function adaptExercise(exercise, decision) {
-  const next = structuredClone(exercise || {});
-  const direction = Number(decision?.direction) || 0;
-  const scale = getAdaptationScale(decision);
-  if (!direction || !scale) return { exercise: next, changed: false, field: null, detail: null };
+const linksNext = (exercise) => Boolean(
+  exercise?.linkNext || exercise?.chainNext || exercise?.linkedNext || exercise?.linkWithNext ||
+  exercise?.link || exercise?.suivantLie || exercise?.chain
+);
 
-  const charge = Number(getFieldValue(next, FIELD_MAP.charge));
-  const reps = Number(getFieldValue(next, FIELD_MAP.repetitions));
-  const duration = toSeconds(getFieldValue(next, FIELD_MAP.temps));
-  const distance = Number(getFieldValue(next, FIELD_MAP.distance));
-  const rest = toSeconds(getFieldValue(next, FIELD_MAP.repos));
-  const exerciseName = next?.nom || next?.name || next?.title || next?.label || "Exercice";
-  const changedResult = (field, before, after) => ({
-    exercise: next,
-    changed: true,
-    field,
-    detail: {
-      field,
-      exerciseName,
-      before,
-      after,
-    },
-  });
+function hasSetPrescription(exercise) {
+  return Boolean(
+    exercise.seriesDiff || exercise.series_differentes || exercise.seriesDifferentes ||
+    exercise.seriesDifferent || exercise.perSet || exercise.seriesDiffSource === "builder" ||
+    exercise._playerValidatedSync?.configuredSeriesDiff ||
+    exercise.seriesDetails?.length || exercise.series_sets?.length || exercise.sets?.length
+  );
+}
 
-  const adaptField = (field) => {
-    if (field === "charge" && Number.isFinite(charge) && charge > 0) {
-    const factor = direction > 0 ? 1 + 0.025 * scale : 1 - 0.05 * scale;
-    const nextCharge = roundTo(Math.max(0, charge * factor), 0.25);
-    setFieldValue(next, FIELD_MAP.charge, "Charge (kg)", nextCharge);
-    return changedResult("charge", charge, nextCharge);
-    }
+const ADJUSTABLE_FIELDS = {
+  charge: FIELD_MAP.charge,
+  repetitions: FIELD_MAP.repetitions,
+  duration: FIELD_MAP.temps,
+  distance: FIELD_MAP.distance,
+  rest: FIELD_MAP.repos,
+  series: FIELD_MAP.series,
+};
 
-    if (field === "repetitions" && Number.isFinite(reps) && reps > 0) {
-    const delta = direction > 0 && scale < 1 ? 0 : Math.sign(direction) * Math.max(1, Math.round(scale));
-    if (!delta) return { exercise: next, changed: false, field: null, detail: null };
-    const nextReps = Math.max(1, Math.round(reps + delta));
-    setFieldValue(next, FIELD_MAP.repetitions, "Répétitions", nextReps);
-    return changedResult("repetitions", reps, nextReps);
-    }
-
-    if (field === "duration" && duration > 0) {
-    const nextDuration = Math.max(15, duration + direction * 15 * scale);
-    setFieldValue(next, FIELD_MAP.temps, "Durée (min:sec)", nextDuration);
-    return changedResult("duration", duration, nextDuration);
-    }
-
-    if (field === "distance" && Number.isFinite(distance) && distance > 0) {
-    const factor = direction > 0 ? 1 + 0.05 * scale : 1 - 0.05 * scale;
-    const nextDistance = Math.max(1, Math.round(distance * factor));
-    setFieldValue(next, FIELD_MAP.distance, "Distance", nextDistance);
-    return changedResult("distance", distance, nextDistance);
-    }
-
-    if (field === "rest" && rest > 0) {
-    const nextRest = direction > 0 ? Math.max(15, rest - 15 * scale) : rest + 15 * scale;
-    setFieldValue(next, FIELD_MAP.repos, "Repos (min:sec)", nextRest);
-    return changedResult("rest", rest, nextRest);
-    }
-
-    return { exercise: next, changed: false, field: null, detail: null };
-  };
-
-  const defaultPriority = ["charge", "repetitions", "duration", "distance", "rest"];
-  const memoryPriority = Array.isArray(decision?.fieldPriority) ? decision.fieldPriority : [];
-  const strictPriority = decision?.strictFieldPriority === true;
-  const priority = strictPriority
-    ? memoryPriority.filter((field) => defaultPriority.includes(field))
-    : [
-        ...memoryPriority.filter((field) => defaultPriority.includes(field)),
-        ...defaultPriority.filter((field) => !memoryPriority.includes(field)),
-      ];
-
-  for (const field of priority) {
-    const result = adaptField(field);
-    if (result.changed) return result;
+function adjustValue(field, value, direction, scale) {
+  switch (field) {
+    case "charge":
+      return roundTo(value * (1 + (direction > 0 ? 0.025 : -0.05) * scale), 0.25);
+    case "repetitions":
+      if (direction > 0 && scale < 1) return value;
+      return Math.max(1, Math.round(value + direction * Math.max(1, Math.round(scale))));
+    case "duration":
+      return Math.max(15, value + direction * 15 * scale);
+    case "distance":
+      return Math.max(1, Math.round(value * (1 + direction * 0.05 * scale)));
+    case "rest":
+      return Math.max(15, value - direction * 15 * scale);
+    case "series":
+      if (!Number.isInteger(value) || value > 6 || (direction > 0 && scale < 1)) return value;
+      return clamp(value + direction, 1, 6);
+    default:
+      return value;
   }
+}
 
-  return { exercise: next, changed: false, field: null, detail: null };
+// Work on the session clone. Commit only the first active, effective adjustment.
+function adaptExercise(exercise, decision, inChain) {
+  const { direction, fieldPriority } = decision;
+  const scale = getAdaptationScale(decision);
+  if (![1, -1].includes(direction) || !scale) return null;
+  const priority = Array.isArray(fieldPriority) ? fieldPriority : DEFAULT_PRIORITY;
+  const tracked = (field) => isMetricTracked(exercise, ADJUSTABLE_FIELDS[field][0]);
+  const timed = tracked("duration") && toSeconds(getFieldValue(exercise, FIELD_MAP.temps)) > 0;
+  const distanceBased = tracked("distance") && Number(getFieldValue(exercise, FIELD_MAP.distance)) > 0;
+  const repBased = tracked("repetitions") && Number(getFieldValue(exercise, FIELD_MAP.repetitions)) > 0;
+  // A timed/distance effort without reps progresses by its own metric before load.
+  const ordered = !repBased && (timed || distanceBased) && priority[0] === "charge"
+    ? [...priority.filter((field) => field === "duration" || field === "distance"),
+      ...priority.filter((field) => field !== "duration" && field !== "distance")]
+    : priority;
+
+  for (const field of ordered) {
+    if (!Object.hasOwn(ADJUSTABLE_FIELDS, field) || !tracked(field)) continue;
+    if (field === "series" && (inChain || hasSetPrescription(exercise))) continue;
+    const keys = ADJUSTABLE_FIELDS[field];
+    const raw = getFieldValue(exercise, keys);
+    const before = field === "duration" || field === "rest" ? toSeconds(raw) : Number(raw);
+    if (!Number.isFinite(before) || before <= 0) continue;
+    const after = adjustValue(field, before, direction, scale);
+    const sign = field === "rest" ? -direction : direction;
+    if (!Number.isFinite(after) || after <= 0 || (after - before) * sign <= 0) continue;
+    setFieldValue(exercise, keys, keys[0], after);
+    return { field, exerciseName: getExerciseName(exercise), before, after };
+  }
+  return null;
 }
 
 export function applySportProgressionToSession(session, decision) {
@@ -575,9 +637,7 @@ export function applySportProgressionToSession(session, decision) {
     const collectList = (list, sectionKey) => {
       if (!Array.isArray(list)) return;
       list.forEach((exercise, index) => {
-        const exerciseIndex = candidates.length
-          ? Math.max(...candidates.map((candidate) => candidate.exerciseIndex)) + 1
-          : 0;
+        const exerciseIndex = candidates.length;
         if (!isTrainingLike(exercise, sectionKey)) {
           candidates.push({ sectionKey, index, exerciseIndex, skipped: true });
           return;
@@ -613,17 +673,17 @@ export function applySportProgressionToSession(session, decision) {
     const exercise = Array.isArray(list) ? list[candidate.index] : null;
     if (!exercise) return false;
 
-    const result = adaptExercise(exercise, decision);
-    if (result.changed) {
-      list[candidate.index] = result.exercise;
+    const previous = candidates[candidate.exerciseIndex - 1];
+    const previousExercise = previous && nextSession[previous.sectionKey][previous.index];
+    const detail = adaptExercise(exercise, decision, linksNext(exercise) || linksNext(previousExercise));
+    if (detail) {
       changedCount += 1;
-      changedFields.push(result.field);
-      if (result.detail) {
-        changedDetails.push({
-          ...result.detail,
-          exerciseIndex: candidate.exerciseIndex,
-        });
-      }
+      changedFields.push(detail.field);
+      changedDetails.push({
+        ...detail,
+        exerciseIndex: candidate.exerciseIndex,
+        ...(exercise.id != null && exercise.id !== "" ? { exerciseId: exercise.id } : {}),
+      });
     }
     return false;
   });

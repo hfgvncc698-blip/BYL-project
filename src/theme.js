@@ -259,6 +259,16 @@ const theme = extendTheme({
           _hover: { textDecoration: "underline" },
           _focusVisible: { textDecoration: "underline", outline: "2px solid", outlineColor: "focusRing", outlineOffset: "3px" },
         },
+        programPrimary: (props) => {
+          const bg = mode("action", "#F8FAFC")(props);
+          return {
+            bg,
+            color: mode("white", "#111827")(props),
+            border: "none",
+            _hover: { bg: mode("actionHover", "#E2E8F0")(props), _disabled: { bg } },
+            _active: { bg: mode("actionPressed", "#CBD5E1")(props) },
+          };
+        },
         solid: (props) => ({
           bg: props.colorScheme === "red" ? "#B91C1C" : "action",
           color: "white",

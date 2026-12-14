@@ -1,4 +1,22 @@
 {
+  "progression": {
+    "mode": "Progression mode",
+    "manual": "Manual",
+    "assisted": "Assisted",
+    "auto": "Automatic",
+    "manualHint": "You adjust the programme yourself.",
+    "assistedHint": "Review suggestions in Copilot or one exercise at a time in the player.",
+    "autoHint": "Adjustments are applied after session feedback.",
+    "saved": "Preference saved",
+    "applied": "Adjustment applied",
+    "declined": "Suggestion declined",
+    "conflict": "The programme or feedback changed. Reload the session.",
+    "rejectAll": "Decline all",
+    "acceptAll": "Apply all ({{count}})",
+    "suggestion": "Copilot suggestion",
+    "accept": "Accept",
+    "reject": "Decline"
+  },
   "adminExerciseNotice": {
     "pending_one": "One new exercise to complete",
     "pending_other": "{{count}} new exercises to complete",
@@ -681,7 +699,7 @@
       },
       "copilot": {
         "label": "Coach Copilot",
-        "description": "Decisions to approve, coach memory, and weekly summary."
+        "description": "Decisions to review and weekly summary."
       }
     },
     "radar": {
@@ -800,6 +818,7 @@
       },
       "adjustment_plan": {
         "fields": {
+          "series": "the number of sets",
           "charge": "the load",
           "repetitions": "the reps",
           "duration": "the effort duration",
@@ -840,7 +859,7 @@
     },
     "copilot": {
       "title": "Coach Copilot",
-      "subtitle": "Decisions to approve, weekly summary, and coaching memory.",
+      "subtitle": "Decisions to review and weekly summary.",
       "decision_queue": "Decision queue",
       "decision_queue_hint": "The Copilot suggests, the coach keeps final approval.",
       "pending_count": "{{count}} pending",
@@ -2583,11 +2602,15 @@
     "done": "Done",
     "prev": "Previous",
     "skip": "Skip the exercise",
+    "remainingExercises": "Upcoming exercises",
     "upNext": "To be continued",
     "finishWorkout": "End the session",
     "advSets": "Different series",
     "customSets": "Custom sets",
     "identicalSets": "Identical sets",
+    "previousLoads": "Last session",
+    "recallLoads": "Use these weights",
+    "loadsApplied": "Weights applied to this session",
     "automaticSetDetection": "Automatic detection",
     "inProgress": "In progress",
     "notes": "Notes",

@@ -1,4 +1,22 @@
 {
+  "progression": {
+    "mode": "Modalità di progressione",
+    "manual": "Manuale",
+    "assisted": "Assistita",
+    "auto": "Automatica",
+    "manualHint": "Modifichi il programma personalmente.",
+    "assistedHint": "Valuta i suggerimenti nel Copilota o per esercizio nel lettore.",
+    "autoHint": "Le modifiche si applicano dopo il feedback sulla sessione.",
+    "saved": "Preferenza salvata",
+    "applied": "Modifica applicata",
+    "declined": "Proposta rifiutata",
+    "conflict": "Il programma o il feedback è cambiato. Ricarica la sessione.",
+    "rejectAll": "Rifiuta tutto",
+    "acceptAll": "Applica tutto ({{count}})",
+    "suggestion": "Suggerimento del Copilota",
+    "accept": "Accetta",
+    "reject": "Rifiuta"
+  },
   "adminExerciseNotice": {
     "pending_one": "Un nuovo esercizio da completare",
     "pending_other": "{{count}} nuovi esercizi da completare",
@@ -681,7 +699,7 @@
       },
       "copilot": {
         "label": "Copilota Coach",
-        "description": "Decisioni da validare, memoria coach e riepilogo settimanale."
+        "description": "Decisioni da convalidare e riepilogo settimanale."
       }
     },
     "radar": {
@@ -800,6 +818,7 @@
       },
       "adjustment_plan": {
         "fields": {
+          "series": "il numero di serie",
           "charge": "il carico",
           "repetitions": "le ripetizioni",
           "duration": "la durata dello sforzo",
@@ -840,7 +859,7 @@
     },
     "copilot": {
       "title": "Copilota Coach",
-      "subtitle": "Decisioni da validare, riepilogo della settimana e memoria coaching.",
+      "subtitle": "Decisioni da convalidare e riepilogo settimanale.",
       "decision_queue": "Coda decisioni",
       "decision_queue_hint": "Il Copilota propone, il coach mantiene la validazione finale.",
       "pending_count": "{{count}} da gestire",
@@ -2576,11 +2595,15 @@
     "done": "Fatto",
     "prev": "Precedente",
     "skip": "Salta l'esercizio",
+    "remainingExercises": "Prossimi esercizi",
     "upNext": "A seguire",
     "finishWorkout": "Termina la sessione",
     "advSets": "Serie diverse",
     "customSets": "Serie personalizzate",
     "identicalSets": "Serie identiche",
+    "previousLoads": "Ultima sessione",
+    "recallLoads": "Riutilizza questi carichi",
+    "loadsApplied": "Carichi applicati a questa sessione",
     "automaticSetDetection": "Rilevamento automatico",
     "inProgress": "In corso",
     "notes": "Note",

@@ -1,4 +1,22 @@
 {
+  "progression": {
+    "mode": "Mode de progression",
+    "manual": "Manuel",
+    "assisted": "Assisté",
+    "auto": "Automatique",
+    "manualHint": "Vous ajustez vous-même le programme.",
+    "assistedHint": "Validez les propositions dans le Copilote ou exercice par exercice dans le lecteur.",
+    "autoHint": "Les ajustements s’appliquent après le bilan de séance.",
+    "saved": "Préférence enregistrée",
+    "applied": "Ajustement appliqué",
+    "declined": "Proposition refusée",
+    "conflict": "Le programme ou le bilan a changé. Rechargez la séance.",
+    "rejectAll": "Tout refuser",
+    "acceptAll": "Tout appliquer ({{count}})",
+    "suggestion": "Suggestion du Copilote",
+    "accept": "Accepter",
+    "reject": "Refuser"
+  },
   "adminExerciseNotice": {
     "pending_one": "Un nouvel exercice à compléter",
     "pending_other": "{{count}} nouveaux exercices à compléter",
@@ -681,7 +699,7 @@
       },
       "copilot": {
         "label": "Copilote Coach",
-        "description": "Décisions à valider, mémoire coach et résumé hebdo."
+        "description": "Décisions à valider et résumé hebdomadaire."
       }
     },
     "radar": {
@@ -800,6 +818,7 @@
       },
       "adjustment_plan": {
         "fields": {
+          "series": "le nombre de séries",
           "charge": "la charge",
           "repetitions": "les répétitions",
           "duration": "la durée d'effort",
@@ -840,7 +859,7 @@
     },
     "copilot": {
       "title": "Copilote Coach",
-      "subtitle": "Décisions à valider, résumé de la semaine et mémoire de coaching.",
+      "subtitle": "Décisions à valider et résumé hebdomadaire.",
       "decision_queue": "File de décisions",
       "decision_queue_hint": "Le Copilote propose, le coach garde la validation finale.",
       "pending_count": "{{count}} à traiter",
@@ -2582,11 +2601,15 @@
     "done": "Terminé",
     "prev": "Précédent",
     "skip": "Passer l’exercice",
+    "remainingExercises": "Exercices à venir",
     "upNext": "À suivre",
     "finishWorkout": "Terminer la séance",
     "advSets": "Séries différentes",
     "customSets": "Séries personnalisées",
     "identicalSets": "Séries identiques",
+    "previousLoads": "Dernière séance",
+    "recallLoads": "Reprendre ces charges",
+    "loadsApplied": "Charges reprises pour cette séance",
     "automaticSetDetection": "Détection automatique",
     "inProgress": "En cours",
     "notes": "Notes",

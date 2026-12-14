@@ -25,3 +25,60 @@ assert.equal(outline.sessions.length,1);assert.equal(outline.seances.legacy.titl
 assert.equal(outline.activeWeeks,4);assert(outline.__dashboardOutline);
 assert(JSON.stringify(outline).length<JSON.stringify(program).length/20);
 console.log('PASS outline size, section formats, exact Copilot decisions, canonical mutation preserves unknown/media fields, stale review rejected.');
+
+const seriesDecision = {
+  ...decision, fieldPriority: ['series'], progressionStrategy: 'linear', autoEnabled: true,
+};
+const seriesExercise = {name: 'Fixture', series: 3, optionsOrder: ['Séries']};
+for (const flag of ['linkNext','chainNext','linkedNext','linkWithNext','link','suivantLie','chain']) {
+  const full = {exercises: [{...seriesExercise, [flag]: {privateData: 'omitted'}}, seriesExercise]};
+  const summary = dashboardSessionSummary(full);
+  assert.equal(summary.exercises[0][flag], true);
+  assert.deepEqual(dashboardSessionSummary(summary), summary);
+  assert.equal(applySportProgressionToSession(summary, seriesDecision).changedCount, 0);
+}
+for (const flags of [
+  ...['seriesDiff','series_differentes','seriesDifferentes','seriesDifferent','perSet'].map(key => ({[key]: true})),
+  {seriesDiffSource:'builder'}, {_playerValidatedSync:{configuredSeriesDiff:true, privateData:'omitted'}},
+  {seriesDetails:[{}]}, {series_sets:[{}]}, {sets:[{}]},
+]) {
+  const summary = dashboardSessionSummary({exercises: [{...seriesExercise,...flags}]});
+  assert.equal(JSON.stringify(summary).includes('privateData'), false);
+  assert.equal(applySportProgressionToSession(summary,seriesDecision).changedCount, 0);
+}
+
+const full = {sessions: [{exercises:[seriesExercise]}], auto_suivi:true, progressionStrategy:'linear'};
+const expected = dashboardSessionSummary(full.sessions[0]);
+const preview = applySportProgressionToSession(expected, seriesDecision);
+assert.equal(preview.changedCount, 1);
+const audit = {alertId:'partial__fixture', changedDetails:preview.changedDetails};
+const request = {sessionKey:'sessions', index:0, expected, decision:seriesDecision, audit};
+const saved = dashboardAdjustmentPatch(full, request);
+assert.deepEqual(saved.sessions[0], preview.session);
+assert.equal(saved.sessions[0].exercises[0].series, 2);
+assert.equal(full.sessions[0].exercises[0].series, 3);
+const reject = (program, options = request) =>
+  assert.throws(() => dashboardAdjustmentPatch(program, options), {code:'dashboard-program-changed'});
+reject({...full, auto_suivi:false});
+reject({...full, progressionStrategy:'secure'});
+reject({...full, lastCopilotAdjustment:audit});
+reject({...full, sessions:[{exercises:[{...seriesExercise, chain:true}]}]});
+reject(full, {...request, audit:{...audit,alertId:'feedback__fixture'}});
+reject(full, {...request, audit:{...audit,alertId:null}});
+reject(full, {...request, decision:undefined});
+reject(full, {...request, audit:{...audit,changedDetails:[]}});
+for (const incorrect of [{before:5},{after:4},{field:'repetitions'},{exerciseIndex:1},{exerciseName:'Other'}]) {
+  reject(full, {...request, audit:{...audit,changedDetails:[{...audit.changedDetails[0],...incorrect}]}});
+}
+const manual = { ...full, auto_suivi:false, sessions:[{exercises:[{charge:60}]}] };
+const increase = {...seriesDecision, autoEnabled:false, direction:1, fieldPriority:['charge']};
+const unnamed = dashboardSessionSummary(manual.sessions[0]);
+const reviewed = applySportProgressionToSession(unnamed, increase);
+assert.equal(reviewed.changedDetails[0].exerciseName, 'Exercice');
+const manualRequest = {
+  ...request, decision:increase, expected:unnamed,
+  audit:{alertId:'feedback__fixture', changedDetails:reviewed.changedDetails},
+};
+assert.deepEqual(dashboardAdjustmentPatch(manual,manualRequest).sessions[0],reviewed.session);
+reject(manual,{...manualRequest,audit:{...manualRequest.audit,alertId:'partial__fixture'}});
+console.log('PASS series restrictions, programme strategy, auto state, duplicate alert and reviewed values');

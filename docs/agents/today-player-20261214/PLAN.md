@@ -1,0 +1,63 @@
+Deux corrections UI locales indépendantes, revue ciblée sans refonte. Carte du jour contenue et deux sections accessibles. Aperçu et liste en lecture seule. Pas de changement des données, minuteries ni accès.
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+3cb08c00432ff458d44550425f60dc66e8b7634e
+/Users/tommarie/Projects/BYL-project  3cb08c0 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+1e529dd23a661df39690997009c550126590d7185781644f7944db76bcc7506d  src/components/CoachDashboard.jsx
+fe94f4be88081403eae0052ff3bc560b71f17a382dbd88a57bd00ee6a72ea1c1  src/components/SessionPlayer.jsx
+16be56c3df84e6683f182e63cf2ca03bf111715528835fdf9ed9b59986217c24  src/i18n/locales/ar/common.json
+3954b2f7c5e7576921d8c858c280b4d08e8890b6fc7f0425b146c93a22c91c32  src/i18n/locales/de/common.json
+815c26758408cd791a5593f764007237c020c6145319550ba9fd5415ef08d671  src/i18n/locales/en/common.json
+f858533e70e9516eb7fa5178345f15d421dc18961e5786a01a73fbb20dc1a191  src/i18n/locales/es/common.json
+5573f0e80edf8a9a528ca0eea481b4890dad113d0eda18fb55cbfc06cb172537  src/i18n/locales/fr/common.json
+cf401b85f329a866c471e0233c9c2b44bfd5f9df5a78612b985a62ad221b1170  src/i18n/locales/it/common.json
+0bb17d3706d92fbb12baa85d5f55f4e47572f2f30270527e96cb1e334cdb0a19  src/i18n/locales/ru/common.json
+c1f03d6ff406f07d942298c554b1b54bc6c8a4e28edc63e5d706564db04596b6  src/components/SessionPlayer.jsx
+bf4bf20fad8bc361ff1bc4eaaa13dddc724893d5547fa4bfa8e5b813b9acd508  docs/agents/today-player-20261214/CONCERTATION.md
+37762dc5a055366620686a93f3a9609c3ed9a907392fca275bf28105b3a7b2cc  docs/agents/today-player-20261214/DECISIONS.md
+335f03af422b4143ed94289ffb581387ff87d948683d8f03806aff2647e5ec0c  docs/agents/today-player-20261214/PLAN.md
+66c91f3cdae6acd9ee0ca6112ba5f6874cbf278f3264a08d76ee2b4ab87db75a  docs/agents/today-player-20261214/QA_REPORT.md
+d0cc2f61a204d18003af757723bcf5d6a0d74edcfb9e703ea60d9ff63607bdac  docs/agents/today-player-20261214/TASKS.md
+D2 v2, même HEAD et worktrees, état local de D2 v1. Remplacer la fenêtre par un défilement horizontal.
+D2 v3, même HEAD et worktrees. État de départ local v2.
+a294ec32777f00a482faf45f63166f46f2d46301eb583fad9b5d1c9cde4fcaaf  src/components/SessionPlayer.jsx
+8eec61ae2cef461f9f13342e33e968e645f3599a5d08108499c18e8f1d078e48  docs/agents/today-player-20261214/CONCERTATION.md
+ca1f907c5b79b5fbda55bdac0e0f12b7252bfb1454baedc32b151cfa0d7a1a9e  docs/agents/today-player-20261214/DECISIONS.md
+c37fd9c25f6548ebd813dfe404538c3fa8b6e3df0a695ab09af6b294d5280a8c  docs/agents/today-player-20261214/PLAN.md
+6ba80655279216b39c2def9359ca4a5b23b4de54af517efcb27f95189aa144e6  docs/agents/today-player-20261214/QA_REPORT.md
+41d4aaae8422f935c03ce756c02c0db1480bee55cfdf7ba7a5bbd505f2d5625d  docs/agents/today-player-20261214/TASKS.md
+D2 v4, même HEAD et worktrees. État de départ local v3.
+ba3d939980d6187e8cb77f029ec380a65623e9b5e58b24424f4a772b2539daa2  src/components/SessionPlayer.jsx
+b251935d74238054bc866be2feada81a7c3820acefc932e775932f7dbc318402  docs/agents/today-player-20261214/CONCERTATION.md
+fb3cb0ad37955f554c184a09d5941957c945506a1138524076b841456b00c797  docs/agents/today-player-20261214/DECISIONS.md
+74b0161d341bf9c4f1ff2f98c321a123b14418624b9e81239feae7c07b35c3b7  docs/agents/today-player-20261214/PLAN.md
+b6e4e81b9d43c4483fc2717380de7064ea61708bf2683706b331aeda5ad9b90b  docs/agents/today-player-20261214/QA_REPORT.md
+d1dd0e8f10cabc31dc8f40979e4e614050eb5d94203c78ca53b0edefc103700a  docs/agents/today-player-20261214/TASKS.md
+D3 v1, même HEAD et worktrees, alignement des actions des paramètres.
+a1da36159c05daf05e5e72878fe2840ccd740dd48a24046ded2846da3ddec836  src/components/SessionPlayer.jsx
+6e6c1f3c4e61c4ddcb9e9bb5e42f6ee6c7c94c65565a49039c5544217f201fad  docs/agents/today-player-20261214/CONCERTATION.md
+ea4d17b5b554a3d9f5c1ce97df38341894c2c3b72d42bfedf32fdba241bc2796  docs/agents/today-player-20261214/DECISIONS.md
+8850d5ea3b01414a694bbad6e4c642b1849e527072a060f5a226b70dc039699e  docs/agents/today-player-20261214/PLAN.md
+9147788554b2a5e149ff60354c74092cf2585f76b7fef5192d55c4837eef10a8  docs/agents/today-player-20261214/QA_REPORT.md
+21592246f3779f58ab47791702546206922c63450b0cb80b5b7012a9e9b49b2b  docs/agents/today-player-20261214/TASKS.md
+D3 v2, même HEAD et worktrees, icône de remplacement.
+30a1e54922e42fa318e89d670749bc8e3559de3b544447860be5a77c2fdb7a4e  src/components/SessionPlayer.jsx
+134d51c6b33e98a52ecac267d58af3c3bc3a5d356b201b0e82ef262116907b80  docs/agents/today-player-20261214/CONCERTATION.md
+42e9ad854cfb29c18b81e98efaf300acdbea1dedb67b0be19d36fea977538ae0  docs/agents/today-player-20261214/DECISIONS.md
+b61f85846ac2df8ca34f135e563db24b03454352fcef035054307c6b5bb8399e  docs/agents/today-player-20261214/PLAN.md
+220b2bb41ce3045602901e9428308059879b20a95c5d190639cde4013b12f6a4  docs/agents/today-player-20261214/QA_REPORT.md
+46d64511f3ec12e5c60f54bee014e9ae8a8071c886c1686b1f3377be6eccf181  docs/agents/today-player-20261214/TASKS.md
+D4 v1, même branche HEAD et worktrees. Reprise volontaire des charges. Nouveaux utilitaire et test absents.
+80eb24f28cd9389ef9ec86b3b3178ff762588657837564cbd9c0c6cf22c1d3c4  src/components/SessionPlayer.jsx
+48f65367ecbe0bad2774d60de0e008c79d2cac04ad42d63b9c3ba4e48d4a92b1  src/i18n/locales/ar/common.json
+cec26ed59cadd3ec6c998b475268435ca302b828eb82968f6855f487a0734ae2  src/i18n/locales/de/common.json
+b1d151f1c394a39828c3f1f04679c0f42bbdcd86c551483ac7cf47fed22f354c  src/i18n/locales/en/common.json
+99bd302ed3ed4e014b19ac38a44642996a6545722a5d55af363fde3e332c8e71  src/i18n/locales/es/common.json
+9ff613f8a8bf66f44c2a9afd84d8c532918d31fa788702ffaff658ca668bc350  src/i18n/locales/fr/common.json
+8031443333dd7433cce80c44a7d4c2be95862d8a78b71139ba6888e06d2f87c3  src/i18n/locales/it/common.json
+f80f92bfe9472f992afd96791848d1199972c45371ef0f0087535848510cb941  src/i18n/locales/ru/common.json
+ca9c17c7de5d46c54e88d9513726afa01993906c6f0a98560e18037ca4994152  docs/agents/today-player-20261214/CONCERTATION.md
+79446b41f345ac8aa949ff20455c8113ef7f327337dbdd3d1977ffde25e10d54  docs/agents/today-player-20261214/DECISIONS.md
+226c323dc39a6e8299dac03c0199053ac6c451f19e28eeea6d5f52dc99c4eaa1  docs/agents/today-player-20261214/PLAN.md
+69520cebf2e5f708d6eba4b3897cf5336990ab02c92425a5118e309134be93a5  docs/agents/today-player-20261214/QA_REPORT.md
+b3330eb363f88752e0dfe6feb8950ea18b465a51b47daa42730a3f2dff68cc5c  docs/agents/today-player-20261214/TASKS.md

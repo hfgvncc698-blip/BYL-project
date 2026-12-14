@@ -768,11 +768,50 @@ service cloud.firestore {
       );
       allow delete: if isAdmin() || coachOwnsRecord(resource.data);
 
-      match /programmes/{document=**} {
-        allow read, write: if canAccessClient(
-          clientId,
-          get(/databases/$(database)/documents/clients/$(clientId)).data
-        );
+      match /programmes/{programId} {
+        function parentClient() {
+          return get(/databases/$(database)/documents/clients/$(clientId)).data;
+        }
+
+        function canReviewProgression() {
+          let user = currentUser();
+          let access = user.get("proAccess", null) is map ? user.proAccess : {};
+          let modules = access.get("modules", user.get("modules", []));
+          let status = user.get("subscriptionStatus", "");
+          // Only use server-managed entitlements, never client-editable profile flags.
+          return isAdmin() || (coachOwnsRecord(parentClient()) && activeClubProfile(user) &&
+            !(status in ["canceled", "cancelled", "expired", "unpaid", "past_due", "incomplete", "incomplete_expired", "paused"]) &&
+            (status == "trialing"
+              ? user.get("trialEndsAt", timestamp.date(1970, 1, 1)) > request.time
+              : ((modules is list && modules.hasAny(["sport", "club"])) ||
+                (modules is map && (modules.get("sport", false) == true || modules.get("club", false) == true)) ||
+                user.get("packageKey", access.get("packageKey", "")) in ["sport", "complete", "club"])));
+        }
+
+        function progressionOptions(data) {
+          return data.get("options", null) is map ? data.options : {};
+        }
+
+        // The client may switch automatic progression on/off, including on an
+        // assigned copy. Replacing the whole options map must preserve coach mode.
+        function progressionUnchanged(before, after) {
+          return !after.diff(before).affectedKeys().hasAny([
+            "progressionReviews", "lastCopilotAdjustment", "lastRadarAdjustment"
+          ]) && !progressionOptions(after).diff(progressionOptions(before)).affectedKeys().hasAny(["progressionMode"]);
+        }
+
+        allow read: if canAccessClient(clientId, parentClient());
+        allow create: if canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged({}, request.resource.data) || canReviewProgression());
+        allow update: if canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged(resource.data, request.resource.data) || canReviewProgression());
+        allow delete: if canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged(resource.data, {}) || canReviewProgression());
+
+        // In rules v2 a recursive wildcard can match zero segments.
+        match /{subcollection}/{document=**} {
+          allow read, write: if canAccessClient(clientId, parentClient());
+        }
       }
 
       match /measurements/{document=**} {

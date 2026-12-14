@@ -3,6 +3,8 @@ import { Badge, Box, Button, Heading, HStack, Icon, IconButton, Select, Tooltip,
 import { DownloadIcon, EditIcon } from "@chakra-ui/icons";
 import { MdAutoAwesome } from "react-icons/md";
 import { useTranslation } from "react-i18next";
+import { useProgramProgression } from "../hooks/useProgramProgression";
+import ProgressionModeSelect from "./ProgressionModeSelect";
 import PageBackButton from "./ui/PageBackButton";
 
 export default function ProgramTopBar({
@@ -17,18 +19,19 @@ export default function ProgramTopBar({
   canEdit,
   pdfLang,
   setPdfLang,
-  showAutoFollowToggle,
-  autoFollow,
-  savingAutoFollow,
-  onToggleAutoFollow,
+  program,
+  programRef,
+  assignedClientId,
+  coachUid,
 }) {
   const { t } = useTranslation("common");
+  const { coachMode, autoFollow, savingAutoFollow, saveProgression } = useProgramProgression({
+    program, programRef, assignedClientId, coachUid,
+  });
+
   const iconButtonBg = useColorModeValue("white", "#1f2937");
   const iconButtonBorder = useColorModeValue("#e2e8f0", "#334155");
   const iconButtonHoverBg = useColorModeValue("gray.100", "#273449");
-  const primaryButtonBg = "action";
-  const primaryButtonHoverBg = "actionHover";
-  const primaryButtonActiveBg = "actionPressed";
   const iconButtonColor = useColorModeValue("gray.700", "white");
   const autoFollowBg = useColorModeValue("purple.600", "purple.400");
   const autoFollowHoverBg = useColorModeValue("purple.700", "purple.500");
@@ -71,7 +74,12 @@ export default function ProgramTopBar({
         justifyContent={{ base: "flex-start", lg: "flex-end" }}
         w={{ base: "full", lg: "auto" }}
       >
-        {showAutoFollowToggle && (
+        {coachMode ? (
+          <ProgressionModeSelect
+            compact value={coachMode} onChange={saveProgression}
+            disabled={!programRef || savingAutoFollow}
+          />
+        ) : (
           <Tooltip
             hasArrow
             placement="bottom"
@@ -100,7 +108,8 @@ export default function ProgramTopBar({
               borderRadius="9999px"
               px={{ base: 3, md: 4 }}
               fontWeight={600}
-              onClick={() => onToggleAutoFollow?.(!autoFollow)}
+              onClick={() => saveProgression(!autoFollow)}
+              isDisabled={!programRef}
               isLoading={!!savingAutoFollow}
               loadingText={t("autoPreview.saving", "Sauvegarde")}
               colorScheme={autoFollow ? "purple" : "gray"}
@@ -223,12 +232,9 @@ export default function ProgramTopBar({
             px={{ base: 4, md: 3 }}
             onClick={onPlay}
             borderRadius="full"
-            bg={primaryButtonBg}
-            color="white"
+            variant="programPrimary"
             fontWeight="600"
             boxShadow="0 7px 18px rgba(15, 23, 42, 0.18)"
-            _hover={{ bg: primaryButtonHoverBg }}
-            _active={{ bg: primaryButtonActiveBg }}
             transition="background-color .15s ease"
           >
             {t("autoPreview.start", "Démarrer séance")}

@@ -3503,7 +3503,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                       flex={{ base: "none", "2xl": "1" }}
                       h="42px"
                       borderRadius="full"
-                      variant={focusProgramme._hasResumePoint ? "outline" : "solid"}
+                      variant={focusProgramme._hasResumePoint ? "outline" : "programPrimary"}
                       onClick={() => startNextSession(focusProgramme)}
                       isDisabled={!focusProgramme._total}
                     >
@@ -3854,6 +3854,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                           </Button>
                           <Button
                             size="sm"
+                            variant="programPrimary"
                             onClick={() => (programmeCompleted ? replayProgramme(p) : startNextSession(p))}
                             isDisabled={!clientId || !p._total}
                           >
@@ -3952,6 +3953,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                       </Button>
                       <Button
                         size="sm"
+                        variant="programPrimary"
                         onClick={() => (programmeCompleted ? replayProgramme(p) : startNextSession(p))}
                         isDisabled={!p._total}
                       >
@@ -4362,8 +4364,15 @@ function ClientDashboardBody({adminPreview, accessScope}) {
               <CalendarCancellationDetails event={selectedEvent || {}} audience="client"/>
             </Box>
             {selectedEvent?.programmeId && <SimpleGrid columns={2} spacing={3} mb={3}>
-              <Button variant="outline" bg="white" color="gray.900" _hover={{bg:'gray.50'}} whiteSpace="normal" onClick={() => navigateToCalendarSession(selectedEvent)}>{clubText('Voir la séance')}</Button>
-              {!['annulée','cancelled'].includes(selectedEvent?.status) && <Button bg="action" color="white" _hover={{bg:"actionHover"}} whiteSpace="normal" onClick={()=>navigate(`/clients/${selectedEvent.clientDocId||clientId}/programmes/${selectedEvent.programmeId}/session/${selectedEvent.sessionIndex??0}/play`,{state:{calendarEventId:selectedEvent.id}})}>{t('client_dash.start_session','Démarrer la séance')}</Button>}
+              <Button
+                variant="outline"
+                {...(colorMode === "light" && { bg: "white", color: "gray.900", _hover: { bg: "gray.50" } })}
+                whiteSpace="normal"
+                onClick={() => navigateToCalendarSession(selectedEvent)}
+              >
+                {clubText('Voir la séance')}
+              </Button>
+              {!['annulée','cancelled'].includes(selectedEvent?.status) && <Button variant="programPrimary" whiteSpace="normal" onClick={()=>navigate(`/clients/${selectedEvent.clientDocId||clientId}/programmes/${selectedEvent.programmeId}/session/${selectedEvent.sessionIndex??0}/play`,{state:{calendarEventId:selectedEvent.id}})}>{t('client_dash.start_session','Démarrer la séance')}</Button>}
             </SimpleGrid>}
 
             {(selectedEvent?.excuseDecision || (cancelPolicy && cancelExpanded)) && <Suspense fallback={null}><ClientCancellationForm decision={selectedEvent?.excuseDecision} cancelPolicy={cancelPolicy} cancelExpanded={cancelExpanded} calendarCulture={calendarCulture} cancelReason={cancelReason} setCancelReason={setCancelReason} cancelBusy={cancelBusy} cancelAssignedSession={cancelAssignedSession}/></Suspense>}{cancelError&&<Text role="alert" color="red.500">{cancelError}</Text>}
