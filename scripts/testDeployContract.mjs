@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -143,3 +145,60 @@ if (failures.length > 0) {
 } else {
   console.log(`Deploy contract OK: ${checks.length} protections validees.`);
 }
+
+// Exercise only the display helpers with local stand-ins. Never run a deployment.
+const helpers = deployScript.slice(deployScript.indexOf("detail() {"), deployScript.indexOf("ensure_clean_git()"));
+const publication = deployScript.slice(deployScript.lastIndexOf('echo "Publication VPS…"', deployScript.length));
+function simulate(script, verbose = false) {
+  return spawnSync("bash", ["-c", `
+    set -euo pipefail
+    VERBOSE=${verbose}
+    ${helpers}
+    npm() {
+      echo "test bavard"
+      echo "✓ built in 1.2s"
+      echo "- SessionPlayer: 36.9 KiB / 38 KiB"
+      echo "[perf] Tous les budgets sont respectés."
+    }
+    firebase() { echo "confirmation interactive"; read -r answer; test "$answer" = oui; }
+    ${script}
+  `], { encoding: "utf8", input: "oui\n" });
+}
+
+const quiet = simulate("run_step npm run lint; run_step true");
+assert.equal(quiet.status, 0);
+assert.equal(quiet.stdout, "");
+const build = simulate("run_step npm run build");
+assert.equal(build.status, 0);
+assert.match(build.stdout, /built in.*\n- SessionPlayer:.*\n.*Tous les budgets/);
+assert.doesNotMatch(build.stdout, /test bavard/);
+assert.match(simulate("run_step npm run build", true).stdout, /test bavard/);
+const interactive = simulate("run_step firebase deploy --only functions");
+assert.equal(interactive.status, 0);
+assert.match(interactive.stdout, /confirmation interactive/);
+const failure = simulate(`
+  fail_step() { for i in {1..80}; do echo "ligne $i"; done; echo "erreur finale" >&2; return 37; }
+  run_step fail_step
+  echo "ne doit pas continuer"
+`);
+assert.equal(failure.status, 37);
+assert.match(failure.stderr, /fail_step.*37/);
+assert.match(failure.stderr, /ligne 80\nerreur finale/);
+assert.doesNotMatch(failure.stderr, /ligne 1\n/);
+assert.equal(failure.stdout, "");
+assert.ok(publication.startsWith('echo "Publication VPS…"'));
+const remote = simulate(`
+  run_remote_deploy_script() {
+    echo "│ table normale"
+    echo "Echec pendant la publication"
+    echo "│ diagnostic PM2"
+    echo "Rollback automatique" >&2
+    return 17
+  }
+  ${publication}
+`);
+assert.equal(remote.status, 17);
+assert.doesNotMatch(remote.stdout, /table normale|Deploy termine/);
+assert.match(remote.stdout, /diagnostic PM2/);
+assert.match(remote.stderr, /Rollback automatique/);
+console.log("Affichage du déploiement, confirmations et codes de sortie validés.");

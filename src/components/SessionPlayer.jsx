@@ -1,5 +1,8 @@
 import { exerciseTextItems, mergeExercisePresentation, resolveExerciseMediaReferences } from "../utils/exercisePresentation";
 import { resolveStorageUrl as resolveExerciseStorageUrl } from "../utils/storageUrls";
+import {
+  formatHistoryNumber, getBestStrengthSet, getHistoryMainLine, localizeHistorySessionTitle, toClockMMSS,
+} from "../utils/playerHistoryFormat";
 import TempoInput from "./TempoInput";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { EXERCISE_PARAMETER_KEYS } from "../utils/exerciseParameterOrder";
@@ -206,13 +209,6 @@ const toSeconds = (v) => {
     return (Number(m) || 0) * 60 + (Number(sec) || 0);
   }
   return Math.max(0, Number(s) || 0);
-};
-
-const toClockMMSS = (s) => {
-  const n = Math.max(0, Math.round(Number(s) || 0));
-  const m = Math.floor(n / 60);
-  const sec = n % 60;
-  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
 const toClockDuration = (s) => {
@@ -1375,10 +1371,6 @@ function getCompletionRecordDate(record = {}) {
   );
 }
 
-function cleanHistoryFieldLabel(field = "") {
-  return String(field || "").replace(/\s*\(set\s*\d+\)\s*$/i, "").trim();
-}
-
 function formatHistoryValue(label = "", value) {
   if (value == null || value === "") return "";
   if (typeof value === "boolean") return value ? "Oui" : "Non";
@@ -1388,35 +1380,6 @@ function formatHistoryValue(label = "", value) {
   if (label === "Inclinaison (%)") return numericValue != null ? `${formatHistoryNumber(numericValue)} %` : String(value);
   if (label === "Objectif Calories") return numericValue != null ? `${formatHistoryNumber(numericValue)} kcal` : String(value);
   return numericValue != null ? formatHistoryNumber(numericValue) : String(value);
-}
-
-const HISTORY_FIELD_LABEL_KEYS = {
-  "Répétitions": "repetitions",
-  "Charge (kg)": "loadKg",
-  "Durée (min:sec)": "duration",
-  "Repos (min:sec)": "rest",
-  Distance: "distance",
-  Vitesse: "speed",
-  "Inclinaison (%)": "incline",
-  "Objectif Calories": "calories",
-  Intensité: "intensity",
-  Tempo: "tempo",
-  Séries: "sets",
-  "Séries différentes": "differentSets",
-  notes: "notes",
-};
-
-function getHistoryFieldLabel(label = "", t) {
-  const clean = cleanHistoryFieldLabel(label);
-  const translate = typeof t === "function" ? t : (_key, fallback) => fallback;
-  if (clean.startsWith("Paramètre ")) {
-    const field = clean.replace(/^Paramètre\s+/i, "").trim();
-    return translate("sessionPlayer.historyFields.parameter", "Paramètre {{field}}", {
-      field: getHistoryFieldLabel(field, t),
-    });
-  }
-  const key = HISTORY_FIELD_LABEL_KEYS[clean];
-  return key ? translate(`sessionPlayer.historyFields.${key}`, clean) : clean || label;
 }
 
 /* ---------------------- MEDIA HELPERS ---------------------- */
@@ -1924,140 +1887,6 @@ function ExerciseMediaPanel({ exercise, preferredSex }) {
   );
 }
 
-function formatHistoryNumber(value, digits = 2) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "";
-  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(digits)));
-}
-
-function formatHistoryDate(date, language = "fr") {
-  if (!(date instanceof Date)) return "";
-  try {
-    return new Intl.DateTimeFormat(language || "fr", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(date);
-  } catch {
-    return date.toLocaleDateString();
-  }
-}
-
-const RM_PERCENT_TABLE = [
-  { reps: 1, percent: 100 },
-  { reps: 2, percent: 96.9 },
-  { reps: 3, percent: 93.1 },
-  { reps: 4, percent: 89.8 },
-  { reps: 5, percent: 87.4 },
-  { reps: 6, percent: 85.8 },
-  { reps: 7, percent: 82.9 },
-  { reps: 8, percent: 80.4 },
-  { reps: 9, percent: 78.6 },
-  { reps: 10, percent: 76.2 },
-  { reps: 15, percent: 70 },
-  { reps: 20, percent: 65 },
-  { reps: 25, percent: 60 },
-];
-
-const RM_DISPLAY_REPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25];
-
-const roundToHalfKg = (value) => Math.round((Number(value) || 0) * 2) / 2;
-
-function getOneRmPercentForReps(repsValue) {
-  const reps = Number(repsValue);
-  if (!Number.isFinite(reps) || reps <= 0) return null;
-  const exact = RM_PERCENT_TABLE.find((entry) => entry.reps === reps);
-  if (exact) return exact.percent;
-  const lower = [...RM_PERCENT_TABLE].reverse().find((entry) => entry.reps < reps);
-  const upper = RM_PERCENT_TABLE.find((entry) => entry.reps > reps);
-  if (lower && upper) {
-    const ratio = (reps - lower.reps) / (upper.reps - lower.reps);
-    return lower.percent + (upper.percent - lower.percent) * ratio;
-  }
-  return 100 / (1 + reps / 30);
-}
-
-function estimateOneRepMaxFromSet(set = {}) {
-  const charge = Number(set?.chargeKg);
-  const reps = Number(set?.reps);
-  const percent = getOneRmPercentForReps(reps);
-  if (!Number.isFinite(charge) || charge <= 0 || !percent) return 0;
-  return charge / (percent / 100);
-}
-
-function getBestStrengthSet(snapshot = {}) {
-  const sets = Array.isArray(snapshot?.sets) ? snapshot.sets : [];
-  return sets.reduce((best, set) => {
-    const estimate = estimateOneRepMaxFromSet(set);
-    if (estimate <= 0) return best;
-    if (!best || estimate > best.estimatedOneRepMax) {
-      return { set, estimatedOneRepMax: estimate };
-    }
-    return best;
-  }, null);
-}
-
-function getRmEstimateRows(snapshot = {}) {
-  const best = getBestStrengthSet(snapshot);
-  if (!best?.estimatedOneRepMax) return [];
-  return RM_DISPLAY_REPS.map((reps) => {
-    const percent = getOneRmPercentForReps(reps);
-    const charge = best.estimatedOneRepMax * (percent / 100);
-    return {
-      reps,
-      percent,
-      chargeKg: roundToHalfKg(charge),
-    };
-  });
-}
-
-function formatWeightRepsLine(charge, reps, t) {
-  const translate = typeof t === "function" ? t : (_key, fallback) => fallback;
-  return translate("sessionPlayer.weightXRepsLabel", "{{weight}} kg x {{reps}} reps", {
-    weight: formatHistoryNumber(charge),
-    reps: formatHistoryNumber(reps, 0),
-  });
-}
-
-function formatRepsLine(reps, t) {
-  const translate = typeof t === "function" ? t : (_key, fallback) => fallback;
-  return translate("sessionPlayer.repsValue", "{{reps}} reps", {
-    reps: formatHistoryNumber(reps, 0),
-  });
-}
-
-function localizeHistorySessionTitle(title = "", t) {
-  const translate = typeof t === "function" ? t : (_key, fallback) => fallback;
-  const raw = String(title || "").trim();
-  const match = raw.match(/^(?:séance|seance|session|sessione)\s*(\d+)$/i);
-  if (match) {
-    return translate("sessionPlayer.sessionN", "Séance {{n}}", { n: Number(match[1]) });
-  }
-  return raw;
-}
-
-function getHistoryMainLine(snapshot = {}, t) {
-  const top = snapshot?.summary?.topSet || {};
-  const charge = Number(top.chargeKg);
-  const reps = Number(top.reps);
-  if (Number.isFinite(charge) && charge > 0 && Number.isFinite(reps) && reps > 0) {
-    return formatWeightRepsLine(charge, reps, t);
-  }
-  if (Number.isFinite(charge) && charge > 0) return `${formatHistoryNumber(charge)} kg`;
-  if (Number.isFinite(reps) && reps > 0) return formatRepsLine(reps, t);
-  const duration = Number(top.durationSec || snapshot?.sets?.[0]?.durationSec);
-  if (Number.isFinite(duration) && duration > 0) return toClockMMSS(duration);
-  const distance = Number(top.distance || snapshot?.sets?.[0]?.distance);
-  if (Number.isFinite(distance) && distance > 0) return `${formatHistoryNumber(distance)} m`;
-  const firstValue = (snapshot?.sets || [])
-    .flatMap((set) => Object.values(set?.values || {}))
-    .find((entry) => entry?.display);
-  if (firstValue) return `${getHistoryFieldLabel(firstValue.label, t)} : ${firstValue.display}`;
-  const firstChange = Array.isArray(snapshot?.changes) ? snapshot.changes.find((entry) => entry?.display) : null;
-  if (firstChange) return `${getHistoryFieldLabel(firstChange.label, t)} : ${firstChange.display}`;
-  return "";
-}
-
 function getHistoryPrScore(snapshot = {}) {
   const sets = Array.isArray(snapshot?.sets) ? snapshot.sets : [];
   const strengthScore = getBestStrengthSet(snapshot)?.estimatedOneRepMax || 0;
@@ -2108,45 +1937,6 @@ function getConfirmedPersonalRecordCount(currentSnapshots = [], completionRecord
   }, 0);
 }
 
-function getHistoryColumns(snapshots = [], t) {
-  const sets = snapshots.flatMap((snapshot) => Array.isArray(snapshot?.sets) ? snapshot.sets : []);
-  const preferredLabels = [
-    "Répétitions",
-    "Charge (kg)",
-    "Durée (min:sec)",
-    "Repos (min:sec)",
-    "Distance",
-    "Vitesse",
-    "Inclinaison (%)",
-    "Objectif Calories",
-    "Intensité",
-    "Tempo",
-  ];
-  const seen = new Set();
-  const labels = [];
-
-  preferredLabels.forEach((label) => {
-    if (sets.some((set) => set?.values?.[label])) {
-      seen.add(label);
-      labels.push(label);
-    }
-  });
-
-  sets.forEach((set) => {
-    Object.keys(set?.values || {}).forEach((label) => {
-      if (seen.has(label)) return;
-      seen.add(label);
-      labels.push(label);
-    });
-  });
-
-  return labels.map((label) => ({
-    key: label,
-    label: getHistoryFieldLabel(label, t),
-    render: (set) => set?.values?.[label]?.display || "",
-  }));
-}
-
 function ExerciseHistoryPanel({
   historyItems,
   currentSessionSets = [],
@@ -2156,21 +1946,24 @@ function ExerciseHistoryPanel({
 }) {
   const { t } = useTranslation("common");
   const panelBg = useColorModeValue("white", "gray.800");
-  const rowBg = useColorModeValue("gray.50", "whiteAlpha.100");
-  const expandedBg = useColorModeValue("gray.50", "whiteAlpha.50");
   const border = useColorModeValue("gray.200", "gray.700");
-  const inProgressBorder = useColorModeValue("blue.200", "blue.600");
-  const inProgressBg = useColorModeValue("blue.50", "whiteAlpha.100");
-  const [expandedId, setExpandedId] = useState("");
-  const [activeView, setActiveView] = useState("history");
+  const [Details, setDetails] = useState(null);
   const [trackingOpen, setTrackingOpen] = useState(false);
-  const [showAllHistory, setShowAllHistory] = useState(false);
-  const historyListId = React.useId();
-  const currentColumns = getHistoryColumns([{ sets: currentSessionSets }], t);
+  const [failed, setFailed] = useState(false);
+  const toggleTracking = async () => {
+    setTrackingOpen(!trackingOpen);
+    if (trackingOpen || Details) return;
+    setFailed(false);
+    try {
+      const module = await import("./session/ExerciseHistoryDetails.jsx");
+      setDetails(() => module.default);
+    } catch {
+      setTrackingOpen(false);
+      setFailed(true);
+    }
+  };
   const prItem = historyItems.find((item) => item.rank === 1) || null;
   const prSnapshot = prItem?.snapshot || null;
-  const prRmRows = getRmEstimateRows(prSnapshot || {});
-  const prBaseSet = getBestStrengthSet(prSnapshot || {})?.set || null;
   const prMainLine = prSnapshot ? getHistoryMainLine(prSnapshot, t) : "";
   const trackingSummary = loading
     ? t("common.loading", "Chargement...")
@@ -2179,10 +1972,6 @@ function ExerciseHistoryPanel({
       : prMainLine
         ? t("sessionPlayer.trackingSummaryPr", "PR : {{value}}", { value: prMainLine })
         : t("sessionPlayer.historyCount", "{{count}} entrée(s)", { count: historyItems.length });
-
-  useEffect(() => {
-    setExpandedId(currentSessionSets.length > 0 ? "current-session" : historyItems[0]?.id || "");
-  }, [currentSessionSets.length, historyItems?.[0]?.id]);
 
   return (
     <Box
@@ -2223,344 +2012,21 @@ function ExerciseHistoryPanel({
               ? t("sessionPlayer.closeTracking", "Fermer")
               : t("sessionPlayer.openTracking", "Ouvrir")}
             icon={<ChevronDownIcon boxSize={5} transform={trackingOpen ? "rotate(180deg)" : "none"} transition="transform .18s ease" />}
-            onClick={() => setTrackingOpen((open) => !open)}
+            aria-expanded={trackingOpen}
+            onClick={toggleTracking}
           />
         </Tooltip>
       </HStack>
 
-      {!trackingOpen ? null : (
-        <>
-      <HStack spacing={2} mt={3} mb={3}>
-        <Button
-          size="sm"
-          flex="1"
-          borderRadius="12px"
-          variant={activeView === "history" ? "solid" : "outline"}
-          colorScheme={activeView === "history" ? "blue" : "gray"}
-          onClick={() => setActiveView("history")}
-        >
-          {t("sessionPlayer.history", "Historique")}
+      {failed && (
+        <Button size="sm" variant="outline" mt={2} onClick={toggleTracking}>
+          {t("common.retry", "Réessayer")}
         </Button>
-        <Button
-          size="sm"
-          flex="1"
-          borderRadius="12px"
-          variant={activeView === "rm" ? "solid" : "outline"}
-          colorScheme={activeView === "rm" ? "blue" : "gray"}
-          onClick={() => setActiveView("rm")}
-        >
-          {t("sessionPlayer.rmTab", "RM")}
-        </Button>
-      </HStack>
-
-      {loading ? (
-        <Text fontSize="sm" color={textMute}>
-          {t("common.loading", "Chargement...")}
-        </Text>
-      ) : activeView === "rm" ? (
-        prRmRows.length > 0 ? (
-          <Box border="1px solid" borderColor={border} borderRadius="16px" overflow="hidden">
-            <HStack justify="space-between" px={3} py={2.5} bg={rowBg} spacing={3}>
-              <VStack align="start" spacing={0} minW={0}>
-                <Text fontSize="xs" fontWeight="600">
-                  {t("sessionPlayer.rmEstimates", "Estimations RM")}
-                </Text>
-                <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
-                  {prMainLine || t("sessionPlayer.personalRecord", "PR")}
-                </Text>
-              </VStack>
-              {prBaseSet && (
-                <Badge colorScheme="green" borderRadius="full" px={2}>
-                  {t("sessionPlayer.weightXReps", "{{weight}} kg x {{reps}}", {
-                    weight: formatHistoryNumber(prBaseSet.chargeKg),
-                    reps: formatHistoryNumber(prBaseSet.reps, 0),
-                  })}
-                </Badge>
-              )}
-            </HStack>
-            <Table
-              size="sm"
-              w="full"
-              tableLayout="fixed"
-              sx={{
-                "th, td": {
-                  fontSize: "10px",
-                  px: 3,
-                  py: 1.15,
-                  whiteSpace: "nowrap",
-                },
-              }}
-            >
-              <Thead>
-                <Tr>
-                  <Th w="28%">{t("sessionPlayer.rmColumn", "RM")}</Th>
-                  <Th w="42%" isNumeric>{t("sessionPlayer.load", "Charge")}</Th>
-                  <Th w="30%" isNumeric>{t("sessionPlayer.percentOneRm", "% 1RM")}</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {prRmRows.map((row) => (
-                  <Tr key={row.reps} bg={row.reps === 1 ? rowBg : "transparent"}>
-                    <Td fontWeight="600">{row.reps}RM</Td>
-                    <Td isNumeric fontWeight="600">{formatHistoryNumber(row.chargeKg)} kg</Td>
-                    <Td isNumeric color={textMute}>{formatHistoryNumber(row.percent, 1)}%</Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-          </Box>
-        ) : (
-          <Text fontSize="sm" color={textMute}>
-            {t("sessionPlayer.noRmEstimate", "Aucune estimation RM disponible pour ce PR.")}
-          </Text>
-        )
-      ) : historyItems.length === 0 && currentSessionSets.length === 0 ? (
-        <Text fontSize="sm" color={textMute}>
-          {t("sessionPlayer.noExerciseHistory", "Aucun historique pour cet exercice.")}
-        </Text>
-      ) : (
-        <VStack align="stretch" spacing={2}>
-          {currentSessionSets.length > 0 && (
-            <Box
-              border="1px solid"
-              borderColor={inProgressBorder}
-              borderRadius="16px"
-              overflow="hidden"
-            >
-              <Button
-                variant="ghost"
-                w="full"
-                h="auto"
-                minH="48px"
-                px={3}
-                py={2.5}
-                borderRadius="0"
-                bg={inProgressBg}
-                justifyContent="space-between"
-                rightIcon={(
-                  <ChevronDownIcon
-                    transform={expandedId === "current-session" ? "rotate(180deg)" : "none"}
-                    transition="transform .18s ease"
-                  />
-                )}
-                onClick={() => setExpandedId(
-                  expandedId === "current-session" ? "" : "current-session"
-                )}
-              >
-                <VStack align="start" spacing={0} minW={0}>
-                  <HStack spacing={2} minW={0}>
-                    <Text fontWeight="600" fontSize="sm" noOfLines={1}>
-                      {t("sessionPlayer.currentSessionHistory", "Série en cours")}
-                    </Text>
-                    <Badge colorScheme="orange" borderRadius="full" flexShrink={0}>
-                      {t("sessionPlayer.inProgress", "En cours")}
-                    </Badge>
-                  </HStack>
-                  <Text fontSize="xs" color={textMute}>
-                    {formatHistoryDate(new Date(), language)}
-                  </Text>
-                </VStack>
-              </Button>
-
-              {expandedId === "current-session" && (
-                <Box bg={expandedBg} px={3} py={3}>
-                  {currentColumns.length > 0 && (
-                    <Box>
-                      <Table
-                        size="sm"
-                        w="full"
-                        tableLayout="fixed"
-                        sx={{
-                          "th, td": {
-                            fontSize: "10px",
-                            px: 1,
-                            py: 1.25,
-                            whiteSpace: "normal",
-                            wordBreak: "break-word",
-                          },
-                        }}
-                      >
-                        <Thead>
-                          <Tr>
-                            <Th>#</Th>
-                            {currentColumns.map((column) => (
-                              <Th key={column.key}>{column.label}</Th>
-                            ))}
-                          </Tr>
-                        </Thead>
-                        <Tbody>
-                          {currentSessionSets.map((set) => (
-                            <Tr key={set.setIndex} bg={rowBg}>
-                              <Td fontWeight="600">{set.setIndex}</Td>
-                              {currentColumns.map((column) => (
-                                <Td key={column.key}>{column.render(set)}</Td>
-                              ))}
-                            </Tr>
-                          ))}
-                        </Tbody>
-                      </Table>
-                    </Box>
-                  )}
-                  <Text fontSize="xs" color={textMute} fontWeight="600" mt={2.5}>
-                    {t(
-                      "sessionPlayer.pendingSessionValidation",
-                      "Provisoire jusqu’à la validation de la séance."
-                    )}
-                  </Text>
-                </Box>
-              )}
-            </Box>
-          )}
-          <VStack
-            id={historyListId}
-            align="stretch"
-            spacing={2}
-            maxH={showAllHistory ? "360px" : undefined}
-            overflowY={showAllHistory ? "auto" : undefined}
-            tabIndex={showAllHistory ? 0 : undefined}
-            role="region"
-            aria-label={t("sessionPlayer.history", "Historique")}
-            sx={{ "& > *": { flexShrink: 0 }, scrollbarWidth: "thin" }}
-          >
-          {(showAllHistory ? historyItems : historyItems.slice(0, 6)).map((item) => {
-            const open = expandedId === item.id;
-            const snapshot = item.snapshot || {};
-            const sets = Array.isArray(snapshot.sets) ? snapshot.sets : [];
-            const changes = Array.isArray(snapshot.changes) ? snapshot.changes : [];
-            const mainLine = getHistoryMainLine(snapshot, t);
-            const totalVolume = Number(snapshot?.summary?.totalVolumeKg || 0);
-            const itemColumns = getHistoryColumns([snapshot], t);
-            return (
-              <Box key={item.id} border="1px solid" borderColor={border} borderRadius="16px" overflow="hidden">
-                <Button
-                  variant="ghost"
-                  w="full"
-                  h="auto"
-                  minH="48px"
-                  px={3}
-                  py={2.5}
-                  borderRadius="0"
-                  justifyContent="space-between"
-                  rightIcon={<ChevronDownIcon transform={open ? "rotate(180deg)" : "none"} transition="transform .18s ease" />}
-                  onClick={() => setExpandedId(open ? "" : item.id)}
-                >
-                  <HStack minW={0} spacing={2}>
-                    <Text fontWeight="600" fontSize="sm" noOfLines={1}>
-                      {mainLine || localizeHistorySessionTitle(item.sessionTitle, t) || t("form.session", "Séance")}
-                    </Text>
-                    {item.rank === 1 && (
-                      <Badge colorScheme="green" borderRadius="full">
-                        {t("sessionPlayer.personalRecordShort", "PR")}
-                      </Badge>
-                    )}
-                  </HStack>
-                  <Text fontSize="xs" color={textMute} flexShrink={0}>
-                    {formatHistoryDate(item.date, language)}
-                  </Text>
-                </Button>
-
-                {open && (
-                  <Box bg={expandedBg} px={3} py={3}>
-                    {sets.length > 0 && itemColumns.length > 0 && (
-                      <Box>
-                        <Table
-                          size="sm"
-                          w="full"
-                          tableLayout="fixed"
-                          sx={{
-                            "th, td": {
-                              fontSize: "10px",
-                              px: 1,
-                              py: 1.25,
-                              whiteSpace: "normal",
-                              wordBreak: "break-word",
-                            },
-                          }}
-                        >
-                          <Thead>
-                            <Tr>
-                              <Th w="14%">#</Th>
-                              {itemColumns.map((column) => (
-                                <Th key={column.key}>{column.label}</Th>
-                              ))}
-                            </Tr>
-                          </Thead>
-                          <Tbody>
-                            {sets.map((set) => (
-                              <Tr key={set.setIndex} bg={rowBg}>
-                                <Td fontWeight="600">{set.setIndex}</Td>
-                                {itemColumns.map((column) => (
-                                  <Td key={column.key}>{column.render(set)}</Td>
-                                ))}
-                              </Tr>
-                            ))}
-                          </Tbody>
-                        </Table>
-                      </Box>
-                    )}
-
-                    {changes.length > 0 && (
-                      <VStack align="stretch" spacing={1.5} mt={sets.length > 0 ? 3 : 0}>
-                        {changes.map((change, idx) => (
-                          <HStack key={`${change.label}-${idx}`} justify="space-between" gap={3}>
-                            <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
-                              {getHistoryFieldLabel(change.label, t)}
-                            </Text>
-                            <Text fontSize="xs" fontWeight="600" textAlign="right" noOfLines={2}>
-                              {change.display}
-                            </Text>
-                          </HStack>
-                        ))}
-                      </VStack>
-                    )}
-
-                    {snapshot.legacyDetailsUnavailable && (
-                      <Text fontSize="xs" color={textMute} fontWeight="600">
-                        {t(
-                          "sessionPlayer.legacyHistoryDetailsUnavailable",
-                          "Séance effectuée. Les charges et répétitions n’étaient pas encore enregistrées par l’ancienne version du player."
-                        )}
-                      </Text>
-                    )}
-
-                    <HStack justify="space-between" mt={3} spacing={3}>
-                      <Text fontSize="xs" color={textMute} fontWeight="600">
-                        {localizeHistorySessionTitle(item.sessionTitle, t) || t("form.session", "Séance")}
-                      </Text>
-                      {totalVolume > 0 && (
-                        <Text fontSize="xs" fontWeight="600">
-                          {formatHistoryNumber(totalVolume)} kg
-                        </Text>
-                      )}
-                    </HStack>
-                  </Box>
-                )}
-              </Box>
-            );
-          })}
-          </VStack>
-          {historyItems.length > 6 && (
-            <Button
-              size="sm"
-              variant="outline"
-              w="full"
-              minH="36px"
-              h="auto"
-              py={2}
-              whiteSpace="normal"
-              borderRadius="full"
-              aria-expanded={showAllHistory}
-              aria-controls={historyListId}
-              onClick={() => setShowAllHistory((value) => !value)}
-            >
-              {showAllHistory
-                ? t("sessionPlayer.showLessHistory", "Voir moins")
-                : t("sessionPlayer.showAllHistory", "Voir tout l’historique")}
-            </Button>
-          )}
-        </VStack>
       )}
-        </>
+      {trackingOpen && !Details && <Text role="status">{t("common.loading", "Chargement...")}</Text>}
+      {Details && (
+        <Details open={trackingOpen} historyItems={historyItems} currentSessionSets={currentSessionSets}
+          loading={loading} language={language} textMute={textMute} prSnapshot={prSnapshot} prMainLine={prMainLine} />
       )}
     </Box>
   );

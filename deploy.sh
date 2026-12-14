@@ -15,6 +15,7 @@ REMOTE_CANARY_PORT="${REMOTE_CANARY_PORT:-5099}"
 REMOTE_MIN_FREE_MB="${REMOTE_MIN_FREE_MB:-1024}"
 # =================================
 
+VERBOSE=false
 ASSUME_YES=false
 ALLOW_DIRTY=false
 ALLOW_UNPUSHED=false
@@ -29,6 +30,7 @@ usage() {
 Usage: ./deploy.sh [options]
 
 Options:
+  --verbose                Affiche tous les logs des tests, builds et publications.
   --yes                    Ne demande pas de confirmation interactive.
   --allow-dirty            Autorise un working tree non committe.
   --allow-unpushed         Autorise des commits locaux non push.
@@ -51,6 +53,7 @@ EOF
 
 for arg in "$@"; do
   case "$arg" in
+    --verbose) VERBOSE=true ;;
     --yes) ASSUME_YES=true ;;
     --allow-dirty) ALLOW_DIRTY=true ;;
     --allow-unpushed) ALLOW_UNPUSHED=true ;;
@@ -107,10 +110,30 @@ need_command() {
   }
 }
 
+detail() {
+  if [ "$VERBOSE" = true ]; then echo "$@"; fi
+}
+
 run_step() {
-  echo
-  echo "==> $*"
-  "$@"
+  # Firebase Functions needs a real terminal for interactive confirmations.
+  if [ "$VERBOSE" = true ] || [[ "$1" == firebase && "${3:-}" == --only ]]; then
+    echo "==> $*"
+    "$@"
+    return
+  fi
+
+  local output status
+  if [ "$*" = "npm run build" ]; then echo "Build de production…"; fi
+  # pipefail preserves the original exit status. Keep no deployment logs on disk.
+  if output=$("$@" 2>&1 | tail -n 40); then
+    if [ "$*" = "npm run build" ]; then
+      printf '%s\n' "$output" | awk '/built in |initial total |SessionPlayer:|Tous les budgets/ { print }'
+    fi
+  else
+    status=$?
+    printf '\nÉchec de %s (code %s)\n%s\n' "$*" "$status" "$output" >&2
+    return "$status"
+  fi
 }
 
 ensure_clean_git() {
@@ -123,7 +146,7 @@ ensure_clean_git() {
   local commit
   branch="$(git rev-parse --abbrev-ref HEAD)"
   commit="$(git rev-parse --short HEAD)"
-  echo "Git: ${branch} @ ${commit}"
+  detail "Git: ${branch} @ ${commit}"
 
   if [ -n "$(git status --porcelain)" ]; then
     if [ "$ALLOW_DIRTY" != true ]; then
@@ -227,6 +250,7 @@ preflight() {
     return 0
   fi
 
+  echo "Contrôles locaux…"
   run_step npm run lint
   run_step npm run test:smoke
   run_step npm run test:release-regressions
@@ -237,6 +261,7 @@ preflight() {
   run_step npm run test:sport-engine
   run_step npm run build
   run_step npm --prefix backend audit --omit=dev --audit-level=moderate
+  echo "✓ Contrôles locaux et build validés."
 }
 
 firebase_deploy_if_requested() {
@@ -248,6 +273,7 @@ firebase_deploy_if_requested() {
   fi
 
   need_command firebase
+  echo "Publication Firebase…"
 
   if [ "$DEPLOY_FIRESTORE_RULES" = true ]; then
     run_step firebase deploy --non-interactive --only firestore:rules
@@ -313,11 +339,11 @@ cleanup() {
 trap cleanup EXIT
 
 open_remote_connection() {
-  echo "Ouverture d'une connexion SSH persistante vers ${USER}@${HOST}..."
+  detail "Ouverture d'une connexion SSH persistante vers ${USER}@${HOST}..."
   ssh "${SSH_OPTS[@]}" -MNf "${USER}@${HOST}"
   SSH_MASTER_STARTED=true
   ssh "${SSH_OPTS[@]}" -O check "${USER}@${HOST}" >/dev/null
-  echo "Connexion SSH validee. Elle sera reutilisee pendant tout le deploy."
+  detail "Connexion SSH validee. Elle sera reutilisee pendant tout le deploy."
 }
 
 prepare_remote_sudo() {
@@ -325,7 +351,7 @@ prepare_remote_sudo() {
   if ssh -T "${SSH_OPTS[@]}" "${USER}@${HOST}" \
     "sudo -k >/dev/null 2>&1; sudo -n true" >/dev/null 2>&1; then
     REMOTE_SUDO_REQUIRES_PASSWORD=false
-    echo "Autorisation sudo distante sans mot de passe validee."
+    detail "Autorisation sudo distante sans mot de passe validee."
     return 0
   fi
 
@@ -344,7 +370,7 @@ prepare_remote_sudo() {
     # les arguments visibles par les autres processus.
     if printf '%s\n' "$REMOTE_SUDO_PASSWORD" |
       ssh -T "${SSH_OPTS[@]}" "${USER}@${HOST}" "sudo -S -k -p '' -v"; then
-      echo "Mot de passe sudo valide."
+      detail "Mot de passe sudo valide."
       return 0
     fi
 
@@ -378,7 +404,7 @@ run_remote_deploy_script() {
 }
 
 prepare_remote_storage() {
-  echo "Preparation du nettoyage distant -> ${REMOTE_STORAGE_SCRIPT_LOCAL}"
+  detail "Preparation du nettoyage distant -> ${REMOTE_STORAGE_SCRIPT_LOCAL}"
   cat > "${REMOTE_STORAGE_SCRIPT_LOCAL}" <<'REMOTE_STORAGE_CLEANUP'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -435,10 +461,10 @@ echo "Espace disque disponible: $((available_kb / 1024)) Mo."
 REMOTE_STORAGE_CLEANUP
 
   chmod 700 "${REMOTE_STORAGE_SCRIPT_LOCAL}"
-  echo "Envoi du controle d'espace distant..."
+  detail "Envoi du controle d'espace distant..."
   scp "${SSH_OPTS[@]}" "${REMOTE_STORAGE_SCRIPT_LOCAL}" "${USER}@${HOST}:${REMOTE_STORAGE_SCRIPT}"
 
-  echo "Liberation et controle de l'espace distant..."
+  detail "Liberation et controle de l'espace distant..."
   if ! run_remote_root_script \
     "bash '${REMOTE_STORAGE_SCRIPT}' '${REMOTE_WEBROOT}' '${REMOTE_FRONT_RELEASES}' '${REMOTE_BACKUPS}' '${REMOTE_MIN_FREE_MB}'"; then
     ssh -T "${SSH_OPTS[@]}" "${USER}@${HOST}" "rm -f '${REMOTE_STORAGE_SCRIPT}'" || true
@@ -449,21 +475,30 @@ REMOTE_STORAGE_CLEANUP
 
 preflight
 
-echo
-echo "Resume du deploy:"
-echo "- VPS: front + backend"
-echo "- Host: ${USER}@${HOST}"
-echo "- Webroot: ${REMOTE_WEBROOT}"
-echo "- Releases front: ${REMOTE_FRONT_RELEASES}"
-echo "- Backend: ${REMOTE_BACKEND}"
-echo "- Firestore rules: ${DEPLOY_FIRESTORE_RULES}"
-echo "- Firestore indexes: ${DEPLOY_FIRESTORE_INDEXES}"
-echo "- Firebase Storage rules: ${DEPLOY_STORAGE_RULES}"
-echo "- Firebase functions: ${DEPLOY_FIREBASE_FUNCTIONS}"
-echo "- Node distant cible: ${REMOTE_NODE_VERSION}"
-echo "- Port canary backend: ${REMOTE_CANARY_PORT}"
-echo "- Espace distant minimal: ${REMOTE_MIN_FREE_MB} Mo"
-echo
+if [ "$VERBOSE" = true ]; then
+  echo
+  echo "Resume du deploy:"
+  echo "- VPS: front + backend"
+  echo "- Host: ${USER}@${HOST}"
+  echo "- Webroot: ${REMOTE_WEBROOT}"
+  echo "- Releases front: ${REMOTE_FRONT_RELEASES}"
+  echo "- Backend: ${REMOTE_BACKEND}"
+  echo "- Firestore rules: ${DEPLOY_FIRESTORE_RULES}"
+  echo "- Firestore indexes: ${DEPLOY_FIRESTORE_INDEXES}"
+  echo "- Firebase Storage rules: ${DEPLOY_STORAGE_RULES}"
+  echo "- Firebase functions: ${DEPLOY_FIREBASE_FUNCTIONS}"
+  echo "- Node distant cible: ${REMOTE_NODE_VERSION}"
+  echo "- Port canary backend: ${REMOTE_CANARY_PORT}"
+  echo "- Espace distant minimal: ${REMOTE_MIN_FREE_MB} Mo"
+  echo
+else
+  targets="VPS ${HOST} (front + backend)"
+  if [ "$DEPLOY_FIRESTORE_RULES" = true ]; then targets+=", Firestore"; fi
+  if [ "$DEPLOY_FIRESTORE_INDEXES" = true ]; then targets+=", index"; fi
+  if [ "$DEPLOY_STORAGE_RULES" = true ]; then targets+=", Storage"; fi
+  if [ "$DEPLOY_FIREBASE_FUNCTIONS" = true ]; then targets+=", Functions"; fi
+  echo "$targets"
+fi
 confirm "Lancer le deploy maintenant ?" || exit 1
 
 open_remote_connection
@@ -476,10 +511,10 @@ if [ ! -d dist ]; then
   exit 1
 fi
 
-echo "Archive dist -> ${ARCHIVE}"
+detail "Archive dist -> ${ARCHIVE}"
 COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar --no-xattrs -C dist -czf "${ARCHIVE}" .
 
-echo "Archive backend -> ${BACKEND_ARCHIVE}"
+detail "Archive backend -> ${BACKEND_ARCHIVE}"
 rm -rf "${BACKEND_STAGE}"
 mkdir -p "${BACKEND_STAGE}"
 COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar \
@@ -494,10 +529,14 @@ COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar \
 
 COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar --no-xattrs -C "${BACKEND_STAGE}" -czf "${BACKEND_ARCHIVE}" .
 
-echo "Preparation du script distant -> ${REMOTE_SCRIPT_LOCAL}"
+detail "Preparation du script distant -> ${REMOTE_SCRIPT_LOCAL}"
 cat > "${REMOTE_SCRIPT_LOCAL}" <<EOF
 #!/usr/bin/env bash
 set -Eeuo pipefail
+
+detail() {
+  if [ "$VERBOSE" = true ]; then echo "\$@"; fi
+}
 
 ARCHIVE="/tmp/${ARCHIVE}"
 BACKEND_ARCHIVE="/tmp/${BACKEND_ARCHIVE}"
@@ -591,7 +630,7 @@ resolve_remote_nginx() {
     [ -n "\$candidate" ] || continue
     if sudo_run test -x "\$candidate"; then
       NGINX_BIN="\$candidate"
-      echo "Nginx distant actif: \$NGINX_BIN"
+      detail "Nginx distant actif: \$NGINX_BIN"
       return 0
     fi
   done
@@ -639,21 +678,21 @@ activate_remote_node() {
     exit 1
   fi
 
-  echo "Node distant actif: \$(node -v)"
-  echo "npm distant actif: \$(npm -v)"
+  detail "Node distant actif: \$(node -v)"
+  detail "npm distant actif: \$(npm -v)"
   export NODE_INTERPRETER="\$(command -v node)"
-  echo "Interpreteur Node PM2: \$NODE_INTERPRETER"
+  detail "Interpreteur Node PM2: \$NODE_INTERPRETER"
 }
 
 activate_remote_node
 
-echo "Preparation dossiers..."
+detail "Preparation dossiers..."
 sudo_run mkdir -p "\$REMOTE_BACKUPS" "\$REMOTE_FRONT_RELEASES" "\$REMOTE_BACKEND"
 BK=""
 BK_BACKEND=""
 PREVIOUS_FRONT_TARGET=""
 
-echo "Extraction front dans release temporaire..."
+detail "Extraction front dans release temporaire..."
 sudo_run rm -rf "\$REMOTE_FRONT_RELEASE"
 sudo_run mkdir -p "\$REMOTE_FRONT_RELEASE"
 sudo_run tar -C "\$REMOTE_FRONT_RELEASE" -xzf "\$ARCHIVE"
@@ -667,20 +706,20 @@ fi
 # deja ouverte peut encore les demander apres un deploy. On les reporte dans
 # la nouvelle release avant la bascule, puis on ne garde que huit jours.
 if [ -d "\$REMOTE_WEBROOT/assets" ]; then
-  echo "Conservation des assets encore references par les navigateurs..."
+  detail "Conservation des assets encore references par les navigateurs..."
   sudo_run cp -an "\$REMOTE_WEBROOT/assets/." "\$REMOTE_FRONT_RELEASE/assets/"
 fi
 sudo_run find "\$REMOTE_FRONT_RELEASE/assets" -type f -mtime +8 -delete
 sudo_run chown -R www-data:www-data "\$REMOTE_FRONT_RELEASE"
 sudo_run chmod -R 755 "\$REMOTE_FRONT_RELEASE"
 
-echo "Extraction backend dans release temporaire..."
+detail "Extraction backend dans release temporaire..."
 rm -rf "\$REMOTE_BACKEND_RELEASE"
 mkdir -p "\$REMOTE_BACKEND_RELEASE"
 tar -C "\$REMOTE_BACKEND_RELEASE" -xzf "\$BACKEND_ARCHIVE"
 
 cd "\$REMOTE_BACKEND_RELEASE"
-echo "Installation dependances backend dans la release temporaire..."
+detail "Installation dependances backend dans la release temporaire..."
 if [ -f package-lock.json ]; then
   npm ci --omit=dev
 else
@@ -713,7 +752,7 @@ run_backend_canary() {
   local canary_log="/tmp/byl-backend-canary-${ts}.log"
   local canary_pid=""
 
-  echo "Test canary backend sur le port \$REMOTE_CANARY_PORT..."
+  detail "Test canary backend sur le port \$REMOTE_CANARY_PORT..."
   prepare_canary_env
 
   cd "\$REMOTE_BACKEND_RELEASE"
@@ -774,27 +813,27 @@ install_nginx_security_headers() {
 
   sudo_run "\$NGINX_BIN" -s reload
   sudo_run rm -f "\$backup"
-  echo "En-tetes de securite Nginx actualises."
+  detail "En-tetes de securite Nginx actualises."
 }
 
 install_nginx_security_headers
 
-echo "Nettoyage des secrets temporaires de la release backend..."
+detail "Nettoyage des secrets temporaires de la release backend..."
 rm -f \
   "\$REMOTE_BACKEND_RELEASE/.env" \
   "\$REMOTE_BACKEND_RELEASE/serviceAccountKey.json" \
   "\$REMOTE_BACKEND_RELEASE/firebase-service-account.json"
 
-echo "Backup front actuel..."
+detail "Backup front actuel..."
 if [ -d "\$REMOTE_WEBROOT" ] && [ "\$(ls -A "\$REMOTE_WEBROOT" 2>/dev/null | wc -l)" -gt 0 ]; then
   BK="\$REMOTE_BACKUPS/byl-\$(date +%Y%m%d-%H%M%S).tgz"
   sudo_run tar -C "\$REMOTE_WEBROOT" -czf "\$BK" .
-  echo "Backup front: \$BK"
+  detail "Backup front: \$BK"
 else
-  echo "Pas de front existant a sauvegarder."
+  detail "Pas de front existant a sauvegarder."
 fi
 
-echo "Backup backend actuel..."
+detail "Backup backend actuel..."
 if [ -f "\$REMOTE_BACKEND/app.js" ] && [ -f "\$REMOTE_BACKEND/package.json" ]; then
   BK_BACKEND="\$REMOTE_BACKUPS/byl-backend-\$(date +%Y%m%d-%H%M%S).tgz"
   sudo_run tar \
@@ -802,7 +841,7 @@ if [ -f "\$REMOTE_BACKEND/app.js" ] && [ -f "\$REMOTE_BACKEND/package.json" ]; t
     --exclude "./*.log" \
     -C "\$REMOTE_BACKEND" \
     -czf "\$BK_BACKEND" .
-  echo "Backup backend: \$BK_BACKEND"
+  detail "Backup backend: \$BK_BACKEND"
 else
   echo "Backend actuel incomplet: il ne sera pas utilise comme sauvegarde."
   while IFS= read -r backup_candidate; do
@@ -907,11 +946,11 @@ fi
 
 trap handle_release_error ERR
 
-echo "Publication front atomique..."
+detail "Publication front atomique..."
 activate_front_release "\$REMOTE_FRONT_RELEASE"
-echo "Front actif: \$(readlink -f "\$REMOTE_WEBROOT")"
+detail "Front actif: \$(readlink -f "\$REMOTE_WEBROOT")"
 
-echo "Publication backend..."
+detail "Publication backend..."
 if command -v rsync >/dev/null 2>&1; then
   sudo_run rsync -a --delete \
     --exclude ".env" \
@@ -919,7 +958,7 @@ if command -v rsync >/dev/null 2>&1; then
     --exclude "firebase-service-account.json" \
     "\$REMOTE_BACKEND_RELEASE"/ "\$REMOTE_BACKEND"/
 else
-  echo "Preparation de l'archive de synchronisation backend..."
+  detail "Preparation de l'archive de synchronisation backend..."
   rm -f "\$REMOTE_BACKEND_SYNC_ARCHIVE"
   tar \
     --exclude ".env" \
@@ -941,10 +980,10 @@ fi
 sudo_run chown -R "\$USER":"\$USER" "\$REMOTE_BACKEND"
 
 cd "\$REMOTE_BACKEND"
-echo "Reload PM2..."
+detail "Reload PM2..."
 NODE_INTERPRETER="\$NODE_INTERPRETER" pm2 startOrReload ecosystem.config.js --update-env
 
-echo "Verification API..."
+detail "Verification API..."
 remote_env_port=""
 if [ -f "\$REMOTE_BACKEND/.env" ]; then
   remote_env_port="\$(awk -F= '/^PORT=/ {print \$2; exit}' "\$REMOTE_BACKEND/.env" | tr -d '\"'\''[:space:]' || true)"
@@ -1008,12 +1047,12 @@ fi
 
 trap - ERR
 
-echo "Nettoyage distant..."
+detail "Nettoyage distant..."
 sudo_run rm -f "\$ARCHIVE" "\$BACKEND_ARCHIVE"
 rm -rf "\$REMOTE_BACKEND_RELEASE"
 rm -f "\$REMOTE_SCRIPT"
 
-echo "Nettoyage des anciennes releases front (plus de 9 jours)..."
+detail "Nettoyage des anciennes releases front (plus de 9 jours)..."
 active_front_target="\$(readlink -f "\$REMOTE_WEBROOT")"
 while IFS= read -r old_release; do
   if [ "\$old_release" != "\$active_front_target" ]; then
@@ -1024,14 +1063,23 @@ done < <(sudo_run find "\$REMOTE_FRONT_RELEASES" -mindepth 1 -maxdepth 1 -type d
 REMOTE_SUDO_PASSWORD=""
 trap - EXIT
 
-echo "Deploy distant termine."
+detail "Deploy distant termine."
 EOF
 
-echo "Upload vers ${USER}@${HOST}:/tmp/"
+if [ "$VERBOSE" = true ]; then echo "Upload vers ${USER}@${HOST}:/tmp/"; fi
 scp "${SSH_OPTS[@]}" "${ARCHIVE}" "${BACKEND_ARCHIVE}" "${REMOTE_SCRIPT_LOCAL}" "${USER}@${HOST}:/tmp/"
 scp "${SSH_OPTS[@]}" "${NGINX_SECURITY_HEADERS_LOCAL}" "${USER}@${HOST}:${REMOTE_NGINX_SECURITY_HEADERS_UPLOAD}"
 
-echo "Deploiement sur le serveur..."
-run_remote_deploy_script
+echo "Publication VPS…"
+if [ "$VERBOSE" = true ]; then
+  run_remote_deploy_script
+else
+  # Only discard routine PM2 tables. Always pass through errors and rollback logs.
+  run_remote_deploy_script | awk '
+    /[Ee]chec|[Rr]ollback|[Ee]rror|[Aa]ttention|[Ww]arn|[Rr]estauration|[Ss]tatut PM2/ { diagnostics = 1 }
+    !diagnostics && (/^(┌|│|└|├)/ || /^\[PM2\] (Applying action|Process successfully|\[)/) { next }
+    { print; fflush() }
+  '
+fi
 
 echo "Deploy termine."
