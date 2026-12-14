@@ -9,3 +9,6 @@ Nouveaux ExerciseHistoryDetails.jsx et playerHistoryFormat.js absents.
 D10. Même HEAD et worktrees que P1. Sortie concise, garder confirmations et contrôles.
 aa7eee630fa4cbf4faca59f68203232ddf994df2b7eb688907d61fa542965472  deploy.sh
 e742da11cc6eff1f460bfd2a6687d97958e1d225f9e93681efabf7f6d81a2cf6  scripts/testDeployContract.mjs
+D11 correction ciblée des bornes du test de paquet backend. Branche et worktrees inchangés, arbre propre au démarrage sur d563bd179779ec21396666b9af3eee1d0d40467f.
+6a9f60c4e92a414d5331ff10f36417aff4ea55d62bd81db8f1443d7d4ffe416e  scripts/testBackendPackage.cjs
+04dedd9cb7514dd05f1f425b538b5b366fe3b839a0611d79c7eaedeb115d284a  deploy.sh

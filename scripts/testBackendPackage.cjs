@@ -1,12 +1,17 @@
 // Build and extract the exact backend archive recipe used by deploy.sh.
 // No SSH, deployment, credentials, or production services are involved.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{execFileSync}=require('node:child_process');
-const root=path.resolve(__dirname,'..'),temporary=fs.mkdtempSync(path.join(os.tmpdir(),'byl-backend-package-'));
-const artifact=path.join(temporary,'release'),stage=path.join(temporary,'stage'),archive=path.join(temporary,'backend.tgz');
+const root=path.resolve(__dirname,'..');
 const recipe=fs.readFileSync(path.join(root,'deploy.sh'),'utf8');
-const start=recipe.indexOf('rm -rf "${BACKEND_STAGE}"',recipe.indexOf('echo "Archive backend'));
-const end=recipe.indexOf('echo "Preparation du script distant',start);
-assert(start>0&&end>start,'Deployment archive recipe not found');
+// Match the staging and compression commands, independent of log wording.
+// The cleanup trap also removes BACKEND_STAGE, but never recreates it.
+const start=recipe.indexOf('rm -rf "${BACKEND_STAGE}"\nmkdir -p "${BACKEND_STAGE}"');
+const finalCommand='tar --no-xattrs -C "${BACKEND_STAGE}" -czf "${BACKEND_ARCHIVE}" .';
+const compression=recipe.indexOf(finalCommand,start);
+assert(start>=0 && compression>start,'Deployment archive recipe not found');
+const end=compression+finalCommand.length;
+const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'byl-backend-package-'));
+const artifact=path.join(temporary,'release'),stage=path.join(temporary,'stage'),archive=path.join(temporary,'backend.tgz');
 const smoke=`
 const assert=require('node:assert/strict');
 const {readDashboardBundles}=require('./utils/coachDashboardBundles');
