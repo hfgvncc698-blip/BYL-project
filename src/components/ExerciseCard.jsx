@@ -847,6 +847,7 @@ function ExerciseCardComponent({
       )}
 
       <Box
+        data-lift=""
         bg={bg}
         border="1px solid"
         borderColor={border}
@@ -857,7 +858,6 @@ function ExerciseCardComponent({
         transition="all .16s ease"
         _hover={{
           borderColor: strongBorder,
-          transform: "translateY(-1px)",
           boxShadow: "md",
         }}
         color={text}
@@ -1063,19 +1063,18 @@ function ExerciseCardComponent({
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        isCentered={false}
-        size={{ base: "full", md: "5xl" }}
+        isCentered
+        size="5xl"
         scrollBehavior="inside"
-        motionPreset="slideInBottom"
+        motionPreset="none"
       >
         <ModalOverlay bg={modalOverlayBg} backdropFilter="blur(6px)" />
         <ModalContent
-          borderRadius={{ base: 0, md: "28px" }}
+          borderRadius="28px"
           bg={bg}
           color={text}
           my={{ base: 0, md: 6 }}
-          h={{ base: "100dvh", md: "auto" }}
-          maxH={{ base: "100dvh", md: "calc(100vh - 3rem)" }}
+          maxH={{ base: "82dvh", md: "calc(100vh - 3rem)" }}
           display="flex"
           flexDirection="column"
           overflow="hidden"

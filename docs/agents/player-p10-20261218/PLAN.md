@@ -1,0 +1,84 @@
+# P10 Couronne du lecteur, compteurs clients et traductions
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/Navbar.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+55128da4a98127acabbbe5382af46afa539d444c201e132ec94d9c8faea0e0e7  src/components/Clients.jsx
+30ed0ce7d869b7e3b8910343fac52995532da8712fc7cca75a0bc043732f1dbc  src/components/SessionPlayer.jsx
+7ebc1cd57c7248d72079a57ff4b2035842ab0f2656496a05eeadbda0ee475a35  src/components/SessionPlayerSettings.css
+b0de760cb96030726419a23e15987c1910827daeec6b5b9a7e8ffff452e4ee7f  src/components/session/PlayerMotion.jsx
+767afbffc3b75c25472b1d5c11a53182882bb149fbe51d031a79c23d416c38c8  src/components/session/metricSwipe.js
+5513f5dc28ca101fe5f1c5277277a8586e894d86748ce9ffd55918e5c212a2b3  src/i18n/locales/ar/common.json
+82e8fd9653858fdeedefc116eb188b206234fefb7964a00c3ea8f55ef75d0477  src/i18n/locales/de/common.json
+c9db21ee888f94d940d46d6e3762a41ea755a45d6d49ba838ae2c056548130fe  src/i18n/locales/en/common.json
+dea9c5f2b92df29e9e7a3b7d346058e89bfceb4817b0e0605b9d05dfebd6e8b4  src/i18n/locales/es/common.json
+103a327a9b11833df1486f14345e228a4adb5cdf18f5129a1f3f7d7d79c9500a  src/i18n/locales/fr/common.json
+0706afa03834d77ada3aa3240f171fe7b7b68cfd588778823b525765b6e6935e  src/i18n/locales/it/common.json
+08ba699894a36a2c40df3e64ab0dcf62998438abad70a2446b04e0442761e2c7  src/i18n/locales/ru/common.json

@@ -1,3 +1,7 @@
+import { useCoachSpaces } from "../hooks/useCoachSpaces";
+import { InvitationBadge } from "./CoachSpacesLink";
+import DrawerContent from "./ui/DesktopDrawerContent";
+import { newActionIcon } from "../styles/mobileDock";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
 import PlanInclusionBadge from "./PlanInclusionBadge";
 // src/components/Navbar.jsx
@@ -26,7 +30,6 @@ import {
   VStack,
   Drawer,
   DrawerOverlay,
-  DrawerContent,
   DrawerCloseButton,
   DrawerHeader,
   DrawerBody,
@@ -278,6 +281,13 @@ export default function Navbar() {
     navigate(ROUTES.clientQuestionnaire);
   };
 
+  const [desktopMenuOpen, setDesktopMenuOpen] = React.useState(false);
+  const spaces = useCoachSpaces(user, showCoachUI && !isClubContext && !isAuthPage, {
+    live: true, menuOpen: desktopMenuOpen || mobileNav.isOpen,
+  });
+  const invitationCount = spaces?.count || 0;
+  const menuLabel = nav("nav.open_menu", "Ouvrir le menu") +
+    (invitationCount ? ", " + nav("coachSpaces.invitations", "Invitations") + " " + invitationCount : "");
   const coachLinks = [
     { label: nav("nav.dashboard", "Tableau de bord"), to: ROUTES.coachDashboard, icon: MdOutlineHome },
     { label: nav("messaging.title", "Messagerie"), to: ROUTES.messaging, icon: MdOutlineChat },
@@ -288,6 +298,7 @@ export default function Navbar() {
     { label: nav("nav.exercise_bank", "Banque d'exercices"), to: ROUTES.exerciseBank, icon: MdOutlineLibraryBooks },
     { label: nav("nav.statistics", "Statistiques"), to: ROUTES.coachStats, icon: MdOutlineInsights },
     { label: nav("nav.offers_payments", "Offres et paiements"), to: ROUTES.coachOffers, icon: MdOutlinePayments },
+    ...(spaces?.visible ? [{ label: nav("coachSpaces.title", "Mes espaces"), to: "/coach/spaces", icon: MdOutlineSpaceDashboard }] : []),
     { label: nav("nav.profile", "Profil"), to: ROUTES.coachProfile, icon: MdOutlinePerson },
   ];
 
@@ -478,11 +489,20 @@ export default function Navbar() {
     return () => window.removeEventListener('club-open-new', open);
   }, [isClubOwner, choiceModal.onOpen]);
 
-  const QuickCoachActions = ({ compact = false, onAfterClick }) => (
+  React.useEffect(() => {
+    if (!isClubOwner) return;
+    const publish = detail => window.dispatchEvent(new CustomEvent("club-new-visibility", { detail }));
+    publish(choiceModal.isOpen);
+    if (choiceModal.isOpen) return () => publish(false);
+  }, [isClubOwner, choiceModal.isOpen]);
+
+  const renderQuickCoachActions = ({ compact = false, onAfterClick }) => (
     <HStack spacing={2} flexWrap="wrap">
       <Button
         data-tour="coach-new"
-        leftIcon={<AddIcon />}
+        aria-haspopup="dialog"
+        aria-expanded={choiceModal.isOpen}
+        leftIcon={<AddIcon sx={newActionIcon(choiceModal.isOpen)} />}
         size={compact ? "sm" : "md"}
         h={compact ? "40px" : "44px"}
         px={compact ? 4 : 5}
@@ -576,7 +596,7 @@ export default function Navbar() {
             )}
 
             <HStack spacing={3} flexShrink={0}>
-                {showCoachUI && <QuickCoachActions compact />}
+                {showCoachUI && renderQuickCoachActions({ compact: true })}
 
                 {isClient && (
                   <Button
@@ -598,9 +618,12 @@ export default function Navbar() {
                   </Button>
                 )}
 
-                <Menu placement="bottom-end" isLazy strategy="fixed" gutter={10}>
+                <Menu onOpen={() => setDesktopMenuOpen(true)} onClose={() => setDesktopMenuOpen(false)} placement="bottom-end" isLazy strategy="fixed" gutter={10}>
               <MenuButton
                 as={Button}
+                position="relative"
+                overflow="visible"
+                aria-label={invitationCount ? menuLabel : undefined}
                 rightIcon={<ChevronDownIcon />}
                 variant="outline"
                 borderRadius="18px"
@@ -640,6 +663,7 @@ export default function Navbar() {
                       : accountMenuLabel}
                   </Text>
                 </HStack>
+                <InvitationBadge count={invitationCount} corner />
               </MenuButton>
 
               <Portal>
@@ -728,8 +752,9 @@ export default function Navbar() {
                             </Text>
                           </HStack>
                           <HStack spacing={2} flexShrink={0}>
+                            {link.to === "/coach/spaces" && <InvitationBadge count={spaces?.count} />}
                             {link.to === ROUTES.messaging && messagingUnreadCount ? (
-                              <Badge minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" borderRadius="full" bg="red.500" color="white">
+                              <Badge className="byl-notify" minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" borderRadius="full" bg="red.500" color="white">
                                 {messagingUnreadCount > 9 ? "9+" : messagingUnreadCount}
                               </Badge>
                             ) : null}
@@ -927,11 +952,16 @@ export default function Navbar() {
 
         {!isDesktop && !isAuthPage && (
           <HStack spacing={2}>
-            {isClubOwner && <Box display={location.pathname === "/club-dashboard" || location.pathname.startsWith("/club-dashboard/") ? { base: "none", md: "block" } : "block"}><QuickCoachActions compact /></Box>}
+            {isClubOwner && <Box display={location.pathname === "/club-dashboard" || location.pathname.startsWith("/club-dashboard/") ? { base: "none", md: "block" } : "block"}>{renderQuickCoachActions({ compact: true })}</Box>}
             {user ? (
               <IconButton
-                aria-label={nav("nav.open_menu", "Ouvrir le menu")}
-                icon={<HamburgerIcon />}
+                aria-label={menuLabel}
+                position="relative"
+                overflow="visible"
+                icon={<Box as="span" display="inline-flex">
+                  <HamburgerIcon />
+                  <InvitationBadge count={invitationCount} corner />
+                </Box>}
                 borderRadius="16px"
                 variant="outline"
                 borderColor={actionBorder}
@@ -1031,7 +1061,7 @@ export default function Navbar() {
                     >
                       {t("dashboard.cards.eyebrow_actions", "Actions")}
                     </Text>
-                    <QuickCoachActions compact onAfterClick={mobileNav.onClose} />
+                    {renderQuickCoachActions({ compact: true, onAfterClick: mobileNav.onClose })}
                   </VStack>
                 </Box>
               )}
@@ -1122,8 +1152,9 @@ export default function Navbar() {
                         </Text>
                       </HStack>
                       <HStack spacing={2} flexShrink={0}>
+                        {link.to === "/coach/spaces" && <InvitationBadge count={spaces?.count} />}
                         {link.to === ROUTES.messaging && messagingUnreadCount ? (
-                          <Badge minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" borderRadius="full" bg="red.500" color="white">
+                          <Badge className="byl-notify" minW="22px" h="22px" display="flex" alignItems="center" justifyContent="center" borderRadius="full" bg="red.500" color="white">
                             {messagingUnreadCount > 9 ? "9+" : messagingUnreadCount}
                           </Badge>
                         ) : null}

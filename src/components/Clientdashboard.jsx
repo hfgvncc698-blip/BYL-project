@@ -1,3 +1,5 @@
+import "./dashboard/clientMetrics.css";
+import { DashboardCount, DashboardWeek } from "./dashboard/DashboardMotion";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import {formatLocalDateKey} from '../utils/calendarWindow.mjs';
 import { buildSharedNutritionSummary, sortSharedNutrition } from "../utils/sharedNutritionSummary";
@@ -17,7 +19,7 @@ import ClubLogo from "./dashboard/ClubLogo";
 import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Box, Heading, Text, Button, Flex, HStack, useColorModeValue,
-  Spinner, Table, Thead, Tbody, Tr, Th, Td,
+  Table, Thead, Tbody, Tr, Th, Td,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton,
   ModalBody, ModalFooter, FormControl, FormLabel, Input, Checkbox,
   VStack, Progress, Badge, useToast, Divider, Link as ChakraLink,
@@ -96,6 +98,34 @@ const CalendarStatusSelect = lazy(() => import('./calendar/CalendarStatusSelect'
 const ClientCancellationForm = lazy(() => import('./dashboard/ClientCancellationForm'));
 const ClientCancellationUpdates = lazy(() => import('./dashboard/ClientCancellationUpdates'));
 const ClientNutritionSharedSection = React.lazy(() => import("./ClientNutritionSharedSection.jsx"));
+// Keep the counters mounted across calendar and dashboard updates.
+function ClientStatTile({ label, value, helper, icon, accent, action, line = false }) {
+  const { textColor, subtleText } = useAppTheme();
+  const content = (
+    <div className={line ? "client-metric client-metric--line" : "client-metric"}>
+      <HStack spacing={3} minW={0}>
+        <div className="client-metric__icon">
+          <Icon as={icon} color={accent} boxSize={line ? "19px" : "21px"} />
+        </div>
+        <Box minW={0}>
+          <Text fontWeight="600" noOfLines={line ? 1 : undefined} color={textColor}
+            fontSize={line ? "md" : { base: "md", md: "lg" }} lineHeight={line ? undefined : "1.15"}>{label}</Text>
+          {helper && <Text mt={line ? 0 : 1} fontSize="sm" color={subtleText}
+            lineHeight={line ? undefined : "1.3"} noOfLines={line ? 1 : 2}>{helper}</Text>}
+        </Box>
+      </HStack>
+      <div className="client-metric__value"><DashboardCount key={value} value={value} /></div>
+    </div>
+  );
+  if (line) return content;
+  return (
+    <div className="client-metric-card">
+      {content}
+      {action && <Box mt={3}>{action}</Box>}
+    </div>
+  );
+}
+
   const ClientCardShell = ({ title, subtitle, action, icon, children, minH, activeBlue, surfaceBgStrong, borderColor, glassShadow, modeValue, subtleText, textColor, accent = activeBlue, ...boxProps }) => (
     <Box
       bg={surfaceBgStrong}
@@ -729,7 +759,7 @@ function PremiumDetailsModal({ isOpen, onClose, program, loadingDetails, onBuy, 
           </Box>
 
           {loadingDetails ? (
-            <HStack mt={2}><Spinner size="sm" /><Text color={muted}>{t('common.loading_details')}</Text></HStack>
+            <AppLoading compact minH="64px" label={t('common.loading_details')} />
           ) : (
             <Text color={muted}>
               {program.recap || program.shortDesc || t('premium.default_desc')}
@@ -1315,7 +1345,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             const latestSessionDefinition = Number.isFinite(latestSessionIndex)
               ? latestSessionRecord?.resumeState?.sessionDraft || p.sessions?.[latestSessionIndex]
               : null;
-            const latestMainWorkoutCompleted = hasReachedMainWorkoutCompletion(
+            const hasCheckpoint = latestSessionRecord?.resumeState?.version === 2;
+            const latestMainWorkoutCompleted = !hasCheckpoint && hasReachedMainWorkoutCompletion(
               latestSessionRecord,
               latestSessionDefinition
             );
@@ -1335,7 +1366,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
               latestPct > 0 &&
               latestPct < 90 &&
               Number.isFinite(latestSessionIndex) &&
-              !finishedIdx.has(latestSessionIndex);
+              (hasCheckpoint || !finishedIdx.has(latestSessionIndex));
 
             const resumeSessionIndex = hasResumePoint ? latestSessionIndex : nextIndex;
             const resumeSession = Array.isArray(p.sessions) ? p.sessions[resumeSessionIndex] : null;
@@ -1399,6 +1430,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
               _nextSessionLabel: nextSessionLabel,
               _freshNextSessionIndex: freshNextSessionIndex,
               _freshNextSessionLabel: freshNextSessionLabel,
+              _resumeCalendarEventId: hasResumePoint ? latestSessionRecord?.calendarEventId : undefined,
               _resumeSessionIndex: resumeSessionIndex,
               _resumeSessionLabel: resumeSessionLabel,
               _resumeExerciseIndex: resumeExerciseIndex,
@@ -1598,6 +1630,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           resumeSet,
           resumeSessionIndex,
           resumePct: p?._resumePct ?? null,
+          calendarEventId: p._resumeCalendarEventId,
         },
       }
     );
@@ -2573,53 +2606,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     }
     handlePrimaryTodayAction();
   };
-  const ClientStatTile = ({ label, value, helper, icon, accent = activeBlue, action = null }) => (
-    <Box
-      bg={surfaceBgStrong}
-      border="1px solid"
-      borderColor={borderColor}
-      borderRadius={{ base: "20px", md: "22px" }}
-      p={{ base: 3.5, md: 4 }}
-      boxShadow={modeValue("0 10px 28px rgba(15,23,42,0.055)", "none")}
-      minH="112px"
-      position="relative"
-      overflow="hidden"
-    >
-      <Flex justify="space-between" align="center" gap={4} position="relative" zIndex={1} minH="58px">
-        <HStack spacing={3} minW={0} align="center">
-          <Flex
-            w="44px"
-            h="44px"
-            borderRadius="14px"
-            bg={modeValue("rgba(15,23,42,0.035)", "rgba(255,255,255,0.045)")}
-            border="1px solid"
-            borderColor={borderColor}
-            color={accent}
-            align="center"
-            justify="center"
-            flexShrink={0}
-          >
-            <Icon as={icon} boxSize="21px" />
-          </Flex>
-          <Box minW={0}>
-            <Text fontSize={{ base: "md", md: "lg" }} color={textColor} fontWeight="600" lineHeight="1.15">
-              {label}
-            </Text>
-            {helper ? (
-              <Text mt={1} fontSize="sm" color={subtleText} lineHeight="1.3" noOfLines={2}>
-                {helper}
-              </Text>
-            ) : null}
-          </Box>
-        </HStack>
-        <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="600" letterSpacing="-0.04em" lineHeight="1" flexShrink={0}>
-          {value}
-        </Text>
-      </Flex>
-      {action ? <Box mt={3}>{action}</Box> : null}
-    </Box>
-  );
-
   const DashboardAction = ({
     icon,
     title,
@@ -2703,31 +2689,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     );
   };
 
-  const MetricLine = ({ label, value, helper, icon, accent = activeBlue }) => (
-    <Flex
-      align="center"
-      justify="space-between"
-      gap={4}
-      py={3}
-      borderBottom="1px solid"
-      borderColor={borderColor}
-      _last={{ borderBottom: 0, pb: 0 }}
-    >
-      <HStack spacing={3} minW={0}>
-        <Flex w="40px" h="40px" borderRadius="14px" bg={modeValue("rgba(15,23,42,0.035)", "rgba(255,255,255,0.045)")} border="1px solid" borderColor={borderColor} color={accent} align="center" justify="center" flexShrink={0}>
-          <Icon as={icon} boxSize="19px" />
-        </Flex>
-        <Box minW={0}>
-          <Text fontWeight="600" noOfLines={1}>{label}</Text>
-          {helper ? <Text fontSize="sm" color={subtleText} noOfLines={1}>{helper}</Text> : null}
-        </Box>
-      </HStack>
-      <Text fontSize="2xl" fontWeight="600" lineHeight="1" flexShrink={0}>
-        {value}
-      </Text>
-    </Flex>
-  );
-
   const ActionLine = ({ label, value, helper, icon, buttonLabel, onClick, accent = activeBlue, isDisabled = false }) => (
     <Flex
       align={{ base: "stretch", md: "center" }}
@@ -2764,7 +2725,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     </Flex>
   );
 
-  if (!user) return <AppLoading label={t("common.loading", "Chargement...")} />;
+  if (!user) return <AppLoading />;
 
   return (
     <Box
@@ -2836,7 +2797,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         zIndex={1}
         aria-readonly={previewMode ? "true" : undefined}
       >
-      <Box mb={4}>
+      <Box mb={4} className="byl-rise">
           <Box
             bg={surfaceBgStrong}
             bgImage={modeValue(
@@ -3024,10 +2985,10 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                                 {t("auto.Clientdashboard.progression_programme_actif", "Progression du programme actif")}
                               </Text>
                               <Text fontSize="xs" fontWeight="600" flexShrink={0}>
-                                {sportDataPending ? "..." : `${Math.round(focusProgrammeProgress)}%`}
+                                {sportDataPending ? "..." : <><DashboardCount value={Math.round(focusProgrammeProgress)} />%</>}
                               </Text>
                             </HStack>
-                            <Progress
+                            <Progress className="byl-progress"
                               mt={1.5}
                               value={sportDataPending ? 12 : focusProgrammeProgress}
                               size="xs"
@@ -3142,8 +3103,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   textAlign="left"
                   disabled={sportDataPending}
                   aria-busy={sportDataPending}
+                  data-lift=""
                   cursor={sportDataPending ? "default" : "pointer"}
-                  transition="background-color 0.15s ease, border-color 0.15s ease"
                   onClick={sportDataPending ? undefined : () => navigate(hasSportPrograms ? '/mes-programmes' : '/nutrition')}
                   _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   flex={{ md: "1.6", lg: "1.15" }}
@@ -3154,14 +3115,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                         {allProgramsCompleted ? t("auto.Clientdashboard.cycle_termine", "Cycle terminé") : hasSportPrograms ? t("auto.Clientdashboard.progression_globale", "Progression globale") : t("auto.Clientdashboard.plan_nutrition", "Plan nutrition")}
                       </Text>
                       <Text mt={1} fontWeight="600" fontSize="2xl" lineHeight="1">
-                        {sportDataPending ? "..." : hasSportPrograms ? `${motivationStats.percentAll}%` : t("auto.Clientdashboard.actif_status", "Actif")}
+                        {sportDataPending ? "..." : hasSportPrograms ? <><DashboardCount value={motivationStats.percentAll} />%</> : t("auto.Clientdashboard.actif_status", "Actif")}
                       </Text>
                     </Box>
                     <Circle size="46px" bg={`${activeBlue}18`} color={activeBlue}>
                       <Icon as={allProgramsCompleted ? MdOutlineStars : hasSportPrograms ? MdOutlineFlag : MdOutlineRestaurantMenu} boxSize="22px" />
                     </Circle>
                   </HStack>
-                  <Progress mt={2} value={sportDataPending ? 12 : hasSportPrograms ? motivationStats.percentAll : 100} size="sm" borderRadius="full" isIndeterminate={sportDataPending} bg={progressTrackBg} sx={brandProgressSx} />
+                  <Progress className="byl-progress" mt={2} value={sportDataPending ? 12 : hasSportPrograms ? motivationStats.percentAll : 100} size="sm" borderRadius="full" isIndeterminate={sportDataPending} bg={progressTrackBg} sx={brandProgressSx} />
                   <Text mt={1.5} fontSize="sm" color={mutedText}>
                     {sportDataPending
                       ? t("auto.Clientdashboard.recuperation_de_tes_programmes", "Récupération de tes programmes...")
@@ -3185,8 +3146,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                     textAlign="left"
                     disabled={sportDataPending}
                   aria-busy={sportDataPending}
+                  data-lift=""
                   cursor={sportDataPending ? "default" : "pointer"}
-                    transition="background-color 0.15s ease, border-color 0.15s ease"
                     onClick={sportDataPending ? undefined : () => hasSportPrograms ? setAddOpen(true) : navigate('/nutrition?tab=menu')}
                     _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   >
@@ -3202,7 +3163,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                         </Text>
                       </Box>
                       <Text fontWeight="600" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
-                        {sportDataPending ? "..." : hasSportPrograms ? todayOverview.validated : t("auto.Clientdashboard.pret", "Prêt")}
+                        {sportDataPending ? "..." : hasSportPrograms ? <DashboardCount value={todayOverview.validated} /> : t("auto.Clientdashboard.pret", "Prêt")}
                       </Text>
                     </Flex>
                   </Box>
@@ -3217,8 +3178,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                     textAlign="left"
                     disabled={sportDataPending}
                   aria-busy={sportDataPending}
+                  data-lift=""
                   cursor={sportDataPending ? "default" : "pointer"}
-                    transition="background-color 0.15s ease, border-color 0.15s ease"
                     onClick={sportDataPending ? undefined : () => navigate(hasSportPrograms ? '/mes-programmes' : '/nutrition?tab=shoppingList')}
                     _hover={sportDataPending ? undefined : { borderColor: borderStrong, bg: appTheme.surfaceSoft }}
                   >
@@ -3232,7 +3193,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                         </Text>
                       </Box>
                       <Text fontWeight="600" fontSize="2xl" lineHeight="1" letterSpacing="-0.04em" flexShrink={0}>
-                        {sportDataPending ? "..." : allProgramsCompleted ? t("common.yes", "Oui") : hasSportPrograms ? remainingSessions : "OK"}
+                        {sportDataPending ? "..." : allProgramsCompleted ? t("common.yes", "Oui") : hasSportPrograms ? <DashboardCount value={remainingSessions} /> : "OK"}
                       </Text>
                     </Flex>
                   </Box>
@@ -3345,7 +3306,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         </SimpleGrid>
       ) : null}
 
-      <SimpleGrid display={{ base: "none", md: showSportSections ? "grid" : "none" }} columns={{ md: 3 }} spacing={4} mb={5}>
+      <SimpleGrid className="byl-rise byl-step-2" display={{ base: "none", md: showSportSections ? "grid" : "none" }} columns={{ md: 3 }} spacing={4} mb={5}>
         <ClientStatTile
           label={t("dashboard.cards.upcoming_title", "Séances à venir")}
           value={upcomingSessions.length}
@@ -3391,21 +3352,21 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             minH="100%"
             accent={activeBlue}
           >
-            <MetricLine
+            <ClientStatTile line
               label={t("auto.Clientdashboard.cette_semaine", "Cette semaine")}
               value={motivationStats.validatedThisWeek}
               helper={t("auto.Clientdashboard.seances_validees", "séances validées")}
               icon={MdOutlineChecklist}
               accent={activeBlue}
             />
-            <MetricLine
+            <ClientStatTile line
               label={t("auto.Clientdashboard.regularite", "Régularité")}
               value={motivationStats.streak > 0 ? `${motivationStats.streak}j` : '—'}
               helper={clubText(motivationStats.streak > 0 ? "série en cours" : "à relancer tranquillement")}
               icon={MdOutlineTrendingUp}
               accent={activeBlue}
             />
-            <MetricLine
+            <ClientStatTile line
               label={t("auto.Clientdashboard.ressenti", "Ressenti")}
               value={averageRating ? `${averageRating}/5` : '—'}
               helper={clubText(averageRating ? "difficulté moyenne" : "pas encore assez de notes")}
@@ -3432,14 +3393,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   <Text mt={3} color={mutedText} lineHeight="1.6">{t("auto.Clientdashboard.tu_peux_garder_ce_cycle_comme_reference_consulter_", "Tu peux garder ce cycle comme référence, consulter les statistiques, puis choisir un programme plus adapté à ton prochain objectif.")}</Text>
                 </Box>
                 <Box>
-                  <MetricLine
+                  <ClientStatTile line
                     label={t("auto.Clientdashboard.seances_validees_2", "Séances validées")}
                     value={motivationStats.doneAll}
                     helper={`${programmes.length} programme${programmes.length > 1 ? 's' : ''} terminé${programmes.length > 1 ? 's' : ''}`}
                     icon={MdOutlineChecklist}
                     accent={activeBlue}
                   />
-                  <MetricLine
+                  <ClientStatTile line
                     label={t("auto.Clientdashboard.ce_mois_ci", "Ce mois-ci")}
                     value={motivationStats.validatedThisMonth}
                     helper={t("auto.Clientdashboard.seances_terminees_recemment", "séances terminées récemment")}
@@ -3479,7 +3440,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                       {focusProgramme._done}/{focusProgramme._total}
                     </Text>
                   </HStack>
-                  <Progress mt={2} value={focusProgramme._visualPercent ?? focusProgramme._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
+                  <Progress className="byl-progress" mt={2} value={focusProgramme._visualPercent ?? focusProgramme._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
                   {focusProgramme._hasResumePoint ? (
                     <Text mt={2} fontSize="sm" color={subtleText}>{t("auto.Clientdashboard.progression_estimee_coherente_avec_une_reprise_ver", "Progression estimée cohérente avec une reprise vers")}{focusProgramme._resumePct}{t("auto.Clientdashboard.de_la_seance_en_cours", "% de la séance en cours.")}</Text>
                   ) : null}
@@ -3581,8 +3542,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   borderColor={borderColor}
                   borderRadius="20px"
                   p={3.5}
+                  data-lift=""
                   cursor="pointer"
-                  transition="background-color 0.15s ease, border-color 0.15s ease"
                   _hover={{ borderColor: textColor }}
                   onClick={() => openPlanningEvent(session)}
                 >
@@ -3606,7 +3567,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         </Box>
       </SimpleGrid>
 
-      <Box display={{ base: "block", md: "none" }} mb={5}>
+      <Box className="byl-rise byl-step-2" display={{ base: "block", md: "none" }} mb={5}>
         <ClientCardShell
           {...{ activeBlue, surfaceBgStrong, borderColor, glassShadow, modeValue, subtleText, textColor }}
           title={t("calendar.title", "Calendrier")}
@@ -3627,7 +3588,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             </Box>
             <Button size="sm" variant="outline" borderRadius="14px" borderColor={borderColor} onClick={()=>{setCalendarWeekOffset(v=>v+1);setCalendarSelectedDayKey(null);}}>{t('calendar.next','Suivant')}</Button>
           </HStack>
-          <SimpleGrid columns={7} spacing={1.5} mb={4}>
+          <DashboardWeek week={calendarWeekOffset} selected={mobileCalendarDays.indexOf(mobileSelectedDay)} color={activeBlue}>
             {mobileCalendarDays.map((day) => {
               const hasActivity = day.planned > 0 || day.done > 0;
               const isSelectedDay = day.key === mobileSelectedDay?.key;
@@ -3639,15 +3600,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                   aria-pressed={isSelectedDay}
                   onClick={()=>setCalendarSelectedDayKey(day.key)}
                   border="1px solid"
-                  borderColor={isSelectedDay ? activeBlue : hasActivity ? `${activeBlue}55` : borderColor}
+                  borderColor={isSelectedDay ? "transparent" : hasActivity ? `${activeBlue}55` : borderColor}
                   borderRadius="14px"
                   py={2}
                   px={1}
                   aria-current={day.key === formatLocalDateKey(dayClock) ? "date" : undefined}
-                  bg={isSelectedDay ? `${activeBlue}14` : hasActivity ? `${activeBlue}0D` : modeValue("rgba(255,255,255,0.52)", "rgba(255,255,255,0.035)")}
-                  boxShadow={isSelectedDay ? `0 0 0 1px ${activeBlue}44` : 'none'}
+                  bg={isSelectedDay ? "transparent" : hasActivity ? `${activeBlue}0D` : modeValue("rgba(255,255,255,0.52)", "rgba(255,255,255,0.035)")}
                   cursor="pointer"
-                  transition="all 0.18s ease"
+                  _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
                   _hover={{borderColor:activeBlue}}
                   textAlign="center"
                   minW={0}
@@ -3666,7 +3626,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                 </Box>
               );
             })}
-          </SimpleGrid>
+          </DashboardWeek>
           <HStack justify="space-between" align="center" mb={2.5} spacing={3}>
             <Box minW={0}>
               <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase">{t('calendar.day','Jour')}</Text>
@@ -3738,7 +3698,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
       {hasSportPrograms ? (
       <ClientCardShell
           {...{ activeBlue, surfaceBgStrong, borderColor, glassShadow, modeValue, subtleText, textColor }}
-        data-tour="client-programs-card"
+        className="byl-rise byl-step-3" data-tour="client-programs-card"
         title={t('client_dash.my_programs')}
         subtitle={t("auto.Clientdashboard.tes_programmes_actifs_leur_progression_et_l_acces_", "Tes programmes actifs, leur progression et l'accès direct à la prochaine séance.")}
         icon={MdOutlineFitnessCenter}
@@ -3765,7 +3725,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         {loading ? (
           knownPrograms.length ? <VStack align="stretch" aria-busy="true">
             {knownPrograms.slice(0,isMobileDashboard ? 3 : 5).map(p=><Button key={p.clientDocId+'/'+p.id} variant="ghost" justifyContent="start" onClick={()=>navigateToProgram(p)}>{getProgrammeDisplayName(p)}</Button>)}
-          </VStack> : <AppLoading label={t('common.loading', 'Chargement...')} minH="220px" />
+          </VStack> : <AppLoading minH="220px" />
         ) : (
           <>
             {/* Desktop */}
@@ -3834,7 +3794,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                             </Text>
                             <Text fontSize="sm" fontWeight="semibold">{p._visualPercent ?? p._percent}%</Text>
                           </HStack>
-                          <Progress value={p._visualPercent ?? p._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
+                          <Progress className="byl-progress" value={p._visualPercent ?? p._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
                         </Box>
                       </Td>
 
@@ -3855,10 +3815,10 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                           <Button
                             size="sm"
                             variant="programPrimary"
-                            onClick={() => (programmeCompleted ? replayProgramme(p) : startNextSession(p))}
+                            onClick={() => (programmeCompleted && !p._hasResumePoint ? replayProgramme(p) : startNextSession(p))}
                             isDisabled={!clientId || !p._total}
                           >
-                            {programmeCompleted ? "Refaire" : t('client_dash.start_session')}
+                            {p._hasResumePoint ? "Reprendre" : programmeCompleted ? "Refaire" : t('client_dash.start_session')}
                           </Button>
                         </HStack>
                       </Td>
@@ -3941,7 +3901,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                       </Text>
                       <Text fontSize="sm" fontWeight="semibold">{p._visualPercent ?? p._percent}%</Text>
                     </HStack>
-                    <Progress value={p._visualPercent ?? p._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
+                    <Progress className="byl-progress" value={p._visualPercent ?? p._percent} size="sm" borderRadius="full" bg={progressTrackBg} sx={brandProgressSx} />
 
                     {p._hasResumePoint && !programmeCycleCompleted ? (
                       <Text mt={2.5} fontSize="sm" color={subtleText}>{t("auto.Clientdashboard.reprise_estimee_vers", "Reprise estimée vers")}{p._resumePct}{t("auto.Clientdashboard.de_la_seance_en_cours", "% de la séance en cours.")}</Text>
@@ -3954,10 +3914,10 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                       <Button
                         size="sm"
                         variant="programPrimary"
-                        onClick={() => (programmeCompleted ? replayProgramme(p) : startNextSession(p))}
+                        onClick={() => (programmeCompleted && !p._hasResumePoint ? replayProgramme(p) : startNextSession(p))}
                         isDisabled={!p._total}
                       >
-                        {programmeCompleted ? "Refaire" : p._hasResumePoint ? 'Reprendre' : t('client_dash.start')}
+                        {p._hasResumePoint ? 'Reprendre' : programmeCompleted ? "Refaire" : t('client_dash.start')}
                       </Button>
                     </SimpleGrid>
                   </Box>
@@ -3984,7 +3944,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           }
         >
           {loadingPremium ? (
-            <HStack><Spinner size="sm" /><Text fontSize="sm">{t('common.loading')}</Text></HStack>
+            <AppLoading compact minH="64px" label={t('common.loading')} />
           ) : premiumPrograms.length ? (
             <Box
               role="region"
@@ -4111,7 +4071,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         </Flex>
 
         {loadingPremium ? (
-          <HStack><Spinner size="sm" /><Text>{t('common.loading')}</Text></HStack>
+          <AppLoading compact minH="64px" label={t('common.loading')} />
         ) : premiumPrograms.length === 0 ? (
           <Box
             border="1px solid"

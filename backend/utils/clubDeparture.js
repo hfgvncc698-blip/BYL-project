@@ -23,6 +23,9 @@ function createClubDeparture(db) {
     const get = ref => tx ? tx.get(ref) : ref.get();
     const userRef = db.collection('users').doc(uid), userSnap = await get(userRef), user = userSnap.data();
     if (!user || user.role !== 'coach') fail('Accès refusé.', 403);
+    if (user.isCoachSpace || /^cs_[a-f0-9]{32}$/.test(uid) ||
+      (await get(db.collection('coachSpaceRoots').doc(uid))).data()?.linked)
+      fail('Le départ d’un compte multi-espace nécessite un accompagnement du support.');
     if (!user.clubId) return { departed: !!user.clubDeparture, user, userRef };
     const clubRef = db.collection('clubs').doc(user.clubId);
     const [clubSnap, memberSnap] = await Promise.all([get(clubRef), get(clubRef.collection('members').doc(uid))]);

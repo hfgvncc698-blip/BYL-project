@@ -1,0 +1,220 @@
+# C16 — Pilote accueil club sur données fictives, sans intégration avant validation
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testPlayerSettingsLayout.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/AuthContext.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/ClientNutritionDailyJournal.jsx
+ M src/components/ClientNutritionSection.jsx
+ M src/components/ClientView.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierFromRation.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/ProgramView.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/admin/AdminProfileActions.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/dashboard/CoachPageAccess.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/components/ui/PageLoadingStatus.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/ActivateAccount.jsx
+ M src/pages/AdminEmails.jsx
+ M src/pages/AdminGeo.jsx
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/ClubDashboard.jsx
+ M src/pages/CoachNutritionPage.jsx
+ M src/pages/CoachOffersPage.jsx
+ M src/pages/MessagingPage.jsx
+ M src/pages/MyPrograms.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/club-c16-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/dialogs-p15-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/loading-p13-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/dashboard/clientMetrics.css
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/dialogMotion.js
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+908f2d3d11966b26ec14ab959d4411ee4557b3a5fbfe10f4ea4a7b3481897c64  src/pages/ClubDashboard.jsx
+fb26774718355d9f4abc1c3bbb6dc92327f0bced04fc8cac6f24d8a83a92ca00  src/components/Navbar.jsx
+4a3ec9c010d4f222f63efcda79eb199285e7f4ab00d86a5b6e7aea45fb9da79d  src/theme.js
+## v2 — Intégration ciblée du pilote validé, sans refonte des autres outils
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testPlayerSettingsLayout.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/AuthContext.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/ClientNutritionDailyJournal.jsx
+ M src/components/ClientNutritionSection.jsx
+ M src/components/ClientView.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierFromRation.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/ProgramView.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/admin/AdminProfileActions.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/dashboard/CoachPageAccess.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/components/ui/PageLoadingStatus.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/ActivateAccount.jsx
+ M src/pages/AdminEmails.jsx
+ M src/pages/AdminGeo.jsx
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/ClubDashboard.jsx
+ M src/pages/CoachNutritionPage.jsx
+ M src/pages/CoachOffersPage.jsx
+ M src/pages/MessagingPage.jsx
+ M src/pages/MyPrograms.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/club-c16-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/dialogs-p15-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/loading-p13-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/dashboard/clientMetrics.css
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/dialogMotion.js
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+908f2d3d11966b26ec14ab959d4411ee4557b3a5fbfe10f4ea4a7b3481897c64  src/pages/ClubDashboard.jsx

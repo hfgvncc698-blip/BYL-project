@@ -1,3 +1,4 @@
+import { useResultMotion } from "../hooks/useResultMotion";
 import PlanInclusionBadge from "./PlanInclusionBadge";
 import { apiFetch } from "../utils/api";
 import { readDashboardTemplates } from "../utils/dashboardTemplates.js";
@@ -75,6 +76,7 @@ import { useAppTheme } from "../styles/appTheme";
 import { canUseGuidedProgram } from "../utils/proPlanAccess";
 import { formatProgramActiveWeeks, getProgramActiveWeeksLabel } from "../utils/programDuration";
 import PageBackButton from "./ui/PageBackButton";
+import { DashboardCount } from "./dashboard/DashboardMotion";
 import PageLoadingStatus from "./ui/PageLoadingStatus";
 import { usePageLoading } from "../hooks/usePageLoading";
 import { AppSectionHeader, AppSurface } from "./ui/AppPrimitives.jsx";
@@ -366,6 +368,7 @@ export default function ProgramsPage() {
   const programPageCount = Math.max(1, Math.ceil(filteredProgrammes.length / 25));
   const currentProgramPage = Math.min(programPage, programPageCount - 1);
   const visibleProgrammes = filteredProgrammes.slice(currentProgramPage * 25, (currentProgramPage + 1) * 25);
+  const resultRef = useResultMotion(JSON.stringify(visibleProgrammes.map(p => p.id)));
   useEffect(() => { setProgramPage(0); }, [programSearch, libraryFilter, effectiveCoachUid]);
 
 
@@ -813,7 +816,7 @@ export default function ProgramsPage() {
               {item.label}
             </Text>
             <Text mt={1} fontSize="2xl" fontWeight="600" lineHeight="1" color={titleColor}>
-              {item.value}
+              <DashboardCount key={item.value} value={item.value} />
             </Text>
           </Box>
         ))}
@@ -1121,7 +1124,7 @@ export default function ProgramsPage() {
                 <Th>{t("dashboard.col_action", "Action")}</Th>
               </Tr>
             </Thead>
-            <Tbody>
+            <Tbody ref={resultRef}>
               {filteredProgrammes.length > 0 ? (
                 visibleProgrammes.map((p) => {
                   const nbSessions = getSessionCount(p);
@@ -1242,7 +1245,7 @@ export default function ProgramsPage() {
         {/* Mobile */}
         {isMobileProgramsLayout && (
         <Box>
-          <VStack spacing={3} align="stretch">
+          <VStack ref={resultRef} spacing={3} align="stretch">
             {filteredProgrammes.length > 0 ? (
               visibleProgrammes.map((p) => {
                 const nbSessions = getSessionCount(p);

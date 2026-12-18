@@ -1,4 +1,5 @@
 // src/pages/MyPrograms.jsx
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Box, Table, Thead, Tbody, Tr, Th, Td, Button, Text,
@@ -590,7 +591,7 @@ export default function MyPrograms({embedded=false}) {
     return { total, completed, inProgress, upcoming };
   }, [rows]);
 
-  const MiniStat = ({ label, value, helper }) => (
+  const renderMiniStat = (label, value, helper) => (
     <AppSurface
       variant="tile"
       bg={surfaceBgStrong}
@@ -612,7 +613,7 @@ export default function MyPrograms({embedded=false}) {
           ) : null}
         </Box>
         <Text fontSize={{ base: "2xl", md: "3xl" }} color={textColor} fontWeight="600" letterSpacing="-0.04em">
-          {value}
+          <DashboardCount key={value} value={value} />
         </Text>
       </HStack>
     </AppSurface>
@@ -653,15 +654,15 @@ export default function MyPrograms({embedded=false}) {
         </Flex>
       </AppSurface>)}
 
-      <SimpleGrid data-tour="client-programs-summary" columns={{ base: 2, md: 4 }} spacing={{ base: 2, md: 3 }}>
-        <MiniStat label={t("clientsList.table.programs", "Programmes")} value={summary.total} helper={t("auto.MyPrograms.actifs_dans_votre_espace", "actifs dans votre espace")} />
-        <MiniStat label={t("nutritionCoach.status.inProgress", "En cours")} value={summary.inProgress} helper={t("auto.MyPrograms.progression_deja_entamee", "progression déjà entamée")} />
-        <MiniStat label={t("auto.MyPrograms.a_relancer", "À relancer")} value={summary.upcoming} helper={t("auto.MyPrograms.seances_encore_a_jouer", "séances encore à jouer")} />
-        <MiniStat label={t("auto.MyPrograms.termines", "Terminés")} value={summary.completed} helper={t("auto.MyPrograms.programmes_completes", "programmes complétés")} />
+      <SimpleGrid className="byl-rise" data-tour="client-programs-summary" columns={{ base: 2, md: 4 }} spacing={{ base: 2, md: 3 }}>
+        {renderMiniStat(t("clientsList.table.programs", "Programmes"), summary.total, t("auto.MyPrograms.actifs_dans_votre_espace", "actifs dans votre espace"))}
+        {renderMiniStat(t("nutritionCoach.status.inProgress", "En cours"), summary.inProgress, t("auto.MyPrograms.progression_deja_entamee", "progression déjà entamée"))}
+        {renderMiniStat(t("auto.MyPrograms.a_relancer", "À relancer"), summary.upcoming, t("auto.MyPrograms.seances_encore_a_jouer", "séances encore à jouer"))}
+        {renderMiniStat(t("auto.MyPrograms.termines", "Terminés"), summary.completed, t("auto.MyPrograms.programmes_completes", "programmes complétés"))}
       </SimpleGrid>
 
       {isMobile ? (
-        <Stack data-tour="client-programs-list" spacing={4}>
+        <Stack className="byl-rise byl-step-2" data-tour="client-programs-list" spacing={4}>
           {rows.map((p) => (
             (() => {
               const completed = isProgramCompleted(p);
@@ -683,7 +684,7 @@ export default function MyPrograms({embedded=false}) {
                   {p.nomProgramme}
                 </Text>
                 <Badge colorScheme={(p.progressionPct ?? 0) >= 100 ? "blue" : undefined} borderRadius="full" px={2.5} py={1}>
-                  {p.progressionPct ?? 0}%
+                  <DashboardCount value={p.progressionPct ?? 0} />%
                 </Badge>
               </HStack>
 
@@ -717,7 +718,7 @@ export default function MyPrograms({embedded=false}) {
               )}
 
               <Text color={textColor} mt={3} fontWeight="600">{t("client_dash.table.progress")}</Text>
-              <Progress value={p.progressionPct ?? 0} size="sm" borderRadius="full" mt={1.5} />
+              <Progress className="byl-progress" value={p.progressionPct ?? 0} size="sm" borderRadius="full" mt={1.5} />
               {user?.role !== "coach" && (
                 <Text color={mutedText} fontSize="sm" mt={1.5}>
                   {t("client_dash.done_total_sessions", {
@@ -748,7 +749,7 @@ export default function MyPrograms({embedded=false}) {
         </Stack>
       ) : (
         <Box data-tour="client-programs-list" overflowX="auto" borderRadius="22px" border="1px solid" borderColor={borderColor} boxShadow={glassShadow}>
-          <Table variant="simple" color={textColor} bg={cardBg}>
+          <Table className="byl-rise byl-step-2" variant="simple" color={textColor} bg={cardBg}>
             <Thead>
               <Tr>
                 <Th color={textColor}>{t("client_dash.table.program")}</Th>
@@ -798,13 +799,13 @@ export default function MyPrograms({embedded=false}) {
 
                   <Td color={textColor} minW="240px">
                     <HStack spacing={3}>
-                      <Progress value={p.progressionPct ?? 0} flex="1" size="sm" borderRadius="md" />
+                      <Progress className="byl-progress" value={p.progressionPct ?? 0} flex="1" size="sm" borderRadius="md" />
                       <Badge
                         colorScheme={(p.progressionPct ?? 0) >= 100 ? "blue" : undefined}
                         minW="64px"
                         textAlign="center"
                       >
-                        {p.progressionPct ?? 0}%
+                        <DashboardCount value={p.progressionPct ?? 0} />%
                       </Badge>
                     </HStack>
                   </Td>

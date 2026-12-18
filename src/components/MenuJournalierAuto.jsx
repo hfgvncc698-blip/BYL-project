@@ -1,3 +1,4 @@
+import AppLoading from "./ui/AppLoading";
 import NutritionMicroPanel from "./NutritionMicroPanel";
 import { balanceMenuChoices } from "../utils/balanceMenuChoices";
 import { useNavigationSave } from "../hooks/useNavigationSave";
@@ -4009,11 +4010,7 @@ export default function MenuJournalierAuto({
 
   // ---------- Guards ----------
   if (loadingDoc) {
-    return (
-      <Box p={4}>
-        <Text>{i18n.t("common.loading", "Chargement…")}</Text>
-      </Box>
-    );
+    return <AppLoading />;
   }
 
   if (!docData) {

@@ -25,6 +25,7 @@ source=source.replace(/import \{ privateTicket, assertPrivateTicket \} from .*?;
   .replace(/import \{ getApiBase \} from .*?;/,"const getApiBase=()=> 'http://synthetic.invalid';")
   .replace(/import \{ getAuthHeaders \} from .*?;/,"const getAuthHeaders=async()=>({Authorization:'Bearer synthetic-test'});")
   .replace(/import \{ createRequestCoordinator \} from .*?;/,`import {createRequestCoordinator} from '${new URL('../src/utils/requestCoordinator.js',import.meta.url)}';`)
+  .replace("'./apiRateLimit.mjs'", "'"+new URL('../src/utils/apiRateLimit.mjs',import.meta.url)+"'")
   .replaceAll('import.meta.env.DEV','false');
 const {apiFetch}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const originalFetch=globalThis.fetch;

@@ -1,3 +1,4 @@
+import AppLoading from "./ui/AppLoading";
 import { nutritionVigilanceItems, nutritionDecimalDraft } from "../utils/nutritionInputPresentation";
 import { canonicalSharedClientFields, overlaySharedClientForm, sharedClientFieldsFromNutritionForm, NUTRITION_SHARED_PATHS } from "../utils/sharedClientFields";
 import { saveSharedClientFields } from "../utils/saveSharedClientFields";
@@ -10,7 +11,6 @@ import {
   Box,
   Heading,
   Text,
-  Spinner,
   SimpleGrid,
   FormControl,
   FormLabel,
@@ -970,14 +970,7 @@ export default function NutritionAssessmentEditor() {
   }
 
   if (loading) {
-    return (
-      <Box p={6}>
-        <HStack>
-          <Spinner />
-          <Text>{i18n.t("common.loading", "Chargement…")}</Text>
-        </HStack>
-      </Box>
-    );
+    return <AppLoading />;
   }
 
   if (!docData || !form) {

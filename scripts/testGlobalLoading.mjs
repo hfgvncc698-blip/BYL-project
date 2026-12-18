@@ -32,7 +32,7 @@ async function sessionStorage(context, session) {
 let calls = [];
 let handleFetch;
 const context = vm.createContext({
-  window: {}, Headers, AbortController, structuredClone, setTimeout, clearTimeout,
+  window: {}, URL, Headers, AbortController, structuredClone, setTimeout, clearTimeout,
   fetch: (url, options) => { calls.push({ url, options }); return handleFetch(url, options); },
 });
 const metrics = new vm.SourceTextModule(read('../src/utils/browserMetrics.js'), {
@@ -44,6 +44,7 @@ const api = new vm.SourceTextModule(read('../src/utils/api.js'), {
 });
 const apiSession = await admittedSession(context);
 await api.link(specifier => {
+  if (specifier === './apiRateLimit.mjs') return new vm.SourceTextModule(read('../src/utils/apiRateLimit.mjs'), { context });
   if (specifier === './privateSession.js') return apiSession;
   if (specifier === './browserMetrics') return metrics;
   if (specifier === './requestCoordinator.js') return coordinator;

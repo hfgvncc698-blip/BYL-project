@@ -87,7 +87,7 @@ export default function ClientNutritionPage() {
   return (
     <Box data-tour-page="client-nutrition" minH="100vh" bg={pageBg} color={theme.textColor} p={{ base: 3, md: 6 }} position="relative">
       <Box maxW="7xl" mx="auto">
-        <AppSurface p={{ base: 4, md: 5 }} mb={{ base: 3, md: 5 }}>
+        <AppSurface className="byl-rise" p={{ base: 4, md: 5 }} mb={{ base: 3, md: 5 }}>
           <Flex align="flex-start" gap={3}>
             <PageBackButton />
             <AppSectionHeader

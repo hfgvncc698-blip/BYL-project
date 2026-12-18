@@ -1,0 +1,185 @@
+# P13 — Audit des attentes et compteurs de synthèse par route
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/AuthContext.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/dashboard/CoachPageAccess.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/ActivateAccount.jsx
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/loading-p13-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+dca4a9a411545842623ef17400983c5ec9ad8b84ae3bbc4541316ca10b8908f4  src/components/dashboard/DashboardMotion.jsx
+0b38e6649b4ca4eab61c969c722639f5d9046ec9bc4bc1fa3fc20812ddd2c748  src/styles/interfaceMotion.css
+c19210e9d00e4e2aa56bb057d931f0ff3724fa4da68b2a416be1e29ca3594263  index.html
+025837e49c89b12c12a76ee0cac24a6baffd6774b3bf94b4b2debbed9fd55122  src/components/AdminDashboard.jsx
+254a3628ae405b1448e1e1062f1deda294e8b6a74bd7b5d766c36d44bbb48921  src/components/ClientNutritionSection.jsx
+8b5c1c1ecdd3c27aadea5c62aff365b09f4e62c6315becdce33490daab78d128  src/components/Clients.jsx
+7ba600ee22ba18a1d9eddbe1c940ca0da6cf3986ac1e8794cfa892763e16a1be  src/components/ProgramsPage.jsx
+837307480c13e92d5e8fbbc598cd6104c7d8764bad1eb32beb46658c10753a29  src/components/ui/AppLoading.jsx
+cc788cfea72d3ceba5ad58c866c8aaa50b80140d1c9565e9a9c873f2d391fc8a  src/components/ui/PageLoadingStatus.jsx
+76b079bb1db9327dee466d04ed2e6dac73b9b6b57a76572615640d49970e253a  src/pages/AdminEmails.jsx
+c090a3a851beac39e3385d7797ef02abbbd8b4a72eb7d48d6182b5875da53402  src/pages/AdminGeo.jsx
+7860a95404ef696b3ae781bf61bdc32336429310c135d07cf89282e3a6025f2c  src/pages/ClubDashboard.jsx
+77b94a84da37e35aa326ee00b0908183d0d751c479f303e96143b3b9d60f65ed  src/pages/CoachNutritionPage.jsx
+a0b4bd57da0358b6b6ad49f46fdfc9d2ed7ba8059450e5316f2f4663086f4d12  src/pages/MyPrograms.jsx
+8ea6bec8f122933eec14d4f2ab76d2a4239f18ea162926dac26c9e4710df51b0  src/pages/StatisticsPageCoach.jsx
+dca4a9a411545842623ef17400983c5ec9ad8b84ae3bbc4541316ca10b8908f4  src/components/dashboard/DashboardMotion.jsx
+b1303726db14e99e21fd3f40f01a4c57cf23f61ff2732ce0a0d4f79f81929de3  src/pages/CoachOffersPage.jsx
+815f0e1569ae641364f0e7a601fa4051c6e6cae6660a0a9b8ec61fe7229ad83e  src/components/CoachDashboard.jsx
+8f20e4e56a8005fb8b67f6ee39a33c3dfd9eb5d5d69c5c26e9862e80cb0f8632  src/components/Clientdashboard.jsx
+401e3024977d3090afa82d8f703b5165f47e5e953fca21351e083de57b351013  src/components/MenuJournalierFromRation.jsx
+3f2865f8deca6b2e63209e2058321f0fcb24daabc8abc9a1556d86aa5448a9cc  src/components/admin/AdminProfileActions.jsx
+77343f1c0625c99b8eaefbdcac3651b97f69443ab183dc0e3267ceaf131fa9bb  src/pages/MessagingPage.jsx
+21410c563899d69d7dca044c62c9af1d02f6ea07be368f366bef54f094179f0a  src/pages/PremiumPrograms.jsx
+
+## Inventaire statique App.jsx
+
+- `*`
+- `/`
+- `/:slug`
+- `/about`
+- `/account/billing`
+- `/activate-account`
+- `/admin`
+- `/admin/client-preview/:clientId`
+- `/admin/client/:id`
+- `/admin/coach/:id`
+- `/admin/emails`
+- `/admin/geo`
+- `/auto-program-preview/:clientId/:programId`
+- `/auto-program-preview/:programId`
+- `/auto-program-questionnaire`
+- `/cancel`
+- `/checkout/:productId`
+- `/client-dashboard`
+- `/clients`
+- `/clients/:clientId`
+- `/clients/:clientId/nutrition-journal`
+- `/clients/:clientId/nutrition/:assessmentId`
+- `/clients/:clientId/nutrition/:assessmentId/food-survey`
+- `/clients/:clientId/nutrition/:assessmentId/menu`
+- `/clients/:clientId/nutrition/:assessmentId/ration`
+- `/clients/:clientId/programmes-auto/:programId`
+- `/clients/:clientId/programmes/:programId`
+- `/clients/:clientId/programmes/:programId/program-builder`
+- `/clients/:clientId/programmes/:programId/session/:sessionIndex/play`
+- `/club-dashboard/*`
+- `/coach-dashboard`
+- `/coach/offers`
+- `/coach/profile`
+- `/contact`
+- `/exercise-bank`
+- `/exercise-bank/program-builder/:programId`
+- `/legal`
+- `/login`
+- `/mes-packs`
+- `/mes-programmes`
+- `/messages`
+- `/nutrition`
+- `/nutrition-coach`
+- `/nutrition/journal`
+- `/oauth/tiktok/callback`
+- `/payment-cancel`
+- `/payment-success`
+- `/plans/professionnel`
+- `/pricing`
+- `/privacy`
+- `/profile`
+- `/programmes`
+- `/programmes-premium`
+- `/programmes-premium/success`
+- `/programmes/:id`
+- `/programmes/:id/session/:sessionIndex/play`
+- `/questionnaire`
+- `/questionnaire/success`
+- `/register`
+- `/reset-password`
+- `/sales-policy`
+- `/settings`
+- `/settings-coach`
+- `/statistics-coach`
+- `/statistiques`
+- `/success`
+- `/tarifs`
+- `/terms`
+- `/user-dashboard`
+- `/verify-email`

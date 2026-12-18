@@ -1,3 +1,4 @@
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import {programAccessScope,watchProgramCollection} from '../utils/clientProgramFeed';
 import { compareMeasurements } from "../utils/measurementOrder";
 import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from "react";
@@ -5,7 +6,7 @@ import { useAuth } from "../AuthContext";
 import {
   Box, Heading, SimpleGrid, Text, Grid, Button, HStack, Modal, ModalOverlay,
   ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter, FormControl,
-  FormLabel, Input, VStack, useDisclosure, useColorModeValue, Divider, Skeleton, useToast, Select, Badge, Circle,
+  FormLabel, Input, VStack, useDisclosure, useColorModeValue, Divider, useToast, Select, Badge, Circle,
   Icon, Flex, Menu, MenuButton, MenuList, MenuOptionGroup, MenuItemOption, Portal
 } from "@chakra-ui/react";
 import {
@@ -409,7 +410,7 @@ function StatisticsBody({user,scope}) {
   return (
     <Box data-tour-page="client-stats" p={{ base: 3, md: 6 }} bg={pageBg} minH="100vh" position="relative" overflow="hidden">
       <VStack maxW="1120px" mx="auto" spacing={{ base: 3.5, md: 6 }} align="stretch" position="relative" zIndex={1}>
-        <AppSurface p={{ base: 4, md: 5 }}>
+        <AppSurface className="byl-rise" p={{ base: 4, md: 5 }}>
           <Flex align="flex-start" gap={3}>
             <PageBackButton />
             <AppSectionHeader
@@ -421,9 +422,9 @@ function StatisticsBody({user,scope}) {
           </Flex>
         </AppSurface>
 
-        <Suspense fallback={<Skeleton height="100px"/>}>
+        <Suspense fallback={<AppLoading compact minH="100px" />}>
           {loadError&&<Box role="alert"><Text>{t('settings.toasts.update_error','Erreur de mise à jour.')}</Text><Button onClick={()=>setLoadAttempt(value=>value+1)}>{t('common.retry','Réessayer')}</Button></Box>}
-          <Box data-tour="client-stats-kpis">
+          <Box className="byl-rise byl-step-2" data-tour="client-stats-kpis">
             <Box data-tour="client-stats-skips">
               <ClientCurrentProgress clientId={clientId} program={currentProgram}/>
             </Box>
@@ -513,11 +514,7 @@ function StatisticsBody({user,scope}) {
             <Divider my={5} borderColor={borderCol} />
 
             {statsLoading ? (
-              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
-                {[0, 1, 2, 3].map((item) => (
-                  <Skeleton key={item} h="220px" borderRadius="24px" />
-                ))}
-              </SimpleGrid>
+              <AppLoading compact minH="220px" />
             ) : charts.length > 0 ? (
               <Box>
                 <Flex justify="flex-end" mb={4}>
@@ -535,7 +532,7 @@ function StatisticsBody({user,scope}) {
                 <SimpleGrid columns={{base:1,md:2}} spacing={4}>
                 {charts.filter(c=>(chartFields ?? [charts.some(item=>item.field==='poids')?'poids':charts[0].field]).includes(c.field)).map(({ k, field, data }) => (
                   <Box
-                    key={field}
+                    key={field} className="byl-rise"
                     bg={subCardBg}
                     p={4}
                     borderRadius="24px"
@@ -557,9 +554,9 @@ function StatisticsBody({user,scope}) {
                     <HStack justify="space-between" mb={3} position="relative" zIndex={1}>
                       <Text fontSize="sm" color={textMuted} fontWeight="600">{fieldLabel(k)}</Text>
                       <Badge borderRadius="full" bg="rgba(59,130,246,0.10)" color={activeBlue}>
-                        {data.length}{t("auto.StatisticsPageClient.points", "points")}</Badge>
+                        <DashboardCount value={data.length} /> {t("auto.StatisticsPageClient.points", "points")}</Badge>
                     </HStack>
-                    <Suspense fallback={<Skeleton h="170px" borderRadius="18px" />}>
+                    <Suspense fallback={<AppLoading compact minH="170px" />}>
                       <BodyMeasureChart data={data} borderColor={borderCol} strokeColor={activeBlue} locale={i18n.language} valueLabel={fieldLabel(k)} valueFormatter={field==='taille' && heightUnit==='in'?formatFeetInches:undefined} />
                     </Suspense>
                     <MeasurementHelp metric={k} profile={clientProfile} data={data} valueFormatter={field==='taille' && heightUnit==='in'?formatFeetInches:undefined} />

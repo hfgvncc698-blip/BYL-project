@@ -220,7 +220,7 @@ export default function SettingsPageClient() {
   return (
     <Box data-tour-page="settings" p={{ base: 3, md: 6 }} bg={pageBg} minH="100vh" position="relative" overflow="hidden">
       <VStack maxW="1120px" mx="auto" spacing={{ base: 3.5, md: 6 }} align="stretch" position="relative" zIndex={1}>
-        <AppSurface p={{ base: 4, md: 5 }}>
+        <AppSurface className="byl-rise" p={{ base: 4, md: 5 }}>
           <Flex align="flex-start" gap={3}>
             <PageBackButton />
             <AppSectionHeader
@@ -234,7 +234,7 @@ export default function SettingsPageClient() {
 
 
 
-        <SimpleGrid data-tour="settings-summary" columns={{ base: 1, sm: 3 }} spacing={{ base: 2.5, md: 3 }}>
+        <SimpleGrid className="byl-rise byl-step-2" data-tour="settings-summary" columns={{ base: 1, sm: 3 }} spacing={{ base: 2.5, md: 3 }}>
           <MetricTile
             label={t("auto.SettingsPageClient.langue_active", "Langue active")}
             helper={t("settings.fields.default_language", "Langue par défaut")}

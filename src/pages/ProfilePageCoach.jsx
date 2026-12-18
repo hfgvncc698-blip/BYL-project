@@ -1,3 +1,4 @@
+import CoachSpacesLink from "../components/CoachSpacesLink";
 import PlanInclusionBadge from "../components/PlanInclusionBadge";
 import NavbarBrandProfileCard from "../components/NavbarBrandProfileCard";
 import ClubLogo from "../components/dashboard/ClubLogo";
@@ -270,6 +271,7 @@ export default function ProfilePageCoach() {
       logoUrl: payloadOverrides.logoUrl ?? form.logoUrl ?? "",
       updatedAt: serverTimestamp(),
     };
+    if (user.isCoachSpace) delete payload.email;
     await updateDoc(doc(db, "users", user.uid), payload);
     setForm((prev) => ({ ...prev, logoUrl: payload.logoUrl }));
     setLogoFile(null);
@@ -451,6 +453,7 @@ export default function ProfilePageCoach() {
             <PageBackButton fallbackTo="/coach-dashboard" label={t("common.back", "Retour")} />
             <AppSectionHeader headingAs="h1" title={t("profile.title")} subtitle={coachFullName} minW={0} flex="1" />
           </HStack>
+          <CoachSpacesLink mt={3} />
         </AppSurface>
 
         <SimpleGrid data-tour="coach-profile-form" columns={{ base: 1, xl: 2 }} spacing={5} alignItems="start">
@@ -504,10 +507,11 @@ export default function ProfilePageCoach() {
                   </FormControl>
                 </SimpleGrid>
 
-                <FormControl isRequired>
+                <FormControl isRequired={!user.isCoachSpace} hidden={user.isCoachSpace}>
                   <FormLabel color={mutedText}>{t("profile.labels.email")}</FormLabel>
                   <Input
                     type="email"
+                    isDisabled={user.isCoachSpace}
                     name="email"
                     value={form.email}
                     onChange={handleChange}
@@ -562,7 +566,7 @@ export default function ProfilePageCoach() {
             </Box>
           </SectionCard>
 
-            <SectionCard
+            {!user.isCoachSpace && <SectionCard
               title={t("profile.coach.sections.security", "Sécurité de connexion")}
               subtitle={t("profile.coach.sections.securitySub", "La modification d’e-mail peut demander une reconfirmation de votre identité.")}
               icon={MdOutlineSecurity}
@@ -633,7 +637,7 @@ export default function ProfilePageCoach() {
                   )}
                 </Text>
               </VStack>
-            </SectionCard>
+            </SectionCard>}
           </VStack>
 
           <VStack spacing={5} align="stretch" minW={0}>

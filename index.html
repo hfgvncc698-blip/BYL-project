@@ -34,6 +34,9 @@
 
     <!-- PWA / A2HS -->
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-startup-image" href="/launch-palm-1320x2868.png"
+      media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <meta name="apple-mobile-web-app-title" content="BoostYourLife" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest?v=mono-20261202" />
@@ -52,40 +55,74 @@
           #f8fafc;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
-      #app-boot-shell > div {
-        width: min(88vw, 340px);
-        padding: 30px 28px;
-        text-align: center;
-        border: 1px solid rgba(15, 23, 42, 0.08);
-        border-radius: 28px;
-        background: rgba(255, 255, 255, 0.82);
-        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.1);
-      }
-      #app-boot-shell span {
+      /* Shared by the HTML shell and React, available before JS loads. */
+      .byl-palm {
         display: block;
-        width: 34px;
-        height: 34px;
-        margin: 0 auto 16px;
-        border: 3px solid rgba(14, 86, 163, 0.18);
-        border-top-color: #0e56a3;
-        border-radius: 50%;
-        animation: byl-boot-spin 0.75s linear infinite;
+        margin-inline: auto;
+        width: var(--byl-palm-size, min(32vw, 132px));
+        aspect-ratio: 1;
       }
-      #app-boot-shell strong { font-size: 16px; }
-      @keyframes byl-boot-spin { to { transform: rotate(360deg); } }
+      :is(.byl-palm, #main-content:has(> .byl-session-opening))::before {
+        content: "";
+        display: block;
+        width: var(--byl-palm-size, min(32vw, 132px));
+        aspect-ratio: 1;
+        background: url("/icon-192.png?v=mono-20261202") center / contain no-repeat;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+      .chakra-ui-dark :is(.byl-palm, #main-content:has(> .byl-session-opening))::before {
+        filter: invert(1);
+        mix-blend-mode: screen;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        :is(.byl-palm, #main-content:has(> .byl-session-opening))::before {
+          -webkit-mask-image: linear-gradient(rgba(0,0,0,.18) 50%, black 50%);
+          mask-image: linear-gradient(rgba(0,0,0,.18) 50%, black 50%);
+          -webkit-mask-size: 100% 200%;
+          mask-size: 100% 200%;
+          animation: palm-reveal 1.65s cubic-bezier(.36,.08,.23,1) forwards,
+                     palm-breathe 1.4s 1.65s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes palm-reveal {
+        from { -webkit-mask-position: top; mask-position: top; }
+        to { -webkit-mask-position: bottom; mask-position: bottom; }
+      }
+      @keyframes palm-breathe { to { opacity: .65; } }
+      #app-boot-shell.installed {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        min-height: 0;
+        padding: 0;
+        background: white;
+        pointer-events: none;
+        transition: opacity 160ms ease-out;
+      }
+      #app-boot-shell.installed button {
+        position: absolute;
+        top: calc(50% + 100px);
+        pointer-events: auto;
+        padding: 12px 22px;
+        border: 1px solid currentColor;
+        border-radius: 24px;
+        font: inherit;
+        cursor: pointer;
+      }
+      #app-boot-shell strong {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
       @media (prefers-color-scheme: dark) {
-        #app-boot-shell {
-          color: #f8fafc;
-          background:
-            radial-gradient(circle at 82% 12%, rgba(59, 130, 246, 0.18), transparent 32%),
-            radial-gradient(circle at 12% 100%, rgba(16, 185, 129, 0.14), transparent 34%),
-            #0f172a;
-        }
-        #app-boot-shell > div {
-          border-color: rgba(255, 255, 255, 0.1);
-          background: rgba(15, 23, 42, 0.82);
-          box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
-        }
+        #app-boot-shell, #app-boot-shell.installed { background: #101827; color: white; }
+        #app-boot-shell .byl-palm::before { filter: invert(1); mix-blend-mode: screen; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-boot-shell.installed { transition: none; }
       }
     </style>
 
@@ -108,9 +145,43 @@
   <body>
     <div id="root">
       <div id="app-boot-shell" role="status" aria-live="polite">
-        <div><span aria-hidden="true"></span><strong>Chargement de votre espace…</strong></div>
+        <div><span class="byl-palm" aria-hidden="true"></span><strong>Chargement de votre espace…</strong></div>
       </div>
     </div>
+    <script>
+      (() => {
+        if (!navigator.standalone && !matchMedia("(display-mode: standalone)").matches) return;
+        const root = document.getElementById("root");
+        const splash = document.getElementById("app-boot-shell");
+        splash.classList.add("installed");
+        root.after(splash);
+
+        // A redirect may briefly leave main empty. Wait for the first route,
+        // but always reveal sign-in recovery and rendering errors immediately.
+        const observer = new MutationObserver(() => {
+          const main = root.querySelector("#main-content");
+          if (main) {
+            if (!main.firstElementChild || main.firstElementChild.matches('[role="status"]')) return;
+          } else if (!root.querySelector('button, [role="alert"]')) return;
+          dismiss();
+        });
+        function dismiss() {
+          observer.disconnect();
+          clearTimeout(timeout);
+          splash.querySelector("button")?.remove();
+          splash.style.opacity = "0";
+          splash.setAttribute("aria-hidden", "true");
+          setTimeout(() => splash.remove(), 180);
+        }
+        const timeout = setTimeout(() => {
+          const retry = document.createElement("button");
+          retry.textContent = "Recharger";
+          retry.onclick = () => location.reload();
+          splash.append(retry);
+        }, 12000);
+        observer.observe(root, { childList: true, subtree: true });
+      })();
+    </script>
     <noscript>JavaScript doit être activé pour utiliser BoostYourLife.coach.</noscript>
     <!-- En dev, Vite charge /src/main.jsx ; en prod, remplacé par les assets buildés -->
     <script type="module" src="/src/main.jsx"></script>

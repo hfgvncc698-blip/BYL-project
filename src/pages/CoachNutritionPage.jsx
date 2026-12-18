@@ -1,3 +1,4 @@
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import { useCallback, useMemo } from "react";
 import {
   Alert,
@@ -398,22 +399,6 @@ export default function CoachNutritionPage() {
     };
   }, [rows, t]);
 
-  const clientQuota = useMemo(() => {
-    if (clientLimit == null) {
-      return {
-        value: clientCount,
-        hint: t("dashboard.client_quota_unlimited", "Capacité illimitée"),
-      };
-    }
-    const remaining = Math.max(0, clientLimit - clientCount);
-    return {
-      value: `${clientCount}/${clientLimit}`,
-      hint: clientCount >= clientLimit
-        ? t("dashboard.client_quota_full", "Limite atteinte")
-        : t("dashboard.client_quota_remaining", "{{count}} place(s) restante(s)", { count: remaining }),
-    };
-  }, [clientCount, clientLimit, t]);
-
   const filteredRows = useMemo(() => {
     const queryText = normalizeNutritionSearch(nutritionSearch);
     if (!queryText) return rows;
@@ -460,19 +445,24 @@ export default function CoachNutritionPage() {
           <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
             <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
               <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobilePatients", "Patients")}</Text>
-              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1">{clientQuota.value}</AppMetricValue>
+              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1">
+                <DashboardCount key={clientCount} value={clientCount} />{clientLimit == null ? null : `/${clientLimit}`}
+              </AppMetricValue>
             </Flex>
           </AppSurface>
           <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
             <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
               <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobileAssessments", "Bilans")}</Text>
-              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1">{stats.totalAssessments}</AppMetricValue>
+              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "xl", md: "28px" }} lineHeight="1"><DashboardCount key={stats.totalAssessments} value={stats.totalAssessments} /></AppMetricValue>
             </Flex>
           </AppSurface>
           <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
             <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
               <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobileFollowup", "Partagés / suivi")}</Text>
-              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "lg", md: "28px" }} lineHeight="1">{stats.shared}/{stats.inProgress}</AppMetricValue>
+              <AppMetricValue flexShrink={0} textAlign="end" fontSize={{ base: "lg", md: "28px" }} lineHeight="1">
+                <DashboardCount key={`shared-${stats.shared}`} value={stats.shared} />/
+                <DashboardCount key={`progress-${stats.inProgress}`} value={stats.inProgress} />
+              </AppMetricValue>
             </Flex>
           </AppSurface>
         </SimpleGrid>

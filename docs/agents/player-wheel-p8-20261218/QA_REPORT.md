@@ -1,0 +1,4 @@
+- Tests locaux réussis avec node scripts/testPlayer*.mjs (chaque script séparément), testSessionResume.mjs, ESLint ciblé et git diff --check.
+- npm run build dans le budget de 38 Kio du player avec 33 octets de marge. npm run test:smoke, 53 contrôles réussis.
+- node /private/tmp/byl-p8.cjs, composant isolé sur données fictives avec import intégré au test. Chrome à 360 et 400 px avec simulation tactile, 1150 px avec boutons. Sens du mouvement, saisie, annulation, geste vertical sans modification, décimales, temps et réduction des animations. Après élargissement du masque CSS, node /private/tmp/byl-preview8.cjs confirme 5 → 8 → 7.
+- Pas de test sur iPhone physique ou de parcours connecté. Aucun déploiement.

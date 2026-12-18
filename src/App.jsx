@@ -8,8 +8,12 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import "./i18n";
+import "./styles/interfaceMotion.css";
+import { installDialogMotion } from "./utils/dialogMotion";
 
 import { AuthProvider, useAuth } from "./AuthContext";
+const CoachSpacesLink = lazy(() => import("./components/CoachSpacesLink"));
+const CoachSpaces = lazy(() => import("./pages/CoachSpaces"));
 const Navbar = lazy(() => import("./components/Navbar"));
 import {
   CLIENT_MOBILE_NAV_PATHS,
@@ -18,7 +22,8 @@ import {
 } from "./components/mobileNavPaths.js";
 const Footer = lazy(() => import("./components/Footer").then(module => ({ default: module.Footer })));
 import LanguageRouteSync from "./components/LanguageRouteSync.jsx";
-import AppLoading from "./components/ui/AppLoading.jsx";
+import RouteEntrance from "./components/ui/RouteEntrance.jsx";
+import AppLoading, { SessionOpening } from "./components/ui/AppLoading.jsx";
 import UnavailablePlanModule from "./components/UnavailablePlanModule.jsx";
 import { hasPlanModule, canUseGuidedProgram } from "./utils/proPlanAccess.js";
 import { canSpeculativelyPreload } from "./utils/preloadPolicy.js";
@@ -640,6 +645,7 @@ function AppContent() {
   const { t } = useTranslation("common");
   const location = useLocation();
   const previousScrollPathRef = React.useRef(null);
+  const mainRef = React.useRef(null);
   const footerRoutes = [
     ...Object.keys(SEO_ROUTES),
     "/plans/professionnel",
@@ -756,9 +762,14 @@ function AppContent() {
   if(authLoading && user?.role==='coach')return <AppLoading label={t('common.loading_space','Chargement de votre espace...')}/>;
   // Account actions must finish before the subscription guard evaluates access.
   if(!isAccountActivationRoute&&user?.role==='coach'&&!isAdmin&&!hasCoachAccess&&!needsEmailVerification(user)){
+    const clubOnly = user.accountType === "club_member";
+    if (location.pathname === "/coach/spaces" || clubOnly) {
+      return <><Flex justify="flex-end" p={3}><Button variant="ghost" onClick={()=>logout()}>{t('nav.logout')}</Button></Flex>
+        <Suspense fallback={<AppLoading />}><CoachSpaces /></Suspense></>;
+    }
     const billingPaths=['/plans/professionnel','/success','/cancel','/payment-success','/payment-cancel'];
     if(!billingPaths.includes(location.pathname)&&!/^\/checkout\/[^/]+$/.test(location.pathname))return <Navigate to="/plans/professionnel" replace/>;
-    return <><Flex as="header" justify="flex-end" p={3}><Button variant="ghost" onClick={()=>logout()}>{t('nav.logout','Se déconnecter')}</Button></Flex><Box as="main" id="main-content" tabIndex={-1} flex="1"><Suspense fallback={<AppLoading label={t('common.loading_page','Chargement de la page...')}/>}><Routes><Route path="/plans/professionnel" element={<PlanProfessionnel/>}/><Route path="/checkout/:productId" element={<Checkout/>}/><Route path="/success" element={<Success/>}/><Route path="/payment-success" element={<Success/>}/><Route path="/cancel" element={<Cancel/>}/><Route path="/payment-cancel" element={<Cancel/>}/></Routes></Suspense></Box></>;
+    return <><Flex as="header" justify="flex-end" p={3}><Suspense fallback={null}><CoachSpacesLink variant="ghost" /></Suspense><Button variant="ghost" onClick={()=>logout()}>{t('nav.logout','Se déconnecter')}</Button></Flex><Box ref={mainRef} as="main" id="main-content" tabIndex={-1} flex="1"><Suspense fallback={<AppLoading label={t('common.loading_page','Chargement de la page...')}/>}><RouteEntrance mainRef={mainRef} /><Routes><Route path="/plans/professionnel" element={<PlanProfessionnel/>}/><Route path="/checkout/:productId" element={<Checkout/>}/><Route path="/success" element={<Success/>}/><Route path="/payment-success" element={<Success/>}/><Route path="/cancel" element={<Cancel/>}/><Route path="/payment-cancel" element={<Cancel/>}/></Routes></Suspense></Box></>;
   }
 
   return (
@@ -797,8 +808,9 @@ function AppContent() {
         </IdleMount>
       )}
 
-      <Box as="main" id="main-content" tabIndex={-1} flex="1" minH="0" pb={showBottomMobileNav ? { base: "calc(7rem + env(safe-area-inset-bottom, 0px))", md: 0 } : 0}>
-        <Suspense fallback={<AppLoading label={t("common.loading_page", "Chargement de la page...")} />}>
+      <Box ref={mainRef} as="main" id="main-content" tabIndex={-1} flex="1" minH="0" pb={showBottomMobileNav ? { base: "calc(7rem + env(safe-area-inset-bottom, 0px))", md: 0 } : 0}>
+        <Suspense fallback={isSessionPlayerRoute ? <SessionOpening /> : <AppLoading label={t("common.loading_page", "Chargement de la page...")} />}>
+          <RouteEntrance mainRef={mainRef} skip={isSessionPlayerRoute} />
           <Routes>
             <Route path="/" element={<HomeRoute />} />
 
@@ -950,6 +962,7 @@ function AppContent() {
             }
           />
 
+          <Route path="/coach/spaces" element={<CoachActiveRoute><CoachSpaces /></CoachActiveRoute>} />
           {/* Profil Coach */}
           <Route
             path="/coach/profile"
@@ -1253,6 +1266,7 @@ function AppContent() {
 
 /* -------------------- Entrée -------------------- */
 export default function App() {
+  React.useLayoutEffect(installDialogMotion, []);
   return (
     <AuthProvider>
       <ConsentProvider>

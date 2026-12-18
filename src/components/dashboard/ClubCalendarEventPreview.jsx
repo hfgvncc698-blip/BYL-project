@@ -1,3 +1,4 @@
+import AppLoading from "../ui/AppLoading";
 import CalendarCancellationDetails from '../calendar/CalendarCancellationDetails';
 import { calendarEventStatusKey } from '../../utils/calendarEventAppearance.mjs';
 import LastPackSessionBadge from "../calendar/LastPackSessionBadge";
@@ -68,7 +69,7 @@ export default function ClubCalendarEventPreview({ event, children, clients = []
       {details || (event.type !== 'group' ? <>
         {event.clientName && <Text fontWeight="600">{event.clientName}</Text>}
         {audience === 'professional' && ['sport', 'nutrition'].includes(event.type) && (
-          loading ? <Text role="status" fontSize="xs">{clubText('Chargement…')}</Text>
+          loading ? <Box sx={{ "--byl-palm-size": "32px" }}><AppLoading minH="36px" /></Box>
             : error ? <Text role="alert" fontSize="xs">{error}</Text>
               : individualPacks.map(pack => <Box key={pack.id} my={2}>
                 <Text fontSize="xs" fontWeight="600">{pack.name}</Text>

@@ -280,7 +280,7 @@ async function getClubCurrentUsage(firebaseUid) {
 async function getCheckoutUser(firebaseUid) {
   if (!firebaseUid) return null;
   const snap = await admin.firestore().collection("users").doc(String(firebaseUid)).get().catch(() => null);
-  return snap?.exists ? { id: snap.id, ...(snap.data() || {}) } : null;
+  return snap?.exists ? { ...(snap.data() || {}), id: snap.id } : null;
 }
 
 async function assertClubPriceTaxExclusive(priceId) {
@@ -827,15 +827,24 @@ function isMissingStripeCustomerError(error) {
   );
 }
 
+// Billing contact belongs to the login. Stripe customer IDs belong to one space.
+async function spaceBillingEmail(uid) {
+  const link = (await admin.firestore().collection("coachSpaceLinks").doc(uid).get()).data();
+  if (!link || link.clubId || link.status !== "active") throw new Error("invalid-billing-space");
+  const account = await admin.auth().getUser(link.rootUid);
+  if (account.disabled || !account.emailVerified) throw new Error("invalid-billing-owner");
+  return account.email;
+}
+
 async function ensureCustomerIdForUser({ uid, email, name, role }) {
   const db = admin.firestore();
 
   let user = null;
   if (uid) {
     const snap = await db.collection("users").doc(uid).get();
-    if (snap.exists) user = { id: snap.id, ...(snap.data() || {}) };
+    if (snap.exists) user = { ...(snap.data() || {}), id: snap.id };
   }
-  if (!user && email) {
+  if (!user && !uid && email) {
     const q = await db
       .collection("users")
       .where("email", "==", String(email).trim().toLowerCase())
@@ -845,18 +854,19 @@ async function ensureCustomerIdForUser({ uid, email, name, role }) {
   }
   if (!user) throw new Error("user-not-found");
 
-  const safeEmail = user.email || email;
+  if (user.accountType === "club_member") throw new Error("managed-by-club");
+  const safeEmail = user.isCoachSpace ? await spaceBillingEmail(user.id) : user.email || email;
   if (!safeEmail) throw new Error("user-has-no-email");
 
   let customerId = user.stripeCustomerId || null;
   const stripe = ensureStripe();
 
   const createOrReuseCustomer = async () => {
-    const found = await stripe.customers.list({
+    const found = user.isCoachSpace ? { data: [] } : await stripe.customers.list({
       email: safeEmail,
       limit: 1,
     });
-    const existing = found.data?.find((customer) => !customer.deleted) || null;
+    const existing = found.data?.find((customer) => !customer.deleted && (!customer.metadata?.firebaseUid || customer.metadata.firebaseUid === uid)) || null;
     if (existing?.id) return existing.id;
 
     const created = await stripe.customers.create({
@@ -1725,14 +1735,15 @@ async function createStripePortalSession(req, res) {
 
     const db = admin.firestore();
     const uid = user.id;
-    const safeEmail = user.email || email;
+    if (user.accountType === "club_member") return res.status(403).json({ error: "managed-by-club" });
+    const safeEmail = user.isCoachSpace ? await spaceBillingEmail(uid) : user.email || email;
     if (!safeEmail) return res.status(400).json({ error: "user has no email" });
 
     let customerId = user.stripeCustomerId || null;
 
     if (!customerId) {
-      const found = await ensureStripe().customers.list({ email: safeEmail, limit: 1 });
-      customerId = found.data?.[0]?.id || null;
+      const found = user.isCoachSpace ? { data: [] } : await ensureStripe().customers.list({ email: safeEmail, limit: 1 });
+      customerId = found.data?.find(c => !c.metadata?.firebaseUid || c.metadata.firebaseUid === uid)?.id || null;
 
       if (!customerId) {
         const created = await ensureStripe().customers.create({
@@ -1976,9 +1987,10 @@ router.post("/create-checkout-session", requireFirebaseAuth, requireSelfOrAdmin,
     const firebaseUid = adminRequester && requestedFirebaseUid
       ? String(requestedFirebaseUid).trim()
       : req.auth.uid;
-    const customer_email = !adminRequester && req.auth?.email
+    if (req.auth.accountType === "club_member") return res.status(403).json({ error: "managed-by-club" });
+    const customer_email = req.auth.billingEmail || (!adminRequester && req.auth?.email
       ? String(req.auth.email).trim().toLowerCase()
-      : String(requestedCustomerEmail || "").trim().toLowerCase();
+      : String(requestedCustomerEmail || "").trim().toLowerCase());
 
     const allowedFrontendBase = (() => {
       if (!frontendBaseUrl || !/^https?:\/\//.test(frontendBaseUrl)) return null;
@@ -2033,6 +2045,9 @@ router.post("/create-checkout-session", requireFirebaseAuth, requireSelfOrAdmin,
 
     if (audience === "pro" && firebaseUid) {
       const checkoutUser = await getCheckoutUser(firebaseUid);
+      if (isClubCheckout && (checkoutUser?.isCoachSpace || req.auth.billingEmail)) {
+        return res.status(409).json({ error: "independent-space-requires-pro-pack" });
+      }
       const isClubOwner =
         checkoutUser?.accountType === "club_owner" ||
         checkoutUser?.clubRole === "owner" ||
@@ -2460,12 +2475,12 @@ async function handleReconcile(req, res) {
     if (!userDoc) return res.status(404).json({ error: "user not found" });
 
     let customerId = userDoc.stripeCustomerId;
-    if (!customerId) {
+    if (!customerId && !userDoc.isCoachSpace && userDoc.email) {
       const list = await ensureStripe().customers.list({
         email: userDoc.email,
         limit: 1,
       });
-      customerId = list.data?.[0]?.id || null;
+      customerId = list.data?.find(c => !c.metadata?.firebaseUid || c.metadata.firebaseUid === userDoc.id)?.id || null;
     }
 
     let subscriptionId = userDoc.stripeSubscriptionId;

@@ -1,3 +1,4 @@
+import { useResultMotion } from "../hooks/useResultMotion";
 import { resolveCatalogVariants } from "../utils/exerciseVariantLabels";
 // src/components/ExerciseBank.jsx
 import React, {
@@ -26,7 +27,6 @@ import {
   Drawer,
   Portal,
   DrawerOverlay,
-  DrawerContent,
   DrawerHeader,
   DrawerBody,
   DrawerCloseButton,
@@ -63,6 +63,7 @@ import {
 } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { db } from "../firebase";
+import DesktopDrawerContent from "./ui/DesktopDrawerContent";
 import ExerciseCard from "./ExerciseCard";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -1623,6 +1624,8 @@ export default function ExerciseBank({
     [filtered, visibleCount]
   );
 
+  const resultRef = useResultMotion(renderedExercises);
+
   const exerciseExistsLocally = useCallback(
     ({ normalizedName, familyKey, familyTokens }) => {
       if (!normalizedName && !familyKey) return false;
@@ -2068,7 +2071,7 @@ export default function ExerciseBank({
         >
           {renderedExercises.length > 0 ? (
             <>
-              <SimpleGrid columns={isBuilder ? 1 : { base: 1, md: 2, xl: 3 }} spacing={4} minW={isBuilder ? undefined : 0}>
+              <SimpleGrid ref={resultRef} columns={isBuilder ? 1 : { base: 1, md: 2, xl: 3 }} spacing={4} minW={isBuilder ? undefined : 0}>
                 {renderedExercises.map((ex) => (
                   <ExerciseCard
                     key={uidFor(ex)}
@@ -2295,7 +2298,7 @@ export default function ExerciseBank({
           blockScrollOnMount={true}
         >
           <DrawerOverlay />
-          <DrawerContent
+          <DesktopDrawerContent
             h="100dvh"
             maxH="100dvh"
             overflow="hidden"
@@ -2313,7 +2316,7 @@ export default function ExerciseBank({
             >
               {renderBank()}
             </DrawerBody>
-          </DrawerContent>
+          </DesktopDrawerContent>
         </Drawer>
 
         {renderAddModal()}

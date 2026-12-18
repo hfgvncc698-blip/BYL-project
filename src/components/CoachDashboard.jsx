@@ -14,6 +14,8 @@ import { dedupeCalendarCompletions } from "../utils/dedupeCalendarCompletions.mj
 import { coachSessionCalendarStatus } from "../utils/coachSessionCalendarStatus.mjs";
 import { coachFollowupActivity, needsCoachFollowup } from "../utils/coachFollowupActivity.mjs";
 import { clubText } from "../i18n/clubText";
+import { DashboardCount, DashboardWeek } from "./dashboard/DashboardMotion";
+import CopilotQueue from "./dashboard/CopilotQueue";
 import CoachClubEventWrapper from "./dashboard/CoachClubEventWrapper";
 import { isPendingCoachEvent, isScheduledCoachEvent, upcomingCoachSessions } from "../utils/coachUpcomingSessions.mjs";
 import CalendarValidationMark, { useCalendarClock } from "./calendar/CalendarValidationMark";
@@ -23,10 +25,12 @@ import ClubLogo from "./dashboard/ClubLogo";
 import {currentCoachProgram} from '../utils/currentCoachProgram';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from
 "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useDashboardTiming } from "../hooks/useDashboardTiming.js";
 import { createDashboardProgressPublisher, DashboardCard, dashboardStatConfirmed } from "../utils/coachDashboardLoading.js";
 import {
   Box,
+  usePrefersReducedMotion,
   Checkbox,
   Heading,
   Text,
@@ -121,7 +125,6 @@ import { useTranslation } from "react-i18next";
 import i18n, { ensureLanguageLoaded } from "../i18n";
 import { getCalendarCulture, getCalendarFormats } from "../utils/calendarLocale";
 import {
-  clearProgramSessionResumeStates,
   findLatestSessionResumeState,
 } from "../utils/sessionResume";
 import { readPageDataCache, runLimited, writePageDataCache } from "../utils/pageDataCache";
@@ -166,10 +169,29 @@ import {
   MdTune,
   MdPlayArrow,
 } from "react-icons/md";
+
+function DailyProgressFill({ percent }) {
+  if (!percent) return null;
+  return (
+    <Box
+      h="full"
+      w={`${percent}%`}
+      borderRadius="full"
+      bgGradient="linear(to-r, #2563EB, #38BDF8)"
+      className="byl-daily-fill"
+    />
+  );
+}
+
 const CardShell = ({ title, titleRoute, subtitle, action, children, icon,
 minH, stackHeaderOnMobile = false, surfaceBg, borderColor, glassShadow,
-modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subtleText, ...boxProps }) => (
+modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subtleText, ...boxProps }) => {
+  const reducedMotion = usePrefersReducedMotion();
+  const closed = children == null;
+  const [animating, setAnimating] = useState(false);
+  return (
      <Box
+       className="byl-rise byl-step-3"
        bg={surfaceBg}
        border="1px solid"
        borderColor={borderColor}
@@ -228,11 +250,28 @@ modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subt
           {action}
         </Box>
       </Flex>
-      <Box flex="1" display="flex" flexDirection="column" minH={0}>
-        {children}
+      <Box flex="1" display="flex" flexDirection="column" minH={0}
+        overflow={closed || (animating && !reducedMotion) ? "hidden" : "visible"}
+        inert={closed ? "" : undefined} aria-hidden={closed || undefined}>
+        <AnimatePresence initial={false}>
+            {!closed && (
+              <motion.div
+                key="body"
+                style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
+                onAnimationStart={() => setAnimating(true)}
+                onAnimationComplete={() => setAnimating(false)}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1, transition: { duration: reducedMotion ? 0 : 0.35, ease: "easeOut" } }}
+                exit={{ height: 0, opacity: 0, transition: { duration: reducedMotion ? 0 : 0.29, ease: "easeInOut" } }}
+              >
+                {children}
+              </motion.div>
+            )}
+        </AnimatePresence>
       </Box>
     </Box>
   );
+};
 
 const CoachCalendarLinkModal = resilientLazy(() => import("./dashboard/CoachCalendarLinkModal.jsx"));
 let coachCalendarModule;
@@ -2948,6 +2987,7 @@ sessionIndex = null }) => {
       _total: totalPrevues,
       _percent: percent,
       _nextIndex: nextIndex,
+      _resumeCalendarEventId: hasResumePoint ? latestSessionRecord?.calendarEventId : undefined,
       _resumeSessionIndex: resumeSessionIndex,
       _resumeExerciseIndex: resumeExerciseIndex,
       _resumeSet: resumeSet,
@@ -3045,6 +3085,7 @@ sessionIndex = null }) => {
     const targetProgram = latestLocalResume
       ? {
           ...latestLocalResume.prog,
+          _resumeCalendarEventId: latestLocalResume.resume.calendarEventId,
           _resumeSessionIndex: latestLocalResume.resume.sessionIndex,
           _resumeExerciseIndex: Math.max(0, Number(latestLocalResume.resume.exerciseIndex) || 0),
           _resumeSet: Math.max(1, Number(latestLocalResume.resume.currentSet) || 1),
@@ -3072,14 +3113,6 @@ sessionIndex = null }) => {
       ? Math.max(1, Number(targetProgram._resumeSet))
       : 1;
 
-    if (mode !== "resume") {
-      clearProgramSessionResumeStates({
-        clientId: client.id,
-        programId: targetProgram.id,
-        sessionCount: getProgrammeSessionList(targetProgram).length,
-      });
-    }
-
     navigate(withAdminCoach(`/clients/${client.id}/programmes/${targetProgram.id}/session/${sessionToPlay}/play`), {
       state: {
         exerciseIndex: mode === "resume" ? resumeExerciseIndex : 0,
@@ -3088,7 +3121,7 @@ sessionIndex = null }) => {
         resumeSet: mode === "resume" ? resumeSet : 1,
         resumeSessionIndex: sessionToPlay,
         resumePct: mode === "resume" ? targetProgram?._resumePct ?? null : null,
-        discardStoredResume: mode !== "resume",
+        calendarEventId: mode === "resume" ? targetProgram._resumeCalendarEventId : undefined,
       },
     });
   }, [enrichAssignedProgram, navigate, withAdminCoach]);
@@ -3496,6 +3529,7 @@ assignMs;
                    _percent: percent,
                    _visualPercent: visualPercent,
                    _nextIndex: nextIndex,
+                   _resumeCalendarEventId: hasResumePoint ? latestSessionRecord?.calendarEventId : undefined,
                    _resumeSessionIndex: resumeSessionIndex,
                    _resumeExerciseIndex: resumeExerciseIndex,
                    _resumeSet: resumeSet,
@@ -6934,6 +6968,7 @@ false, onClick, onPointerEnter, onPointerDown, onFocus, clickable = false, navig
     const hasNavigation = clickable || navigationArrow;
     return (
     <Box
+      data-lift={hasNavigation || undefined}
       aria-busy={value === '…'}
 
       position="relative"
@@ -6995,7 +7030,7 @@ position="relative" zIndex={1} h="100%">
             )}
           </Flex>
 
-          {hasNavigation ? <VStack spacing={1} flexShrink={0}>{value != null && <Text fontWeight="600" fontSize="24px" lineHeight="1">{value}</Text>}<AppNavigationArrow label={t("dashboard.view_section", "Consulter {{section}}", { section: label })} onClick={event=>{event.stopPropagation();onClick?.(event);}} flexShrink={0}/></VStack> : <Text
+          {hasNavigation ? <VStack spacing={1} flexShrink={0}>{value != null && <Text fontWeight="600" fontSize="24px" lineHeight="1"><DashboardCount value={value} /></Text>}<AppNavigationArrow label={t("dashboard.view_section", "Consulter {{section}}", { section: label })} onClick={event=>{event.stopPropagation();onClick?.(event);}} flexShrink={0}/></VStack> : <Text
             ml="auto"
             flexShrink={0}
             fontSize={featured ? { base: "4xl", md: "5xl" } : "24px"}
@@ -7005,7 +7040,7 @@ position="relative" zIndex={1} h="100%">
             letterSpacing="-0.04em"
             textAlign="right"
           >
-            {value}
+            <DashboardCount value={value} />
           </Text>}
       </HStack>
     </Box>
@@ -7021,9 +7056,11 @@ position="relative" zIndex={1} h="100%">
             : t("dashboard.widgets.actions.collapse", "Réduire")
         }
         icon={
-          isDashboardWidgetCollapsed(widgetId)
-            ? <ChevronRightIcon boxSize="18px" />
-            : <ChevronDownIcon boxSize="18px" />
+          <ChevronRightIcon
+            boxSize="18px"
+            transform={isDashboardWidgetCollapsed(widgetId) ? "rotate(0deg)" : "rotate(90deg)"}
+            sx={{ "@media (prefers-reduced-motion: no-preference)": { transition: "transform 260ms ease" } }}
+          />
         }
         size="sm"
         minW="44px"
@@ -7212,6 +7249,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
       boxShadow={modeValue("0 8px 24px rgba(15,23,42,0.045)", "0 10px 28px rgba(0,0,0,0.22)")}
       scrollSnapAlign="start"
       position="relative"
+      data-lift={titleRoute ? true : undefined}
       onPointerEnter={() => titleRoute && warmDashboardDestination(titleRoute)}
 
     >
@@ -7268,7 +7306,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             lineHeight="1"
             color={textColor}
           >
-            {value}
+            <DashboardCount value={value} />
           </Text>
           <Tooltip label={addLabel} hasArrow>
             <IconButton
@@ -7763,7 +7801,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
             {t("dashboard.club_goals.shared_badge", "Club")}
           </Badge>
         </HStack>
-        <Progress
+        <Progress className="byl-progress"
           mt={3}
           value={coachGoalProgress.progress}
           size="xs"
@@ -7811,7 +7849,7 @@ spacing={2} mb={summaryLayout ? 2.5 : featured ? 3.5 : 3}>
   const showPrimaryWidgetRow = showRecentClientsWidget || showLatestProgramsWidget;
   const showSideWidgetColumn = showPopularProgramsWidget || showRecentActionsWidget;
   const showSecondaryWidgetRow = showCalendarWidget || showSideWidgetColumn;
-  if (loading && !user) return <AppLoading label={t("common.loading", "Chargement...")} />;
+  if (loading && !user) return <AppLoading />;
 
   return (
     <Box data-tour-page="coach-dashboard" minH="100vh" bg={pageBg} color={textColor}
@@ -7917,6 +7955,7 @@ position="relative" overflow="clip">
           </Box>
         )}
         <Box
+           className="byl-rise"
            position="relative"
            bg={surfaceBgStrong}
            bgImage={modeValue(
@@ -8051,7 +8090,7 @@ noOfLines={2}>
                 ].map((item) => (
                   <VStack key={item.label} spacing={1} px={1}>
                     <Text fontSize="2xl" fontWeight="600" lineHeight="1">
-                      {item.value}
+                      <DashboardCount value={item.value} />
                     </Text>
                     <Text fontSize="xs" color={subtleText} textAlign="center" noOfLines={1}>
                       {item.label}
@@ -8065,17 +8104,11 @@ noOfLines={2}>
                     {t("dashboard.daily_progress", "Progression du jour")}
                   </Text>
                   <Text fontSize="10px" color={subtleText} fontWeight="600">
-                    {todayOverview.loading ? "…" : `${todayCompletionPercent}%`}
+                    {todayOverview.loading ? "…" : <><DashboardCount key={todayCompletionPercent} value={todayCompletionPercent} />%</>}
                   </Text>
                 </HStack>
                 <Box h="6px" borderRadius="full" bg={modeValue("rgba(59,130,246,0.10)", "rgba(147,197,253,0.12)")} overflow="hidden">
-                  <Box
-                    h="full"
-                    w={`${todayOverview.loading ? 0 : todayCompletionPercent}%`}
-                    borderRadius="full"
-                    bgGradient="linear(to-r, #2563EB, #38BDF8)"
-                    transition="width 0.25s ease"
-                  />
+                  <DailyProgressFill percent={todayOverview.loading ? 0 : todayCompletionPercent} />
                 </Box>
               </Box>
             </Flex>
@@ -8083,7 +8116,7 @@ noOfLines={2}>
           </Flex>
         </Box>
 
-        {isMobileDashboard && <Box mb={2.5}>
+        {isMobileDashboard && <Box className="byl-rise byl-step-2" mb={2.5}>
           <Box
             bg={surfaceBgStrong}
             border="1px solid"
@@ -8092,7 +8125,27 @@ noOfLines={2}>
             p={3.5}
             boxShadow={glassShadow}
           >
-            <HStack p={1} spacing={1} bg={surfaceSoft} borderRadius="16px">
+            <HStack
+              p={1}
+              spacing={1}
+              bg={surfaceSoft}
+              borderRadius="16px"
+              position="relative"
+              _before={{
+                content: '""',
+                position: "absolute",
+                pointerEvents: "none",
+                insetBlock: "0.25rem",
+                insetInlineStart: mobileScheduleView === "today" ? "0.25rem" : "calc(50% + 0.125rem)",
+                width: "calc(50% - 0.375rem)",
+                borderRadius: "12px",
+                bg: modeValue("white", "rgba(255,255,255,0.10)"),
+                boxShadow: modeValue("0 2px 8px rgba(15,23,42,0.08)", "0 2px 10px rgba(0,0,0,0.22)"),
+                "@media (prefers-reduced-motion: no-preference)": {
+                  transition: "inset-inline-start 320ms cubic-bezier(.22,.75,.25,1)",
+                },
+              }}
+            >
               {["today", "upcoming"].map((view) => {
                 const isActive = mobileScheduleView === view;
                 const isToday = view === "today";
@@ -8104,16 +8157,20 @@ noOfLines={2}>
                     h="38px"
                     px={2}
                     borderRadius="12px"
-                    bg={isActive ? modeValue("white", "rgba(255,255,255,0.10)") : "transparent"}
+                    aria-pressed={isActive}
+                    variant="unstyled"
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    position="relative"
                     color={isActive ? textColor : mutedText}
-                    boxShadow={isActive ? modeValue("0 2px 8px rgba(15,23,42,0.08)", "0 2px 10px rgba(0,0,0,0.22)") : "none"}
-                    _hover={{ bg: isActive ? undefined : modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)") }}
+                    _hover={{ bg: isActive ? "transparent" : modeValue("rgba(15,23,42,0.04)", "rgba(255,255,255,0.05)") }}
                     onClick={() => setMobileScheduleView(view)}
                   >
                     <HStack spacing={1.5}>
                       <Text>{isToday ? t("dashboard.mobile.today", "Aujourd'hui") : t("dashboard.mobile.upcoming", "À venir")}</Text>
                       <Text color={isActive ? activeBlue : subtleText} fontWeight="600">
-                        {isToday ? (todayOverview.loading ? "…" : todaySessionCount) : allUpcomingSessions.length}
+                        <DashboardCount value={isToday ? (todayOverview.loading ? "…" : todaySessionCount) : allUpcomingSessions.length} />
                       </Text>
                     </HStack>
                   </Button>
@@ -8198,27 +8255,20 @@ noOfLines={2}>
                       {t("dashboard.daily_progress", "Progression du jour")}
                     </Text>
                     <Text fontSize="xs" color={textColor} fontWeight="600">
-                      {todayOverview.loading ? "…" : `${todayCompletionPercent}%`}
+                      {todayOverview.loading ? "…" : <><DashboardCount key={todayCompletionPercent} value={todayCompletionPercent} />%</>}
                     </Text>
                   </HStack>
                   <Box h="7px" borderRadius="full" bg={modeValue("rgba(59,130,246,0.10)", "rgba(147,197,253,0.12)")} overflow="hidden">
-                    <Box
-                      h="full"
-                      w={`${todayOverview.loading ? 0 : todayCompletionPercent}%`}
-                      minW={todayCompletionPercent > 0 ? "7px" : 0}
-                      borderRadius="full"
-                      bgGradient="linear(to-r, #2563EB, #38BDF8)"
-                      transition="width 0.25s ease"
-                    />
+                    <DailyProgressFill percent={todayOverview.loading ? 0 : todayCompletionPercent} />
                   </Box>
                 </Box>
                 <Flex pt={2} align="center" justify="space-between" gap={2}>
                   <HStack spacing={1.5}>
                     <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(16,185,129,0.09)", "rgba(16,185,129,0.13)")} color={activeGreen} fontSize="xs" fontWeight="600">
-                      {todayOverview.validated} {t("dashboard.mobile.validated", "Validées")}
+                      <DashboardCount value={todayOverview.validated} /> {t("dashboard.mobile.validated", "Validées")}
                     </Text>
                     <Text px={2.5} py={1} borderRadius="full" bg={modeValue("rgba(59,130,246,0.09)", "rgba(59,130,246,0.13)")} color={activeBlue} fontSize="xs" fontWeight="600">
-                      {todayOverview.planned} {t("dashboard.mobile.planned", "Planifiées")}
+                      <DashboardCount value={todayOverview.planned} /> {t("dashboard.mobile.planned", "Planifiées")}
                     </Text>
                   </HStack>
                   <Button size="xs" variant="ghost" color="actionInk" rightIcon={<ChevronRightIcon />} onClick={() => openMobileCalendarForDate(new Date())}>
@@ -8341,7 +8391,7 @@ noOfLines={2}>
 
         {!isMobileDashboard && (
         <>
-        <Flex direction="column">
+        <Flex direction="column" className="byl-rise byl-step-2">
         <Box
           order={2}
           display={{ base: "none", md: "grid", lg: usePlanningSummaryLayout ? "none" : "grid" }}
@@ -8546,6 +8596,7 @@ noOfLines={2}>
                 borderRadius="full"
                 px={3}
                 py={1.5}
+                className={copilotQueueItems.length ? "byl-notify" : undefined}
                 colorScheme={copilotQueueItems.length ? "blue" : "green"}
               >
                 {t("dashboard.copilot.pending_count", "{{count}} à traiter", { count: copilotQueueItems.length })}
@@ -8560,15 +8611,18 @@ noOfLines={2}>
           ) : (
             <SimpleGrid columns={1} spacing={2.5} alignItems="start">
               <Box minW={0}>
-              {copilotQueueItems.length === 0 ? (
-                <Box p={4} borderRadius="18px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
-                  <Text fontWeight="600">{t("dashboard.copilot.empty_title", "Aucune décision urgente.")}</Text>
-                  <Text mt={1} fontSize="sm" color={mutedText}>
-                    {t("dashboard.copilot.empty_description", "Le Copilote continue de surveiller uniquement les séances attribuées par le coach.")}
-                  </Text>
-                </Box>
-              ) : (
-                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={2.5}>
+                <CopilotQueue
+                  resetKey={copilotSuppressions[0]?.id}
+                  key={[cacheScope, effectiveRole, hasSportAccess, hasNutritionCalendarAccess, canReviewProgression, viewStale].join(":")}
+                  empty={
+                    <Box p={4} borderRadius="18px" bg={surfaceSoft} border="1px solid" borderColor={borderColor}>
+                      <Text fontWeight="600">{t("dashboard.copilot.empty_title", "Aucune décision urgente.")}</Text>
+                      <Text mt={1} fontSize="sm" color={mutedText}>
+                        {t("dashboard.copilot.empty_description", "Le Copilote continue de surveiller uniquement les séances attribuées par le coach.")}
+                      </Text>
+                    </Box>
+                  }
+                >
                   {copilotQueueItems.map((item) => {
                     const accent =
                       item.severity === "high"
@@ -8745,8 +8799,7 @@ noOfLines={2}>
                       </Box>
                     );
                   })}
-                </SimpleGrid>
-              )}
+                </CopilotQueue>
               </Box>
 
               <SimpleGrid columns={1} spacing={2.5}>
@@ -9529,7 +9582,7 @@ fontWeight="600" color={textColor}>
                                 </Text>
                               </HStack>
 
-                               <Progress
+                               <Progress className="byl-progress"
                                  value={isNutritionOnlyPatient ? nutritionProgress : percentDone}
                                  size="xs"
                                  borderRadius="full"
@@ -9957,6 +10010,7 @@ alignItems="stretch">
                   {...{ surfaceBg, borderColor, glassShadow, modeValue, activeBlue, withAdminCoach, textColor, warmDashboardDestination, subtleText }}
               id="coach-calendar-card"
               data-tour="coach-calendar"
+              stackHeaderOnMobile={!advancedCalendarAllowed}
               title={<HStack flexWrap="wrap"><Text>{t("dashboard.calendar", "Calendrier")}</Text><PlanInclusionBadge included /></HStack>}
               subtitle={
                 nutritionOnlyDashboard
@@ -9967,30 +10021,30 @@ alignItems="stretch">
               action={
                 <HStack spacing={2} flexWrap="wrap">
                   {!advancedCalendarAllowed && <HStack spacing={1}><Text fontSize="xs">{t("calendar.synchronization", "Synchronisation")}</Text><PlanInclusionBadge included={false} /></HStack>}
-                  <Tooltip label={t("dashboard.connect_calendar", "Connecter le calendrier")}>
+                  <HStack display={{ base: "flex", md: "none" }} spacing={2} flexShrink={0} flexWrap="nowrap">
+                    <Tooltip label={t("dashboard.connect_calendar", "Connecter le calendrier")}>
+                      <IconButton
+                        isDisabled={!advancedCalendarAllowed}
+                        aria-label={t("dashboard.connect_calendar", "Connecter le calendrier")}
+                        icon={<Icon as={MdOutlineLink} />}
+                        size="sm" minH="44px" minW="44px"
+                        variant="outline"
+                        borderRadius="14px"
+                        onClick={e => { e.stopPropagation(); handleOpenCalendarLinkModal(); }}
+                      />
+                    </Tooltip>
                     <IconButton
-                      display={{ base: "inline-flex", md: "none" }}
-                      isDisabled={!advancedCalendarAllowed}
-                      aria-label={t("dashboard.connect_calendar", "Connecter le calendrier")}
-                      icon={<Icon as={MdOutlineLink} />}
+                      aria-label={t("exerciseCard.add", "Ajouter")}
+                      icon={<AddIcon />}
                       size="sm" minH="44px" minW="44px"
-                      variant="outline"
                       borderRadius="14px"
-                      onClick={e => { e.stopPropagation(); handleOpenCalendarLinkModal(); }}
+                      {...dashboardAddButtonProps}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEmptySessionModal();
+                      }}
                     />
-                  </Tooltip>
-                  <IconButton
-                    display={{ base: "inline-flex", md: "none" }}
-                    aria-label={t("exerciseCard.add", "Ajouter")}
-                    icon={<AddIcon />}
-                    size="sm" minH="44px" minW="44px"
-                    borderRadius="14px"
-                    {...dashboardAddButtonProps}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openEmptySessionModal();
-                    }}
-                  />
+                  </HStack>
                   <Box display={{ base: "none", md: "block" }}>
                     {renderDashboardWidgetAction("calendar",
                       <HStack spacing={2}>
@@ -10052,7 +10106,11 @@ alignItems="stretch">
                     {t("calendar.next", "Suivant")}
                   </Button>
                 </HStack>
-                <SimpleGrid columns={7} spacing={1.5} mb={4}>
+                <DashboardWeek
+                  week={mobileCalendarWeekOffset}
+                  selected={mobileCalendarDays.indexOf(mobileCalendarSelectedDay)}
+                  color={activeBlue}
+                >
                   {mobileCalendarDays.map((day) => {
                     const hasActivity = day.planned > 0 || day.done > 0;
                     const isSelectedDay = day.key === mobileCalendarSelectedDay?.key;
@@ -10062,23 +10120,23 @@ alignItems="stretch">
                         key={day.key}
                         as="button"
                         type="button"
+                        position="relative"
                         aria-pressed={isSelectedDay}
                         aria-label={day.date.toLocaleDateString(i18n.language || "fr", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                         _focusVisible={{ outline: "2px solid", outlineColor: "focusRing", outlineOffset: "2px" }}
                         border="1px solid"
-                        borderColor={isSelectedDay ? activeBlue : hasActivity ? `${activeBlue}55` : borderColor}
+                        borderColor={isSelectedDay ? "transparent" : hasActivity ? `${activeBlue}55` : borderColor}
                         borderRadius="14px"
                         py={2}
                         minH="44px"
                         px={1}
                         bg={
                           isSelectedDay
-                            ? `${activeBlue}14`
+                            ? "transparent"
                             : hasActivity
                               ? `${activeBlue}0D`
                               : modeValue("rgba(255,255,255,0.52)", "rgba(255,255,255,0.035)")
                         }
-                        boxShadow={isSelectedDay ? `0 0 0 1px ${activeBlue}44` : "none"}
                         cursor="pointer"
                         textAlign="center"
                         minW={0}
@@ -10105,7 +10163,7 @@ alignItems="stretch">
                       </Box>
                     );
                   })}
-                </SimpleGrid>
+                </DashboardWeek>
 
                 <HStack justify="space-between" align="center" mb={2.5} spacing={3} flexWrap="wrap">
                   <Box minW={0}>
@@ -10962,7 +11020,7 @@ borderRadius="22px" border="1px solid" borderColor={borderColor}>
            <ModalHeader>{t("dashboard.add_client", "Ajouter un client")}</ModalHeader>
            <ModalCloseButton />
            <ModalBody>
-             <React.Suspense fallback={<HStack py={4} justify="center"><Spinner size="sm" /><Text>{t("common.loading", "Chargement...")}</Text></HStack>}>
+             <React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}>
                <ClientCreation onClose={clientModal.onClose}
 onCreated={()=>refreshDashboardData(null,true)} />
              </React.Suspense>
@@ -11745,7 +11803,7 @@ FormLabel>
            </ModalFooter>
          </ModalContent>
        </Modal>
-       {eventModal.isOpen && selectedEvent?.type === "group" && selectedEvent?._kind === "club_appointment" && <React.Suspense fallback={<Spinner/>}><CoachClubAppointment event={selectedEvent} isOpen onClose={eventModal.onClose} onSaved={refreshDashboardData}/></React.Suspense>}
+       {eventModal.isOpen && selectedEvent?.type === "group" && selectedEvent?._kind === "club_appointment" && <React.Suspense fallback={<AppLoading minH="160px" withPanel={false} />}><CoachClubAppointment event={selectedEvent} isOpen onClose={eventModal.onClose} onSaved={refreshDashboardData}/></React.Suspense>}
        <Modal isOpen={eventModal.isOpen && !(selectedEvent?.type === "group" && selectedEvent?._kind === "club_appointment")}
 onClose={eventModal.onClose} isCentered scrollBehavior="inside" size="lg">
          <ModalOverlay />

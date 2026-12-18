@@ -1,5 +1,7 @@
+import { DashboardCount } from "../dashboard/DashboardMotion";
+import AppLoading from "../ui/AppLoading";
 import React, { lazy, Suspense, useState } from 'react';
-import { Box, Text, Heading, Flex, Button, Badge, Skeleton, Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, useColorModeValue } from '@chakra-ui/react';
+import { Box, Text, Heading, Flex, Button, Badge, Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, useColorModeValue } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { journeyLabels } from '../../i18n/clientJourney';
 import { journeyName, journeyProgress, journeyRecordTime, journeyTime, isJourneyValidated } from '../../utils/clientJourney';
@@ -18,8 +20,8 @@ function ProgrammeHistory({clientId, program, labels, language, onSelect, curren
   return <Box as="details" open={open} onToggle={e=>setOpen(e.currentTarget.open)} borderTopWidth="1px" py={2}>
     <RightDisclosureSummary fontWeight="semibold">{journeyName(program) || labels.program}</RightDisclosureSummary>
     {open && <Box pb={2}>
-      {loading ? <Box role="status" aria-label={t("common.loading", "Chargement...")}><Skeleton height="70px"/></Box> : error ? <Box role="alert"><Text>{labels.error}</Text><Button mt={2} onClick={retry}>{labels.retry}</Button></Box> : <>
-        {!current && <Flex justify="space-between" mb={3}><Text color={muted} fontSize="sm">{labels.done} · {progress.done} / {progress.total}</Text><Badge colorScheme={progress.complete?'green':'blue'}>{progress.complete?labels.finished:labels.partial}</Badge></Flex>}
+      {loading ? <AppLoading compact minH="70px" /> : error ? <Box role="alert"><Text>{labels.error}</Text><Button mt={2} onClick={retry}>{labels.retry}</Button></Box> : <>
+        {!current && <Flex justify="space-between" mb={3}><Text color={muted} fontSize="sm">{labels.done} · <DashboardCount value={progress.done} /> / {progress.total}</Text><Badge colorScheme={progress.complete?'green':'blue'}>{progress.complete?labels.finished:labels.partial}</Badge></Flex>}
         {!records.length && <Text color={muted}>{labels.empty}</Text>}
         {(showAll?ordered:ordered.slice(0,3)).map((record,index)=> {
           const time=journeyRecordTime(record);
@@ -60,7 +62,7 @@ export default function ClientJourneyHistory({clientId,programmes=[],currentProg
             {(exercise.sets || []).map((set,j)=><Text key={j} mt={1} color={muted}>{j+1} · {set.reps ?? '—'} × {set.chargeKg ?? '—'} kg{set.durationSec != null?` · ${set.durationSec} s`:''}</Text>)}
           </Box>)}
           {!selected.record.exerciseSnapshots?.length && <Text color={muted} mt={3}>{t('common.noData','Aucune donnée')}</Text>}
-          <Box as="details" mt={5} onToggle={e=>setCompareOpen(e.currentTarget.open)}><RightDisclosureSummary>{t('stats.compareSession','Comparer une séance')}</RightDisclosureSummary>{compareOpen && <Suspense fallback={<Box role="status" aria-label={t("common.loading", "Chargement...")}><Skeleton height="160px"/></Box>}><SessionComparator key={selected.recordId} clientId={clientId} programmes={[selected.program]} initialSessionIndex={selected.sessionIndex} initialRunId={selected.recordId} embedded/></Suspense>}</Box>
+          <Box as="details" mt={5} onToggle={e=>setCompareOpen(e.currentTarget.open)}><RightDisclosureSummary>{t('stats.compareSession','Comparer une séance')}</RightDisclosureSummary>{compareOpen && <Suspense fallback={<AppLoading compact minH="160px" />}><SessionComparator key={selected.recordId} clientId={clientId} programmes={[selected.program]} initialSessionIndex={selected.sessionIndex} initialRunId={selected.recordId} embedded/></Suspense>}</Box>
         </>}
       </ModalBody></ModalContent>
     </Modal>

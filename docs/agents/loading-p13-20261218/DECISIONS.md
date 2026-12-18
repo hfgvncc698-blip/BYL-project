@@ -1,0 +1,3 @@
+# P13 v1 ed03f68
+D1 — Réutiliser DashboardCount, 800 ms sur synthèses entières, clé par valeur pour les baisses, sans convertir dates, prix, mesures, champs ni lignes répétées. D2 — AppLoading initial, palmier compact de revalidation sans décaler ou bloquer la page, aucun doublon. Conserver cache, erreurs, diagnostic, données partielles, traitements locaux et réduction des animations.
+T1 — UX propose ces périmètres et la stabilité visuelle, dev recense les compteurs et propose la clé par valeur, QA relève les deux barres et le risque des budgets. T2 — UX et dev ACCORD, QA ACCORD sous conditions de tests 0→48 puis 0→6, cache interactif, erreurs, statut unique, mouvement réduit et budgets inchangés. T3 — retenu D1 et D2, aucune nouvelle architecture.

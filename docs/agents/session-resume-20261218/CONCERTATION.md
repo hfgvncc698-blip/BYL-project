@@ -1,0 +1,5 @@
+# Tours 1 et 2
+Architecture identifie les tableaux imbriqués et la purge coach, propose garde par règle ou transaction. Développement propose enveloppe JSON et reprise au retour réseau. QA pointe le wildcard admin et la confidentialité du stockage. UX propose reprise en pause et attente avant interaction. Accord UX conditionné au démarrage non destructif et à la fin confirmée. Architecture, développement et QA acceptent la transaction sous conditions de coût explicite, identité privée, reprise réseau et absence de régression de tentative.
+
+## Tours 3 à 5
+R1 v1 accepté avec les conditions ci-dessus. Développement a livré le module transactionnel et le test émulateur. Orchestration a intégré la file et le player. La première recette a signalé un délai infini sur erreur, les raccourcis encore actifs au chargement, les champs de cycle et la reprise calendrier. Après accord complémentaire, R1 v2 corrige ces points. Architecture PASS contrats, UX PASS statique, QA PASS ciblé indépendant. Aucun test sur données réelles.

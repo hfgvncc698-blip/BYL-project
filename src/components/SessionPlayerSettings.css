@@ -1,10 +1,9 @@
 /* Bound the dialog, not its content. The body is the only scrollable region;
    header/footer remain reachable even on short screens or with enlarged text. */
 .chakra-modal__content.player-settings-dialog {
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100vh;
-  max-height: 100dvh;
+  height: auto;
+  max-height: 82vh;
+  max-height: 82dvh;
   min-height: 0;
   margin-block: 0;
   overflow: hidden;
@@ -42,5 +41,217 @@
     max-height: calc(100vh - 3rem);
     max-height: calc(100dvh - 3rem);
     margin-block: 1.5rem;
+  }
+}
+
+.player-finish-mark {
+  display: block;
+  margin: 0 auto 0.5rem;
+  color: #16a34a;
+}
+
+.player-record {
+  display: inline-block;
+  border-radius: 0.5rem;
+}
+
+.player-readout {
+  --set-size: 30px;
+  --small-set: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.player-readout[data-wide] { --set-size: 22px; }
+
+@media (min-width: 48em) {
+  .player-readout { --set-size: 52px; --small-set: 22px; }
+  .player-readout[data-wide] { --set-size: 40px; }
+}
+
+.player-readout > .chakra-heading {
+  height: 1em;
+  margin-bottom: 2px;
+}
+
+.player-readout > [data-set] {
+  display: block;
+  font-size: var(--small-set);
+}
+
+.player-readout > [data-set]:only-child,
+[data-show-set] .player-readout > [data-set] {
+  font-size: var(--set-size);
+}
+
+[data-show-set] .player-readout > .chakra-heading {
+  opacity: 0;
+  height: 0;
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-readout > .chakra-heading {
+    transition: height 240ms, margin-bottom 240ms, opacity 160ms 80ms;
+  }
+  .player-readout > [data-set] { transition: font-size 240ms; }
+  [data-show-set] .player-readout > .chakra-heading {
+    transition: height 140ms, margin-bottom 140ms, opacity 80ms;
+  }
+  [data-show-set] .player-readout > [data-set] { transition-duration: 140ms; }
+}
+
+@keyframes player-record-halo {
+  from { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
+  to { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+}
+
+@keyframes player-check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes player-rating-in {
+  from { opacity: 0; translate: 0 5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-record { animation: player-record-halo 780ms ease-out; }
+  .player-finish-mark path {
+    stroke-dasharray: 1;
+    animation: player-check 360ms 90ms ease-out backwards;
+  }
+  .player-rating .chakra-modal__header > span,
+  .player-rating > :is(.chakra-modal__body, .chakra-modal__footer) {
+    animation: player-rating-in 200ms 400ms ease-out backwards;
+  }
+  .player-rating > :is(.chakra-modal__body, .chakra-modal__footer):focus-within {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
+
+.player-digit {
+  position: relative;
+  display: inline-block;
+}
+
+/* The two rows travel together through a single line of visible text. */
+.player-window {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 1.15em;
+  line-height: 1.15;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: center;
+}
+
+/* The preceding set can have one more digit when going from 10 to 9. */
+.player-digit .player-window {
+  inset-inline: -0.35em;
+}
+
+.player-wheel,
+.player-wheel::before,
+.player-wheel::after {
+  display: block;
+  height: 100%;
+}
+
+.player-wheel::before { content: attr(data-top); }
+.player-wheel::after { content: attr(data-bottom); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-window:has([data-top]) { display: block; }
+  .player-digit:has([data-top]) { -webkit-text-fill-color: transparent; }
+  .player-window { -webkit-text-fill-color: currentColor; }
+}
+
+/* The input remains the only interactive and accessible value. */
+.metric-dial input:not(:focus) { touch-action: pan-y pinch-zoom; }
+.metric-dial input:not(:focus):has(+ .player-window [data-dial]) {
+  -webkit-text-fill-color: transparent;
+}
+.metric-dial input:not(:focus) + .player-window:has([data-dial]) {
+  display: block;
+  width: min(100% - 8px, 310px);
+  height: 100%;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  mask-image: linear-gradient(to right, transparent, black 10% 90%, transparent);
+}
+.metric-dial .player-wheel > span:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  transform-origin: center;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--chakra-space-1);
+  margin-bottom: var(--chakra-space-2);
+}
+.metric-header [data-metric-delta] {
+  border-radius: var(--chakra-radii-full);
+  padding: 2px var(--chakra-space-2);
+  text-transform: none;
+  font-size: var(--chakra-fontSizes-xs);
+  font-weight: 600;
+}
+.player-metric:has(input:focus) [data-metric-delta] { visibility: hidden; }
+.metric-dial {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  font-size: var(--chakra-fontSizes-xl);
+}
+.metric-dial input { text-align: center; direction: ltr; }
+@media (min-width: 48em) {
+  .metric-dial { font-size: var(--chakra-fontSizes-lg); }
+}
+.player-metric {
+  padding: var(--chakra-space-3);
+  border-radius: var(--chakra-radii-xl);
+  width: 100%;
+  min-width: 0;
+}
+.metric-header > p {
+  overflow-wrap: anywhere;
+  font-size: var(--chakra-fontSizes-sm);
+}
+@media (min-width: 48em) {
+  .metric-header > p { font-size: var(--chakra-fontSizes-xs); }
+}
+
+/* A pivot behind the panel makes its centre travel around the vertical axis. */
+@media (prefers-reduced-motion: no-preference) {
+  .player-turn {
+    perspective: max(1100px, 115vw);
+    perspective-origin: center min(40vh, 50%);
+    overflow-x: clip;
+  }
+  .player-turn > div {
+    transform-origin: center min(40vh, 50%) max(-46vw, -560px);
+    animation: playerTurnIn 100ms ease-out;
+  }
+  .player-turn > div[inert] {
+    animation: playerTurnOut 100ms 200ms ease-in both;
+  }
+  @keyframes playerTurnIn {
+    from { opacity: 0; }
+  }
+  @keyframes playerTurnOut {
+    to { opacity: 0; }
   }
 }

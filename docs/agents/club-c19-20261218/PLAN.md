@@ -1,0 +1,121 @@
+# C19 — Rattrapage des animations existantes du club
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testPlayerSettingsLayout.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/AuthContext.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/ClientNutritionDailyJournal.jsx
+ M src/components/ClientNutritionSection.jsx
+ M src/components/ClientView.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierFromRation.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/ProgramView.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/admin/AdminProfileActions.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/ClubMobileCalendar.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/dashboard/CoachPageAccess.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/components/ui/PageLoadingStatus.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/ActivateAccount.jsx
+ M src/pages/AdminEmails.jsx
+ M src/pages/AdminGeo.jsx
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/ClubDashboard.jsx
+ M src/pages/CoachNutritionPage.jsx
+ M src/pages/CoachOffersPage.jsx
+ M src/pages/MessagingPage.jsx
+ M src/pages/MyPrograms.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/club-c16-20261218/
+?? docs/agents/club-c17-20261218/
+?? docs/agents/club-c18-20261218/
+?? docs/agents/club-c19-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/dialogs-p15-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/loading-p13-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/dashboard/clientMetrics.css
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/dialogMotion.js
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+a3edb790dee10ad59061320ebb7cad80951f9510d21703c299a33ea505e7f284  src/pages/ClubDashboard.jsx
+ee5f6d2ba21e8cb8dec14df470b9249f8db23346a727340c886d78bbb25eeea1  src/components/dashboard/ClubActivityTrend.jsx
+a827d4de7c962a41f54daa95621fd55450aaae117a2b9c9a2e49ef2779f42fc4  src/components/dashboard/ClubSubscriptions.jsx
+fd4a691e7252c30edf3fbd4848fb98b0f47bd12ce8f93f58dfbafe4ca1524653  src/components/dashboard/ClubClientSummary.jsx
+7595d09124a915f9aacc638a6315862895f5bcfa3fcd7215ee0f93b23a13943a  src/components/dashboard/ClubSessionPacks.jsx
+bf2b33d881087036f430d1e50c4db5dbf2f74ca2f4659b6d91f8fff671339806  src/components/dashboard/ClubReferents.jsx
+f998ffa6024af88cdc692ad3c97e0375180dee61042b5b8bb022d221b6400818  src/components/dashboard/SessionCancellationRequests.jsx
+13afafa76514cb49e2204b080096af4313eaccc5e37e4f39765cffe2d9fce52a  src/components/dashboard/ClubGroupFields.jsx
+36fc690e7886b5d739d424120161afee02fe399766fd113694394d50a708a6db  src/components/dashboard/ClubCalendarEventPreview.jsx

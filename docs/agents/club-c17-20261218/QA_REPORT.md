@@ -1,0 +1,3 @@
+# C17 — Revue ciblée
+ESLint des deux fichiers, git diff --check, node scripts/testClubTranslations.cjs, node --test scripts/testCalendarEventAppearance.mjs scripts/testClubCalendarRequestPacing.mjs et npm run build réussis.
+Chrome isolé, node /private/tmp/c17.cjs sur données fictives. Après adaptation de Moment et prise en compte de la transition réduite de 0,01 ms, huit cas réussis à 360, 390, 768, 1280 px en clair et sombre. Glissement ±48 px semaine et vue jour sur grille bureau, jour mobile 250 ms, focus clavier et ouverture événement mobile, aucun dépassement. Réduction activée dans les cas sombres. Rendu isolé du composant mobile et de StableCalendar avec le raccordement du club. Session authentifiée et glisser-déposer non testés.

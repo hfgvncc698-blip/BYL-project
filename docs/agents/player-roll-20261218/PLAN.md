@@ -1,0 +1,60 @@
+P5. Correction visuelle locale du défilement série et charge. Préserver tous les changements P4.
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/Navbar.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+617d1843b4f5ebbf0d26b6f3d2e60360b74b9b5778c722fe95cd76b3c3e292b4  src/components/SessionPlayer.jsx
+3ff9f030f97838335792c45599381da1a32ee574a7c2087001f487a90ea17a98  src/components/SessionPlayerSettings.css
+3414b04ed3cf74aed88d4c40dd68b873c20ecadc14c23dc19c75eb7d664a2fb2  src/components/session/PlayerMotion.jsx

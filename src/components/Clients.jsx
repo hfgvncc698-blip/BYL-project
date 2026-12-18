@@ -1,3 +1,5 @@
+import { DashboardCount } from "./dashboard/DashboardMotion";
+import { useResultMotion } from "../hooks/useResultMotion";
 import { clientDisplayName } from "../utils/clientIdentityDisplay";
 import { saveSharedClientFields, loadPendingSharedEmail } from "../utils/saveSharedClientFields";
 import { canonicalSharedClientFields } from "../utils/sharedClientFields";
@@ -73,6 +75,7 @@ import { clientsGetDocs as getDocs, clientsQuery as query } from "../utils/fires
 import { recordMetric } from "../utils/browserMetrics.js";
 import { FiTrash2 } from "react-icons/fi";
 import PageBackButton from "./ui/PageBackButton";
+import AppLoading from "./ui/AppLoading";
 import PageLoadingStatus from "./ui/PageLoadingStatus";
 import { usePageLoading } from "../hooks/usePageLoading";
 import { confirmOperation } from "../utils/confirmedOperation";
@@ -828,6 +831,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
       sessionsEffectuees:bundle.histories.get(d.id).docs.map(row=>({...row.data(),id:row.id}))}))};
   }
   const visibleMetricKey=JSON.stringify(pageRows.map(c=>c.id));
+  const resultRef = useResultMotion(visibleMetricKey);
   const previousMetricKey=useRef('[]');
   useLayoutEffect(()=>{priorityIds.current=JSON.parse(visibleMetricKey);},[visibleMetricKey]);
   useEffect(()=>{
@@ -907,21 +911,14 @@ const ClientsView = ({scope,user,isAdmin}) => {
     return withAdminCoach(`/clients${queryString ? `?${queryString}` : ""}`);
   };
 
+  if (loading) return <AppLoading />;
+
   return (
     <Box data-tour-page="coach-clients" bg={bg} minH="100vh" pb={{ base: 28, md: 0 }}>
-      <PageLoadingStatus state={pageLoadState} />
+      <PageLoadingStatus state={pageLoadState} stale={viewStale} />
       {pageLoadState.debug && !viewStale && !loading && pageLoadState.status==='loading' && clients.length>0 && <Text role="status" fontSize="sm">{t('clientsList.loadingStats','Actualisation des indicateurs…')}</Text>}
       {pageLoadState.debug && viewStale && <Text role="status">{t("dashboard.refresh_failed","Actualisation impossible. Les dernières données enregistrées restent affichées.")}</Text>}
       <Container maxW="1180px" py={{ base: 5, md: 7 }} px={{ base: 4, md: 6 }}>
-        {loading && (
-          <Progress
-            aria-label={t("common.loading", "Chargement...")}
-            isIndeterminate
-            size="xs"
-            borderRadius="full"
-            mb={3}
-          />
-        )}
         <AppSurface bg={theme.surfaceBg} mb={{ base: 4, md: 6 }} p={{ base: 4, md: 5 }}>
           <Flex align="flex-start" gap={3} minW={0}>
             <PageBackButton fallbackTo={withAdminCoach("/coach-dashboard")} />
@@ -976,7 +973,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                   {nutritionMode ? t("clientsList.stats.patients", "Patients suivis") : t("clientsList.stats.clients", "Clients")}
                 </Text>
               </Stack>
-              <AppMetricValue flexShrink={0} fontSize={{ base: "2xl", md: "32px" }}>{clients.length}</AppMetricValue>
+              <ClientCount filter={filter} value={clients.length} />
             </Flex>
           </AppSurface>
           <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
@@ -991,7 +988,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                     : t("clientsList.stats.sportInteraction", "Interaction sur les {{days}} derniers jours", { days: DAYS_ACTIVE_CUTOFF })}
                 </Text>
               </Stack>
-              <AppMetricValue flexShrink={0} fontSize={{ base: "2xl", md: "32px" }}>{clients.filter((c) => isActiveByInteraction(c.id)).length}</AppMetricValue>
+              <ClientCount filter={filter} value={clients.filter((c) => isActiveByInteraction(c.id)).length} />
             </Flex>
           </AppSurface>
           <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
@@ -1006,7 +1003,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                     : t("clientsList.stats.shownHint", "Résultats selon vos filtres et votre recherche")}
                 </Text>
               </Stack>
-              <AppMetricValue flexShrink={0} fontSize={{ base: "2xl", md: "32px" }}>{filteredClients.length}</AppMetricValue>
+              <ClientCount filter={filter} value={filteredClients.length} />
             </Flex>
           </AppSurface>
         </SimpleGrid>
@@ -1094,7 +1091,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                   <Th w={nutritionMode ? "46%" : "25%"} isNumeric>{t("clientsList.table.action")}</Th>
                 </Tr>
               </Thead>
-              <Tbody>
+              <Tbody ref={resultRef}>
                 {pageRows.map((c) => {
                   const rowNutrition = isNutritionRow(c);
                   const last = rowNutrition ? nutritionLastFollowDate(c) : c.__tourDemo ? new Date() : lastSessionMap[c.id] || c.lastSession?.toDate?.() || null;
@@ -1222,7 +1219,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
 
           {isMobileClientsLayout && (
           <Box>
-            <VStack spacing={3} align="stretch">
+            <VStack ref={resultRef} spacing={3} align="stretch">
               {pageRows.map((c) => {
                 const rowNutrition = isNutritionRow(c);
                 const last = rowNutrition ? nutritionLastFollowDate(c) : c.__tourDemo ? new Date() : lastSessionMap[c.id] || c.lastSession?.toDate?.() || null;
@@ -1454,7 +1451,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
           onClose={() => { if (!isSavingClient) setIsClientModalOpen(false); }}
           closeOnEsc={!isSavingClient}
           closeOnOverlayClick={!isSavingClient}
-          size={{ base: "full", md: "xl" }}
+          size="xl"
           isCentered
           scrollBehavior="inside"
         >
@@ -1581,3 +1578,11 @@ const ClientsView = ({scope,user,isAdmin}) => {
 };
 
 export default Clients;
+
+function ClientCount({ filter, value }) {
+  return (
+    <AppMetricValue flexShrink={0} fontSize={{ base: "2xl", md: "32px" }}>
+      <DashboardCount key={`${filter}:${value}`} value={value} />
+    </AppMetricValue>
+  );
+}

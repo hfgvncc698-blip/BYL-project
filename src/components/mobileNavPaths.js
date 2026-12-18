@@ -4,6 +4,8 @@ export const CLIENT_MOBILE_NAV_PATHS = [
   "/nutrition",
   "/nutrition/journal",
   "/statistiques",
+  "/profile",
+  "/settings",
   "/messages",
 ];
 

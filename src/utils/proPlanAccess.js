@@ -147,7 +147,7 @@ export function hasProfessionalWorkspaceAccess(user, now = Date.now()) {
   if(user?.role==='admin')return true;
   if(user?.role!=='coach'||(user.emailVerificationRequired&&!user.emailVerified))return false;
   if(user.subscriptionStatus==='trialing')return isActiveCoachTrial(user,now);
-  if(['canceled','cancelled','expired','unpaid','past_due','incomplete','incomplete_expired','paused','club_deleted'].includes(user.subscriptionStatus))return false;
+  if(['canceled','cancelled','expired','unpaid','past_due','incomplete','incomplete_expired','paused','club_disabled','club_deleted'].includes(user.subscriptionStatus))return false;
   return user.hasActiveSubscription===true||['active','club_active'].includes(user.subscriptionStatus);
 }
 

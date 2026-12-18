@@ -1,3 +1,4 @@
+import AppLoading from "./ui/AppLoading";
 import NutritionMicroPanel from "./NutritionMicroPanel";
 import { computeMicronutrientTargets } from "../utils/nutritionContext";
 import { useNavigationSave } from "../hooks/useNavigationSave";
@@ -1227,11 +1228,7 @@ export default function MenuJournalierManual({
 
   /* ================= Guards ================= */
   if (loadingDoc) {
-    return (
-      <Box p={4}>
-        <Text>{i18n.t("common.loading", "Chargement…")}</Text>
-      </Box>
-    );
+    return <AppLoading />;
   }
 
   if (!docData) {

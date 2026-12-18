@@ -1,0 +1,6 @@
+# P9 v2 — Recette locale
+- Chrome isolé, données fictives. node /private/tmp/p9.cjs, journal p9v2.log. Pastille ordinateur x 80 → 106 → 143, RTL indépendant, clavier, focus, 360 px tactile. Cartes, lignes, infobulles (opacité intermédiaire 0,38 et 1 en réduction), deux panneaux et Échap. Aperçu via p9-preview.cjs.
+- QA indépendant, node /private/tmp/p9qa.cjs. Trois filtrages rapprochés sur table et grille, positions continues et focus conservé. Pas de mouvement ajouté en tactile ou en réduction. La banque anime les 48 premiers résultats.
+- npm run build réussi, marges de 21, 20 et 12 octets pour les dashboards coach, client et le player. npm run test:smoke 53/53. ESLint ciblé 0 erreur, 6 avertissements de variables inutilisées dans Clients et CoachDashboard. git diff --check OK.
+- Développeur, tests DashboardTemplatePublication, PlayerExerciseCreation, ProgramsLoading et GlobalLoading réussis. Échecs déjà présents à HEAD de testClientsFollowType.mjs:26 et testProgramInteractionRecovery.mjs:12 (chaînes attendues absentes).
+- Avis UX et QA indépendants PASS après correction du contraste et neutralisation du mouvement natif des infobulles en mode réduit. Pas de test sur téléphone physique ni de transaction Firestore réelle. Validation humaine en attente, aucun déploiement.

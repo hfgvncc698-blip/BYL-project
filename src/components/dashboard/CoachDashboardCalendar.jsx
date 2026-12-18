@@ -1,3 +1,4 @@
+import { useWeekSlide } from "./DashboardMotion";
 import { calendarWindow, visibleEvents } from '../../utils/calendarWindow.mjs';
 import { getCalendarScrollTime, getCalendarAgendaMessages } from "../../utils/calendarLocale";
 import React from "react";
@@ -46,12 +47,13 @@ export default function CoachDashboardCalendar({ calendarCulture = "fr", onReady
     props.onView?.(view);
   };
 
-  return <>
+  const weekRef = useWeekSlide((props.view || view) === "week" ? from : null, ".rbc-time-view");
+  return <div ref={weekRef} style={{ display: "contents" }}>
     <ClubCalendarSlotHint ref={hintRef} formatTime={formatTime} scope={slotHintScope} disabled={!["week", "day"].includes(view)} />
     <DnDCalendar dayLayoutAlgorithm="no-overlap" componentIdentity={props.components} localizer={localizer} culture={calendarCulture} defaultView="week" scrollToTime={scrollToTime} {...props} events={visible} onNavigate={(next,...args)=>{setDate(next);props.onNavigate?.(next,...args);}} messages={{ ...props.messages, ...getCalendarAgendaMessages(calendarCulture) }} onView={handleView}
     step={15} timeslots={4}
     slotPropGetter={date => ({ 'data-club-slot-time': date.getTime() })}
     onSelecting={range => { hintRef.current?.select(range); return range.end - range.start <= 180 * 60000; }}
     />
-  </>;
+  </div>;
 }

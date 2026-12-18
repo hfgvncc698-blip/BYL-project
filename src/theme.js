@@ -245,7 +245,7 @@ const theme = extendTheme({
       baseStyle: {
         fontWeight: "action",
         borderRadius: "14px",
-        transition: "background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease",
+        transition: "background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, scale var(--byl-press-duration, 100ms) ease-out",
         _focusVisible: { outline: "2px solid", outlineColor: "focusRing", outlineOffset: "3px", boxShadow: "none" },
         _disabled: { opacity: 0.55, cursor: "not-allowed", boxShadow: "none" },
       },
@@ -338,7 +338,7 @@ const theme = extendTheme({
       },
     },
     Modal: {
-      baseStyle: {
+      baseStyle: () => ({
         closeButton: { minW: "2.75rem", minH: "2.75rem", top: 2, insetEnd: 2 },
         header: { paddingInlineEnd: "4rem", fontWeight: "title" },
         dialog: {
@@ -348,7 +348,7 @@ const theme = extendTheme({
           borderColor: "borderSubtle",
           boxShadow: "glass",
         },
-      },
+      }),
     },
     Input: {
       sizes: { md: { field: { h: "2.75rem" } } },

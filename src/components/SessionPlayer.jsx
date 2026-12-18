@@ -61,7 +61,6 @@ import {
   AlertDialogOverlay,
   useDisclosure,
   Badge,
-  CircularProgress,
   CircularProgressLabel,
   Divider,
   Input,
@@ -97,7 +96,8 @@ import {
   DeleteIcon,
 } from "@chakra-ui/icons";
 import { MdSwapHoriz } from "react-icons/md";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { resilientLazy } from "../utils/resilientLazy.jsx";
+import { ExerciseTransition, FinishMark, PlayerGauge } from "./session/PlayerMotion";
 import {
   getVibrationFeedbackAvailability,
   playFeedback,
@@ -106,7 +106,7 @@ import {
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { useAuth } from "../AuthContext";
-import AppLoading from "./ui/AppLoading";
+import AppLoading, { SessionOpening } from "./ui/AppLoading";
 import PageBackButton from "./ui/PageBackButton";
 import { useAppTheme } from "../styles/appTheme";
 import { localizeExercise } from "../utils/exerciseI18n";
@@ -166,13 +166,15 @@ import ProgressionModeSelect from "./ProgressionModeSelect";
 import { useProgramProgression } from "../hooks/useProgramProgression";
 import { programFingerprint } from "../utils/programFingerprint";
 import { invalidateCoachProgram } from "../utils/coachPageSource";
+import { createCheckpointQueue } from "../utils/playerCheckpointQueue";
+import { saveCheckpoint, encodeCheckpoint, decodeCheckpoint } from "../utils/playerCheckpoint";
+import { isSessionValidatedRecord } from "../utils/sessionCompletion";
 import { progressionSummary } from "../utils/playerProgressionFeedback";
 import {
   buildFrozenElapsedState,
   clearSessionResumeState,
-  findLatestRemoteSessionResumeRecord,
+  resolveSessionAttempt,
   getPartialSessionProgress,
-  getRemoteCheckpointDelay,
   getRestoredCountdownSeconds,
   getRestoredStopwatchSeconds,
   getSessionResumeStorageKey,
@@ -508,7 +510,7 @@ function useElapsedTimer(storageKey) {
       syncFromState(current);
       return;
     }
-    const next = { startedAt: Date.now(), stoppedAt: 0 };
+    const next = { startedAt: Date.now() - getElapsedTimerSeconds(current) * 1000, stoppedAt: 0 };
     writeElapsedTimerState(storageKey, next);
     syncFromState(next);
   };
@@ -537,7 +539,7 @@ function useElapsedTimer(storageKey) {
     }
     const next = {
       startedAt: Date.now() - restoredSeconds * 1000,
-      stoppedAt: 0,
+      stoppedAt: Date.now(),
     };
     writeElapsedTimerState(storageKey, next);
     syncFromState(next);
@@ -799,154 +801,124 @@ const estimateExercisePlannedSeconds = (exercise) => {
 
 /* ---------------------- Editable metric ---------------------- */
 
-const EditableMetric = ({ label, delta, isTime = false, value, onChange, step = 1, compact = false }) => {
+const EditableMetric = ({ label, delta, isTime = false, value, onChange, step = 1, setNumber, minimum = 0 }) => {
   const metricBg = useColorModeValue("gray.50", "gray.800");
   const border = useColorModeValue("gray.200", "gray.600");
   const textMute = useColorModeValue("gray.600", "gray.300");
 
-  const labelSizeBP = useBreakpointValue({ base: "sm", md: "xs" });
-  const inputFontBP = useBreakpointValue({ base: "xl", md: "lg" });
-  const btnSizeBP = useBreakpointValue({ base: "md", md: "sm" });
+  const btnSize = useBreakpointValue({ base: "md", md: "sm" });
 
-  const labelSize = compact ? "xs" : labelSizeBP;
-  const inputFont = compact ? "md" : inputFontBP;
-  const btnSize = compact ? "sm" : btnSizeBP;
-  const height = compact ? 10 : 12;
-  const padding = compact ? 2 : 3;
-
-  const [text, setText] = useState(isTime ? toClockMMSS(value) : String(value ?? 0));
+  const format = isTime ? toClockMMSS : String;
+  const [text, setText] = useState(format(value ?? 0));
+  const metricWheel = useRef(null);
   const descriptionId = React.useId();
-  const isEditingRef = useRef(false);
   const editCommitRef = useRef(null);
   const commitValue = (next) => (editCommitRef.current || onChange)(next);
 
   useEffect(() => {
     // A set can become "custom" (or the timer can advance) while the athlete
     // is typing. Keep the unfinished text instead of replacing it mid-entry.
-    if (isEditingRef.current) return;
-    setText(isTime ? toClockMMSS(value) : String(value ?? 0));
-  }, [value, isTime, label]);
+    if (editCommitRef.current) return;
+    setText(format(value ?? 0));
+  }, [value, format, label]);
 
-  const normalizeDecimalText = (s) => String(s ?? "").replace(/\s+/g, "").replace(",", ".");
+  const normalizeDecimalText = (s) => s.replace(/\s+/g, "").replace(",", ".");
 
-  const commitNumber = () => {
-    const normalized = normalizeDecimalText(text);
-    const n = Number(normalized);
+  const commit = () => {
+    const n = isTime ? toSeconds(text) : Number(normalizeDecimalText(text));
     const sane = isFinite(n) && n >= 0 ? n : 0;
-    setText(String(sane));
+    setText(format(sane));
     commitValue(sane);
   };
 
-  const commitTime = () => {
-    const s = toSeconds(text);
-    setText(toClockMMSS(s));
-    commitValue(s);
+  const dial = useRef({});
+  React.useLayoutEffect(() => {
+    dial.current.params = { value, step, minimum, setNumber, onChange, format };
+  });
+  useEffect(() => {
+    const controllerState = dial.current;
+    const controller = new AbortController();
+    import("./session/metricSwipe.js").then(({ attachSwipe }) => {
+      if (!controller.signal.aborted) attachSwipe(metricWheel.current, controllerState, controller.signal);
+    }).catch(() => {}); // Buttons and typing still work offline.
+    return () => controller.abort();
+  }, []);
+
+  const adjust = (amount) => {
+    const next = Math.max(minimum, Number(value || 0) + amount);
+    const display = format(next);
+    dial.current.roll?.(next);
+    onChange(next);
+    setText(display);
   };
 
+  const button = (plus) => (
+    <IconButton
+      size={btnSize}
+      isRound
+      variant="ghost"
+      aria-label={`${plus ? "+" : "-"} ${label}`}
+      icon={plus ? <AddIcon /> : <MinusIcon />}
+      onClick={() => adjust(plus ? step : -step)}
+    />
+  );
+
   const onEnter = (e) => {
-    if (e.key === "Enter") (isTime ? commitTime : commitNumber)();
-    if (e.key === "Escape") setText(isTime ? toClockMMSS(value) : String(value ?? 0));
+    if (e.key === "Enter") commit();
+    if (e.key === "Escape") setText(format(value ?? 0));
   };
 
   return (
     <Box
-      p={padding} borderRadius="xl" bg={metricBg} border="1px solid" borderColor={border} w="100%" minW={0}
-      sx={{ "&:has(input:focus) [data-metric-delta]": { visibility: "hidden" } }}
+      bg={metricBg} border="1px solid" borderColor={border}
+      className="player-metric"
     >
-      <Flex align="center" justify="space-between" gap={1} mb={2} wrap="wrap">
-        <Text fontSize={labelSize} color={textMute} overflowWrap="anywhere">{label}</Text>
+      <div className="metric-header">
+        <Text color={textMute}>{label}</Text>
         {delta && (
           <>
             <Badge
-              dir="ltr" title={delta.description} borderRadius="full" px={2} py={0.5}
-              textTransform="none" fontSize="xs" fontWeight="600" colorScheme="gray"
-              data-metric-delta=""
+              dir="ltr" title={delta.description} data-metric-delta=""
             >
               {delta.text}
             </Badge>
             <VisuallyHidden id={descriptionId}>{delta.description}</VisuallyHidden>
           </>
         )}
-      </Flex>
+      </div>
       <HStack justify="space-between" align="center" spacing={3}>
-        <IconButton
-          size={btnSize}
-          isRound
-          variant="ghost"
-          aria-label={`- ${label}`}
-          icon={<MinusIcon />}
-          onClick={() => {
-            const next = Math.max(0, Number(value || 0) - step);
-            onChange(next);
-            setText(isTime ? toClockMMSS(next) : String(next));
-          }}
-        />
-        {isTime ? (
-          <Input
-            value={text}
-            aria-describedby={delta ? descriptionId : undefined}
-            onChange={(e) => setText(e.target.value)}
-            onFocus={() => {
-              isEditingRef.current = true;
-              editCommitRef.current = onChange;
-            }}
-            onBlur={() => {
-              isEditingRef.current = false;
-              commitTime();
-              editCommitRef.current = null;
-            }}
-            onKeyDown={onEnter}
-            textAlign="center"
-            fontSize={inputFont}
-            h={height}
-            w="full"
-            placeholder={i18n.t("auto.SessionPlayer.mm_ss", "mm:ss")}
-            inputMode="numeric"
-            aria-label={`${label} en mm:ss`}
-          />
-        ) : (
+        {button(false)}
+        <div className="metric-dial">
           <Input
             value={text}
             aria-describedby={delta ? descriptionId : undefined}
             onChange={(e) => {
               const next = e.target.value;
               setText(next);
+              if (isTime) return;
               const normalized = normalizeDecimalText(next);
               if (normalized !== "" && Number.isFinite(Number(normalized)) && Number(normalized) >= 0) {
                 commitValue(Number(normalized));
               }
             }}
             onFocus={() => {
-              isEditingRef.current = true;
               editCommitRef.current = onChange;
             }}
             onBlur={() => {
-              isEditingRef.current = false;
-              commitNumber();
+              commit();
               editCommitRef.current = null;
             }}
             onKeyDown={onEnter}
-            textAlign="center"
-            fontSize={inputFont}
-            h={height}
-            w="full"
-            inputMode="decimal"
-            pattern="[0-9]*[.,]?[0-9]*"
+            fontSize="inherit"
+            h={12}
+            placeholder={isTime ? i18n.t("auto.SessionPlayer.mm_ss", "mm:ss") : undefined}
+            inputMode={isTime ? "numeric" : "decimal"}
+            pattern={isTime ? undefined : "[0-9]*[.,]?[0-9]*"}
             aria-label={label}
           />
-        )}
-        <IconButton
-          size={btnSize}
-          isRound
-          variant="ghost"
-          aria-label={`+ ${label}`}
-          icon={<AddIcon />}
-          onClick={() => {
-            const next = Number(value || 0) + step;
-            onChange(next);
-            setText(isTime ? toClockMMSS(next) : String(next));
-          }}
-        />
+          <span className="player-window" aria-hidden="true"><span ref={metricWheel} className="player-wheel" /></span>
+        </div>
+        {button(true)}
       </HStack>
     </Box>
   );
@@ -2041,142 +2013,17 @@ const loadCountdownVoice = () => countdownVoiceLoading ||= import("../utils/play
   .catch(() => { countdownVoiceLoading = null; return null; });
 const stopCountdownVoice = () => countdownVoice?.stopCountdownVoice();
 
-function UpcomingExercises({ isMobile, exercises, translateExercise, shortInfos, textMute, border }) {
-  const { t } = useTranslation("common");
-  const track = React.useRef(null);
-  const [index, setIndex] = React.useState(0);
-  const reduceMotion = useReducedMotion();
-  const title = t("sessionPlayer.remainingExercises", "Exercices à venir");
-  const multiple = exercises.length > 1;
-
-  const [expanded, setExpanded] = React.useState(false);
-  const listId = React.useId();
-  const touchStart = React.useRef(null);
-  const compact = multiple && !expanded;
-  const nameOnly = isMobile && !expanded;
-  const upNext = t("sessionPlayer.upNext", "À suivre");
-
-  const move = (step) => {
-    const node = track.current;
-    const target = node.children[index + step];
-    if (target) node.scrollTo({
-      top: target.offsetTop,
-      behavior: reduceMotion ? "instant" : "smooth",
-    });
-  };
-
-  const handleKeyDown = (event) => {
-    // Keep the player's workout shortcuts out of the preview.
-    if (event.code === "Space" || event.key.startsWith("Arrow")) event.stopPropagation();
-    if (!compact || !event.key.startsWith("Arrow")) return;
-    event.preventDefault();
-    move(event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1);
-  };
-
-  const handleTouchEnd = (event) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!compact || !start || event.touches.length) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - start.clientX;
-    if (Math.abs(dx) > Math.max(36, Math.abs(end.clientY - start.clientY))) {
-      const rtl = getComputedStyle(track.current).direction === "rtl";
-      move((dx < 0) !== rtl ? 1 : -1);
-    }
-  };
-
-  return (
-    <Box
-      role="group" aria-label={title} onKeyDown={handleKeyDown}
-      w="full" minW={0} display="grid" alignItems="center"
-      gridTemplateColumns={isMobile ? "minmax(0, 1fr) auto 44px" : "minmax(0, 1fr)"}
-      ps={{ base: 3, md: 4 }} pe={{ base: 1, md: 4 }}
-      pt={{ base: 1, md: 3 }} pb={multiple || isMobile ? 1 : 3}
-      border="1px dashed" borderColor={border} borderRadius="xl" textAlign="start"
-    >
-      <Flex gridColumn={nameOnly ? 2 : isMobile ? "1 / 3" : 1} gridRow="1" align="center" justify="space-between" gap={2} mb={nameOnly ? 0 : 1}>
-        {!nameOnly && (
-          <Text fontWeight="600" fontSize={{ base: "sm", md: "md" }}>
-            {!expanded && index === 0 ? upNext : title}
-          </Text>
-        )}
-        {multiple && (
-          <Text fontSize={nameOnly ? "xs" : "sm"} color={textMute} flexShrink={0}
-            aria-live="polite" aria-atomic="true" ms="auto">
-            {compact ? `${index + 1} / ${exercises.length}` : exercises.length}
-          </Text>
-        )}
-      </Flex>
-      <Box
-        id={listId} ref={track} position="relative"
-        gridColumn={nameOnly ? 1 : "1 / -1"} gridRow={nameOnly ? 1 : 2}
-        me={isMobile ? 2 : 0}
-        h={compact ? (isMobile ? "2.75rem" : "6.25rem") : "auto"}
-        overflowY={compact ? "auto" : "visible"}
-        tabIndex={compact ? 0 : undefined}
-        sx={{ scrollSnapType: "y mandatory", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
-        onTouchStart={(event) => {
-          touchStart.current = event.touches.length === 1 ? event.touches[0] : null;
-        }}
-        onTouchEnd={handleTouchEnd}
-        onScroll={({ currentTarget }) => {
-          if (!compact) return;
-          const middle = currentTarget.scrollTop + currentTarget.clientHeight / 2;
-          const visible = Array.from(currentTarget.children).findIndex(
-            (child) => child.offsetTop + child.offsetHeight > middle
-          );
-          if (visible >= 0) setIndex(visible);
-        }}
-      >
-        {exercises.map((exercise, position) => {
-          const item = translateExercise(exercise);
-          return (
-            <Box
-              key={position} minH={compact ? "100%" : undefined} overflowWrap="anywhere"
-              display="flex" flexDirection="column" justifyContent="center"
-              sx={{ scrollSnapAlign: "start", scrollSnapStop: "always" }}
-              aria-hidden={compact && position !== index}
-              borderTop={expanded && position ? "1px solid" : undefined} borderColor={border}
-              py={expanded ? 2 : 0}
-            >
-              <Text mb={nameOnly ? 0 : 1} fontSize={{ base: "sm", md: "md" }}>
-                {nameOnly && position === 0 && <Text as="span" fontWeight="600">{upNext} : </Text>}
-                {getExerciseDisplayName(item)}
-              </Text>
-              {!nameOnly && shortInfos(item).map((line, i) => (
-                <Text key={i} fontSize="sm" color={textMute}>{line}</Text>
-              ))}
-            </Box>
-          );
-        })}
-      </Box>
-      {(multiple || isMobile) && (
-        <IconButton
-          type="button" variant="ghost" boxSize="44px" borderRadius="full"
-          gridColumn={isMobile ? 3 : 1} gridRow={isMobile ? 1 : 3}
-          justifySelf="center" color={textMute}
-          aria-label={title} aria-expanded={expanded} aria-controls={listId}
-          icon={<ChevronDownIcon boxSize={5} transform={expanded ? "rotate(180deg)" : undefined} />}
-          onClick={() => {
-            track.current.scrollTop = 0;
-            setIndex(0);
-            setExpanded(!expanded);
-          }}
-        />
-      )}
-    </Box>
-  );
-}
+const UpcomingExercises = resilientLazy(() => import("./session/UpcomingExercises.jsx"));
 
 export default function SessionPlayer() {
   const {user,effectiveRole}=useAuth();
   const params=useParams();
   const scope=programAccessScope(user,effectiveRole);
-  return <SessionPlayerBody key={JSON.stringify([scope,params.clientId,params.programId || params.id || params.programmeId])} accessScope={scope} />;
+  const route = useLocation();
+  return <SessionPlayerBody key={JSON.stringify([scope,params.clientId,params.programId || params.id || params.programmeId,params.sessionIndex,route.state?.calendarEventId])} accessScope={scope} />;
 }
 
 function SessionPlayerBody({accessScope}) {
-  const reduceMotion = useReducedMotion();
   const { t, i18n } = useTranslation("common");
   const params = useParams();
   const navigate = useNavigate();
@@ -2203,7 +2050,7 @@ function SessionPlayerBody({accessScope}) {
   const clientId = params.clientId || null;
   const programId = params.programId || params.id;
   const sessionIndex = Number(params.sessionIndex ?? 0);
-  const plannedCalendarEventId = String(location.state?.calendarEventId || "").trim();
+  const requestedEventId = String(location.state?.calendarEventId || "").trim();
   const legacySessionTimerStorageKey = useMemo(
     () => [
       "byl-session-player-elapsed",
@@ -2223,8 +2070,9 @@ function SessionPlayerBody({accessScope}) {
     [clientId, programId, sessionIndex]
   );
   const sessionResumeStorageKey = useMemo(
-    () => getSessionResumeStorageKey({ clientId, programId, sessionIndex }),
-    [clientId, programId, sessionIndex]
+    () => getSessionResumeStorageKey({ clientId, programId, sessionIndex }) +
+      (requestedEventId ? ":" + requestedEventId : ""),
+    [clientId, programId, sessionIndex, requestedEventId]
   );
   const [remoteResumeResult, setRemoteResumeResult] = useState({
     key: "",
@@ -2232,6 +2080,7 @@ function SessionPlayerBody({accessScope}) {
     state: null,
   });
 
+  const plannedCalendarEventId = requestedEventId || remoteResumeResult.state?.calendarEventId || "";
   const theme = useAppTheme();
   const toast = useToast();
   const pageBg = theme.pageBg;
@@ -2365,12 +2214,9 @@ function SessionPlayerBody({accessScope}) {
   const resumeAppliedRef = useRef(false);
   const pendingTimerResumeRef = useRef(null);
   const resumeClearedRef = useRef(false);
-  const remoteCheckpointTimerRef = useRef(null);
-  const remoteCheckpointLastAtRef = useRef(0);
-  const remoteCheckpointInFlightRef = useRef(false);
-  const remoteCheckpointPromiseRef = useRef(null);
-  const remoteCheckpointMeaningfulRef = useRef(null);
-  const remoteCheckpointUrgentAtRef = useRef(0);
+  const checkpointQueue = useRef(null);
+  const [resumeReady, setResumeReady] = useState(false);
+  const [resumeError, setResumeError] = useState("");
 
   const programDocRef = useMemo(
     () => getProgrammeDocRef({ clientId, programId }),
@@ -2434,14 +2280,14 @@ function SessionPlayerBody({accessScope}) {
     clearElapsedTimerState(legacySessionTimerStorageKey);
   }, [legacySessionTimerStorageKey]);
 
-  const completionDocIdRef = useRef(plannedCalendarEventId ? `calendar_${plannedCalendarEventId}` : randomId(12));
+  const completionDocIdRef = useRef(requestedEventId ? `calendar_${requestedEventId}` : randomId(12));
   const completionStartedAtRef = useRef(new Date());
   const exerciseTimingRef = useRef(new Map());
   const exerciseTimingStartedAtRef = useRef(Date.now());
   const activeTimingExerciseIndexRef = useRef(0);
 
   useEffect(() => {
-    completionDocIdRef.current = plannedCalendarEventId ? `calendar_${plannedCalendarEventId}` : randomId(12);
+    completionDocIdRef.current = requestedEventId ? `calendar_${requestedEventId}` : randomId(12);
     completionStartedAtRef.current = new Date();
     exerciseTimingRef.current = new Map();
     exerciseTimingStartedAtRef.current = Date.now();
@@ -2449,15 +2295,7 @@ function SessionPlayerBody({accessScope}) {
     resumeAppliedRef.current = false;
     pendingTimerResumeRef.current = null;
     resumeClearedRef.current = false;
-    remoteCheckpointLastAtRef.current = 0;
-    remoteCheckpointInFlightRef.current = false;
-    remoteCheckpointPromiseRef.current = null;
-    remoteCheckpointMeaningfulRef.current = null;
-    remoteCheckpointUrgentAtRef.current = 0;
-    if (remoteCheckpointTimerRef.current) {
-      clearTimeout(remoteCheckpointTimerRef.current);
-      remoteCheckpointTimerRef.current = null;
-    }
+    setResumeReady(false);
     pausedPhaseRef.current = null;
     autoStartNextRef.current = false;
     autoStartDelayRef.current = 0;
@@ -2475,7 +2313,7 @@ function SessionPlayerBody({accessScope}) {
     setPainArea("");
     setCompletionSubmitting(false);
     completionSubmitActionRef.current = "";
-  }, [clientId, programId, sessionIndex, sessionResumeStorageKey, sessionTimerStorageKey, plannedCalendarEventId]);
+  }, [clientId, programId, sessionIndex, sessionResumeStorageKey, sessionTimerStorageKey, requestedEventId]);
 
   useEffect(() => {
     const resumeKey = sessionResumeStorageKey;
@@ -2489,80 +2327,76 @@ function SessionPlayerBody({accessScope}) {
       };
     }
 
-    let received=false;
-    const stop=watchProgramCollection(accessScope,collection(db, "clients", clientId, "programmes", programId, "sessionsEffectuees"), snap=>{
-        if (received) return;
-        received=true;
+    let received = false;
+    const fail = () => {
+      if (!cancelled && !received) setResumeError("Impossible de vérifier la séance en cours. Vérifiez votre connexion.");
+    };
+    setResumeError("");
+    const timeout = setTimeout(fail, 15000);
+    const stop = watchProgramCollection(accessScope,
+      collection(db, "clients", clientId, "programmes", programId, "sessionsEffectuees"), snap => {
         if (cancelled) return;
-        const latest = findLatestRemoteSessionResumeRecord(
-          snap.docs.filter(d=>d.data().sessionIndex===sessionIndex).map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })),
-          sessionIndex
-        );
-        const discardStoredResume = location?.state?.discardStoredResume === true;
-        if (latest?.id && !discardStoredResume) {
-          if (!plannedCalendarEventId) completionDocIdRef.current = latest.id;
-          const startedAt = latest.startedAt?.toDate?.() || new Date(latest.startedAt || 0);
-          if (!Number.isNaN(startedAt.getTime())) completionStartedAtRef.current = startedAt;
+        clearTimeout(timeout);
+        if (received) {
+          if (resumeClearedRef.current || completionSubmitActionRef.current) return;
+          const active = snap.docs.find(d => d.id === completionDocIdRef.current);
+          if (active && isSessionValidatedRecord(active.data())) {
+            clearPlayerResumeSnapshot();
+            setResumeError("Cette séance est terminée.");
+          }
+          return;
         }
-        const basicState = latest
-          ? {
-              exerciseIndex: latest.lastExerciseIndex,
-              currentSet: latest.lastSet,
-              checkpointUpdatedAt:
-                getSessionResumeUpdatedAt(latest?.resumeState) ||
-                getSessionResumeUpdatedAt(latest),
-            }
-          : null;
-        setRemoteResumeResult({
-          key: resumeKey,
-          loaded: true,
-          state: latest ? { ...basicState, ...(latest.resumeState || {}) } : null,
-        });
-      }, (error) => {
-        console.warn("remote session resume unavailable:", error);
-        if (!cancelled) setRemoteResumeResult({ key: resumeKey, loaded: true, state: null });
-      });
-
+        received = true;
+        const { remote, local, finished } = resolveSessionAttempt(
+          snap.docs.map(d => ({ ...d.data(), id: d.id })), sessionIndex, requestedEventId,
+          readSessionResumeState(resumeKey)
+        );
+        if (!local) clearSessionResumeState(resumeKey);
+        if (finished) {
+          setResumeError("Cette séance est terminée.");
+          return;
+        }
+        const remoteState = remote && {
+          exerciseIndex: remote.lastExerciseIndex,
+          currentSet: remote.lastSet,
+          completionStartedAt: remote.startedAt?.toMillis?.() || 0,
+          ...decodeCheckpoint(remote.resumeState),
+          checkpointUpdatedAt: getSessionResumeUpdatedAt(remote.resumeState) || getSessionResumeUpdatedAt(remote),
+          runId: remote.id,
+          calendarEventId: remote.calendarEventId || "",
+        };
+        const state = selectLatestSessionResumeState(local, remoteState);
+        if (state) completionDocIdRef.current = state.runId;
+        setResumeError("");
+        setRemoteResumeResult({ key: resumeKey, loaded: true, state,
+          expectedAt: remote && remote.id === state?.runId ? getSessionResumeUpdatedAt(remote.resumeState) : 0 });
+      }, fail);
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
       stop();
     };
-  }, [clientId, location?.state?.discardStoredResume, programId, sessionIndex, sessionResumeStorageKey]);
+  }, [accessScope, clientId, requestedEventId, programId, sessionIndex, sessionResumeStorageKey]);
 
   useEffect(() => {
-    if (resumeAppliedRef.current) return;
-    if (!flat.length) return;
+    if (resumeAppliedRef.current || !flat.length) return;
     if (remoteResumeResult.key !== sessionResumeStorageKey || !remoteResumeResult.loaded) return;
-
-    const discardStoredResume = location?.state?.discardStoredResume === true;
-    if (discardStoredResume) clearSessionResumeState(sessionResumeStorageKey);
-    const localResume = discardStoredResume ? null : readSessionResumeState(sessionResumeStorageKey);
-    const remoteResume = discardStoredResume ? null : remoteResumeResult.state;
-    const storedResume = selectLatestSessionResumeState(localResume, remoteResume);
+    const storedResume = clientId ? remoteResumeResult.state : readSessionResumeState(sessionResumeStorageKey);
+    resumeAppliedRef.current = true;
+    setResumeReady(true);
+    if (!storedResume) {
+      sessionElapsedTimer.reset();
+      return;
+    }
     const restoredSession = storedResume?.sessionDraft;
     const restoredSessionLayout = restoredSession ? flattenSession(restoredSession) : null;
     const resumeFlatLength = restoredSessionLayout?.flat?.length || flat.length;
-    const requestedIndex =
-      location?.state?.resumeExerciseIndex ??
-      location?.state?.exerciseIndex;
-    const storedIndex = storedResume?.exerciseIndex;
-    const targetIndex = Number.isFinite(Number(storedIndex)) ? storedIndex : requestedIndex;
-
-    if (!Number.isFinite(Number(targetIndex))) {
-      resumeAppliedRef.current = true;
-      return;
-    }
-
-    const clampedIndex = Math.max(0, Math.min(resumeFlatLength - 1, Number(targetIndex)));
-    const requestedSet =
-      location?.state?.resumeSet ??
-      location?.state?.currentSet;
-    const storedSet = storedResume?.currentSet;
-    const targetSet = Number.isFinite(Number(storedSet)) ? storedSet : requestedSet;
-    const safeSet = Number.isFinite(Number(targetSet))
-      ? Math.max(1, Number(targetSet))
-      : 1;
-    if (storedResume) pendingTimerResumeRef.current = storedResume;
+    const clampedIndex = Math.max(0, Math.min(resumeFlatLength - 1, Math.trunc(storedResume.exerciseIndex) || 0));
+    const layout = restoredSessionLayout?.flat?.length ? restoredSessionLayout.flat : flat;
+    const info = buildChainInfo(layout === flat ? sessionObj : restoredSession, layout, clampedIndex);
+    const count = info.inChain ? info.refSeries : getFieldValue(layout[clampedIndex], FIELD_MAP.series);
+    const safeSet = Math.max(1, Math.min(Number(count) || 1, Math.trunc(storedResume.currentSet) || 1));
+    pendingTimerResumeRef.current = { ...storedResume, exerciseIndex: clampedIndex, currentSet: safeSet };
     if (restoredSessionLayout?.flat?.length) {
       setSessionObj(restoredSession);
       setFlat(restoredSessionLayout.flat);
@@ -2581,7 +2415,7 @@ function SessionPlayerBody({accessScope}) {
       completionStartedAtRef.current = new Date(restoredCompletionStartedAt);
     }
     activeTimingExerciseIndexRef.current = clampedIndex;
-    exerciseTimingStartedAtRef.current = Number(storedResume?.exerciseTimingStartedAt || 0) || Date.now();
+    exerciseTimingStartedAtRef.current = Date.now();
     if (Array.isArray(storedResume?.exerciseTimings)) {
       exerciseTimingRef.current = new Map(
         storedResume.exerciseTimings
@@ -2591,8 +2425,7 @@ function SessionPlayerBody({accessScope}) {
     }
     setExIndex(clampedIndex);
     setCurrentSet(safeSet);
-    resumeAppliedRef.current = true;
-  }, [flat.length, location?.state, remoteResumeResult, sessionResumeStorageKey]);
+  }, [flat.length, clientId, remoteResumeResult, sessionResumeStorageKey]);
 
   function getExerciseActualSeconds(index, { includeCurrent = true } = {}) {
     const safeIndex = Number(index);
@@ -3026,10 +2859,6 @@ function SessionPlayerBody({accessScope}) {
       if (!clientId || !programId || sessionIndex == null) {
         return { saved: false, newPersonalRecordCount: 0 };
       }
-      if (!meta.partial && remoteCheckpointPromiseRef.current) {
-        await remoteCheckpointPromiseRef.current;
-      }
-
       const completionDocId = completionDocIdRef.current;
       const sRef = doc(
         db,
@@ -3116,7 +2945,7 @@ function SessionPlayerBody({accessScope}) {
                 }
               : {}),
           ...(isPartial && meta.resumeState
-            ? { resumeState: meta.resumeState }
+            ? { resumeState: encodeCheckpoint(meta.resumeState) }
             : !isPartial
               ? { resumeState: deleteField() }
               : {}),
@@ -3149,6 +2978,7 @@ function SessionPlayerBody({accessScope}) {
             : {}),
           updatedAt: serverTimestamp(),
       };
+      if (isPartial) return saveCheckpoint(db, sRef, completionData, meta.expectedAt);
       await commitSessionFeedback({
         batch: writeBatch(db), completionRef: sRef, completionData,
         feedbackRef: !isPartial && meta.feedback
@@ -3156,6 +2986,7 @@ function SessionPlayerBody({accessScope}) {
         feedback: meta.feedback ? { ...meta.feedback, createdAt: serverTimestamp() } : null,
       });
 
+      clearPlayerResumeSnapshot();
       const syncCompletionSideEffects = async () => {
         if (!isPartial && programDocRef) {
           await runTransaction(db, async (transaction) => {
@@ -3257,6 +3088,7 @@ function SessionPlayerBody({accessScope}) {
 
       return { saved: true, newPersonalRecordCount, secondarySyncPromise };
     } catch (e) {
+      if (meta.partial) throw e;
       console.error("saveSessionCompletion error:", e);
       return { saved: false, newPersonalRecordCount: 0 };
     }
@@ -3556,9 +3388,9 @@ function SessionPlayerBody({accessScope}) {
       status: "success",
       duration: 5000,
       isClosable: true,
-      title: count === 1
+      title: <span className="player-record">{count === 1
         ? t("sessionPlayer.personalRecordConfirmed", "Nouveau record confirmé !")
-        : t("sessionPlayer.personalRecordsConfirmed", "{{count}} nouveaux records confirmés !", { count }),
+        : t("sessionPlayer.personalRecordsConfirmed", "{{count}} nouveaux records confirmés !", { count })}</span>,
       description: t(
         "sessionPlayer.personalRecordSaved",
         "Le résultat est enregistré dans l’historique."
@@ -3916,12 +3748,6 @@ function SessionPlayerBody({accessScope}) {
 
   const sessionElapsedTimer = useElapsedTimer(sessionTimerStorageKey);
 
-  useEffect(() => {
-    completionStartedAtRef.current = sessionElapsedTimer.startedAt
-      ? new Date(sessionElapsedTimer.startedAt)
-      : new Date();
-  }, [clientId, programId, sessionIndex, sessionElapsedTimer.startedAt]);
-
   function buildPlayerResumeSnapshot() {
     if (!flat.length) return null;
     const checkpointUpdatedAt = Date.now();
@@ -3940,6 +3766,8 @@ function SessionPlayerBody({accessScope}) {
     const shouldPauseOnResume = phase === "effort" || phase === "rest";
     return {
       checkpointUpdatedAt,
+      runId: completionDocIdRef.current,
+      calendarEventId: plannedCalendarEventId,
       completionStartedAt: completionStartedAtRef.current?.getTime?.() || 0,
       exerciseIndex: exIndex,
       currentSet,
@@ -3951,12 +3779,8 @@ function SessionPlayerBody({accessScope}) {
       effortTimer: freezeCountdown(effortTimer.getSnapshot()),
       effortElapsedTimer: freezeStopwatch(effortElapsedTimer.getSnapshot()),
       restTimer: freezeCountdown(restTimer.getSnapshot()),
-      exerciseTimingStartedAt: exerciseTimingStartedAtRef.current,
       activeTimingExerciseIndex: activeTimingExerciseIndexRef.current,
-      exerciseTimings: Array.from(exerciseTimingRef.current.entries()).map(([index, seconds]) => ({
-        index,
-        seconds,
-      })),
+      exerciseTimings: flat.map((_, index) => ({ index, seconds: getExerciseActualSeconds(index) })),
       performanceDrafts: Array.from(performanceDraftsRef.current.entries()),
       performedSets: Array.from(performedSetsRef.current.entries()),
       activeRestPerformance: activeRestPerformanceRef.current,
@@ -3965,15 +3789,19 @@ function SessionPlayerBody({accessScope}) {
   }
 
   function persistPlayerResumeSnapshot() {
-    if (resumeClearedRef.current) return;
-    if (!resumeAppliedRef.current || pendingTimerResumeRef.current) return;
+    if (resumeClearedRef.current || resumeError) return;
+    if (!resumeReady || pendingTimerResumeRef.current || isOpen || completionSubmitting) return;
+    if (!sessionElapsedTimer.started && phase === "ready" && !exIndex && currentSet === 1 &&
+        !performanceDraftsRef.current.size && !performedSetsRef.current.size && !remoteResumeResult.state) return;
     const snapshot = buildPlayerResumeSnapshot();
     if (!snapshot) return;
     writeSessionResumeState(sessionResumeStorageKey, snapshot);
+    checkpointQueue.current?.add(snapshot, { exIndex, currentSet, phase, isPaused, performanceDraftRevision, sessionObj });
   }
 
   function clearPlayerResumeSnapshot({ resetElapsedState = false } = {}) {
     resumeClearedRef.current = true;
+    checkpointQueue.current?.close();
     pendingTimerResumeRef.current = null;
     clearSessionResumeState(sessionResumeStorageKey);
     clearElapsedTimerState(sessionTimerStorageKey);
@@ -3982,6 +3810,7 @@ function SessionPlayerBody({accessScope}) {
 
   function handleBackExit() {
     persistPlayerResumeSnapshot();
+    checkpointQueue.current?.flush();
     sessionElapsedTimer.stop();
     performanceDraftsRef.current = new Map();
     performedSetsRef.current = new Map();
@@ -3990,124 +3819,42 @@ function SessionPlayerBody({accessScope}) {
   }
 
   useEffect(() => {
-    if (!flat.length) return;
-    persistPlayerResumeSnapshot();
-  }, [
-    flat.length,
-    exIndex,
-    currentSet,
-    phase,
-    isPaused,
-    autoFlowEnabled,
-    effortTimer.seconds,
-    effortElapsedTimer.seconds,
-    restTimer.seconds,
-    sessionElapsedTimer.seconds,
-    performanceDraftRevision,
-    sessionResumeStorageKey,
-  ]);
+    if (!resumeReady || !clientId || !programId) return;
+    const queue = createCheckpointQueue((snapshot, expectedAt) => {
+      const { exerciseIndex, currentSet } = snapshot;
+      const pct = getPartialSessionProgress(exerciseIndex, currentSet, totalSetsRef.current, flat.length);
+      return saveSessionCompletion(pct, {
+        partial: true, exerciseIndex, currentSet, expectedAt, resumeState: snapshot,
+        exerciseTimings: snapshot.exerciseTimings.map(({ index, seconds }) => ({
+          exerciseIndex: index, actualSeconds: Math.round(seconds),
+        })),
+      });
+    }, result => {
+      if (resumeClearedRef.current || completionSubmitActionRef.current) return;
+      clearPlayerResumeSnapshot();
+      setResumeError(result === "completed" ? "Cette séance est terminée." :
+        "La séance a été modifiée sur un autre appareil. Rechargez pour reprendre.");
+    }, remoteResumeResult.expectedAt);
+    checkpointQueue.current = queue;
+    const flush = () => { void queue.flush(); };
+    const hide = () => { if (document.hidden) flush(); };
+    window.addEventListener("online", flush);
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("online", flush);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", hide);
+      void queue.finish();
+      checkpointQueue.current = null;
+    };
+  }, [resumeReady, clientId, programId, remoteResumeResult]);
 
   useEffect(() => {
-    if (!clientId || !programId || !flat.length) return undefined;
-    if (resumeClearedRef.current || !resumeAppliedRef.current || pendingTimerResumeRef.current) {
-      return undefined;
-    }
-    if (remoteResumeResult.key !== sessionResumeStorageKey || !remoteResumeResult.loaded) {
-      return undefined;
-    }
-    const hasCheckpointableProgress =
-      sessionElapsedTimer.started ||
-      phase !== "ready" ||
-      exIndex > 0 ||
-      currentSet > 1 ||
-      performanceDraftsRef.current.size > 0 ||
-      performedSetsRef.current.size > 0 ||
-      Boolean(remoteResumeResult.state);
-    if (!hasCheckpointableProgress) return undefined;
-
-    if (remoteCheckpointTimerRef.current) clearTimeout(remoteCheckpointTimerRef.current);
-    const meaningfulState = {
-      exIndex,
-      currentSet,
-      phase,
-      isPaused,
-      performanceDraftRevision,
-      sessionObj,
-    };
-    const now = Date.now();
-    const suggestedDelay = getRemoteCheckpointDelay(
-      remoteCheckpointMeaningfulRef.current,
-      meaningfulState,
-      remoteCheckpointLastAtRef.current,
-      now
-    );
-    if (suggestedDelay === 450) {
-      const urgentAt = now + 450;
-      remoteCheckpointUrgentAtRef.current = remoteCheckpointUrgentAtRef.current
-        ? Math.min(remoteCheckpointUrgentAtRef.current, urgentAt)
-        : urgentAt;
-    }
-    const urgentDelay = remoteCheckpointUrgentAtRef.current
-      ? Math.max(50, remoteCheckpointUrgentAtRef.current - now)
-      : Number.POSITIVE_INFINITY;
-    const delay = Math.min(suggestedDelay, urgentDelay);
-    remoteCheckpointMeaningfulRef.current = meaningfulState;
-    remoteCheckpointTimerRef.current = setTimeout(async () => {
-      if (remoteCheckpointInFlightRef.current || resumeClearedRef.current) return;
-      const resumeState = buildPlayerResumeSnapshot();
-      if (!resumeState) return;
-      remoteCheckpointInFlightRef.current = true;
-      const partialPct = getPartialSessionProgress(
-        exIndex,
-        currentSet,
-        totalSetsRef.current,
-        flat.length
-      );
-      try {
-        const checkpointPromise = saveSessionCompletion(partialPct, {
-          partial: true,
-          exerciseIndex: exIndex,
-          currentSet,
-          exerciseTimings: buildExerciseTimingSnapshot({ includeCurrent: true }),
-          resumeState,
-        });
-        remoteCheckpointPromiseRef.current = checkpointPromise;
-        const result = await checkpointPromise;
-        if (result?.saved) {
-          remoteCheckpointLastAtRef.current = Date.now();
-          remoteCheckpointUrgentAtRef.current = 0;
-        } else {
-          remoteCheckpointUrgentAtRef.current = Date.now() + 3000;
-        }
-      } finally {
-        remoteCheckpointInFlightRef.current = false;
-        remoteCheckpointPromiseRef.current = null;
-      }
-    }, delay);
-
-    return () => {
-      if (remoteCheckpointTimerRef.current) {
-        clearTimeout(remoteCheckpointTimerRef.current);
-        remoteCheckpointTimerRef.current = null;
-      }
-    };
-  }, [
-    clientId,
-    programId,
-    flat.length,
-    exIndex,
-    currentSet,
-    phase,
-    isPaused,
-    effortTimer.seconds,
-    effortElapsedTimer.seconds,
-    restTimer.seconds,
-    sessionElapsedTimer.seconds,
-    performanceDraftRevision,
-    sessionObj,
-    remoteResumeResult,
-    sessionResumeStorageKey,
-  ]);
+    persistPlayerResumeSnapshot();
+  }, [resumeReady, flat.length, exIndex, currentSet, phase, isPaused, autoFlowEnabled,
+    effortTimer.seconds, effortElapsedTimer.seconds, restTimer.seconds, sessionElapsedTimer.seconds,
+    performanceDraftRevision, sessionObj, sessionResumeStorageKey, isOpen, completionSubmitting]);
 
   /* ---------------------- Live load programme ---------------------- */
 
@@ -4549,7 +4296,7 @@ function SessionPlayerBody({accessScope}) {
 	        }
 	      }, autoStartDelay);
 	    }
-	    topAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+	    topAnchorRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 
     const initNotes = getExerciseNotesText(ex, i18n.language || i18n.resolvedLanguage || "fr");
     setNotesDraft(String(initNotes));
@@ -4645,18 +4392,16 @@ function SessionPlayerBody({accessScope}) {
 
   useEffect(() => {
     const resume = pendingTimerResumeRef.current;
-    if (!resume || !flat.length) return;
+    if (!resumeReady || !resume || !flat.length) return;
     if (Number(resume.exerciseIndex) !== Number(exIndex)) return;
     if (Number(resume.currentSet) !== Number(currentSet)) return;
 
     pendingTimerResumeRef.current = null;
-    if (resume.sessionElapsed?.startedAt) {
-      sessionElapsedTimer.restore(resume.sessionElapsed);
-    }
+    sessionElapsedTimer.restore(resume.sessionElapsed);
     const restoredPhase = ["ready", "effort", "rest"].includes(resume.phase) ? resume.phase : "ready";
-    const restoredPaused = Boolean(resume.isPaused);
+    const restoredPaused = restoredPhase !== "ready";
     setIsPaused(restoredPaused);
-    pausedPhaseRef.current = resume.pausedPhase || null;
+    pausedPhaseRef.current = restoredPaused ? restoredPhase : null;
     autoStartNextRef.current = false;
     autoStartDelayRef.current = 0;
     if (typeof resume.autoFlowEnabled === "boolean") setAutoFlowEnabled(resume.autoFlowEnabled);
@@ -4687,7 +4432,7 @@ function SessionPlayerBody({accessScope}) {
     }
 
     setPhase(restoredPhase);
-  }, [flat.length, exIndex, currentSet]);
+  }, [resumeReady, flat.length, exIndex, currentSet]);
 
   /* ---------------------- Value read ---------------------- */
 
@@ -5136,6 +4881,7 @@ function SessionPlayerBody({accessScope}) {
         : phase === "effort" && (timerOnlyChain || durSecRef.current > 0);
 
     if (isPaused) {
+      if (!sessionElapsedTimer.running) sessionElapsedTimer.start();
       const pausedPhase = pausedPhaseRef.current;
       setIsPaused(false);
       if (pausedPhase === "rest") {
@@ -5178,8 +4924,8 @@ function SessionPlayerBody({accessScope}) {
         nextExercise();
       }
     } else {
-      if (!sessionElapsedTimer.started) {
-        completionStartedAtRef.current = new Date();
+      if (!sessionElapsedTimer.running) {
+        if (!sessionElapsedTimer.started) completionStartedAtRef.current = new Date();
         sessionElapsedTimer.start();
       }
       emitPlayerFeedback("exerciseStart");
@@ -5229,7 +4975,8 @@ function SessionPlayerBody({accessScope}) {
     recordCurrentExerciseTiming();
     activeTimingExerciseIndexRef.current = -1;
     exerciseTimingStartedAtRef.current = Date.now();
-    clearPlayerResumeSnapshot();
+    persistPlayerResumeSnapshot();
+    checkpointQueue.current?.flush();
     if (!workoutCompletionFeedbackPlayedRef.current) {
       workoutCompletionFeedbackPlayedRef.current = true;
       emitPlayerFeedback("workoutComplete");
@@ -5240,6 +4987,7 @@ function SessionPlayerBody({accessScope}) {
   /* ---------------------- Keyboard shortcuts ---------------------- */
 
   useEffect(() => {
+    if (resumeClearedRef.current || !resumeReady || loading || resumeError || programLoadError || isOpen || completionSubmitting || !flat.length) return;
     const handler = (e) => {
       const tag = (e.target && e.target.tagName) || "";
       const typing =
@@ -5259,7 +5007,7 @@ function SessionPlayerBody({accessScope}) {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [phase, exIndex, currentSet]);
+  }, [phase, exIndex, currentSet, isPaused, resumeReady, loading, resumeError, programLoadError, isOpen, completionSubmitting, flat]);
 
   /* ---------------------- Render ---------------------- */
   const chainBorderColor = useColorModeValue("purple.200", "purple.600");
@@ -5370,7 +5118,14 @@ function SessionPlayerBody({accessScope}) {
       <Button variant="ghost" onClick={() => navigate(-1)}>Retour</Button>
     </VStack>
   );
-  if (loading) return <AppLoading label={t("common.loading", "Chargement...")} />;
+  if (resumeError) return (
+    <VStack p={8} spacing={4} role="alert">
+      <Text>{resumeError}</Text>
+      <Button onClick={() => navigate(-1)}>Retour</Button>
+      <Button variant="ghost" onClick={() => window.location.reload()}>Recharger</Button>
+    </VStack>
+  );
+  if (loading || (flat.length && !resumeReady)) return <SessionOpening />;
   if (!flat.length) return <Text p={6}>{t("sessionPlayer.empty", "Séance introuvable ou vide.")}</Text>;
 
   const ex = flat[exIndex];
@@ -5419,7 +5174,7 @@ function SessionPlayerBody({accessScope}) {
     });
     if (!delta) return null;
     const source = adjustment.source === "auto"
-      ? t("sessionPlayer.autoProgression", "Auto-progression")
+      ? t("sessionPlayer.autoProgression", "Autoprogression")
       : t("dashboard.copilot.title", "Copilote Coach");
     return { ...delta, description: `${source} · ${delta.range} (${delta.text})` };
   };
@@ -5457,7 +5212,14 @@ function SessionPlayerBody({accessScope}) {
 
   const phaseColor = phase === "effort" ? "blue" : phase === "rest" ? "green" : "gray";
   const activeSetNumber = setCursor.displayedSet;
-  const setFractionLabel = `${activeSetNumber}/${setCount}`;
+  const setFractionLabel = (
+    <span data-set="">
+      <span className="player-digit">
+        {activeSetNumber}
+        <span className="player-window" aria-hidden="true"><span className="player-wheel" /></span>
+      </span>/{setCount}
+    </span>
+  );
 
   const shortInfos = (exo) => {
     if (!exo) return [];
@@ -5619,7 +5381,7 @@ function SessionPlayerBody({accessScope}) {
   const progressionDisabled = savingAutoFollow || reviewSaving || completionSubmitting || exerciseEditSaving || !programDocRef;
 
   return (
-    <Box ref={topAnchorRef} minH="100vh" bg={pageBg} py={{ base: 2, md: 6 }}>
+    <Box ref={topAnchorRef} className="byl-session-ready" bg={pageBg}>
       <Container maxW="container.xl" px={{ base: 3, md: 8 }}>
         <VStack align="stretch" spacing={{ base: 2, md: 3 }} mb={{ base: 3, md: 4 }} bg={cardBg} border="1px solid" borderColor={border} borderRadius="22px" p={{ base: 3, md: 4 }}>
           <HStack justify="space-between" align="center" wrap="wrap" gap={3}>
@@ -5656,26 +5418,20 @@ function SessionPlayerBody({accessScope}) {
             </HStack>
           </HStack>
 
-          <Flex
-            direction={{ base: "column", md: "row" }}
-            gap={{ base: 2, md: 4 }}
-            align={{ base: "stretch", md: "center" }}
-          >
-            <HStack flex="1" minW={0}>
-              {coachMode ? (
-                <ProgressionModeSelect compact value={coachMode} onChange={saveProgression} disabled={progressionDisabled} />
-              ) : (
-                <Button type="button" size="sm" minH="44px" h="auto" borderRadius="full" gap={2}
-                  aria-pressed={autoProgEnabled} isDisabled={progressionDisabled}
-                  onKeyDown={event => event.stopPropagation()} onClick={() => saveProgression(!autoProgEnabled)}>
-                  {t("sessionPlayer.autoProgression", "Auto-progression")}
-                  <Badge colorScheme={autoProgEnabled ? "green" : "gray"} borderRadius="full" px={2}>
-                    {autoProgEnabled ? "ON" : "OFF"}
-                  </Badge>
-                </Button>
-              )}
-            </HStack>
-          </Flex>
+          <HStack flex="1" minW={0}>
+            {coachMode ? (
+              <ProgressionModeSelect compact value={coachMode} onChange={saveProgression} disabled={progressionDisabled} />
+            ) : (
+              <Button type="button" size="sm" minH="44px" h="auto" borderRadius="full" gap={2}
+                aria-pressed={autoProgEnabled} isDisabled={progressionDisabled}
+                onKeyDown={event => event.stopPropagation()} onClick={() => saveProgression(!autoProgEnabled)}>
+                {t("sessionPlayer.autoProgression", "Autoprogression")}
+                <Badge colorScheme={autoProgEnabled ? "green" : "gray"} borderRadius="full" px={2}>
+                  {autoProgEnabled ? "ON" : "OFF"}
+                </Badge>
+              </Button>
+            )}
+          </HStack>
 
           {chain.inChain && (
             <Box
@@ -5750,14 +5506,7 @@ function SessionPlayerBody({accessScope}) {
           </Badge>
         </HStack>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${currentExerciseViewKey}-${preferredSex}`}
-            initial={{ opacity: 0, x: reduceMotion ? 0 : 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: reduceMotion ? 0 : -40 }}
-            transition={{ duration: reduceMotion ? 0 : 0.22 }}
-          >
+        <ExerciseTransition index={exIndex} view={`${currentExerciseViewKey}-${preferredSex}`}>
             <Grid
               templateColumns={{
                 base: "1fr",
@@ -5795,7 +5544,10 @@ function SessionPlayerBody({accessScope}) {
                     )}
 
                     <Box position="relative" lineHeight="0">
-                      <CircularProgress
+                      <PlayerGauge
+                        currentSet={activeSetNumber}
+                        target={isPaused ? 0 : countdownTarget}
+                        duration={phase === "rest" ? activeRestTimerDuration : durSecRef.current}
                         value={
                           phase === "effort"
                             ? durSecRef.current > 0
@@ -5812,16 +5564,8 @@ function SessionPlayerBody({accessScope}) {
                         trackColor={progressTrackColor}
                       >
                         <CircularProgressLabel>
-                          {phase === "ready" ? (
-                            <Heading
-                              fontSize={{ base: "40px", md: "52px" }}
-                              lineHeight="1"
-                              letterSpacing="0"
-                            >
-                              {setFractionLabel}
-                            </Heading>
-                          ) : (
-                            <VStack spacing={0.5}>
+                          <div className="player-readout" data-wide={setCount >= 10 || undefined}>
+                            {phase !== "ready" && (
                               <Heading size={timeFontSize} lineHeight="1" sx={{ fontVariantNumeric: "tabular-nums" }}>
                                 {toClockMMSS(
                                   phase === "effort"
@@ -5831,13 +5575,12 @@ function SessionPlayerBody({accessScope}) {
                                     : restTimer.seconds
                                 )}
                               </Heading>
-                              <Text fontSize="xs" fontWeight="600" color={textMute} lineHeight="1">
-                                {setFractionLabel}
-                              </Text>
-                            </VStack>
-                          )}
+                            )}
+                            {/* Keep the rolling digit mounted through an automatic ready → effort transition. */}
+                            {setFractionLabel}
+                          </div>
                         </CircularProgressLabel>
-                      </CircularProgress>
+                      </PlayerGauge>
                     </Box>
 
                     <Button
@@ -5929,15 +5672,18 @@ function SessionPlayerBody({accessScope}) {
                     </HStack>
 
                     {upcoming.length > 0 && (
-                      <UpcomingExercises
-                        key={exIndex}
-                        isMobile={isMobile}
-                        exercises={upcoming}
-                        translateExercise={translateExercise}
-                        shortInfos={shortInfos}
-                        textMute={textMute}
-                        border={border}
-                      />
+                      <React.Suspense fallback={<Text>{getExerciseDisplayName(translateExercise(upcoming[0]))}</Text>}>
+                        <UpcomingExercises
+                          key={exIndex}
+                          isMobile={isMobile}
+                          exercises={upcoming}
+                          translateExercise={translateExercise}
+                          getExerciseDisplayName={getExerciseDisplayName}
+                          shortInfos={shortInfos}
+                          textMute={textMute}
+                          border={border}
+                        />
+                      </React.Suspense>
                     )}
 
                     <Divider my={{ base: 0, md: 1 }} />
@@ -6168,7 +5914,8 @@ function SessionPlayerBody({accessScope}) {
                           isTime={isTime}
                           value={value}
                           step={step}
-                          compact={false}
+                          setNumber={performanceSetNumber}
+                          minimum={field === "Séries" ? 1 : 0}
                           onChange={(v) => {
                             const forStore =
                               field === "Repos (min:sec)" || field === "Durée (min:sec)"
@@ -6325,21 +6072,20 @@ function SessionPlayerBody({accessScope}) {
                 )}
               </Box>
             </Grid>
-          </motion.div>
-        </AnimatePresence>
+        </ExerciseTransition>
       </Container>
 
       <Modal
         isOpen={exerciseEditorOpen}
         onClose={exerciseEditSaving ? () => {} : closeExerciseEditor}
-        size={{ base: "full", md: "6xl" }}
+        size="6xl"
         scrollBehavior="inside"
-        isCentered={!isMobile}
+        isCentered
       >
         <ModalOverlay />
         <ModalContent
-          h={{ base: "100dvh", md: "min(88vh, 900px)" }}
-          maxH={{ base: "100dvh", md: "min(88vh, 900px)" }}
+          h={{ base: "82dvh", md: "min(88vh, 900px)" }}
+          maxH={{ base: "82dvh", md: "min(88vh, 900px)" }}
           borderRadius={{ base: 0, md: "24px" }}
           overflow="hidden"
         >
@@ -6512,9 +6258,9 @@ function SessionPlayerBody({accessScope}) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Modal isOpen={settingsModalOpen} onClose={closeSettingsModal} isCentered={!isMobile} size={{ base: "full", md: "lg" }} scrollBehavior="inside">
+      <Modal isOpen={settingsModalOpen} onClose={closeSettingsModal} isCentered size="lg" scrollBehavior="inside">
         <ModalOverlay />
-        <ModalContent className="player-settings-dialog" borderRadius={{ base: "0", md: "2xl" }}>
+        <ModalContent className="player-settings-dialog" borderRadius="2xl">
           <ModalHeader>
             {t("sessionPlayer.playerSettings", "Réglages du player")}
           </ModalHeader>
@@ -6792,9 +6538,10 @@ function SessionPlayerBody({accessScope}) {
         isCentered
       >
         <ModalOverlay />
-        <ModalContent maxW="lg">
+        <ModalContent maxW="lg" className="player-rating">
           <ModalHeader textAlign="center">
-            {t("sessionPlayer.rateTitle", "Évaluez la difficulté")}
+            <FinishMark />
+            <span>{t("sessionPlayer.rateTitle", "Évaluez la difficulté")}</span>
           </ModalHeader>
           <ModalCloseButton isDisabled={completionSubmitting} />
           <ModalBody>

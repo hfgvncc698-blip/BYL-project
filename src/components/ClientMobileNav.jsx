@@ -1,4 +1,4 @@
-import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK } from "../styles/mobileDock";
+import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK, dockSelection } from "../styles/mobileDock";
 import React from "react";
 import { Box, Button, Icon, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
@@ -24,11 +24,8 @@ export default function ClientMobileNav() {
   const { t } = useTranslation();
   const location = useLocation();
   const activeBg = useColorModeValue("#0F172A", MOBILE_DOCK_DARK.selected);
-  const activeHoverBg = useColorModeValue("#1E293B", MOBILE_DOCK_DARK.selectedHover);
-  const textColor = useColorModeValue("#0F172A", "white");
   const borderColor = useColorModeValue("rgba(15,23,42,0.12)", MOBILE_DOCK_DARK.border);
   const bg = useColorModeValue("rgba(255,255,255,0.94)", MOBILE_DOCK_DARK.surface);
-  const ghostHover = useColorModeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.08)");
   const shadow = useColorModeValue(
     "0 18px 44px rgba(15,23,42,0.16)",
     "0 18px 44px rgba(0,0,0,0.44)"
@@ -40,6 +37,7 @@ export default function ClientMobileNav() {
     { label: t("nutrition.title", "Nutrition"), icon: MdOutlineRestaurantMenu, path: "/nutrition" },
     { label: t("auto.Clientdashboard.stats", "Stats"), icon: MdOutlineInsights, path: "/statistiques" },
   ];
+  const activeIndex = items.findIndex(item => location.pathname === item.path || (item.path === "/user-dashboard" && location.pathname === "/client-dashboard") || (item.path === "/nutrition" && location.pathname.startsWith("/nutrition/")));
   const preloadPath = React.useCallback((path = "") => {
     const pathname = String(path).split("?")[0].split("#")[0];
     ROUTE_PRELOADS[pathname]?.().catch(() => {});
@@ -63,9 +61,9 @@ export default function ClientMobileNav() {
       py={2}
       data-testid="client-mobile-nav"
     >
-      <SimpleGrid columns={4} spacing={1}>
-        {items.map((item) => {
-          const isActive = location.pathname === item.path || (item.path === "/user-dashboard" && location.pathname === "/client-dashboard") || (item.path === "/nutrition" && location.pathname.startsWith("/nutrition/"));
+      <SimpleGrid columns={4} spacing={1} sx={dockSelection(items.length, activeIndex, activeBg)}>
+        {items.map((item, index) => {
+          const isActive = index === activeIndex;
           return (
             <Button
               as={RouterLink}
@@ -73,16 +71,14 @@ export default function ClientMobileNav() {
               aria-current={isActive ? "page" : undefined}
               aria-label={item.label}
               key={item.path}
-              variant={isActive ? "solid" : "ghost"}
+              variant="ghost"
               size="sm"
               minH="60px" h="auto" py={2}
               borderRadius="18px"
               px={1}
               flexDirection="column"
               gap={1}
-              bg={isActive ? activeBg : "transparent"}
-              color={isActive ? "white" : textColor}
-              _hover={{ bg: isActive ? activeHoverBg : ghostHover }}
+              bg="transparent"
               onMouseEnter={() => preloadPath(item.path)}
               onTouchStart={() => preloadPath(item.path)}
               onPointerDown={() => preloadPath(item.path)}

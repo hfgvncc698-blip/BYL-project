@@ -2026,11 +2026,11 @@ function GlobalClientView({ onBack } = {}) {
             <Modal
               isOpen={compareModal.isOpen}
               onClose={compareModal.onClose}
-              size="full"
+              isCentered size="6xl"
               scrollBehavior="inside"
             >
               <ModalOverlay />
-              <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} bg={pageBg} maxW={{ base: "100vw", md: "95vw" }} maxH={{ base: "100dvh", md: "90vh" }} borderRadius={{ base: 0, md: "24px" }}>
+              <ModalContent sx={{ "& .chakra-button": { minH: "44px", h: "auto", whiteSpace: "normal", py: 2 }, "& .chakra-select": { minH: "44px" } }} bg={pageBg} maxW={{ base: "calc(100% - 32px)", md: "95vw" }} maxH={{ base: "82dvh", md: "90vh" }} borderRadius="24px">
                 <ModalHeader>{t("clientView.compareSession", "Comparer des séances")}</ModalHeader>
                 <ModalCloseButton />
                 <ModalBody overflowY="auto" px={{ base: 3, md: 6 }}>

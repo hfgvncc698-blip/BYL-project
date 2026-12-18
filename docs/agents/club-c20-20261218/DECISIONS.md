@@ -1,0 +1,2 @@
+Ajustement ciblé de navigation sur la vue existante. Réutiliser les onglets Chakra, URL avec tab=alerts, préserver contexte admin et liens prioritaires, historique, préférences de mouvement et chargements existants.
+C20 ed03f68. QA favorable sous conditions appliquées. Le total prioritaire exclut les alertes, les panneaux restent montés. Les anciennes URL sont conservées et les ancres de priorité priment. Icône de vigilance Material déjà incluse pour préserver les budgets. Les deux compteurs restent accessibles à zéro.

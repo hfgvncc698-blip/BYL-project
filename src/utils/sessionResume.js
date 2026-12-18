@@ -1,4 +1,5 @@
 import { localSessionStorage } from "./privateStorage.js";
+import { isSessionValidatedRecord } from "./sessionCompletion.js";
 const SESSION_RESUME_VERSION = 1;
 
 const resolveStorage = (storage) => {
@@ -57,24 +58,37 @@ export function getSessionResumeUpdatedAt(state) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+// A completion can acquire a calendar link after validation. The original
+// document ID still identifies the attempt, even if the device clock drifted.
+export function resolveSessionAttempt(records, sessionIndex, calendarEventId = "", local = null) {
+  const rows = records.filter(row => Number(row.sessionIndex ?? row.seanceIndex) === sessionIndex);
+  const isFinished = row => row.validatedAt || row.completedAt || row.dateEffectuee || isSessionValidatedRecord(row);
+  const completed = rows.filter(isFinished);
+  const plannedId = calendarEventId && `calendar_${calendarEventId}`;
+  if (plannedId && completed.some(row => row.id === plannedId || row.calendarEventId === calendarEventId)) {
+    return { finished: true };
+  }
+  const cutoff = Math.max(0, ...completed.filter(row => !row.id?.startsWith("calendar_")).map(row => getSessionResumeUpdatedAt({
+    updatedAt: row.validatedAt || row.completedAt || row.dateEffectuee || row.updatedAt,
+  })));
+  const matches = row => plannedId
+    ? row.id === plannedId && row.calendarEventId === calendarEventId
+    : !row.calendarEventId || (row.id === `calendar_${row.calendarEventId}` &&
+        !completed.some(done => done.calendarEventId === row.calendarEventId));
+  const time = row => getSessionResumeUpdatedAt({updatedAt: row.progressUpdatedAt}) ||
+    getSessionResumeUpdatedAt(row.resumeState) || getSessionResumeUpdatedAt(row);
+  const remote = rows.filter(row => matches(row) && !isFinished(row) &&
+    (row.isPartial === true || row.status === "en_cours") &&
+    row.pourcentageTermine > 0 && row.pourcentageTermine < 90 &&
+    (plannedId || !cutoff || time(row) > cutoff)
+  ).sort((a,b) => time(b) - time(a))[0] || null;
+  const validLocal = local?.runId && !completed.some(row => row.id === local.runId) &&
+    matches({ ...local, id: local.runId }) && (plannedId || getSessionResumeUpdatedAt(local) > cutoff);
+  return { remote, local: validLocal ? local : null };
+}
+
 export function findLatestRemoteSessionResumeRecord(records, sessionIndex) {
-  return (Array.isArray(records) ? records : [])
-    .filter((record) => {
-      const recordSessionIndex = Number(record?.sessionIndex ?? record?.seanceIndex);
-      const pct = Number(record?.pourcentageTermine);
-      return (
-        recordSessionIndex === Number(sessionIndex) &&
-        (record?.isPartial === true || record?.status === "en_cours") &&
-        Number.isFinite(pct) &&
-        pct > 0 &&
-        pct < 90
-      );
-    })
-    .sort(
-      (a, b) =>
-        (getSessionResumeUpdatedAt(b?.resumeState) || getSessionResumeUpdatedAt(b)) -
-        (getSessionResumeUpdatedAt(a?.resumeState) || getSessionResumeUpdatedAt(a))
-    )[0] || null;
+  return resolveSessionAttempt(records, sessionIndex).remote;
 }
 
 export function selectLatestSessionResumeState(localResume, remoteResume) {

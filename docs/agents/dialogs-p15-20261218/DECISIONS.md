@@ -1,0 +1,4 @@
+# P15 v1 ed03f68
+D1 — Uniformiser les modales et confirmations Chakra par une entrée CSS de 600 ms depuis les coordonnées d’activation récentes, consommées une seule fois. Repli centré, réduction des mouvements et priorité visuelle sur la transition Framer initiale. Conserver menus ancrés, tutoriels, fenêtres système et tiroirs séparés.
+D2 — Centrer sur mobile avec marges 16 px et plafond 82dvh. Défilement interne et repli pour faible hauteur. Respect des actions, de la fermeture et du focus.
+T1 — UX propose ces limites et le repli, dev la capture numérique mutualisée, QA demande de contrôler la cascade et l’empilement. T2 — UX et dev ACCORD, QA ACCORD sous conditions de tests alerte, focus, RTL, tailles étroites et basses, absence de cumul. T3 — retenu, css commun plutôt que duplication des contrôles dans chaque fichier. Adapter le test historique du player.

@@ -4,6 +4,7 @@ import SessionCancellationRequests from '../components/dashboard/SessionCancella
 import { activeOfferContracts } from '../utils/offerDeletion';
 import { offerToday } from '../utils/coachOfferSchedule';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+import { RefreshPalm } from '../components/ui/PageLoadingStatus';
 import PageBackButton from '../components/ui/PageBackButton';
 import { AppSurface, AppSectionHeader } from '../components/ui/AppPrimitives';
 import OfferClientSummary from '../components/offers/OfferClientSummary';
@@ -105,7 +106,7 @@ export default function CoachOffersPage() {
           <AppSectionHeader flex="1" minW={0} headingAs="h1" title={c.title} subtitle={c.intro} action={<Button minH="44px" h="auto" py={2} whiteSpace="normal" {...theme.primaryButtonProps} leftIcon={<FiPlus/>} isDisabled={preview.loading||!!preview.error} onClick={()=>open()}>{c.create}</Button>} direction={{base:'column',xl:'row'}} align={{base:'stretch',xl:'center'}}/>
         </Flex>
       </AppSurface>
-      <Text fontSize="xs" color={theme.mutedText} px={2}>{c.notice}</Text>{preview.error&&<Text role="alert" color="red.500">{clubText(preview.error)}</Text>}{preview.loading&&<Text role="status" aria-live="polite" fontSize="sm">{clubText("Chargement des offres…")}</Text>}
+      <Text fontSize="xs" color={theme.mutedText} px={2}>{c.notice}</Text>{preview.error&&<Text role="alert" color="red.500">{clubText(preview.error)}</Text>}{preview.loading&&<RefreshPalm label={clubText("Chargement des offres…")} />}
       <Tabs index={tab} onChange={index=>{setTab(index);setContractFilter(null);}} variant="unstyled" isLazy>
         <TabList gap={1} bg={theme.surfaceBgStrong} borderWidth="1px" borderColor={theme.borderColor} p={1} borderRadius="full" w={{base:'100%',md:'fit-content'}} mb={6}>
           {['offers','clients','payments'].map(key=><Tab key={key} flex={{base:1,md:'initial'}} minH="44px" whiteSpace="normal" px={{base:2,md:6}} fontSize="sm" fontWeight="600" borderRadius="full" _selected={{bg:'#111827',color:'white',_dark:{bg:'white',color:'#111827'}}}>{c[key]}</Tab>)}

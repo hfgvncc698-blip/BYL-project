@@ -42,7 +42,7 @@ function hasActiveProfessionalAccess(user = {}, authToken = {}) {
   }
   const status = String(user.subscriptionStatus || "").trim().toLowerCase();
   if (status === "trialing") return valueToMillis(user.trialEndsAt || user.trialEnd) > Date.now();
-  if (['canceled','cancelled','expired','unpaid','past_due','incomplete','incomplete_expired','paused','club_deleted'].includes(status)) return false;
+  if (['canceled','cancelled','expired','unpaid','past_due','incomplete','incomplete_expired','paused','club_disabled','club_deleted'].includes(status)) return false;
   return user.hasActiveSubscription === true || status === "active" || status === "club_active";
 }
 
@@ -74,7 +74,9 @@ async function authenticate(req, res, next, checkRevoked) {
     if (!token) return res.status(401).json({ error: "auth-required" });
 
     const decoded = await verifyToken(token, checkRevoked);
-    req.auth = {uid:decoded.uid,email:decoded.email || null,token:decoded};
+    const space = await require('./spaceAccess').spaceAccess(admin, decoded);
+    if (!space) return res.status(403).json({ error: 'space-access-revoked' });
+    req.auth = {uid:decoded.uid,email:decoded.email || null,token:decoded,...space};
     if(checkRevoked){
       const {marker,permits}=require('./messagingRevocation');
       const ref=marker(admin.firestore(),decoded.uid);

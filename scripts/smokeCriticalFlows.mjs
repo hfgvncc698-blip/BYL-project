@@ -761,10 +761,10 @@ check("dashboard resume keeps the exact unfinished player position", () => {
   );
   assert.ok(
     resumeState.includes("byl-session-player-resume") &&
-      player.includes("discardStoredResume: mode !== \"resume\"") === false &&
-      dashboard.includes("discardStoredResume: mode !== \"resume\"") &&
-      dashboard.includes("clearProgramSessionResumeStates({"),
-    "Starting a new session must explicitly ignore an old resume checkpoint"
+      !dashboard.includes("discardStoredResume:") &&
+      !dashboard.includes("clearProgramSessionResumeStates({") &&
+      player.includes("resolveSessionAttempt("),
+    "Starting from the dashboard must preserve attempts until the player checks confirmed completions"
   );
 });
 

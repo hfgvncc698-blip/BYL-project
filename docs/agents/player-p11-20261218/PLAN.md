@@ -1,0 +1,83 @@
+# P11 Couronne entre exercices et entrée de séance
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/Navbar.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+9486f5614cc24080ac15917ea544b49ba8fdeedd60e5edbb538bd5aadf98fc6e  src/App.jsx
+66734c680944a52d6746c36b0850dc5c5f3210b96e3e3cfcec13c2f01e642f94  src/components/SessionPlayer.jsx
+8f7f864ef332d0dde8d086a6d4ad7a78e974353001965d2450869847ec41c5bf  src/components/SessionPlayerSettings.css
+f73f068b864299b8efeb7d318f5ba270cde90cad6e4b52c7a69b6e3dfa7a3e20  src/components/session/PlayerMotion.jsx
+519713b695d51fe1fd9bf2b31704eab4b5c4d5dbf9f251961ad21f7917344723  src/components/ui/AppLoading.jsx
+3634c522f278fef4f11fca3b5fc2c15e3d13147806fa8ce17edd6b6f7cf2d63f  src/components/ui/RouteEntrance.jsx
+e7b8be73beb5e57375b48e310b60880be82ecaadcd95ca967e3fe1cd4e2672a9  src/styles/interfaceMotion.css

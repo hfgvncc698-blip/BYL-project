@@ -3,7 +3,28 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null &&
+        usableSpace(firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data);
+    }
+
+    function rootSessionReady(root) {
+      let path = /databases/(default)/documents/messagingRevocations/$(root);
+      return !firestore.exists(path) || (
+        !firestore.get(path).data.blocked && !firestore.get(path).data.get("deleted", false) &&
+        timestamp.value(request.auth.token.coachRootAuthTime * 1000) > firestore.get(path).data.revokedAt
+      );
+    }
+
+    function usableSpace(profile) {
+      return !profile.get("disabledByClub", false) && !profile.get("deletedFromClub", false) &&
+        !(profile.get("subscriptionStatus", "") in ["club_disabled", "club_deleted"]) &&
+        (!("spaceRevokedAt" in profile) || timestamp.value(request.auth.token.auth_time * 1000) > profile.spaceRevokedAt) &&
+        (!profile.get("isCoachSpace", false) || (
+          request.auth.token.firebase.sign_in_provider == "custom" &&
+          request.auth.token.coachRootUid is string &&
+          request.auth.token.spaceEpoch == profile.get("spaceEpoch", "") &&
+          rootSessionReady(request.auth.token.coachRootUid)
+        ));
     }
 
     function isOwner(uid) {

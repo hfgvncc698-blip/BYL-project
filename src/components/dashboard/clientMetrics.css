@@ -1,0 +1,51 @@
+.client-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 58px;
+}
+.client-metric__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: rgba(15,23,42,.035);
+  border: 1px solid var(--chakra-colors-borderSubtle);
+  border-radius: 14px;
+}
+.chakra-ui-dark .client-metric__icon { background: rgba(255,255,255,.045); }
+.client-metric__value {
+  flex: none;
+  font-size: var(--chakra-fontSizes-2xl);
+  font-weight: 600;
+  line-height: 1;
+}
+@media (min-width: 48em) {
+  .client-metric:not(.client-metric--line) .client-metric__value {
+    font-size: var(--chakra-fontSizes-3xl);
+    letter-spacing: -.04em;
+  }
+}
+.client-metric--line {
+  min-height: auto;
+  padding-block: .75rem;
+  border-bottom: 1px solid var(--chakra-colors-borderSubtle);
+}
+.client-metric--line:last-child { padding-bottom: 0; border: 0; }
+.client-metric--line .client-metric__icon { width: 40px; height: 40px; }
+.client-metric-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  padding: .875rem;
+  background: var(--chakra-colors-surfaceStrong);
+  border: 1px solid var(--chakra-colors-borderSubtle);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(15,23,42,.055);
+}
+.chakra-ui-dark .client-metric-card { box-shadow: none; }
+@media (min-width: 48em) {
+  .client-metric-card { padding: 1rem; border-radius: 22px; }
+}

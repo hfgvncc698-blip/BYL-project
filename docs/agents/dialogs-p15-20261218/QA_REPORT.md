@@ -1,0 +1,6 @@
+# P15 — PASS ciblé
+Relevé dans src de 113 Modal Chakra et 8 AlertDialog, plus une ancienne modale Ant Design sans import par les pages. Sélecteur commun section.chakra-modal__content, distinct des tiroirs div de Chakra 2. Capture du dernier déclencheur de moins de 1 s. Une ouverture automatique très proche d’un clic indépendant peut en reprendre l’origine. En l’absence de clic récent, agrandissement centré. Aucun changement de données, de permissions ou de flux de validation.
+- Dev15 et QA15 — Chrome isolé p15.cjs sur cinq configurations 320, 390, 568 paysage et 970, incluant RTL sombre et mouvement réduit. Origine à 2 px près, croissance, 600 ms, défilement, confirmation imbriquée, focus, Échap et exclusion tiroir OK. QA15 a testé aussi le repli sans bouton. Panneau messagerie vérifié statiquement.
+- UX15 — chevauchement en RTL à 390 px, corrigé puis validé sur seconde capture. Rejeu root p15.cjs OK et p15ref.cjs sur Détails et Remplacer avec données fictives à 320/390/549/932 OK.
+- npm run build et budgets OK, npm run test:smoke 53/53. node scripts/testPlayerSettingsLayout.mjs, node scripts/testVisibleVideoPlayback.mjs et git diff --check OK. ESLint ciblé 0 erreur, deux avertissements préexistants dans Clients.
+- Pas de contrôle authentifié individuel de toutes les routes ni d’iPhone physique. Validation humaine visuelle en attente. Aucun déploiement.

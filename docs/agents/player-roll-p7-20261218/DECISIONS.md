@@ -1,0 +1,1 @@
+P7 — Revue ciblée pour une modification isolée. Mettre la fraction au centre pendant 1100 ms à chaque changement de numéro. Conserver le défilement existant, le chrono et les préférences de réduction des mouvements. Nettoyage sur changement ou démontage.

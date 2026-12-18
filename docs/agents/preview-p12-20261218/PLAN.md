@@ -1,0 +1,95 @@
+# P12 — Palmier et aperçu des séances
+Harmoniser les attentes et animer la sélection et les fenêtres, sans changement métier.
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/Navbar.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+f207a07930d7802b4f9c3dbdcfc23bb717f9b33d34cc523a41746568bdd68522  src/styles/interfaceMotion.css
+ac8486762b5393499b6125bcd313f97e76e0dbffdb2aa3b37e9484cbc60ab3b1  index.html
+38e2f805cf1515b44911c34e17f5363b2891504d401d27f520022566a80ccc6f  src/AuthContext.jsx
+b30b2173497a848199d2750004c99c6977c88a64a963b2fdd33ccbc7a8872f8f  src/components/AutoProgramPreview.jsx
+2cd83cb9e8bf4daf82a3e4ea8818498a89a8362a27ea35e71db674694ea1385c  src/components/NutritionAssessmentEditor.jsx
+3e9ceb5fcb24d332e0adef80ed74489c9d43a92f8f93bec49fa8bb10c2d4aa8e  src/components/ui/AppLoading.jsx
+48af480e60e17b1570178f456d7b41a67e4f421e5ebf4bbfc7c5112d7e1e8fe2  src/components/updatePremiumPrograms.jsx
+419e093034e1cb5d30a1af8921244e3c7c13f875ed5215006ea5f96a37eeada0  src/pages/ActivateAccount.jsx
+1a72ebfe0a5635eefae9db969f4754cf24ba7c90532e7681c4b56bf04f7143b3  src/pages/PremiumPrograms.jsx
+3ded4d3c64cbaa9ab6d62ebd540175798773d307d50065d3bebab070c06ebb4c  src/pages/Success.jsx
+f4d63b092a8fa77beaf255e3ffc7e3ea6abb822731a0b87b1cddbb923e2b1210  src/components/Clientdashboard.jsx
+6395513d1dc3fa25d4c00f583b97858c460e1ab52dd140824e7a009dcfd17585  src/components/CoachDashboard.jsx
+2a1a856161c352e9a1bb15b81aa8850c68d99c163ae30fc707b41f5b2b44124c  src/components/MenuJournalierAuto.jsx
+8a4c329ade1875a71cd8f14b00a4887176a7f997eeb82836bbd3e177672a94c2  src/components/MenuJournalierManual.jsx
+665fdd4725c53da264368c9d768597da8133925c5383220cfb1822c791e5e5c5  src/components/dashboard/CoachPageAccess.jsx
+18120b8bb618b3decb1d5180df54e957b8c9e1c23da42c5baad831b16de42036  src/pages/PlanProfessionnel.jsx

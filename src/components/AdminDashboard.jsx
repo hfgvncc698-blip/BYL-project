@@ -1,3 +1,5 @@
+import { DashboardCount } from "./dashboard/DashboardMotion";
+import DrawerContent from "./ui/DesktopDrawerContent";
 // src/components/AdminDashboard.jsx
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import {
@@ -27,7 +29,6 @@ import {
   Badge,
   Drawer,
   DrawerOverlay,
-  DrawerContent,
   DrawerHeader,
   DrawerBody,
   DrawerCloseButton,
@@ -2876,7 +2877,7 @@ export default function AdminDashboard() {
           { id: 'admin-clubs', title: i18n.t('auto.AdminDashboard.clubs', 'Clubs'), count: clubRows.length, icon: MdPeople, color: 'orange', hint: i18n.t('auto.AdminDashboard.structures_rattachees', 'Structures rattachées') },
         ].map(item => <Box key={item.id} as="button" type="button" {...theme.cardProps} p={{ base: 4, md: 5 }} textAlign="start" onClick={() => openAdminSection(item.id)} _hover={{ borderColor: theme.accentBlue }} _focusVisible={{ outline: '2px solid', outlineColor: theme.accentBlue, outlineOffset: '3px' }} transition="border-color .15s" minW={0}>
           <HStack spacing={3} align="start"><Box p={3} borderRadius="2xl" bg={theme.surfaceSoft} color={`${item.color}.500`}><Icon as={item.icon} boxSize={6} /></Box><Box minW={0}><Heading size="md">{item.title}</Heading><Text color={mutedText} fontSize="sm" mt={1}>{item.hint}</Text></Box></HStack>
-          <HStack justify="space-between" mt={5}><Text fontSize="4xl" fontWeight="600" lineHeight={1}>{item.count}</Text><Text fontSize="sm" color={theme.accentBlue}>{i18n.t('adminLayout.view')} →</Text></HStack>
+          <HStack justify="space-between" mt={5}><Text fontSize="4xl" fontWeight="600" lineHeight={1}><DashboardCount key={item.count} value={item.count} /></Text><Text fontSize="sm" color={theme.accentBlue}>{i18n.t('adminLayout.view')} →</Text></HStack>
         </Box>)}
       </SimpleGrid>
 
@@ -3732,25 +3733,25 @@ export default function AdminDashboard() {
 <Box as="details" id="admin-traffic"><Box as="summary" cursor="pointer" py={4} fontWeight="600">{i18n.t("adminLayout.traffic")}</Box><SimpleGrid columns={{ base: 2, lg: 4 }} spacing={3}>
         <Stat {...compactStatProps}>
           <StatLabel>{i18n.t("auto.AdminDashboard.visiteurs_uniques_aujourd_hui", "Visiteurs uniques (Aujourd’hui)")}</StatLabel>
-          <StatNumber {...compactStatNumberProps}>{visitorsKpi.vToday}</StatNumber>
+          <StatNumber {...compactStatNumberProps}><DashboardCount key={visitorsKpi.vToday} value={visitorsKpi.vToday} /></StatNumber>
           <StatHelpText>{visitorsKpi.today}</StatHelpText>
         </Stat>
 
         <Stat {...compactStatProps}>
           <StatLabel>{i18n.t("auto.AdminDashboard.visiteurs_uniques_7_j", "Visiteurs uniques (7 j)")}</StatLabel>
-          <StatNumber {...compactStatNumberProps}>{visitorsKpi.v7}</StatNumber>
+          <StatNumber {...compactStatNumberProps}><DashboardCount key={visitorsKpi.v7} value={visitorsKpi.v7} /></StatNumber>
           <StatHelpText>{i18n.t("auto.AdminDashboard.cumul_7_jours", "cumul 7 jours")}</StatHelpText>
         </Stat>
 
         <Stat {...compactStatProps}>
           <StatLabel>{i18n.t("auto.AdminDashboard.visiteurs_uniques_30_j", "Visiteurs uniques (30 j)")}</StatLabel>
-          <StatNumber {...compactStatNumberProps}>{visitorsKpi.v30}</StatNumber>
+          <StatNumber {...compactStatNumberProps}><DashboardCount key={visitorsKpi.v30} value={visitorsKpi.v30} /></StatNumber>
           <StatHelpText>{i18n.t("auto.AdminDashboard.cumul_30_jours", "cumul 30 jours")}</StatHelpText>
         </Stat>
 
         <Stat {...compactStatProps}>
           <StatLabel>{i18n.t("auto.AdminDashboard.pages_vues_30_j", "Pages vues (30 j)")}</StatLabel>
-          <StatNumber {...compactStatNumberProps}>{totals30.pageviews}</StatNumber>
+          <StatNumber {...compactStatNumberProps}><DashboardCount key={totals30.pageviews} value={totals30.pageviews} /></StatNumber>
           <StatHelpText>{i18n.t("auto.AdminDashboard.pageviews", "Pageviews")}</StatHelpText>
         </Stat>
       </SimpleGrid>

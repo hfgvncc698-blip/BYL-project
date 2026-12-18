@@ -1,0 +1,7 @@
+# Recette M2 v1
+
+- Développeur, Chrome isolé avec données synthétiques via node /private/tmp/nav-m2.cjs. À 320 px la hauteur passe de 80 à 188 puis 330 px et revient par 259 px. Également testé à 590 et 1536 px. Inversion rapide, clavier, focus, inert, débordement et mouvement réduit vérifiés.
+- Orchestrateur, node /private/tmp/byl-interface-m2.cjs sur composants réels isolés dans Chrome, 320, 590 et 1150 px. Position intermédiaire de page +27,5 puis −23,3 px à 320 px, largeur stable et élément fixe inchangé. Historique, hash, saisie, retour du focus, tiroir, menu et réduction des animations à 590 px vérifiés. Translation des modales mobiles puis retour à zéro, zoom ordinateur de 0,92 à 1. Première mesure trop précoce à 0,001 px de la position finale, contrôle après stabilisation réussi. Boutons à 0,94 en pointeur fin et 0,97 au tactile.
+- npm run build réussi, budgets initiaux 482,5/490 Kio et CoachDashboard 69,4/70 Kio. npm run test:smoke 53/53, npm run test:release-regressions, node scripts/testPendingNavigationSaves.mjs, node scripts/testDashboardQuickAction.mjs et git diff --check réussis. npm run lint sans erreur, 57 avertissements.
+- Pas de contrôle sur iPhone physique ni sur compte réel. Validation visuelle finale par le propriétaire à venir. Aucun déploiement.
+QA indépendant PASS ciblé sous Chrome isolé de 320 à 1536 px. Démontage, réouverture, focus, boutons désactivés, pages, modales, tiroir, mode réduit, tests des actions rapides et sauvegardes avant navigation et git diff --check vérifiés.

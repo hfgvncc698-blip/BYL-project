@@ -68,7 +68,7 @@ export default function ProgramTopBar({
 
       <Box
         display="flex"
-        flexWrap={{ base: "wrap", lg: "nowrap" }}
+        flexWrap="wrap"
         gap={{ base: 2, md: 3, lg: 2, xl: 3 }}
         alignItems="center"
         justifyContent={{ base: "flex-start", lg: "flex-end" }}
@@ -87,11 +87,11 @@ export default function ProgramTopBar({
               autoFollow
                 ? t(
                     "autoPreview.autoFollowHintOn",
-                    "IA activée : BYL ajuste automatiquement la progression (si disponible) selon tes séances validées."
+                    "L’autoprogression ajuste ton programme selon tes séances validées."
                   )
                 : t(
                     "autoPreview.autoFollowHintOff",
-                    "IA désactivée : aucune progression automatique n’est appliquée."
+                    "L’autoprogression est désactivée pour ce programme."
                   )
             }
           >
@@ -99,9 +99,9 @@ export default function ProgramTopBar({
               size="sm"
               minH="44px" h="auto" py={2}
               w="max-content"
-              minW="max-content"
+              minW={0} maxW="100%"
               flex="0 0 auto"
-              whiteSpace="nowrap"
+              whiteSpace="normal"
               gap={{ base: 1.5, md: 2 }}
               aria-pressed={autoFollow}
               justifyContent="center"
@@ -125,11 +125,8 @@ export default function ProgramTopBar({
               transition="background-color .15s ease"
             >
               <Icon as={MdAutoAwesome} aria-hidden="true" flexShrink={0} />
-              <Box as="span" flexShrink={0} lineHeight="1">
-                <Box as="span" display={{ base: "none", md: "inline" }}>
-                  {t("autoPreview.autoFollowShort", "Suivi")} IA
-                </Box>
-                <Box as="span" display={{ base: "inline", md: "none" }}>IA</Box>
+              <Box as="span" minW={0} lineHeight="short" overflowWrap="anywhere">
+                {t("sessionPlayer.autoProgression", "Autoprogression")}
               </Box>
               <Badge
                 flexShrink={0}

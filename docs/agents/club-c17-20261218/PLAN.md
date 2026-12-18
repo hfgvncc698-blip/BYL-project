@@ -1,0 +1,113 @@
+# C17 — Calendrier de l’équipe, alignement des animations sur le coach
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testPlayerSettingsLayout.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/AuthContext.jsx
+ M src/components/AdminDashboard.jsx
+ M src/components/AutoProgramPreview.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/ClientNutritionDailyJournal.jsx
+ M src/components/ClientNutritionSection.jsx
+ M src/components/ClientView.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/Clients.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/ExerciseBank.jsx
+ M src/components/ExerciseCard.jsx
+ M src/components/MenuJournalierAuto.jsx
+ M src/components/MenuJournalierFromRation.jsx
+ M src/components/MenuJournalierManual.jsx
+ M src/components/Navbar.jsx
+ M src/components/NutritionAssessmentEditor.jsx
+ M src/components/ProgramView.jsx
+ M src/components/ProgramsPage.jsx
+ M src/components/ProgressionModeSelect.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/admin/AdminProfileActions.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/dashboard/CoachPageAccess.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/components/ui/AppLoading.jsx
+ M src/components/ui/AppPrimitives.jsx
+ M src/components/ui/PageLoadingStatus.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/ActivateAccount.jsx
+ M src/pages/AdminEmails.jsx
+ M src/pages/AdminGeo.jsx
+ M src/pages/BuilderWithBankPage.jsx
+ M src/pages/ClubDashboard.jsx
+ M src/pages/CoachNutritionPage.jsx
+ M src/pages/CoachOffersPage.jsx
+ M src/pages/MessagingPage.jsx
+ M src/pages/MyPrograms.jsx
+ M src/pages/PlanProfessionnel.jsx
+ M src/pages/PremiumPrograms.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/pages/Success.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/club-c16-20261218/
+?? docs/agents/club-c17-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/dialogs-p15-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/loading-p13-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p10-20261218/
+?? docs/agents/player-p11-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/preview-p12-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? scripts/testPlayerMetricSwipe.mjs
+?? scripts/testPlayerTranslations.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/dashboard/clientMetrics.css
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/DesktopDrawerContent.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/hooks/useResultMotion.js
+?? src/styles/interfaceMotion.css
+?? src/utils/dialogMotion.js
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+c02aac2c658ec8ca96bf01f26a3615a1e58660ff9c491e03eaf919c296f7bde1  src/pages/ClubDashboard.jsx
+fc3cdc2217edfb7ce2300f3ab8e8a842de11dd6c47670bcc9c15a41090b5f5c9  src/components/dashboard/ClubMobileCalendar.jsx
+dca4a9a411545842623ef17400983c5ec9ad8b84ae3bbc4541316ca10b8908f4  src/components/dashboard/DashboardMotion.jsx
+0b3a92fea624ab84a6c73bcd9f1df1f1a401974689fc6ab38ce1fcd806778d5b  src/styles/interfaceMotion.css

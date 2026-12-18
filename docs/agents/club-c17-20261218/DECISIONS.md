@@ -1,0 +1,1 @@
+C17 ed03f68. Ajustement visuel ciblé, revue directe selon AGENTS. Réutiliser DashboardWeek et useWeekSlide existants sans modifier les composants partagés, les événements ou les accès. Garder les mêmes instances du calendrier pour le glisser-déposer. Vérifier gauche/droite, jour, réduction des animations et sélection.

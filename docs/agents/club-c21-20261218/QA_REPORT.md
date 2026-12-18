@@ -1,0 +1,10 @@
+# C21 — Recette locale sur données fictives
+
+- T5 architecture et QA indépendants PASS après correction des accès réactivés et des anciens jetons. UX PASS ciblé au clavier, Chromium 360 px clair et sombre sur composants isolés via node /private/tmp/c21ux.cjs.
+- node backend/tests/coachSpaces.cjs et node scripts/testClubDeparture.cjs réussis. Vérifications des quotas, identité, refus, répétition, création indépendante, départ et conservation de l’existant.
+- firebase emulators:exec --config firebase.spaces-test.json --project demo-byl-coach-spaces --only auth,firestore,storage 'node scripts/testCoachSpacesEmulator.cjs && node scripts/testCoachSpaceSession.cjs' réussi. Cinq groupes vérifiés, dont isolation des trois espaces, révocation, réactivation, acceptations concurrentes, renouvellement du jeton et retour à la racine.
+- npm run test:security-rules réussi après correction de la limite des 1000 expressions. 84 contrôles et les quatre sections de création d’exercices. Les tests spécifiques aux espaces ont ensuite couvert la nouvelle génération de jetons.
+- scripts/testClubBoundariesLot7B1.cjs sur émulateurs demo-byl-performance réussi avec les paramètres profile et session. Exécution sans paramètre non valide pour le nettoyage.
+- Tests testPrivateSessionLot7B1Octies et Quater après résolution de l’import relatif dans le banc de test, testPaymentReturn, testClubTranslations, testBackendPackage, ESLint ciblé, git diff --check et npm run build réussis. Budgets gzip respectés.
+- Coût du contrôle côté middleware par requête authentifiée, un getAll limité à un document pour la connexion initiale ou trois pour un espace délégué, plus une vérification Auth du titulaire dans le second cas. Pas de nouvel abonnement temps réel ni de polling. Mesure des coûts facturés et de la latence en production non réalisée.
+- Limites. Pas d’envoi SMTP, paiement Stripe, publication ni test multi-onglets sur appareils physiques. Déployer ensemble les règles Firestore et Storage, l’API et le front après validation. Le service doit pouvoir signer les jetons Firebase et Storage lire les documents de contrôle.

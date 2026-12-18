@@ -178,7 +178,7 @@ export function AppMetricTile({ icon, accent, title, subtitle, value, to, onOpen
   const hasNavigation = Boolean(to || onOpen);
 
   return (
-    <AppSurface variant="tile" minH="156px" p={3.5} {...props}>
+    <AppSurface data-lift={hasNavigation || undefined} variant="tile" minH="156px" p={3.5} {...props}>
       {hasNavigation ? (
         <AppNavigationArrow
           to={to}

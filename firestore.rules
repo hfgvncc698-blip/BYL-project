@@ -7,6 +7,30 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Check once at the resource boundary. Repeating inside every role helper
+    // exceeds Firestore's expression limit on composite list queries.
+    function spaceReady() {
+      return !signedIn() || usableSpace(currentUser());
+    }
+
+    function usableSpace(profile) {
+      return !profile.get("disabledByClub", false) && !profile.get("deletedFromClub", false) &&
+        !(profile.get("subscriptionStatus", "") in ["club_disabled", "club_deleted"]) &&
+        (!("spaceRevokedAt" in profile) || timestamp.value(request.auth.token.auth_time * 1000) > profile.spaceRevokedAt) &&
+        (!profile.get("isCoachSpace", false) || validSpaceLink(profile));
+    }
+
+    function validSpaceLink(profile) {
+      let link = get(/databases/$(database)/documents/coachSpaceLinks/$(request.auth.uid)).data;
+      let root = request.auth.token.coachRootUid;
+      let marker = /databases/$(database)/documents/messagingRevocations/$(root);
+      return request.auth.token.firebase.sign_in_provider == "custom" &&
+        request.auth.token.spaceEpoch == profile.get("spaceEpoch", "") &&
+        link.status == "active" && link.rootUid == root && link.clubId == profile.clubId &&
+        (!exists(marker) || (!get(marker).data.blocked && !get(marker).data.get("deleted", false) &&
+          timestamp.value(request.auth.token.coachRootAuthTime * 1000) > get(marker).data.revokedAt));
+    }
+
     function userPath(uid) {
       return /databases/$(database)/documents/users/$(uid);
     }
@@ -161,11 +185,11 @@ service cloud.firestore {
 
     function clientHasAuthIdentity(data) {
       return signedIn() && (
-        (data.keys().hasAny(["uid"]) && data.uid == request.auth.uid) ||
-        (data.keys().hasAny(["userId"]) && data.userId == request.auth.uid) ||
-        (data.keys().hasAny(["linkedUserId"]) && data.linkedUserId == request.auth.uid) ||
-        (data.keys().hasAny(["accountUid"]) && data.accountUid == request.auth.uid) ||
-        (data.keys().hasAny(["authUid"]) && data.authUid == request.auth.uid)
+        data.get("uid", "") == request.auth.uid ||
+        data.get("userId", "") == request.auth.uid ||
+        data.get("linkedUserId", "") == request.auth.uid ||
+        data.get("accountUid", "") == request.auth.uid ||
+        data.get("authUid", "") == request.auth.uid
       );
     }
 
@@ -179,11 +203,11 @@ service cloud.firestore {
 
     function coachOwnsRecord(data) {
       return hasCoachAccess() && (
-        (data.keys().hasAny(["createdBy"]) && data.createdBy == request.auth.uid) ||
-        (data.keys().hasAny(["coachId"]) && data.coachId == request.auth.uid) ||
-        (data.keys().hasAny(["coachUid"]) && data.coachUid == request.auth.uid) ||
-        (data.keys().hasAny(["ownerUid"]) && data.ownerUid == request.auth.uid) ||
-        (data.keys().hasAny(["assignedBy"]) && data.assignedBy == request.auth.uid) ||
+        data.get("createdBy", "") == request.auth.uid ||
+        data.get("coachId", "") == request.auth.uid ||
+        data.get("coachUid", "") == request.auth.uid ||
+        data.get("ownerUid", "") == request.auth.uid ||
+        data.get("assignedBy", "") == request.auth.uid ||
         uidInList(data, "coachIds") ||
         uidInList(data, "sharedWith") ||
         isSameClub(data)
@@ -516,7 +540,7 @@ service cloud.firestore {
 
     function userSelfProtectedFieldsUnchanged() {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-        "disabled", "deletedFromClub", "disabledByClub", "status",
+        "spaceEpoch", "spaceRevokedAt", "isCoachSpace", "disabled", "deletedFromClub", "disabledByClub", "status",
         "role",
         "isAdmin",
         "admin",
@@ -560,7 +584,7 @@ service cloud.firestore {
     }
 
     function canSyncAuthenticatedEmail() {
-      return signedIn() &&
+      return signedIn() && !resource.data.get("isCoachSpace", false) &&
         request.auth.token.email is string &&
         request.resource.data.email == request.auth.token.email &&
         (
@@ -643,6 +667,7 @@ service cloud.firestore {
 
     function safeSelfUserCreate(uid, data) {
       return isOwnUser(uid) &&
+        !data.keys().hasAny(["isCoachSpace", "spaceEpoch", "spaceRevokedAt"]) &&
         safeInitialClientLink(uid, data) &&
         data.role in ["particulier", "coach"] &&
         (!data.keys().hasAny(["hasActiveSubscription"]) || data.hasActiveSubscription != true) &&
@@ -686,7 +711,7 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow create: if safeSelfUserCreate(uid, request.resource.data) || isAdmin() || (
+      allow create: if spaceReady() && (safeSelfUserCreate(uid, request.resource.data) || isAdmin() || (
         hasCoachAccess() &&
         request.resource.data.role == "particulier" &&
         request.resource.data.linkedClientId == uid &&
@@ -697,45 +722,43 @@ service cloud.firestore {
           "preferredLang", "createdAt", "updatedAt"
         ]) &&
         request.resource.data.get("subscriptionStatus", "free") == "free"
-      );
-      allow get: if isOwnUser(uid) || isAdmin() || (
-        signedIn() && resource.data.role == "coach"
-      );
+      ));
+      allow get: if isOwnUser(uid) || isAdmin() || (spaceReady() && signedIn() && resource.data.role == "coach");
       allow list: if isAdmin();
-      allow update: if (isAdmin() && userRoleUnchanged()) ||
+      allow update: if spaceReady() && ((isAdmin() && userRoleUnchanged()) ||
         (isOwnUser(uid) && (
           userSelfProtectedFieldsUnchanged() ||
           canActivateVerifiedCoachTrial() ||
           canSyncVerifiedEmail() ||
           canSyncAuthenticatedEmail()
-        ));
+        )));
       allow delete: if isAdmin();
 
       match /privacy/{document=**} {
-        allow read, write: if isOwnUser(uid) || isAdmin();
+        allow read, write: if spaceReady() && (isOwnUser(uid) || isAdmin());
       }
 
       match /measurements/{document=**} {
-        allow read, write: if isOwnUser(uid) || isAdmin();
+        allow read, write: if spaceReady() && (isOwnUser(uid) || isAdmin());
       }
     }
 
     match /messagingRevocations/{uid} { allow read, write: if false; }
 
     match /conversations/{conversationId} {
-      allow read: if canReadConversation(resource.data);
-      allow create: if signedIn() &&
+      allow read: if spaceReady() && canReadConversation(resource.data);
+      allow create: if spaceReady() && signedIn() &&
         canReadConversation(request.resource.data) &&
         validConversationCreate(conversationId, request.resource.data) && messagingPlanIncluded(request.resource.data);
-      allow update: if signedIn() && validConversationUpdate(resource.data, request.resource.data);
+      allow update: if spaceReady() && signedIn() && validConversationUpdate(resource.data, request.resource.data);
       allow delete: if isAdmin() && messagingActorEnabled();
 
       match /messages/{messageId} {
-        allow read: if exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+        allow read: if spaceReady() && exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
           canReadConversation(
             get(/databases/$(database)/documents/conversations/$(conversationId)).data
           );
-        allow create: if existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
+        allow create: if spaceReady() && existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
           messagingPlanIncluded(getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data) &&
           canReadConversation(
             getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data
@@ -756,17 +779,17 @@ service cloud.firestore {
     match /clients/{clientId} {
       // hasAny is an array operation. It proves the same coach membership for
       // array-contains queries without granting access to a map keyed by UID.
-      allow list: if hasCoachAccess() && resource.data.get("coachIds", []).hasAny([request.auth.uid]);
-      allow read: if canAccessClient(clientId, resource.data);
-      allow create: if canCreateClient(clientId, request.resource.data);
-      allow update: if isAdmin() || (
-        coachOwnsRecord(resource.data) && coachOwnsRecord(request.resource.data)
+      allow list: if spaceReady() && hasCoachAccess() && resource.data.get("coachIds", []).hasAny([request.auth.uid]);
+      allow read: if spaceReady() && canAccessClient(clientId, resource.data);
+      allow create: if spaceReady() && canCreateClient(clientId, request.resource.data);
+      allow update: if spaceReady() && (isAdmin() || (
+        coachOwnsRecord(resource.data) && (clientSecurityFieldsUnchanged() || coachOwnsRecord(request.resource.data))
       ) || (
         clientIsOwnProfile(clientId, resource.data) &&
         clientIsOwnProfile(clientId, request.resource.data) &&
         clientSecurityFieldsUnchanged()
-      );
-      allow delete: if isAdmin() || coachOwnsRecord(resource.data);
+      ));
+      allow delete: if spaceReady() && (isAdmin() || coachOwnsRecord(resource.data));
 
       match /programmes/{programId} {
         function parentClient() {
@@ -800,29 +823,29 @@ service cloud.firestore {
           ]) && !progressionOptions(after).diff(progressionOptions(before)).affectedKeys().hasAny(["progressionMode"]);
         }
 
-        allow read: if canAccessClient(clientId, parentClient());
-        allow create: if canAccessClient(clientId, parentClient()) &&
-          (progressionUnchanged({}, request.resource.data) || canReviewProgression());
-        allow update: if canAccessClient(clientId, parentClient()) &&
-          (progressionUnchanged(resource.data, request.resource.data) || canReviewProgression());
-        allow delete: if canAccessClient(clientId, parentClient()) &&
-          (progressionUnchanged(resource.data, {}) || canReviewProgression());
+        allow read: if spaceReady() && canAccessClient(clientId, parentClient());
+        allow create: if spaceReady() && (canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged({}, request.resource.data) || canReviewProgression()));
+        allow update: if spaceReady() && (canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged(resource.data, request.resource.data) || canReviewProgression()));
+        allow delete: if spaceReady() && (canAccessClient(clientId, parentClient()) &&
+          (progressionUnchanged(resource.data, {}) || canReviewProgression()));
 
         // In rules v2 a recursive wildcard can match zero segments.
         match /{subcollection}/{document=**} {
-          allow read, write: if canAccessClient(clientId, parentClient());
+          allow read, write: if spaceReady() && canAccessClient(clientId, parentClient());
         }
       }
 
       match /measurements/{document=**} {
-        allow read, write: if canAccessClient(
+        allow read, write: if spaceReady() && canAccessClient(
           clientId,
           get(/databases/$(database)/documents/clients/$(clientId)).data
         );
       }
 
       match /nutrition_assessments/{document=**} {
-        allow read: if isAdmin() || (
+        allow read: if spaceReady() && (isAdmin() || (
           hasNutritionAccess() &&
           canAccessClient(
             clientId,
@@ -837,18 +860,18 @@ service cloud.firestore {
           resource.data.clientShare is map &&
           resource.data.clientShare.keys().hasAny(["enabled"]) &&
           resource.data.clientShare.enabled == true
-        );
-        allow create, update, delete: if isAdmin() || (
+        ));
+        allow create, update, delete: if spaceReady() && (isAdmin() || (
           hasNutritionAccess() &&
           canAccessClient(
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
           )
-        );
+        ));
       }
 
       match /nutrition_feedback/{document=**} {
-        allow read: if isAdmin() || clientIsOwnProfile(
+        allow read: if spaceReady() && (isAdmin() || clientIsOwnProfile(
           clientId,
           get(/databases/$(database)/documents/clients/$(clientId)).data
         ) || (
@@ -857,8 +880,8 @@ service cloud.firestore {
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
           )
-        );
-        allow create: if isAdmin() || (
+        ));
+        allow create: if spaceReady() && (isAdmin() || (
           clientIsOwnProfile(
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
@@ -871,8 +894,8 @@ service cloud.firestore {
             get(/databases/$(database)/documents/clients/$(clientId)).data
           ) &&
           request.resource.data.type == "coach"
-        );
-        allow update, delete: if isAdmin() || (
+        ));
+        allow update, delete: if spaceReady() && (isAdmin() || (
           clientIsOwnProfile(
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
@@ -893,11 +916,11 @@ service cloud.firestore {
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
           )
-        );
+        ));
       }
 
       match /nutrition_daily_logs/{dateKey} {
-        allow read: if isAdmin() || clientIsOwnProfile(
+        allow read: if spaceReady() && (isAdmin() || clientIsOwnProfile(
           clientId,
           get(/databases/$(database)/documents/clients/$(clientId)).data
         ) || (
@@ -906,17 +929,17 @@ service cloud.firestore {
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
           )
-        );
-        allow create, update: if (
+        ));
+        allow create, update: if spaceReady() && ((
           isAdmin() || clientIsOwnProfile(
             clientId,
             get(/databases/$(database)/documents/clients/$(clientId)).data
           )
-        ) && request.resource.data.clientId == clientId && request.resource.data.dateKey == dateKey;
-        allow delete: if isAdmin() || clientIsOwnProfile(
+        ) && request.resource.data.clientId == clientId && request.resource.data.dateKey == dateKey);
+        allow delete: if spaceReady() && (isAdmin() || clientIsOwnProfile(
           clientId,
           get(/databases/$(database)/documents/clients/$(clientId)).data
-        );
+        ));
       }
 
       match /{subCollection}/{document=**} {
@@ -927,24 +950,24 @@ service cloud.firestore {
     match /programmes/{programId} {
       // A creator may check its new random ID in a create-only transaction.
       // This exception never exposes existing documents or broadens queries.
-      allow get: if canAccessProgram(resource.data) || (
+      allow get: if spaceReady() && (canAccessProgram(resource.data) || (
         !exists(/databases/$(database)/documents/programmes/$(programId)) && hasCoachAccess()
-      );
-      allow list: if canAccessProgram(resource.data);
-      allow create: if canCreateProgram(request.resource.data);
+      ));
+      allow list: if spaceReady() && canAccessProgram(resource.data);
+      allow create: if spaceReady() && canCreateProgram(request.resource.data);
       // Public/assigned read access must never grant template editing rights.
-      allow update: if isAdmin() || (
+      allow update: if spaceReady() && (isAdmin() || (
         coachOwnsRecord(resource.data) && coachOwnsRecord(request.resource.data)
-      );
-      allow delete: if isAdmin() || coachOwnsRecord(resource.data);
+      ));
+      allow delete: if spaceReady() && (isAdmin() || coachOwnsRecord(resource.data));
 
       match /{subCollection}/{document=**} {
-        allow read: if canAccessProgram(
+        allow read: if spaceReady() && canAccessProgram(
           get(/databases/$(database)/documents/programmes/$(programId)).data
         );
-        allow write: if isAdmin() || coachOwnsRecord(
+        allow write: if spaceReady() && (isAdmin() || coachOwnsRecord(
           get(/databases/$(database)/documents/programmes/$(programId)).data
-        );
+        ));
       }
     }
 
@@ -961,43 +984,43 @@ service cloud.firestore {
         data.get("coachIds", []).size() == 0;
     }
     match /sessions/{sessionId} {
-      allow read: if canAccessSession(resource.data);
-      allow create: if isAdmin() || (request.resource.data.get("clubAppointmentId", "") in ["", null] &&
-        (personalSession(request.resource.data) || coachOwnsRecord(request.resource.data)));
-      allow update: if (personalSession(resource.data) && personalSession(request.resource.data)) ||
+      allow read: if spaceReady() && canAccessSession(resource.data);
+      allow create: if spaceReady() && (isAdmin() || (request.resource.data.get("clubAppointmentId", "") in ["", null] &&
+        (personalSession(request.resource.data) || coachOwnsRecord(request.resource.data))));
+      allow update: if spaceReady() && ((personalSession(resource.data) && personalSession(request.resource.data)) ||
         isAdmin() || (coachOwnsRecord(resource.data) && canAccessSession(request.resource.data) &&
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(["clubAppointmentId"]) &&
           (resource.data.get("clubAppointmentId", "") in ["", null] ||
-            !request.resource.data.diff(resource.data).affectedKeys().hasAny(["clubId", "clientId", "clientDocId"])));
-      allow delete: if personalSession(resource.data) || isAdmin() || coachOwnsRecord(resource.data);
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(["clubId", "clientId", "clientDocId"]))));
+      allow delete: if spaceReady() && (personalSession(resource.data) || isAdmin() || coachOwnsRecord(resource.data));
     }
 
     match /coachPageTemplateRevisions/{coachUid} {
-      allow get: if signedIn() && activeClubProfile(currentUser()) &&
-        (isAdmin() || (hasCoachAccess() && request.auth.uid == coachUid));
+      allow get: if spaceReady() && (signedIn() && activeClubProfile(currentUser()) &&
+        (isAdmin() || (hasCoachAccess() && request.auth.uid == coachUid)));
     }
 
     match /coachDashboardSummaries/{summaryId} {
-      allow read: if isAdmin() || (
+      allow read: if spaceReady() && (isAdmin() || (
         hasCoachAccess() &&
         resource.data.coachUid == request.auth.uid
-      );
-      allow create, update: if isAdmin() || (
+      ));
+      allow create, update: if spaceReady() && (isAdmin() || (
         hasCoachAccess() &&
         request.resource.data.coachUid == request.auth.uid
-      );
+      ));
       allow delete: if isAdmin();
     }
 
     match /coachPageSummaries/{summaryId} {
-      allow read: if isAdmin() || (
+      allow read: if spaceReady() && (isAdmin() || (
         hasCoachAccess() &&
         resource.data.coachUid == request.auth.uid
-      );
-      allow create, update: if isAdmin() || (
+      ));
+      allow create, update: if spaceReady() && (isAdmin() || (
         hasCoachAccess() &&
         request.resource.data.coachUid == request.auth.uid
-      );
+      ));
       allow delete: if isAdmin();
     }
 
@@ -1027,49 +1050,49 @@ service cloud.firestore {
     }
 
     match /training/{exerciseId} {
-      allow read: if signedIn();
-      allow create: if isAdmin() || canProposeExercise("training", exerciseId);
+      allow read: if spaceReady() && signedIn();
+      allow create: if spaceReady() && (isAdmin() || canProposeExercise("training", exerciseId));
       allow update, delete: if isAdmin();
     }
 
     match /warmup/{exerciseId} {
-      allow read: if signedIn();
-      allow create: if isAdmin() || canProposeExercise("warmup", exerciseId);
+      allow read: if spaceReady() && signedIn();
+      allow create: if spaceReady() && (isAdmin() || canProposeExercise("warmup", exerciseId));
       allow update, delete: if isAdmin();
     }
 
     match /cooldown/{exerciseId} {
-      allow read: if signedIn();
-      allow create: if isAdmin() || canProposeExercise("cooldown", exerciseId);
+      allow read: if spaceReady() && signedIn();
+      allow create: if spaceReady() && (isAdmin() || canProposeExercise("cooldown", exerciseId));
       allow update, delete: if isAdmin();
     }
 
     match /ergometre/{exerciseId} {
-      allow read: if signedIn();
-      allow create: if isAdmin() || canProposeExercise("ergometre", exerciseId);
+      allow read: if spaceReady() && signedIn();
+      allow create: if spaceReady() && (isAdmin() || canProposeExercise("ergometre", exerciseId));
       allow update, delete: if isAdmin();
     }
 
     match /coachs/{coachId} {
-      allow get: if signedIn();
+      allow get: if spaceReady() && signedIn();
       allow list: if isAdmin();
-      allow write: if isAdmin() || isOwnUser(coachId);
+      allow write: if spaceReady() && (isAdmin() || isOwnUser(coachId));
     }
 
     match /clubs/{clubId} {
-      allow create: if isOwnUser(clubId) && request.resource.data.ownerUid == request.auth.uid;
-      allow read: if isClubOwner(clubId) || isActiveClubMember(clubId);
-      allow update: if isClubOwner(clubId) && request.resource.data.get("ownerUid", clubId) == resource.data.get("ownerUid", clubId);
+      allow create: if spaceReady() && isOwnUser(clubId) && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if spaceReady() && (isClubOwner(clubId) || isActiveClubMember(clubId));
+      allow update: if spaceReady() && isClubOwner(clubId) && request.resource.data.get("ownerUid", clubId) == resource.data.get("ownerUid", clubId);
       allow delete: if isAdmin();
 
       match /members/{memberId} {
-        allow create: if isClubOwner(clubId) || (
+        allow create: if spaceReady() && (
           isOwnUser(memberId) &&
           clubId == request.auth.uid &&
           request.resource.data.role == "owner"
         );
-        allow read: if isClubOwner(clubId) || isActiveClubMember(clubId);
-        allow update, delete: if isClubOwner(clubId);
+        allow read: if spaceReady() && (isClubOwner(clubId) || isActiveClubMember(clubId));
+        allow update, delete: if false;
       }
 
       // Confidential administration is served only by owner-authorized API routes.
@@ -1082,14 +1105,14 @@ service cloud.firestore {
       }
 
       match /appointments/{appointmentId} {
-        allow create: if isClubOwner(clubId) && request.resource.data.get("linkedSessionId", "") in ["", null];
-        allow update: if isClubOwner(clubId) &&
+        allow create: if spaceReady() && isClubOwner(clubId) && request.resource.data.get("linkedSessionId", "") in ["", null];
+        allow update: if spaceReady() && isClubOwner(clubId) &&
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(["linkedSessionId", "clientId"]);
-        allow delete: if isClubOwner(clubId);
-        allow read: if isClubOwner(clubId) || (
+        allow delete: if spaceReady() && isClubOwner(clubId);
+        allow read: if spaceReady() && (isClubOwner(clubId) || (
           isActiveClubMember(clubId) &&
           resource.data.coachUid == request.auth.uid
-        );
+        ));
       }
     }
 
@@ -1128,7 +1151,7 @@ service cloud.firestore {
     }
 
     match /coachCalendarSubscriptions/{coachId} {
-      allow read, write: if isAdmin() || isOwnUser(coachId);
+      allow read, write: if spaceReady() && (isAdmin() || isOwnUser(coachId));
     }
 
     match /custom_program_orders/{orderId} {
@@ -1142,6 +1165,11 @@ service cloud.firestore {
     match /admin_audit_logs/{logId} {
       allow read, create: if isAdmin();
       allow update, delete: if false;
+    }
+
+    match /coachSpaceSignals/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid &&
+        !('coachRootUid' in request.auth.token);
     }
 
     match /health/{document=**} {

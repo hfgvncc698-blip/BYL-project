@@ -1,3 +1,4 @@
+import SessionTabs from "./SessionTabs";
 import { observeVisibleVideo } from "../utils/visibleVideoPlayback.js";
 import { tabSessionStorage } from "../utils/privateStorage.js";
 import { EXERCISE_PARAMETER_KEYS } from "../utils/exerciseParameterOrder";
@@ -2252,7 +2253,7 @@ function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
 
 function ExerciseDetailsContent({ selExo, preferredSex, t }) {
   if (!selExo) {
-    return <Text>{t("common.loading", "Chargement...")}</Text>;
+    return <AppLoading compact minH="100px" label={t("common.loading", "Chargement...")} />;
   }
 
   return (
@@ -3194,37 +3195,12 @@ function ProgramViewBody({accessScope}) {
     else navigate(withAdminCoach(`/programmes/${realProgramId}/session/${sIdx}/play`));
   };
 
-  const pillActiveBg = useColorModeValue("gray.900", "#2b3448");
-  const pillInactiveBg = useColorModeValue("gray.100", "#233055");
-  const pillInactiveColor = useColorModeValue("gray.800", "gray.100");
-  const pillActiveHoverBg = useColorModeValue("gray.800", "#374151");
-  const pillInactiveHoverBg = useColorModeValue("gray.200", "#32406b");
+  const panelRef = useRef(null);
   const timeRowColor = useColorModeValue("gray.600", "gray.300");
   const badgeBg = useColorModeValue("gray.100", "#233055");
   const badgeColor = useColorModeValue("gray.700", "gray.100");
   const badgeBorder = useColorModeValue("1px solid #e3e7ef", "1px solid #2b3b64");
   const secondaryBadgeColor = useColorModeValue("gray.600", "gray.200");
-
-  const Pill = ({ active, children, onClick }) => (
-    <Button
-      onClick={onClick}
-      borderRadius="9999px"
-      size="sm"
-      px={4}
-      minH="44px" h="auto" py={2} whiteSpace="normal"
-      aria-pressed={active}
-      fontWeight={600}
-      bg={active ? pillActiveBg : pillInactiveBg}
-      color={active ? "white" : pillInactiveColor}
-      border="1px solid transparent"
-      _hover={{
-        bg: active ? pillActiveHoverBg : pillInactiveHoverBg
-      }}
-      transition="background-color .15s"
-    >
-      {children}
-    </Button>
-  );
 
   const currentSession = sessions[tabIndex] || null;
   const currentSessionTitle = getSessionDisplayName(currentSession || {}, tabIndex, L);
@@ -3250,7 +3226,7 @@ function ProgramViewBody({accessScope}) {
   }
 
   return (
-    <Box bg={bg} minH="100vh">
+    <Box bg={bg} minH="100vh" overflowX="clip">
       <PageLoadingStatus state={loadState} />
       <Container maxW="1180px" px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }}>
         <AppSurface bg={theme.surfaceBg} p={{ base: 4, md: 5 }} mb={6}>
@@ -3273,25 +3249,13 @@ function ProgramViewBody({accessScope}) {
 
         </AppSurface>
         <AppSurface bg={theme.surfaceBg} p={{ base: 4, md: 5 }}>
-        <HStack spacing={2} mb={4} wrap="wrap">
           {activeWeeksLabel && (
-            <Badge
-              borderRadius="full"
-              px={3}
-              py="6px"
-              bg={badgeBg}
-              color={badgeColor}
-              border={badgeBorder}
-            >
+            <Badge mb={3} borderRadius="full" px={3} py="6px" bg={badgeBg} color={badgeColor} border={badgeBorder}>
               {getProgramActiveWeeksLabel(t)} : {activeWeeksLabel}
             </Badge>
           )}
-          {sessions.map((sess, i) => (
-            <Pill key={i} active={i === tabIndex} onClick={() => setTabIndex(i)}>
-              {getSessionDisplayName(sess || {}, i, L)}
-            </Pill>
-          ))}
-        </HStack>
+          <SessionTabs labels={sessions.map((sess, i) => getSessionDisplayName(sess || {}, i, L))}
+            selected={tabIndex} onSelect={setTabIndex} panelRef={panelRef} />
 
         {currentSession && (
           <HStack mb={3} color={timeRowColor} wrap="wrap">
@@ -3326,6 +3290,7 @@ function ProgramViewBody({accessScope}) {
 
         </AppSurface>
 
+        <Box ref={panelRef}>
         {[
           { key: "echauffement", label: L.sections.warmup, icon: MdOutlineLocalFireDepartment },
           { key: "corps", label: L.sections.main, icon: MdFitnessCenter },
@@ -3530,11 +3495,12 @@ function ProgramViewBody({accessScope}) {
             </AppSurface>
           );
         })}
+        </Box>
 
         {selExo && (
-          <Modal isOpen={detailsDlg.isOpen} onClose={detailsDlg.onClose} size={{ base: "full", md: "4xl" }}>
+          <Modal isOpen={detailsDlg.isOpen} onClose={detailsDlg.onClose} isCentered scrollBehavior="inside" size={replaceMode ? "lg" : "2xl"}>
             <ModalOverlay />
-            <ModalContent borderRadius={{ base: 0, md: "xl" }} bg={surface}>
+            <ModalContent borderRadius="2xl" bg={surface}>
               <ModalHeader>
                 {replaceMode
                   ? t("autoPreview.replaceExercise", "Remplacer l’exercice")

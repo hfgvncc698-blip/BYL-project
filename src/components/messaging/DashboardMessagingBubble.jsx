@@ -152,10 +152,11 @@ function MessagingBubble({notificationsOnly=false}) {
       {open ? (
         <Flex
           ref={panelRef}
+          className="byl-message-popup"
           position="fixed"
           zIndex={1400}
-          right={{ base: 3, md: 6 }}
-          left={{ base: 3, md: "auto" }}
+          right={{ base: 4, md: 6 }}
+          left={{ base: 4, md: "auto" }}
           bottom={{ base: MOBILE_MESSAGING_BOTTOM, md: "82px" }}
           w={{ base: "auto", md: "380px" }}
           h={{ base: "min(66vh, 560px)", md: "560px" }}
@@ -184,7 +185,7 @@ function MessagingBubble({notificationsOnly=false}) {
                 <Icon as={MdOutlineChat} boxSize="20px" color="#257CFF" />
                 <Text fontWeight="600">{t("messaging.title")}</Text>
               {user?.role !== "client" && <PlanInclusionBadge included={canUseIntegratedMessaging(user)} />}
-                {unreadCount ? <Badge bg="red.500" color="white" borderRadius="full">{unreadCount}</Badge> : null}
+                {unreadCount ? <Badge className="byl-notify" bg="red.500" color="white" borderRadius="full">{unreadCount}</Badge> : null}
               </HStack>
             </Button>
             <HStack spacing={1}>
@@ -273,7 +274,7 @@ function MessagingBubble({notificationsOnly=false}) {
           onClick={() => setOpen((value) => !value)}
         />
         {unreadCount ? (
-          <Badge
+          <Badge className="byl-notify"
             position="absolute"
             top="-4px"
             right="-4px"

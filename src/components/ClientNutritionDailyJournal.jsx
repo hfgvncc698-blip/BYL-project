@@ -1,3 +1,4 @@
+import AppLoading from "./ui/AppLoading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Accordion,
@@ -676,7 +677,7 @@ export default function ClientNutritionDailyJournal({
             </VStack>
           </HStack>
 
-          {loading ? <Text mt={3} color={theme.mutedText}>{t("coachNutritionJournal.loading")}</Text> : (
+          {loading ? <AppLoading compact minH="64px" label={t("coachNutritionJournal.loading")} /> : (
             <>
               <Grid templateColumns={{ base: "1fr", md: "1.25fr 1fr" }} gap={{ base: 3, md: 5 }} mt={3}>
                 <Box>
@@ -688,7 +689,7 @@ export default function ClientNutritionDailyJournal({
                         : `${formatRoundedNumber(totals.kcal)} kcal`}
                     </Text>
                   </HStack>
-                  <Progress value={progressFor(totals.kcal, compactTargets.kcal)} size="sm" borderRadius="full" colorScheme="blue" />
+                  <Progress className="byl-progress" value={progressFor(totals.kcal, compactTargets.kcal)} size="sm" borderRadius="full" colorScheme="blue" />
                 </Box>
                 <SimpleGrid columns={3} spacing={3}>
                   {[
@@ -698,7 +699,7 @@ export default function ClientNutritionDailyJournal({
                   ].map(([label, value, target]) => (
                     <Box key={label}>
                       <HStack justify="space-between" mb={1}><Text fontSize="xs" fontWeight="600">{label}</Text><Text fontSize="xs" color={theme.mutedText}>{Math.round(value)}/{Math.round(target || 0)}g</Text></HStack>
-                      <Progress value={progressFor(value, target)} size="xs" borderRadius="full" colorScheme="blue" />
+                      <Progress className="byl-progress" value={progressFor(value, target)} size="xs" borderRadius="full" colorScheme="blue" />
                     </Box>
                   ))}
                 </SimpleGrid>
@@ -762,11 +763,11 @@ export default function ClientNutritionDailyJournal({
         <Modal
           isOpen={quickMealModal.isOpen}
           onClose={() => { setQuickModalView("meal"); setQuickMealTargetKey(""); quickMealModal.onClose(); }}
-          size={{ base: "full", md: quickModalView === "add" ? "2xl" : "lg" }}
+          size={quickModalView === "add" ? "2xl" : "lg"}
           scrollBehavior="inside"
         >
           <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-          <ModalContent borderRadius={{ base: 0, md: "24px" }} my={{ base: 0, md: 8 }}>
+          <ModalContent borderRadius="24px" my={{ base: 0, md: 8 }}>
             <ModalHeader py={{ base: 4, md: 3.5 }}>{quickModalView === "meal" ? translatedMealLabel(currentMeal?.key, currentMeal?.label || t("clientNutritionJournal.mealToday")) : t("clientNutritionJournal.addFood")}</ModalHeader>
             <ModalCloseButton borderRadius="full" />
             <ModalBody px={{ base: 4, md: 5 }} py={2}>
@@ -945,11 +946,11 @@ export default function ClientNutritionDailyJournal({
         {effectiveTarget ? (
           <Box>
             <HStack justify="space-between" mb={1}><Text fontSize="xs" color={theme.mutedText}>{t("clientNutritionJournal.dailyTarget")}</Text><Text fontSize="xs" color={theme.mutedText}>{totals.kcal} / {Math.round(effectiveTarget)} kcal</Text></HStack>
-            <Progress aria-label={t("clientNutritionJournal.dailyTarget")} value={progress} size="sm" borderRadius="full" colorScheme={progress > 115 ? "orange" : "blue"} />
+            <Progress className="byl-progress" aria-label={t("clientNutritionJournal.dailyTarget")} value={progress} size="sm" borderRadius="full" colorScheme={progress > 115 ? "orange" : "blue"} />
           </Box>
         ) : null}
 
-        {loading ? <Text role="status" color={theme.mutedText}>{t("clientNutritionJournal.journalLoading")}</Text> : groupedEntries.length ? (
+        {loading ? <AppLoading compact minH="80px" label={t("clientNutritionJournal.journalLoading")} /> : groupedEntries.length ? (
           <Accordion allowToggle defaultIndex={0} borderTopWidth="1px" borderColor={theme.borderColor}>
             {groupedEntries.map((meal) => (
               <AccordionItem key={meal.key} border="0" borderBottomWidth="1px" borderColor={theme.borderColor}>
@@ -1016,9 +1017,9 @@ export default function ClientNutritionDailyJournal({
           </HStack>
         </Box>
 
-        <Modal isOpen={extraFoodModal.isOpen} onClose={extraFoodModal.onClose} size={{ base: "full", md: "xl" }} scrollBehavior="inside">
+        <Modal isOpen={extraFoodModal.isOpen} onClose={extraFoodModal.onClose} size="xl" scrollBehavior="inside">
           <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(4px)" />
-          <ModalContent borderRadius={{ base: 0, md: "24px" }} my={{ base: 0, md: 12 }}>
+          <ModalContent borderRadius="24px" my={{ base: 0, md: 12 }}>
             <ModalHeader pr={12}>{t("clientNutritionJournal.addFood")}</ModalHeader>
             <ModalCloseButton borderRadius="full" />
             <ModalBody pb={4}>

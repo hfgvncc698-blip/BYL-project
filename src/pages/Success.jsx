@@ -1,6 +1,7 @@
+import { PalmLoading } from "../components/ui/AppLoading";
 // Payment status comes only from the authenticated server finalization response.
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Heading, Text, VStack, Icon, Button, Spinner } from "@chakra-ui/react";
+import { Box, Heading, Text, VStack, Icon, Button } from "@chakra-ui/react";
 import { CheckCircleIcon, WarningIcon, InfoIcon } from "@chakra-ui/icons";
 import { useAuth } from "../AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -94,7 +95,7 @@ export default function Success() {
           <Icon as={state.paid ? CheckCircleIcon : error ? WarningIcon : InfoIcon} boxSize={10} color={state.paid ? "green.400" : error ? "orange.400" : "blue.400"} />
           <Heading as="h1" size="md">{title}</Heading>
           <Text>{messages[state.phase]}</Text>
-          {busy && <Spinner aria-label={t("payment.return.verifying", "Vérification du paiement…")} />}
+          {busy && <Box role="status" aria-label={t("payment.return.verifying", "Vérification du paiement…")}><PalmLoading /></Box>}
           {state.phase === "login" ? (
             <Button onClick={() => navigate("/login?next=" + encodeURIComponent(location.pathname + location.search))}>{t("auth.login.submit", "Se connecter")}</Button>
           ) : sessionId && !busy && state.phase !== "inactive" ? (

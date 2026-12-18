@@ -1,3 +1,4 @@
+import { PalmLoading } from "../components/ui/AppLoading";
 import { accountActionErrorStatus, ACCOUNT_ACTION_RETRY_COPY } from "../utils/accountActionError.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -13,7 +14,6 @@ import {
   Input,
   InputGroup,
   InputRightElement,
-  Spinner,
   Text,
   VStack,
 } from "@chakra-ui/react";
@@ -634,9 +634,8 @@ export default function ActivateAccount() {
           </Text>
 
           {status === "checking" && (
-            <VStack role="status" aria-live="polite" spacing={5} py={10}>
-              <Spinner size="xl" color="blue.500" />
-              <Text>{copy.loading}</Text>
+            <VStack role="status" aria-live="polite" aria-label={copy.loading} py={10}>
+              <PalmLoading />
             </VStack>
           )}
 

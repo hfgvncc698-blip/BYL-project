@@ -1,0 +1,7 @@
+# C21 v1 — Décision et concertation
+T1. Architecture et QA proposent un UID métier distinct pour chaque nouvel espace et signalent le risque de désactivation globale. Développement propose une transaction privée liée au titulaire vérifié. UX propose une invitation séparée, une réponse neutre et un choix explicite depuis Mes espaces.
+T2. UX en accord, architecture, développement et QA en accord sous conditions après revue croisée. 
+T3. Conservation du compte initial, application Firebase secondaire pour conserver la session racine, jetons personnalisés uniquement vers les alias, sans mutation du club global ni transfert de données. Invitations privées vérifiées, expiration et quota partagé. Préserver la connexion historique liée, bloquer les accès retirés dans API et règles, fermer les caches, interdire les départs ambigus, garder Mes espaces accessible hors abonnement. Vérification sur données fictives et émulateur requise avant intégration. Référence ed03f68.
+
+C21.2. La réponse aux invitations ne modifie pas la session. Délai choisi de sept jours, sans place réservée. Créer une activité indépendante à partir du compte historique du club ne démarre aucun abonnement.
+C21.3. Revue T5. Correction du refus Storage après réactivation, horodatage et génération renouvelée pour invalider un ancien jeton personnalisé échangé en retard. Le contact de facturation indépendant vient du compte vérifié. Recherche Stripe par adresse exclue pour un espace technique, conversion de cet espace en club interdite. Architecture et QA ont revu les corrections.

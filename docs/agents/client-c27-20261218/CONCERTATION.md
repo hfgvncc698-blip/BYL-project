@@ -1,0 +1,2 @@
+Tour 1 UX27, dev27 et QA27 confirment le glissement du dock et les lacunes programmes. Dev ajoute le profil, les progressions et chargements. Tour 2 UX et dev accord, QA accord sous conditions de mouvement réduit, clavier, RTL, tailles et valeurs stables.
+QA27 confirme la divergence du test historique avec le code de départ. Après mise à jour de la chaîne attendue et correction du contraste après Chrome, PASS final indépendant.

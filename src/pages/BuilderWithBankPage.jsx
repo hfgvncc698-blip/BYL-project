@@ -1,3 +1,4 @@
+import DrawerContent from "../components/ui/DesktopDrawerContent";
 // src/pages/BuilderWithBankPage.jsx
 import React, { useState } from "react";
 import {
@@ -9,7 +10,6 @@ import {
   useDisclosure,
   Drawer,
   DrawerOverlay,
-  DrawerContent,
   DrawerHeader,
   DrawerCloseButton,
   DrawerBody,

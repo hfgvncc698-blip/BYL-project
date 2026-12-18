@@ -1,3 +1,5 @@
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
+import AppLoading from "../components/ui/AppLoading";
 // src/pages/PremiumPrograms.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -506,14 +508,14 @@ export default function PremiumPrograms(){
                 {t("premium.catalog", "Catalogue")}
               </Text>
               <Text color={theme.textColor} fontWeight="600" fontSize="2xl" lineHeight="1">
-                {loading ? "..." : premium.length}
+                {loading ? "..." : <DashboardCount key={premium.length} value={premium.length} />}
               </Text>
             </Box>
           </HStack>
         </Box>
 
       {loading ? (
-        <HStack {...theme.tileProps} p={5}><Spinner /><Text color={theme.mutedText}>{t("common.loading")}</Text></HStack>
+        <AppLoading minH="40dvh" />
       ) : premium.length === 0 ? (
         <Box {...theme.tileProps} p={6}>
           <Text color={theme.textColor} fontWeight="600">

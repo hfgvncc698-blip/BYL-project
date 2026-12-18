@@ -71,13 +71,20 @@ let previousPrincipal = auth.currentUser?.uid || null;
 beforeAuthStateChanged(auth, async next => {
   if (previousPrincipal && previousPrincipal !== next?.uid) {
     lockPrivateSession();
+    if (!next || !/^cs_[a-f0-9]{32}$/.test(next.uid)) {
+      // Remove the secondary credential on logout, including after a reload.
+      const vault = getAuth(initializeApp(app.options, 'byl-identity'));
+      await vault.authStateReady();
+      await vault.signOut();
+    }
     await terminate(db);
   }
 });
 onAuthStateChanged(auth, next => {
   if (previousPrincipal && previousPrincipal !== next?.uid && typeof window !== 'undefined') {
     lockPrivateSession();
-    window.location.replace(next ? window.location.href : '/login');
+    window.location.replace(next ? (/^cs_[a-f0-9]{32}$/.test(next.uid) || /^cs_[a-f0-9]{32}$/.test(previousPrincipal)
+      ? '/coach-dashboard' : window.location.href) : '/login');
     return;
   }
   previousPrincipal = next?.uid || null;

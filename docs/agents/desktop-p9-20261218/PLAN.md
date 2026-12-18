@@ -1,0 +1,75 @@
+# P9 Sélecteur et animations ordinateur, données fictives, budgets existants
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testGlobalLoading.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/Navbar.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/SessionPlayerSettings.css
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/i18n/locales/ar/common.json
+ M src/i18n/locales/de/common.json
+ M src/i18n/locales/en/common.json
+ M src/i18n/locales/es/common.json
+ M src/i18n/locales/fr/common.json
+ M src/i18n/locales/it/common.json
+ M src/i18n/locales/ru/common.json
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/desktop-p9-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/player-roll-20261218/
+?? docs/agents/player-roll-p6-20261218/
+?? docs/agents/player-roll-p7-20261218/
+?? docs/agents/player-wheel-p8-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/session/PlayerMotion.jsx
+?? src/components/session/UpcomingExercises.jsx
+?? src/components/session/metricSwipe.js
+?? src/components/ui/RouteEntrance.jsx
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+2ccc493519b131ea480dbfaab4c1445bf705838b3514af7c85e25ae70bf665f8  src/styles/interfaceMotion.css
+9763af08ca05c4becc6a63a97ae84d9ee4b980e7b56b6b139e96e82457190305  src/components/ProgressionModeSelect.jsx
+cb8a1692fd209df78d0b6b4ca1a8d0cd1cdc0bbd79ae9701155d2a104c596948  src/components/Clients.jsx
+7b71cfa722fa2b7c714f52d6d76f0f5cf77798444329584c55209ab2e76e4029  src/components/ProgramsPage.jsx
+81d05264c095e53b51b315d08be78e2a3a225dc5067526b7afb5c3c9166a9b5f  src/components/ExerciseBank.jsx
+9b0a14d95f79810411cbf8ec39a8cddbfe9c55cc04776b6087cc0ac7e82c805a  src/components/AdminDashboard.jsx
+b204ea119d37bfaf7a3ab1ab1147bdc5d758a43eb40bffcb1f4fa3a446e47169  src/components/Navbar.jsx
+fc361d560235572c345d20c92746ddb36bba9b68c9c8114d592c194208871a06  src/components/ExerciseCard.jsx
+268ac0751fc3c7688360f4acebe8260daf015cc2e3e04887e78e501ca783009d  src/components/CoachDashboard.jsx
+068bea126a5e1f321379bbcd734cd82a6489d77f2910e57917dc472ee8ce9840  src/components/Clientdashboard.jsx
+26fda431c63a60d0ce1c89ccb69f5a76865551837e69b2aa7c5e7f64c6f92a51  src/components/ui/AppPrimitives.jsx
+3497afd203e0ce1f86145d0c918d0d9fabda44666ff1d0b80646865fe3401598  src/pages/BuilderWithBankPage.jsx
+4b06ad79ef502041077da874d58cc5b23b22a4c961cd84522441c5b77dccd83a  src/components/SessionPlayer.jsx

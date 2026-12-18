@@ -1,3 +1,4 @@
+import { DashboardCount } from "./DashboardMotion";
 import React, { useEffect, useState } from 'react';
 import { Box, Heading, Text, Input, Stack, Flex, Button, Select, Badge } from '@chakra-ui/react';
 import { Link } from 'react-router-dom';
@@ -29,7 +30,7 @@ export default function ClubReferents({ clientId, onAssigned, compact=false }) {
   const clients = data.clients.filter(c => clientId ? c.id === clientId : c.name.toLowerCase().includes(search.toLowerCase()));
   return <Box layerStyle="glassCard" p={{ base: 4, md: 5 }}>
     {clientId ? <Heading size="sm" mb={3}>{clubText('Suivi du client')}</Heading> :
-      <Flex gap={3} align="center" mb={4}><Input aria-label={clubText('Rechercher un client')} value={search} onChange={e => setSearch(e.target.value)} placeholder={clubText('Rechercher un client')} /><Badge flexShrink={0}>{clients.length}</Badge></Flex>}
+      <Flex gap={3} align="center" mb={4}><Input aria-label={clubText('Rechercher un client')} value={search} onChange={e => setSearch(e.target.value)} placeholder={clubText('Rechercher un client')} /><Badge flexShrink={0}><DashboardCount key={clients.length} value={clients.length} /></Badge></Flex>}
     <Stack spacing={3}>
       {clients.map(c => <Box key={c.id} borderWidth={compact?"0":"1px"} borderRadius="xl" p={compact?0:4}>
         <Flex gap={4} justify="space-between" align="center" flexWrap="wrap">

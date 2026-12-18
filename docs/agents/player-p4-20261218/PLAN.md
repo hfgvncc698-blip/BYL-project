@@ -1,0 +1,56 @@
+P4. Sept effets player et statistiques progressives sans lecture supplémentaire. Préserver S1, les données, le son et les budgets.
+ed03f68ca608560434882ae75ba873b61b5ddfeb
+/Users/tommarie/Projects/BYL-project  ed03f68 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+## codex/firebase-performance-audit...origin/codex/firebase-performance-audit
+ M index.html
+ M scripts/smokeCriticalFlows.mjs
+ M scripts/testCoachCalendarLiveSync.mjs
+ M scripts/testDashboardQuickAction.mjs
+ M scripts/testSessionResume.mjs
+ M src/App.jsx
+ M src/components/ClientMobileNav.jsx
+ M src/components/Clientdashboard.jsx
+ M src/components/ClubMobileNav.jsx
+ M src/components/CoachDashboard.jsx
+ M src/components/CoachMobileNav.jsx
+ M src/components/Navbar.jsx
+ M src/components/SessionPlayer.jsx
+ M src/components/client/ClientJourneyPage.jsx
+ M src/components/dashboard/CoachDashboardCalendar.jsx
+ M src/components/messaging/DashboardMessagingBubble.jsx
+ M src/components/stats/BodyMeasureChart.jsx
+ M src/pages/StatisticsPageCoach.jsx
+ M src/styles/mobileDock.js
+ M src/theme.js
+ M src/utils/sessionResume.js
+?? docs/agents/calendar-actions-20261218/
+?? docs/agents/dashboard-d3-20261218/
+?? docs/agents/dashboard-motion-20261218/
+?? docs/agents/interface-motion-20261218/
+?? docs/agents/interface-motion-m2-20261218/
+?? docs/agents/iphone-dock-20261218/
+?? docs/agents/palm-launch-20261218/
+?? docs/agents/player-p4-20261218/
+?? docs/agents/session-resume-20261218/
+?? docs/agents/stats-motion-20261218/
+?? public/launch-palm-1320x2868.png
+?? scripts/testPlayerCheckpoint.mjs
+?? scripts/testPlayerCheckpointQueue.mjs
+?? src/components/dashboard/CopilotQueue.jsx
+?? src/components/dashboard/DashboardMotion.jsx
+?? src/components/ui/RouteEntrance.jsx
+?? src/styles/interfaceMotion.css
+?? src/utils/playerCheckpoint.js
+?? src/utils/playerCheckpointQueue.js
+8c4758c744b9099f9f16319199934f8d97e081bd0787d620835b50f1257c74d9  src/components/SessionPlayer.jsx
+dfa05646e10042006ab5d5e446185fd8514f929b67f17fc7707b43661d249226  src/pages/StatisticsPageCoach.jsx
+80a4db4c114c5d1f3902484a00322802a6833ce83afd53a29f3afa3745c0556a  src/components/SessionPlayerSettings.css
+5966a3275ac5c72445cb911c54a51177bc3eb62e9897ecd8b38d0773a1b312c9  scripts/testGlobalLoading.mjs
+ae584819eb2876b0e68f72d1e7b4501fa0cbed877a7364a419c99031118a8ae6  src/i18n/locales/ar/common.json
+7275e64143c66f196617245bfa9fb47c595cfb468d902634352f993bce48c846  src/i18n/locales/de/common.json
+29e3c5307b0f3caa31309b5b63db1a285ee4f51b7fa7f57d1bba4748744be9e5  src/i18n/locales/en/common.json
+291f13c690f9d05dfa163f453e35f91820165cb28ec743cbd61712478e3593cb  src/i18n/locales/es/common.json
+685d31d1ab3eadbc28ab9c015bb53e9e2023efa3865ea6b0c3d009cc54fddc53  src/i18n/locales/fr/common.json
+667d07785b1fe3926c2a60702ba2256454e7acc1773358e1847ff7607cef88c4  src/i18n/locales/it/common.json
+fd92f3a33054c180338f43f2d06e7c5627d8278fc053a33597c861f5d14ee871  src/i18n/locales/ru/common.json

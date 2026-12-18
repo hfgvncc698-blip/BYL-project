@@ -21,7 +21,7 @@ assert.ok(shared.includes('previousComparableSession(records, record)'));
 assert.ok(shared.includes('grouped.partial.map(renderRecord)'));
 for(const lang of ['fr','en','es','it','de','ru','ar'])assert.ok(code.includes(`${lang}:[`));
 const timeline=readFileSync(new URL('../src/components/client/ClientCycleTimeline.jsx',import.meta.url),'utf8');
-assert.ok(timeline.includes('useJourneyRecords(clientId,selected?.program.id)'), 'history loads the selected programme only');
+assert.ok(timeline.includes('useJourneyRecords(clientId,selected?.program?.id)'), 'history loads the selected programme only');
 assert.ok(timeline.includes('<ClientWeekSessions key={selected.id} embedded clientId={clientId} program={selected.program} records={records}'), 'selected cycle owns the embedded results and resets open session state');
 assert.ok(timeline.includes('onClick={()=>selectCycle(currentCycle.id)}'), 'return to current only changes browsing selection');
 assert.ok(timeline.includes('minH={loading?`${reservedHeight.results}px`:undefined}'), 'loading does not collapse the results');

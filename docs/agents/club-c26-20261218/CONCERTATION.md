@@ -1,0 +1,2 @@
+T1 arch26 et dev26 proposent un signal dédié. QA26 envisage aussi une révision du profil. T2 arch26 et QA26 accord sous conditions, dev26 accord. Les trois retiennent une lecture par identité racine, sans modification du profil, avec rattrapage du premier instantané, arrêt en arrière-plan et au verrouillage, tests des deux champs propriétaire et isolation.
+QA26 a reproduit une concurrence entre la page et la barre. Après mutualisation des lectures, sa contre-vérification indépendante du hook avec Node vm valide les deux lots.

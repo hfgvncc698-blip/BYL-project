@@ -33,6 +33,7 @@ export default function BodyMeasureChart({ data, borderColor, strokeColor, local
           }}
         />
         <Line
+          className={data?.length > 1 ? "byl-trace" : undefined}
           type="monotone"
           dataKey="value"
           stroke={strokeColor || "#257CFF"}

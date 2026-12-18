@@ -1,5 +1,7 @@
 // src/pages/StatisticsPageCoach.jsx
 import React, { useEffect, useState, useMemo } from "react";
+import { useInView } from "framer-motion";
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import { collection, getDocs, getCountFromServer, query, where, limit } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { db } from "../firebaseConfig";
@@ -189,13 +191,54 @@ function Card({ children, onClick, glow, ...props }) {
   );
 }
 
+// Sections below the fold start once, when reached, even on a long mobile page.
+function useStatEntrance() {
+  const ref = React.useRef(null);
+  const visible = useInView(ref, { once: true, initial: typeof IntersectionObserver === "undefined" });
+  return [ref, visible];
+}
+
+function StatCount({ value }) {
+  const [ref, visible] = useStatEntrance();
+  return (
+    <Box as="span" ref={ref} sx={{
+      "@media (prefers-reduced-motion: no-preference)": { opacity: visible ? 1 : 0 },
+    }}>
+      {visible ? <DashboardCount key={value} value={value} /> : value}
+    </Box>
+  );
+}
+
+function TotalCount({ value, t }) {
+  const label = t("stats.totalCount", "{{count}} total", { count: value });
+  const index = label.indexOf(String(value));
+  if (index < 0) return label;
+  return <>{label.slice(0, index)}<StatCount value={value} />{label.slice(index + String(value).length)}</>;
+}
+
+function StatProgress(props) {
+  const [ref, visible] = useStatEntrance();
+  return (
+    <Progress
+      ref={ref}
+      className={visible ? "byl-progress" : undefined}
+      sx={{ "@media (prefers-reduced-motion: no-preference)": {
+        "& > [role=progressbar]": { opacity: visible ? 1 : 0 },
+      } }}
+      {...props}
+    />
+  );
+}
+
 function StatTile({ icon, label, value, accent = "blue.500", glow, onClick, hint }) {
   return (
     <AppMetricTile
       icon={icon}
       title={label}
       subtitle={hint}
-      value={value}
+      value={value == null
+        ? <Box as="span" aria-busy="true" display="inline-block" w="2.5em" h="0.8em" borderRadius="md" bg="blackAlpha.200" _dark={{ bg: "whiteAlpha.200" }} />
+        : <StatCount value={value} />}
       accent={accent}
       onOpen={onClick}
       data-glow={glow}
@@ -218,13 +261,14 @@ function StatTile({ icon, label, value, accent = "blue.500", glow, onClick, hint
 /* Mini bar (sessions par mois) */
 function MiniBars({ data, monthTooltip }) {
   const theme = useAppTheme();
+  const [ref, visible] = useStatEntrance();
   const max = useMemo(() => Math.max(1, ...data.map((d) => d.count || 0)), [data]);
   return (
-    <HStack spacing={3} align="end" w="full">
-      {data.map((d) => (
+    <HStack ref={ref} spacing={3} align="end" w="full">
+      {data.map((d, index) => (
         <VStack key={d.label} spacing={1} flex="1" minW={0}>
           <Text fontSize="sm" fontWeight="semibold">
-            {d.count}
+            <StatCount value={d.count} />
           </Text>
           <Tooltip hasArrow label={monthTooltip(d.label, d.count)}>
             <Box h="100px" w="100%" bg={theme.surfaceSoft} borderRadius="lg" overflow="hidden" position="relative">
@@ -235,6 +279,16 @@ function MiniBars({ data, monthTooltip }) {
                 w="100%"
                 h={`${(d.count / max) * 100 || 0}%`}
                 bg={theme.primary}
+                sx={{
+                  "@media (prefers-reduced-motion: no-preference)": {
+                    "@keyframes bylMonthRise": { from: { transform: "scaleY(0)" } },
+                    transformOrigin: "bottom",
+                    animation: "bylMonthRise 500ms ease-out backwards",
+                    animationPlayState: visible ? "running" : "paused",
+                    animationDelay: `${index * 80}ms`,
+                    "&:dir(rtl)": { animationDelay: `${(data.length - index - 1) * 80}ms` },
+                  },
+                }}
               />
             </Box>
           </Tooltip>
@@ -329,10 +383,10 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
                 {t("stats.client.activity30", "Activité (30j)")}
               </Text>
               <Text fontSize="xs" color={theme.mutedText}>
-                {activityPct}%
+                <StatCount value={activityPct} />%
               </Text>
             </HStack>
-            <Progress aria-label={t("stats.client.activity30", "Activité (30j)")} value={activityPct} borderRadius="full" size="sm" colorScheme="green" />
+            <StatProgress aria-label={t("stats.client.activity30", "Activité (30j)")} value={activityPct} borderRadius="full" size="sm" colorScheme="green" />
           </Box>
         </VStack>
 
@@ -346,49 +400,34 @@ function ActiveClientCard({ client, locale, t, onOpen }) {
 
 /* ---------------- Page ---------------- */
 export default function StatisticsPageCoach() {
-  const { begin: beginPageLoad, state: pageLoadState, fresh: forceFresh } = usePageLoading();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation("common");
+  if (!user?.uid) return <AppLoading label={t("common.loading", "Chargement...")} />;
 
-  const [loading, setLoading] = useState(true);
-
-  const [totalClients, setTotalClients] = useState(0);
-  const [totalPrograms, setTotalPrograms] = useState(0);
-
-  const [activeClients, setActiveClients] = useState(0);
-  const [inactiveClients, setInactiveClients] = useState(0);
-  const [retentionRate, setRetentionRate] = useState(0);
-
-  const [objectivesDistribution, setObjectivesDistribution] = useState({});
-  const [monthlySessions, setMonthlySessions] = useState([]);
-  const [nutritionStats, setNutritionStats] = useState({
-    patients: 0,
-    assessments: 0,
-    shared: 0,
-    drafts: 0,
-    recent: 0,
-  });
-
-  const [activeClientList, setActiveClientList] = useState([]);
-
-  const theme = useAppTheme();
-  const pageBg = theme.pageBg;
-  const textColor = theme.textColor;
-  const mutedText = theme.mutedText;
-  const subtleText = theme.subtleText;
   const locale = (i18n.language || "fr").toLowerCase().startsWith("en") ? "en-GB" : "fr-FR";
   const hasNutritionAccess = hasPlanModule(user, "nutrition");
   const hasSportAccess = hasPlanModule(user, "sport");
   const nutritionOnlyStats = hasNutritionAccess && !hasSportAccess;
-  const mixedStats = hasNutritionAccess && hasSportAccess;
+  const cacheKey = `byl:coach-stats:v1:${user.uid}:${locale}:${hasNutritionAccess ? (nutritionOnlyStats ? "nutrition-only" : "nutrition") : "sport"}`;
+  return (
+    <CoachStats key={cacheKey} cacheKey={cacheKey} user={user} locale={locale}
+      hasNutritionAccess={hasNutritionAccess} nutritionOnlyStats={nutritionOnlyStats} />
+  );
+}
+
+function CoachStats({ cacheKey, user, locale, hasNutritionAccess, nutritionOnlyStats }) {
+  const { begin: beginPageLoad, state: pageLoadState, fresh: forceFresh } = usePageLoading();
+  const navigate = useNavigate();
+  const { t } = useTranslation("common");
+  const [stats, setStats] = useState({});
+  const theme = useAppTheme();
+  const { pageBg, textColor, mutedText, subtleText } = theme;
+  const mixedStats = hasNutritionAccess && !nutritionOnlyStats;
 
   useEffect(() => {
     (async () => {
-      if (!user?.uid) return;
       const load = beginPageLoad();
-
-      const cacheKey = `byl:coach-stats:v1:${user.uid}:${locale}:${hasNutritionAccess ? (nutritionOnlyStats ? "nutrition-only" : "nutrition") : "sport"}`;
+      try {
         const programsCountResult = getCountFromServer(query(collection(db, "programmes"), where("createdBy", "==", user.uid), limit(500)))
           .then(snapshot => ({ count: snapshot.data().count }), error => ({ error }));
         // -----------------
@@ -399,48 +438,40 @@ export default function StatisticsPageCoach() {
           getDocs(query(collection(db, "clients"), where("coachId", "==", user.uid), limit(500))).catch(() => ({ docs: [] })),
           getDocs(query(collection(db, "clients"), where("coachIds", "array-contains", user.uid), limit(500))).catch(() => ({ docs: [] })),
         ]);
-      void clientSnapsPromise.catch(() => {});
-      const cachedEntry = forceFresh ? null : await restorePageDataCacheEntry(cacheKey, { ttlMs: COACH_STATS_CACHE_TTL_MS });
-      if (!load.current()) return;
-      const cached = cachedEntry?.data || null;
-      if (cached) {
-        setTotalClients(cached.totalClients || 0);
-        setTotalPrograms(cached.totalPrograms || 0);
-        setActiveClients(cached.activeClients || 0);
-        setInactiveClients(cached.inactiveClients || 0);
-        setRetentionRate(cached.retentionRate || 0);
-        setObjectivesDistribution(cached.objectivesDistribution || {});
-        setMonthlySessions(cached.monthlySessions || []);
-        setNutritionStats(cached.nutritionStats || {
-          patients: 0,
-          assessments: 0,
-          shared: 0,
-          drafts: 0,
-          recent: 0,
-        });
-        setActiveClientList(cached.activeClientList || []);
-        setLoading(false);
-        load.cache({ clients: cached.totalClients || 0, programs: cached.totalPrograms || 0 });
-      } else {
-        setLoading(true);
-      }
+        void clientSnapsPromise.catch(() => {});
+        const cachedEntry = forceFresh ? null : await restorePageDataCacheEntry(cacheKey, { ttlMs: COACH_STATS_CACHE_TTL_MS });
+        if (!load.current()) return;
+        const cached = cachedEntry?.data;
+        // A warm refresh replaces the complete snapshot atomically. Only a cold
+        // load publishes independent results while the other reads are pending.
+        if (cached) {
+          setStats(cached);
+          load.cache({ clients: cached.totalClients, programs: cached.totalPrograms });
+        } else {
+          setStats({});
+          programsCountResult.then(({ count }) => {
+            if (load.current() && count != null) setStats(prev => ({ ...prev, totalPrograms: count }));
+          });
+        }
 
-      try {
         const readPool = createDashboardReadPool(24);
-        // Only the count is displayed here; downloading every exercise is unnecessary.
+        // Check the context when queued reads start, not only when enqueued.
+        const readDetail = ref => readPool.run(() => load.current() ? getDocs(ref) : { docs: [] });
         const clientSnaps = await clientSnapsPromise;
         if (!load.current()) return;
         const clientsById = new Map();
         clientSnaps.forEach((snap) => {
           snap.docs.forEach((d) => clientsById.set(d.id, { id: d.id, ...d.data() }));
         });
-        let mergedClients = [...clientsById.values()];
+        const mergedClients = [...clientsById.values()];
+        if (!cached) setStats(prev => ({ ...prev, totalClients: mergedClients.length }));
 
         // -----------------
         // 2) Enrichissement: programmes assignés + sessionsEffectuees + _lastInteractionMs (même logique)
         // -----------------
         const clientsWithMeta = await Promise.all(mergedClients.map(async (client) => {
-            const subSnap = await readPool.run(() => getDocs(collection(db, "clients", client.id, "programmes")));
+            const subSnap = await readDetail(collection(db, "clients", client.id, "programmes"));
+            if (!load.current()) return;
 
             let latestAssignMs = 0;
 
@@ -457,9 +488,9 @@ export default function StatisticsPageCoach() {
 
                 if (assignMs > latestAssignMs) latestAssignMs = assignMs;
 
-                const sessSnap = await readPool.run(() => getDocs(
+                const sessSnap = await readDetail(
                   collection(db, "clients", client.id, "programmes", d.id, "sessionsEffectuees")
-                ));
+                );
                 const sessionsEffectuees = sessSnap.docs.map((docu) => ({ id: docu.id, ...docu.data() }));
 
                 return { id: d.id, ...prog, sessionsEffectuees };
@@ -496,58 +527,6 @@ export default function StatisticsPageCoach() {
 
         clientsWithMeta.sort((a, b) => (b._lastInteractionMs || 0) - (a._lastInteractionMs || 0));
 
-        const nutritionClientIds = new Set();
-        let nutritionAssessments = 0;
-        let nutritionShared = 0;
-        let nutritionDrafts = 0;
-        let nutritionRecent = 0;
-        const nutritionCutoffMs = Date.now() - 30 * 24 * 60 * 60 * 1000;
-
-        if (hasNutritionAccess) {
-          const nutritionClientsToInspect = clientsWithMeta.filter((client) => {
-            const count = getNutritionCountHint(client);
-            return nutritionOnlyStats || count == null || count > 0 || client?.hasNutritionFollowup || client?.nutritionFollowup;
-          });
-          await runLimited(
-            nutritionClientsToInspect,
-            async (client) => {
-              try {
-                const snap = await getDocs(collection(db, "clients", client.id, "nutrition_assessments"));
-                if (!snap.size) return;
-                nutritionClientIds.add(client.id);
-                let clientRecent = false;
-                snap.forEach((assessmentDoc) => {
-                  const data = assessmentDoc.data() || {};
-                  nutritionAssessments += 1;
-                  if (hasSharedNutritionSections(data)) nutritionShared += 1;
-                  if (isNutritionDraft(data)) nutritionDrafts += 1;
-                  const lastMs = Math.max(
-                    toMillis(data.sharedAt),
-                    toMillis(data.updatedAt),
-                    toMillis(data.createdAt),
-                    toMillis(data.date),
-                    0
-                  );
-                  if (lastMs >= nutritionCutoffMs) clientRecent = true;
-                });
-                if (clientRecent) nutritionRecent += 1;
-              } catch (_) {}
-            },
-            12
-          );
-        }
-
-        const programsCount = await programsCountResult;
-        if (!load.current()) return;
-        if (programsCount.error) throw programsCount.error;
-        setNutritionStats({
-          patients: nutritionOnlyStats ? clientsWithMeta.length : nutritionClientIds.size,
-          assessments: nutritionAssessments,
-          shared: nutritionShared,
-          drafts: nutritionDrafts,
-          recent: nutritionRecent,
-        });
-
         // -----------------
         // 3) Stats clients actifs (30j) — même définition que /clients?filter=active
         // -----------------
@@ -563,14 +542,8 @@ export default function StatisticsPageCoach() {
         const active30 = active30List.length;
         const inactive = Math.max(0, totalC - active30);
 
-        setTotalClients(totalC);
-        setActiveClients(active30);
-        setInactiveClients(inactive);
-        setRetentionRate(totalC ? Math.round((active30 / totalC) * 100) : 0);
-
         // liste cartes
         const activeCards = active30List.map(client => ({ ...client, programmesAssignes: undefined }));
-        setActiveClientList(activeCards);
 
         // -----------------
         // 4) Répartition objectifs (on garde tes champs actuels)
@@ -580,16 +553,8 @@ export default function StatisticsPageCoach() {
           const objKey = normalizeObjective(c.objectifs);
           objDist[objKey] = (objDist[objKey] || 0) + 1;
         });
-        setObjectivesDistribution(objDist);
 
-        // -----------------
-        // 5) Programmes base du coach
-        // -----------------
-        setTotalPrograms(programsCount.count);
-
-        // -----------------
-        // 6) Sessions par mois (6 derniers) — on réutilise sessionsEffectuees déjà chargées (plus fiable + moins de reads)
-        // -----------------
+        // Sessions par mois, sans nouvelle lecture.
         const now = new Date();
         const perMonth = {};
         const windowStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
@@ -615,40 +580,97 @@ export default function StatisticsPageCoach() {
         });
 
         const nextMonthlySessions = Object.entries(perMonth).map(([label, count]) => ({ label, count }));
-        setMonthlySessions(nextMonthlySessions);
-        writePageDataCache(cacheKey, {
+        const sport = {
           totalClients: totalC,
-          totalPrograms: programsCount.count,
           activeClients: active30,
           inactiveClients: inactive,
           retentionRate: totalC ? Math.round((active30 / totalC) * 100) : 0,
           objectivesDistribution: objDist,
           monthlySessions: nextMonthlySessions,
-          nutritionStats: {
-            patients: nutritionOnlyStats ? clientsWithMeta.length : nutritionClientIds.size,
-            assessments: nutritionAssessments,
-            shared: nutritionShared,
-            drafts: nutritionDrafts,
-            recent: nutritionRecent,
-          },
           activeClientList: activeCards,
-        });
+        };
+        if (!cached) setStats(prev => ({ ...prev, ...sport }));
+
+        const nutritionClientIds = new Set();
+        let nutritionAssessments = 0;
+        let nutritionShared = 0;
+        let nutritionDrafts = 0;
+        let nutritionRecent = 0;
+        const nutritionCutoffMs = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+        let nutritionError;
+        if (hasNutritionAccess) {
+          const nutritionClientsToInspect = clientsWithMeta.filter((client) => {
+            const count = getNutritionCountHint(client);
+            return nutritionOnlyStats || count == null || count > 0 || client?.hasNutritionFollowup || client?.nutritionFollowup;
+          });
+          await runLimited(
+            nutritionClientsToInspect,
+            async (client) => {
+              if (!load.current()) return;
+              try {
+                const snap = await getDocs(collection(db, "clients", client.id, "nutrition_assessments"));
+                if (!snap.size) return;
+                nutritionClientIds.add(client.id);
+                let clientRecent = false;
+                snap.forEach((assessmentDoc) => {
+                  const data = assessmentDoc.data() || {};
+                  nutritionAssessments += 1;
+                  if (hasSharedNutritionSections(data)) nutritionShared += 1;
+                  if (isNutritionDraft(data)) nutritionDrafts += 1;
+                  const lastMs = Math.max(
+                    toMillis(data.sharedAt),
+                    toMillis(data.updatedAt),
+                    toMillis(data.createdAt),
+                    toMillis(data.date),
+                    0
+                  );
+                  if (lastMs >= nutritionCutoffMs) clientRecent = true;
+                });
+                if (clientRecent) nutritionRecent += 1;
+              } catch (error) { nutritionError = error; }
+            },
+            12
+          );
+        }
+
+        if (!load.current()) return;
+        if (nutritionError) throw nutritionError;
+        const nutritionStats = {
+          patients: nutritionOnlyStats ? clientsWithMeta.length : nutritionClientIds.size,
+          assessments: nutritionAssessments,
+          shared: nutritionShared,
+          drafts: nutritionDrafts,
+          recent: nutritionRecent,
+        };
+        if (!cached && hasNutritionAccess) setStats(prev => ({ ...prev, nutritionStats }));
+
+        const programsCount = await programsCountResult;
+        if (!load.current()) return;
+        if (programsCount.error) throw programsCount.error;
+        const complete = { ...sport, totalPrograms: programsCount.count, nutritionStats };
+        setStats(complete);
+        writePageDataCache(cacheKey, complete);
         load.ready({ clients: totalC, programs: programsCount.count });
       } catch (e) {
         if (!load.current()) return;
         load.error();
         console.error(e);
-      } finally {
-        if (load.current()) setLoading(false);
       }
     })();
-  }, [beginPageLoad, forceFresh, user?.uid, locale, hasNutritionAccess, nutritionOnlyStats]);
+  }, [beginPageLoad, cacheKey, forceFresh, user.uid, locale, hasNutritionAccess, nutritionOnlyStats]);
 
+  const failed = pageLoadState.status === "error" && !pageLoadState.hasCache;
+  const unavailable = failed ? "—" : undefined;
+  const {
+    totalClients = unavailable, totalPrograms = unavailable, activeClients = unavailable,
+    inactiveClients = unavailable, retentionRate, objectivesDistribution = {},
+    monthlySessions = [], nutritionStats, activeClientList = [],
+  } = stats;
   const activePreview = useMemo(() => activeClientList.slice(0, 8), [activeClientList]);
-
-  if (loading) {
-    return <AppLoading label={t("common.loading", "Chargement...")} />;
-  }
+  const pendingSection = failed ? null : (
+    <Box h="12rem" bg={theme.surfaceSoft} borderRadius="xl" aria-busy="true" />
+  );
 
   const entries = Object.entries(objectivesDistribution).sort((a, b) => b[1] - a[1]);
   const hasKnown = entries.some(([k]) => k !== "unknown");
@@ -665,9 +687,12 @@ export default function StatisticsPageCoach() {
           "Une vue claire de vos clients, de l'activité récente et des objectifs qui structurent votre coaching."
         );
 
+  if (!Object.keys(stats).length && ["idle", "loading"].includes(pageLoadState.status)) return <AppLoading />;
+
   return (
     <Box data-tour-page="coach-stats" px={{ base: 4, md: 6 }} py={{ base: 5, md: 7 }} pb={{ base: 28, md: 8 }} bg={pageBg} color={textColor} minH="calc(100vh - 112px)">
       <PageLoadingStatus state={pageLoadState} />
+      {failed && <Text role="status" py={2}>{t("coachStats.loadFailed", "Certaines statistiques sont indisponibles.")}</Text>}
       <VStack align="stretch" spacing={5} maxW="1180px" minW={0} mx="auto">
         <AppSurface p={{ base: 4, md: 5 }}>
           <HStack spacing={3} align="center" minW={0}>
@@ -709,7 +734,7 @@ export default function StatisticsPageCoach() {
           <StatTile
             icon={MdOutlineRestaurantMenu}
             label={t("dashboard.stats_nutrition_patients", "Patients nutrition")}
-            value={nutritionStats.patients}
+            value={nutritionStats?.patients ?? unavailable}
             accent="#14B8A6"
             glow="rgba(20, 184, 166, 0.14)"
             onClick={() => navigate(mixedStats ? "/clients?view=nutrition" : "/clients")}
@@ -719,7 +744,7 @@ export default function StatisticsPageCoach() {
           <StatTile
             icon={MdOutlineNoteAlt}
             label={t("auto.StatisticsPageCoach.bilans_nutrition", "Bilans nutrition")}
-            value={nutritionStats.assessments}
+            value={nutritionStats?.assessments ?? unavailable}
             accent={theme.accentGreen}
             glow="rgba(16, 185, 129, 0.14)"
             onClick={() => navigate("/nutrition-coach")}
@@ -747,7 +772,7 @@ export default function StatisticsPageCoach() {
         )}
       </SimpleGrid>
 
-      {hasNutritionAccess && (
+      {hasNutritionAccess && (!nutritionStats ? pendingSection : (
         <Card glow="rgba(20, 184, 166, 0.12)">
           <AppSectionHeader
             mb={4}
@@ -755,7 +780,7 @@ export default function StatisticsPageCoach() {
             iconAccent="#14B8A6"
             title={t("nutrition.title", "Nutrition")}
             action={<HStack flexWrap="wrap" justify="flex-end">
-              <Badge colorScheme="teal" borderRadius="full">{nutritionStats.assessments} {t("auto.ClubDashboard.bilan_s", "bilan(s)")}</Badge>
+              <Badge colorScheme="teal" borderRadius="full"><StatCount value={nutritionStats.assessments} /> {t("auto.ClubDashboard.bilan_s", "bilan(s)")}</Badge>
               <Button minH="44px" h="auto" py={2} whiteSpace="normal" variant="ghost" rightIcon={<MdArrowForward />} onClick={() => navigate("/nutrition-coach")}>{t("programs.open", "Ouvrir")}</Button>
             </HStack>}
           />
@@ -786,17 +811,18 @@ export default function StatisticsPageCoach() {
             />
           </SimpleGrid>
         </Card>
-      )}
+      ))}
 
+      {!nutritionOnlyStats && (!stats.activeClientList ? pendingSection : <>
       {/* Clients actifs (liste) */}
-      {!nutritionOnlyStats && <Card data-tour="coach-stats-activity" glow="rgba(59, 130, 246, 0.1)">
+      <Card data-tour="coach-stats-activity" glow="rgba(59, 130, 246, 0.1)">
         <AppSectionHeader
           mb={4}
           icon={MdPeople}
           iconAccent={theme.accentBlue}
           title={t("stats.activeClientsList.title", "Clients actifs (30 jours)")}
           action={<HStack flexWrap="wrap" justify="flex-end">
-            <Badge colorScheme="green" borderRadius="full">{t("stats.totalCount", "{{count}} total", { count: activeClientList.length })}</Badge>
+            <Badge colorScheme="green" borderRadius="full"><TotalCount value={activeClientList.length} t={t} /></Badge>
             <Button minH="44px" h="auto" py={2} whiteSpace="normal" variant="ghost" rightIcon={<MdArrowForward />} onClick={() => navigate("/clients?filter=active")}>{t("stats.activeClientsList.seeAll", "Voir tout")}</Button>
           </HStack>}
         />
@@ -818,19 +844,20 @@ export default function StatisticsPageCoach() {
             ))}
           </SimpleGrid>
         )}
-      </Card>}
+      </Card>
 
       {/* Rétention + sessions */}
-      {!nutritionOnlyStats && <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
+      <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
         <Card glow="rgba(16, 185, 129, 0.12)">
           <AppSectionHeader
             mb={3}
             icon={MdTrendingUp}
             iconAccent={theme.accentGreen}
             title={t("coachStats.retention.title", "Taux de rétention (30j)")}
-            action={<Badge colorScheme={retentionRate >= 60 ? "green" : "orange"}>{retentionRate}%</Badge>}
+            action={<Badge colorScheme={retentionRate >= 60 ? "green" : "orange"}><StatCount value={retentionRate} />%</Badge>}
           />
-          <Progress
+          <StatProgress
+            aria-label={t("coachStats.retention.title", "Taux de rétention (30j)")}
             value={retentionRate}
             borderRadius="full"
             size="lg"
@@ -850,7 +877,7 @@ export default function StatisticsPageCoach() {
             icon={MdCalendarMonth}
             iconAccent={theme.accentBlue}
             title={t("coachStats.sessionsPerMonth.title", "Sessions jouées / mois (6 derniers)")}
-            action={<Badge borderRadius="full">{t(["stats.totalCount", "{{count}} total"], { count: totalSessions6mo })}</Badge>}
+            action={<Badge borderRadius="full"><TotalCount value={totalSessions6mo} t={t} /></Badge>}
           />
           <MiniBars
             data={monthlySessions}
@@ -862,10 +889,10 @@ export default function StatisticsPageCoach() {
             }
           />
         </Card>
-      </SimpleGrid>}
+      </SimpleGrid>
 
       {/* Objectifs */}
-      {!nutritionOnlyStats && <Card glow="rgba(139, 92, 246, 0.12)">
+      <Card glow="rgba(139, 92, 246, 0.12)">
         <AppSectionHeader
           mb={4}
           icon={MdInsights}
@@ -883,7 +910,7 @@ export default function StatisticsPageCoach() {
               {objectivesList.map(([obj, count]) => (
                 <WrapItem key={obj}>
                   <Badge px={3} py={1} borderRadius="full" variant="subtle">
-                    {objectiveLabel(obj, t)} • {count}
+                    {objectiveLabel(obj, t)} • <StatCount value={count} />
                   </Badge>
                 </WrapItem>
               ))}
@@ -899,17 +926,18 @@ export default function StatisticsPageCoach() {
                         {objectiveLabel(obj, t)}
                       </Text>
                       <Text fontSize="sm" color={subtleText}>
-                        {pct}%
+                        <StatCount value={pct} />%
                       </Text>
                     </HStack>
-                    <Progress value={pct} borderRadius="full" />
+                    <StatProgress aria-label={objectiveLabel(obj, t)} value={pct} borderRadius="full" />
                   </Box>
                 );
               })}
             </SimpleGrid>
           </>
         )}
-      </Card>}
+      </Card>
+      </>)}
       </VStack>
     </Box>
   );

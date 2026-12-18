@@ -653,7 +653,7 @@ export default function ProfilePageClient() {
       />
       <VStack maxW="1120px" mx="auto" spacing={6} align="stretch" position="relative" zIndex={1}>
         <Box
-          data-tour="client-profile-summary"
+          className="byl-rise" data-tour="client-profile-summary"
           bg={surfaceBgStrong}
           borderRadius="30px"
           p={{ base: 4, md: 5 }}
@@ -743,9 +743,10 @@ export default function ProfilePageClient() {
         </Box>
 
         <Tabs w="100%" index={profileParams.get('tab') === 'suivi' ? 1 : 0} onChange={index => setProfileParams(current => { const next = new URLSearchParams(current); if (index) next.set('tab', 'suivi'); else next.delete('tab'); return next; }, { replace: true })} variant="unstyled" isLazy>
-          <TabList gap={1} p={1} bg={tabTrackBg} borderRadius="full" aria-label={clubText("Rubriques du profil")}>
-            <Tab flex="1" borderRadius="full" minH="40px" fontSize="xs" fontWeight="600" color={mutedText} _selected={{bg:cardBg,color:textColor,boxShadow:"sm"}}>{clubText("Mes informations")}</Tab>
-            <Tab flex="1" borderRadius="full" minH="40px" fontSize="xs" fontWeight="600" color={mutedText} _selected={{bg:cardBg,color:textColor,boxShadow:"sm"}}>{clubText("Mon suivi")}</Tab>
+          <TabList className="byl-client-tabs" display="grid" gridTemplateColumns="repeat(2, minmax(0, 1fr))"
+            _before={{bg:cardBg,boxShadow:"sm"}} gap={1} p={1} bg={tabTrackBg} borderRadius="full" aria-label={clubText("Rubriques du profil")}>
+            <Tab flex="1" borderRadius="full" minH="44px" fontSize="xs" fontWeight="600" color={mutedText} _selected={{bg:cardBg,color:textColor,boxShadow:"sm"}}>{clubText("Mes informations")}</Tab>
+            <Tab flex="1" borderRadius="full" minH="44px" fontSize="xs" fontWeight="600" color={mutedText} _selected={{bg:cardBg,color:textColor,boxShadow:"sm"}}>{clubText("Mon suivi")}</Tab>
           </TabList>
           <TabPanels>
             <TabPanel px={0} pt={6}>

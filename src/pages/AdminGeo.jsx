@@ -1,3 +1,4 @@
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import { localSessionStorage } from "../utils/privateStorage.js";
 import { recordMetric } from '../utils/browserMetrics';
 import LocalMapBackground from '../components/admin/LocalMapBackground';
@@ -479,7 +480,7 @@ function StatCard({ title, value, help }) {
   return (
     <Stat {...theme.tileProps} p={{ base: 3, md: 4 }} minW={0} overflowWrap="anywhere">
       <StatLabel color={theme.mutedText}>{title}</StatLabel>
-      <StatNumber color={theme.textColor} fontSize={{ base: "xl", md: "2xl" }}>{value}</StatNumber>
+      <StatNumber color={theme.textColor} fontSize={{ base: "xl", md: "2xl" }}><DashboardCount key={value} value={value} /></StatNumber>
       {help && <StatHelpText color={theme.mutedText}>{help}</StatHelpText>}
     </Stat>
   );

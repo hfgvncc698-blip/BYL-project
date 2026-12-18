@@ -1,3 +1,4 @@
+import AppLoading from "../ui/AppLoading";
 import ClubParticipantPacks from './ClubParticipantPacks';
 import { clubText } from "../../i18n/clubText";
 import React, { useState } from "react";
@@ -31,7 +32,7 @@ export default function ClubGroupFields({ value, onChange, clients, loading, err
       <Input type="search" value={search} onChange={event => setSearch(event.target.value)}
         placeholder={t("clientsList.searchPlaceholder", "Rechercher un client")}
         aria-label={t("clientsList.searchPlaceholder", "Rechercher un client")} mb={3} />
-      {loading ? <Text>{t("common.loading", "Chargement…")}</Text> : error ? <Text role="alert" color="red.400">{error}</Text> : (
+      {loading ? <AppLoading minH="140px" /> : error ? <Text role="alert" color="red.400">{error}</Text> : (
         <VStack align="stretch" spacing={2} mb={4}>
           {visible.map(client => <Checkbox key={client.id} isChecked={reservations.includes(client.id)}
             isDisabled={!reservations.includes(client.id) && reservations.length >= Number(value.capacity) + 5}

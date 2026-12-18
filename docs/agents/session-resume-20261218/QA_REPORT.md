@@ -1,0 +1,6 @@
+# R1 v2
+- QA indépendant PASS ciblé après correction des raccourcis et du délai de réessai. Contrôle synthétique 450, 3000 et 6000 ms. Tests du player, session, feedback, dates de cycle, dashboard et parcours client réussis. Revue statique UX et contrats PASS.
+- Orchestration a exécuté les scripts testPlayer*.mjs, testSessionResume.mjs (dont restauration des effets du player en VM), testSessionFeedbackAtomic.mjs avec Node, puis npm run test:smoke (53), npm run test:release-regressions et git diff --check avec succès.
+- firebase emulators:exec --config firebase.rules-test.json --project demo-byl-security --only firestore "node scripts/testPlayerCheckpoint.mjs" sur données fictives. Premier démarrage bloqué par le bac à sable, second réussi en local. Lecture par un tiers refusée, migration v1, concurrence, confirmation et rejet après validation vérifiés.
+- npm run build passe, player 37,9 sur 38 Kio gzip, accueil client 34,8 sur 35, coach 68,9 sur 70. npm run lint sans erreur, 57 avertissements. Aucun abonnement supplémentaire. Une lecture transactionnelle par tentative de sauvegarde intermédiaire.
+- Limites. Aucune recette navigateur ou appareils réels. Messages d’erreur de reprise en français. Rechargement et autre appareil nécessitent la connexion et ne retrouvent que le dernier point reçu. Pas de stockage métier persistant en clair. Aucune publication.

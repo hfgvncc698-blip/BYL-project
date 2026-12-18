@@ -1,3 +1,4 @@
+import AppLoading from "../components/ui/AppLoading";
 import { useMessagingIdentity } from '../components/messaging/messagingFeed';
 import { useAuth } from "../AuthContext";
 import PlanInclusionBadge from "../components/PlanInclusionBadge";
@@ -15,7 +16,6 @@ import {
   InputGroup,
   InputLeftElement,
   IconButton,
-  Spinner,
   Text,
 } from "@chakra-ui/react";
 import { SearchIcon } from "@chakra-ui/icons";
@@ -137,7 +137,7 @@ function ProfessionalMessagingPage() {
                 </HStack>
               )}
               {(clubError || proError) && <Text role="alert" fontSize="sm">{t("clubMessaging.error")}</Text>}
-              {loading ? <Flex role="status" aria-label={t("common.loading", "Chargement...")} py={10} justify="center"><Spinner size="sm" /></Flex> : (
+              {loading ? <AppLoading minH="180px" withPanel={false} /> : (
                 <MessagingContactList
                   contacts={filteredContacts}
                   initialVisibleCount={50}

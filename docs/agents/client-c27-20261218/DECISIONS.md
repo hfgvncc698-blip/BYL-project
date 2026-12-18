@@ -1,0 +1,1 @@
+C27.1 ed03f68. Conserver le dock et Chakra Tabs. Deux colonnes égales et fond mobile pour les deux sélecteurs, sans remonter les vues. C27.2 Primitives BYL pour les données et le chargement. Garder les mesures, dates et objectifs stables. Avis dans CONCERTATION.md.

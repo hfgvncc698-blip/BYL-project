@@ -1,5 +1,5 @@
+import CoachSpacesLink from "../components/CoachSpacesLink";
 import { Link as RouterLink } from "react-router-dom";
-import ClubDeparture from '../components/dashboard/ClubDeparture';
 // src/pages/SettingsPageCoach.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -366,6 +366,7 @@ export default function SettingsPageCoach() {
             </FormControl>
           </AppSurface>
 
+          <CoachSpacesLink settings />
           <LocationPreferenceCard surfaceProps={{ bg: cardBg, borderWidth: "1px", borderColor, borderRadius: "2xl", p: { base: 5, md: 7 }, boxShadow: glassShadow }} mutedText={mutedText} />
 
           <EmailNotificationPreferenceCard
@@ -414,7 +415,7 @@ export default function SettingsPageCoach() {
               <Box bg={subCardBg} border="1px solid" borderColor={borderColor} borderRadius="22px" p={4}>
                 <Text fontWeight="600" color={textColor}>{t("auto.SettingsPageCoach.abonnement_gere_par_le_club", "Abonnement géré par le club")}</Text>
                 <Text mt={1} color={mutedText} fontSize="sm">{t("auto.SettingsPageCoach.les_factures_le_portail_stripe_le_logo_du_clu", "Les factures, le portail Stripe, le logo du club et les capacités sont administrés par le responsable de la structure.")}</Text>
-                <ClubDeparture />
+
               </Box>
             ) : (
               <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "center" }} gap={3}>
@@ -440,6 +441,7 @@ export default function SettingsPageCoach() {
             )}
           </AppSurface>
 
+          {!user.isCoachSpace && <>
           <AppSurface {...surfaceCardProps} data-tour="settings-security" p={{ base: 5, md: 6 }}>
             <HStack spacing={3} mb={4}>
               <Circle size="42px" bg="rgba(59,130,246,0.10)" color="#3B82F6">
@@ -524,6 +526,7 @@ export default function SettingsPageCoach() {
               </Button>
             </Flex>
           </AppSurface>
+          </>}
         </SimpleGrid>
       </VStack>
 

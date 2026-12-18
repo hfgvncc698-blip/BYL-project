@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync('src/components/CoachDashboard.jsx', 'utf8');
 const start = source.indexOf('  useEffect(() => {', source.indexOf('  const refreshDashboardData ='));
-const endMarker = '  },[source,fetchData,effectiveCoachUid]);';
+const endMarker = '  },[source,fetchData,effectiveCoachUid,hasSportAccess]);';
 const end = source.indexOf(endMarker, start);
 assert.ok(start > 0 && end > start);
 const listeners = new Map(), timers = new Map(), intervals = new Map(), watchers = {};
@@ -16,6 +16,11 @@ const watch = kind => (scope, callbacks) => {
   return () => removed++;
 };
 const context = {
+  hasSportAccess: true,
+  onCoachProgramChange: callback => {
+    watchers.progression = callback;
+    return () => { delete watchers.progression; };
+  },
   useEffect: fn => { cleanup = fn(); }, effectiveCoachUid: 'coach-test', effectiveClubId: 'club-test', db: {},
   window: target, document: { ...target, visibilityState: 'visible' },
   source: { roots: { watch: watch('roots') }, calendar: { watch: watch('calendar') },
@@ -34,6 +39,7 @@ for (const name of ['setClients','setSessions','setProgrammesBase','setAssignedC
 vm.runInNewContext(source.slice(start, end + endMarker.length), context);
 const flush = () => { const jobs = [...timers.values()]; timers.clear(); jobs.forEach(fn => fn()); };
 assert.equal(refreshes, 1, 'initial reconciliation');
+assert.equal(typeof watchers.progression, 'function');
 watchers.roots.changed({ docs: [] }, []);
 watchers.calendar.changed({}, [], []);
 watchers.appointments.changed();
@@ -52,5 +58,6 @@ templateError(); assert.equal(templateUnavailable, true); assert.equal(purges, 0
 watchers.calendar.error(); assert.equal(purges, 1, 'calendar denial purges private data');
 listeners.get('focus')(); assert.equal(timers.size, 1);
 cleanup();
+assert.equal(watchers.progression, undefined, 'programme subscription detached');
 assert.equal(removed, 4); assert.equal(listeners.size, 0); assert.equal(timers.size, 0); assert.equal(intervals.size, 0);
 console.log('Coach calendar: scoped source subscriptions, coalescing, foreground reconciliation, confirmed template hints, denial and cleanup passed.');

@@ -2453,6 +2453,90 @@ router.get("/resolve-program-link", requireFirebaseAuth, async (req, res) => {
   }
 });
 
+function coachSpaces() {
+  return require('../utils/coachSpaces').createCoachSpaces(db, {
+    auth: admin.auth(), timestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    active: activeMessagingProfile,
+    professional: user => require('../utils/firebaseAuth').hasActiveProfessionalAccess(user),
+    async notify(to, language) {
+      const transport = getMailTransporter();
+      if (!transport) throw new Error('SMTP indisponible');
+      const [subject, message] = {
+        fr: ['Invitation à rejoindre un club sur BYL', 'Connectez-vous à BYL puis ouvrez « Mes espaces » pour consulter, accepter ou refuser cette invitation sous 7 jours.'],
+        en: ['Invitation to join a club on BYL', 'Sign in to BYL and open My spaces to review, accept or decline this invitation within 7 days.'],
+        de: ['Einladung zu einem Verein auf BYL', 'Melde dich bei BYL an und öffne „Meine Bereiche“, um die Einladung innerhalb von 7 Tagen anzunehmen oder abzulehnen.'],
+        es: ['Invitación a un club en BYL', 'Inicia sesión en BYL y abre «Mis espacios» para aceptar o rechazar la invitación en un plazo de 7 días.'],
+        it: ['Invito a un club su BYL', 'Accedi a BYL e apri «I miei spazi» per accettare o rifiutare l’invito entro 7 giorni.'],
+        ru: ['Приглашение в клуб на BYL', 'Войдите в BYL и откройте «Мои пространства», чтобы принять или отклонить приглашение в течение 7 дней.'],
+        ar: ['دعوة للانضمام إلى نادٍ على BYL', 'سجّل الدخول إلى BYL وافتح «مساحاتي» لقبول الدعوة أو رفضها خلال 7 أيام.'],
+      }[normalizeLanguage(langCodeFromAny(language))];
+      await transport.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject,
+        text: message + '\n\n' + publicFrontendBaseUrl() + '/login?next=%2Fcoach%2Fspaces',
+      });
+    },
+  });
+}
+
+// A suspended home club must not prevent the owner from reaching other spaces.
+async function requireCoachRoot(req, res, next) {
+  try {
+    const { getBearerToken } = require('../utils/firebaseAuth');
+    const auth = admin.auth();
+    const token = await auth.verifyIdToken(getBearerToken(req), true);
+    if (token.coachRootUid || require('../utils/coachSpaces').alias(token.uid)) throw Error('alias');
+    const account = await auth.getUser(token.uid);
+    if (account.disabled || !account.email || normalizeEmail(account.email) !== normalizeEmail(token.email))
+      throw Error('stale-identity');
+    req.coachRoot = { ...token, email_verified: account.emailVerified && token.email_verified };
+    res.set('Cache-Control', 'no-store');
+    return next();
+  } catch {
+    return res.status(401).json({ error: 'invalid-root-session' });
+  }
+}
+
+router.get('/coach-spaces', requireCoachRoot, billingRoute(req => coachSpaces().list(req.coachRoot)));
+router.post('/coach-spaces/independent', requireCoachRoot, billingRoute(req => coachSpaces().independent(req.coachRoot)));
+router.post('/coach-spaces/:uid/token', requireCoachRoot, billingRoute(req => coachSpaces().issue(req.coachRoot, req.params.uid)));
+router.post('/coach-invitations/:id/decision', requireCoachRoot, billingRoute(req =>
+  coachSpaces().decide(req.coachRoot, req.params.id, req.body?.decision)));
+router.post('/coach-invitations', requireUnrevokedFirebaseAuth, assertClubOwner, billingRoute(req => {
+  const address = normalizeEmail(req.body?.email);
+  if (!isValidEmail(address) || address.length > 254)
+    throw Object.assign(new Error('valid-email-required'), { status: 400 });
+  const type = normalizeProType(req.body?.proType);
+  return coachSpaces().invite(req, address, type, cleanText(req.body?.specialty, 80) || proTypeLabel(type));
+}));
+
+async function changeClubMember(req, uid, payload, userPayload) {
+  return db.runTransaction(async tx => {
+    await req.auth.assertMessagingSession(tx);
+    if (!isAdminRequester(req, req.clubUser)) await coachSpaces().owner(tx, req.clubId, req.auth.uid);
+    const userRef = db.collection('users').doc(uid);
+    const memberRef = db.collection('clubs').doc(req.clubId).collection('members').doc(uid);
+    const user = (await tx.get(userRef)).data();
+    const member = (await tx.get(memberRef)).data();
+    if (user?.clubId !== req.clubId || user.clubRole === 'owner' || user.accountType === 'club_owner' ||
+        member?.role === 'owner' || member?.status === 'deleted' || user.deletedFromClub)
+      throw Object.assign(new Error('club-member-not-found'), { status: 404 });
+    const linkRef = db.collection('coachSpaceLinks').doc(uid);
+    const link = (await tx.get(linkRef)).data();
+    const linked = (await tx.get(db.collection('coachSpaceRoots').doc(uid))).data()?.linked;
+    if ((user.isCoachSpace || require('../utils/coachSpaces').alias(uid) || link) && link?.clubId !== req.clubId)
+      throw Object.assign(new Error('invalid-space'), { status: 403 });
+    if (link && payload.status) tx.update(linkRef, { status: payload.status });
+    if (['disabled', 'deleted'].includes(payload.status)) {
+      if (link) userPayload.spaceEpoch = crypto.randomUUID();
+      userPayload.spaceRevokedAt = admin.firestore.FieldValue.serverTimestamp();
+      if (!linked && !link) revocation.block(tx, db, uid);
+    }
+    tx.set(memberRef, payload, { merge: true });
+    tx.update(userRef, userPayload);
+    return !linked && !link;
+  });
+}
+
 router.patch("/coaches/:uid", requireUnrevokedFirebaseAuth, assertClubOwner, async (req, res) => {
   try {
     if (!activeMessagingProfile(req.clubUser)) return res.status(403).json({error:"club-owner-required"});
@@ -2503,28 +2587,24 @@ router.patch("/coaches/:uid", requireUnrevokedFirebaseAuth, assertClubOwner, asy
       userPayload.clubRole = clubRole;
     }
 
-    const previous = status==="active" ? await revocation.marker(db,uid).get() : null;
-    if(previous?.data()?.deleted) return res.status(409).json({error:"deleted-messaging-identity"});
-    const needsActivation = previous && (member.status !== "active" || previous.data()?.blocked ||
-      (await admin.auth().getUser(uid)).disabled);
-    const preparedAt = needsActivation ? await revocation.prepareReactivation(previous) : null;
-    const batch = db.batch();
-    if(status==="disabled") revocation.block(batch,db,uid);
-    batch.set(db.collection("clubs").doc(req.clubId).collection("members").doc(uid), payload, {merge:true});
-    batch.set(db.collection("users").doc(uid), userPayload, {merge:true});
-    await batch.commit();
-    // Existing ID tokens must already be denied by rules when Auth is disabled.
-    if(needsActivation) await revocation.reactivate(db,admin.auth(),uid,previous,preparedAt);
-    if(status==="disabled") await admin.auth().updateUser(uid,{disabled:true});
+    const previous = status === 'active' ? await revocation.marker(db, uid).get() : null;
+    if (previous?.data()?.deleted) return res.status(409).json({ error: 'deleted-messaging-identity' });
+    const legacy = await changeClubMember(req, uid, payload, userPayload);
+    if (legacy && previous && (member.status !== 'active' || previous.data()?.blocked ||
+        (await admin.auth().getUser(uid)).disabled)) {
+      await revocation.reactivate(db, admin.auth(), uid, previous);
+    }
+    if (legacy && status === 'disabled') await admin.auth().updateUser(uid, { disabled: true });
 
     return res.json({ ok: true, coach: { uid, status: status || member.status || "active" } });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
     console.error("[clubs] update coach failed:", error);
     return res.status(500).json({ error: error?.message || "club-update-coach-failed" });
   }
 });
 
-router.post("/coaches", requireFirebaseAuth, assertClubOwner, async (req, res) => {
+router.post("/coaches", requireUnrevokedFirebaseAuth, assertClubOwner, async (req, res) => {
   let createdAuthUid = "";
   try {
     const firstName = cleanText(req.body?.firstName, 80);
@@ -2565,7 +2645,7 @@ router.post("/coaches", requireFirebaseAuth, assertClubOwner, async (req, res) =
     if (authUser) {
       return res.status(409).json({
         error: "existing-account-requires-invitation",
-        message: "Cette adresse possède déjà un compte. Aucun accès n’a été modifié. Son rattachement doit être validé par un administrateur avec l’accord du titulaire.",
+        message: "Cette adresse possède déjà un compte. Aucun accès n’a été modifié. Invitez le titulaire à rejoindre votre club.",
       });
     }
     authUser = await admin.auth().createUser({
@@ -2617,24 +2697,17 @@ router.post("/coaches", requireFirebaseAuth, assertClubOwner, async (req, res) =
     };
 
     const userRef = db.collection("users").doc(uid);
-    const batch = db.batch();
-    batch.set(userRef, userPayload);
-    batch.set(db.collection("clubs").doc(req.clubId).collection("members").doc(uid),
-      {
-        uid,
-        email,
-        firstName,
-        lastName,
-        role: "pro",
-        specialty,
-        proType,
-        status: "active",
-        createdBy: req.auth.uid,
-        createdAt: now,
-        updatedAt: now,
-      }
-    );
-    await batch.commit();
+    await db.runTransaction(async tx => {
+      await req.auth.assertMessagingSession(tx);
+      const service = coachSpaces();
+      const owner = isAdminRequester(req, req.clubUser) ? req.clubUser : await service.owner(tx, req.clubId, req.auth.uid);
+      await service.capacity(tx, req.clubId, owner);
+      tx.create(userRef, userPayload);
+      tx.create(db.collection('clubs').doc(req.clubId).collection('members').doc(uid), {
+        uid, email, firstName, lastName, role: 'pro', specialty, proType, status: 'active',
+        createdBy: req.auth.uid, createdAt: now, updatedAt: now,
+      });
+    });
     // Both documents are committed. Delivery/logging failure must not delete
     // a usable account; the recipient can request another activation email.
     createdAuthUid = "";
@@ -2673,6 +2746,7 @@ router.post("/coaches", requireFirebaseAuth, assertClubOwner, async (req, res) =
         .then(()=>admin.auth().deleteUser(createdAuthUid))
         .catch(error=>console.warn('[clubs] professional rollback pending',error.code));
     }
+    if (error.status) return res.status(error.status).json({ error: error.message });
     console.error("[clubs] create coach failed:", error);
     return res.status(500).json({ error: error?.message || "club-create-coach-failed" });
   }
@@ -3458,16 +3532,13 @@ router.delete("/coaches/:uid", requireUnrevokedFirebaseAuth, assertClubOwner, as
     const member = members.find((item) => item.uid === uid && item.role !== "owner" && item.status !== "deleted");
     if (!member) return res.status(404).json({ error: "club-member-not-found" });
 
-    const batch = db.batch();
-    revocation.block(batch,db,uid);
     const now = admin.firestore.FieldValue.serverTimestamp();
-    batch.set(db.collection("clubs").doc(req.clubId).collection("members").doc(uid), {
-      status:"deleted", deletedAt:now, updatedAt:now
-    }, {merge:true});
-    batch.set(db.collection("users").doc(uid), {
-      subscriptionStatus:"club_deleted", disabledByClub:true, deletedFromClub:true, updatedAt:now
-    }, {merge:true});
-    await batch.commit();
+    const legacy = await changeClubMember(req, uid, {
+      status: 'deleted', deletedAt: now, updatedAt: now,
+    }, {
+      subscriptionStatus: 'club_deleted', disabledByClub: true, deletedFromClub: true, updatedAt: now,
+    });
+    if (!legacy) return res.json({ ok: true });
     try {
       await admin.auth().updateUser(uid,{disabled:true});
     } catch (error) {
@@ -3479,6 +3550,7 @@ router.delete("/coaches/:uid", requireUnrevokedFirebaseAuth, assertClubOwner, as
 
     return res.json({ ok: true });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ error: error.message });
     console.error("[clubs] delete coach failed:", error);
     return res.status(500).json({ error: error?.message || "club-delete-coach-failed" });
   }

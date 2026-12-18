@@ -1,0 +1,2 @@
+C26.1 · ed03f68 · Signal opaque en transaction, lecture individuelle par la racine, Navbar seule abonnée. Écarter la lecture directe par alias et le profil partagé pour isoler les espaces. C26.2 · Vérifier accountType ou clubRole dans les trois opérations, préserver les espaces acquis. Avis et conditions dans CONCERTATION.md. Pas de changement graphique.
+C26.1 complément · Un seul mécanisme de lecture pour Mes espaces et la barre. Ignorer les réponses dépassées, conserver les détails uniquement dans la page montée.

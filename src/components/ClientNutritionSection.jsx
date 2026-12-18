@@ -1,3 +1,4 @@
+import { DashboardCount } from "./dashboard/DashboardMotion";
 import { nutritionBodyReadings } from "../utils/clientProfileRead";
  
 // src/components/ClientNutritionSection.jsx
@@ -303,14 +304,14 @@ export default function ClientNutritionSection({
             <Box px={4} py={3} borderRightWidth={{ base: 0, sm: "1px" }} borderBottomWidth={{ base: "1px", sm: 0 }} borderColor={theme.borderColor}>
               <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{t("nutritionCoach.stats.assessments", "BILANS")}</Text>
               <HStack align="baseline" spacing={2} mt={1}>
-                <Text fontSize="xl" fontWeight="600">{assessments.length}</Text>
+                <Text fontSize="xl" fontWeight="600"><DashboardCount key={assessments.length} value={assessments.length} /></Text>
                 <Text fontSize="xs" color={theme.mutedText}>{i18n.t("auto.ClientNutritionSection.dossier_s_nutrition", "dossier(s) nutrition")}</Text>
               </HStack>
             </Box>
             <Box px={4} py={3} borderRightWidth={{ base: 0, sm: "1px" }} borderBottomWidth={{ base: "1px", sm: 0 }} borderColor={theme.borderColor}>
               <Text fontSize="xs" fontWeight="600" letterSpacing="0.08em" color={theme.subtleText}>{i18n.t("auto.ClientNutritionSection.partages", "PARTAGÉS")}</Text>
               <HStack align="baseline" spacing={2} mt={1}>
-                <Text fontSize="xl" fontWeight="600">{sharedCount}</Text>
+                <Text fontSize="xl" fontWeight="600"><DashboardCount key={sharedCount} value={sharedCount} /></Text>
                 <Text fontSize="xs" color={theme.mutedText}>{i18n.t("auto.ClientNutritionSection.visible_s_cote_client", "visible(s) côté client")}</Text>
               </HStack>
             </Box>

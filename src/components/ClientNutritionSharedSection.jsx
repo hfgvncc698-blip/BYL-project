@@ -1356,12 +1356,12 @@ export default function ClientNutritionSharedSection({
                 <HStack spacing={2} flexWrap="wrap">
                   <Heading size="md" lineHeight="1.15" noOfLines={1}>{i18n.t("auto.ClientNutritionSharedSection.suivi_nutrition", "Suivi nutrition")}</Heading>
                   {isNew ? (
-                    <Badge colorScheme="green" borderRadius="full" px={2.5} py={1} flexShrink={0}>
+                    <Badge className="byl-notify" colorScheme="green" borderRadius="full" px={2.5} py={1} flexShrink={0}>
                       {i18n.t("nav.new", "Nouveau")}
                     </Badge>
                   ) : null}
                   {unreadCoachFeedbackCount ? (
-                    <Badge
+                    <Badge className="byl-notify"
                       as="button"
                       type="button"
                       colorScheme="blue"

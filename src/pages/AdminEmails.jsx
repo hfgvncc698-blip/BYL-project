@@ -1,3 +1,5 @@
+import AppLoading from "../components/ui/AppLoading";
+import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -231,7 +233,7 @@ export default function AdminEmails() {
             <CardBody>
               <Stat>
                 <StatLabel>Envois prévus</StatLabel>
-                <StatNumber>{rows.length}</StatNumber>
+                <StatNumber><DashboardCount key={rows.length} value={rows.length} /></StatNumber>
               </Stat>
             </CardBody>
           </Card>
@@ -239,7 +241,7 @@ export default function AdminEmails() {
             <CardBody>
               <Stat>
                 <StatLabel>Dans les 7 prochains jours</StatLabel>
-                <StatNumber>{nextSevenDays}</StatNumber>
+                <StatNumber><DashboardCount key={nextSevenDays} value={nextSevenDays} /></StatNumber>
               </Stat>
             </CardBody>
           </Card>
@@ -247,7 +249,7 @@ export default function AdminEmails() {
             <CardBody>
               <Stat>
                 <StatLabel>Clients concernés</StatLabel>
-                <StatNumber>{uniqueClients}</StatNumber>
+                <StatNumber><DashboardCount key={uniqueClients} value={uniqueClients} /></StatNumber>
               </Stat>
             </CardBody>
           </Card>
@@ -262,7 +264,7 @@ export default function AdminEmails() {
                   Une annulation ici est aussi visible dans la fiche du client.
                 </Text>
               </Box>
-              <Badge colorScheme="blue">{filtered.length} résultat(s)</Badge>
+              <Badge colorScheme="blue"><DashboardCount key={filtered.length} value={filtered.length} /> résultat(s)</Badge>
             </HStack>
           </CardHeader>
           <CardBody>
@@ -299,7 +301,7 @@ export default function AdminEmails() {
             </SimpleGrid>
 
             {loading ? (
-              <Text role="status" aria-live="polite" color={muted}>Chargement des e-mails prévus…</Text>
+              <AppLoading minH="160px" withPanel={false} label="Chargement des e-mails prévus…" />
             ) : filtered.length === 0 ? (
               <Text color={muted}>Aucun e-mail prévu ne correspond aux filtres.</Text>
             ) : (

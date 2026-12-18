@@ -47,6 +47,7 @@ import {
 } from "firebase/firestore";
 import { getApiBase } from "./utils/apiBase";
 import { getProPlanAccess, isActiveCoachTrial, hasProfessionalWorkspaceAccess } from "./utils/proPlanAccess";
+import AppLoading from "./components/ui/AppLoading";
 import i18n, { ensureLanguageLoaded } from "./i18n";
 import { getRegistrationErrorMessage } from "./utils/registrationErrors";
 
@@ -279,6 +280,7 @@ const normalizeUserDoc = (uid, data, fb) => {
 
   return {
     uid,
+    isCoachSpace: data?.isCoachSpace === true,
     email: fb?.email ?? data?.email ?? null,
     emailVerified:
       typeof fb?.emailVerified === "boolean"
@@ -1345,5 +1347,5 @@ export const AuthProvider = ({ children }) => {
     ]
   );
 
-  return <AuthContext.Provider value={value}>{loading || (auth.currentUser && (!user || !privateSessionIdentity())) ? <div data-testid="session-admission-pending" aria-busy={loading}>{!loading && <button onClick={() => signOut(auth)}>Retour à la connexion</button>}</div> : <React.Fragment key={epoch}>{children}</React.Fragment>}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>{loading || (auth.currentUser && (!user || !privateSessionIdentity())) ? <div data-testid="session-admission-pending" aria-busy={loading}>{loading ? <AppLoading minH="100dvh" withPanel={false} /> : <button onClick={() => signOut(auth)}>Retour à la connexion</button>}</div> : <React.Fragment key={epoch}>{children}</React.Fragment>}</AuthContext.Provider>;
 };

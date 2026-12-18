@@ -1,0 +1,3 @@
+P11 v1 ed03f68. T1 UX 30°, 480 ms, en-tête stable, réduction du scroll. Développement 50°, 35%, mode wait pour éviter les doublons. QA continuité, focus, inert, sticky et budgets. T2 accords UX, développement et QA sur 45°, 2 × 300 ms, main:has, réduction et absence de délai ajouté. T3 retenir ces choix et garder les erreurs et la banque indépendantes.
+T5 v2, dissocier fondu et rotation par images clés. Conserver 300 ms par panneau et limiter le fondu au tiers le plus proche de la bascule. Confirmé par UX.
+V4 conserver le timing visuel v2 validé, séparer opacité CSS et rotation Framer pour éviter le retour à zéro après animation.

@@ -1,0 +1,1 @@
+P8 — Revue ciblée pour une modification isolée. Défilement horizontal sur les champs, vertical dans le chrono. 48 px par cran, gauche pour augmenter. Aperçu local et validation au relâchement si la série et la valeur restent identiques. Minimum une série. Chargement du geste sur périphériques tactiles, boutons et saisie indépendants.

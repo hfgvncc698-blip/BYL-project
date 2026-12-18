@@ -1,3 +1,4 @@
+import { useInView } from "framer-motion";
 import React, { useMemo } from "react";
 import { Box, Heading, Text } from "@chakra-ui/react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
@@ -8,6 +9,8 @@ export default function ClubActivityTrend({ clients, programs, nutrition, sessio
   const { t, i18n } = useTranslation();
   const data = useMemo(() => buildClubActivityTrend({ clients, programs, nutrition, sessions }, period, now),
     [clients, programs, nutrition, sessions, period, now]);
+  const chartRef = React.useRef(null);
+  const visible = useInView(chartRef, { once: true, initial: typeof IntersectionObserver === "undefined" });
   const labels = {
     clients: t("dashboard.stats_total_clients", "Clients"),
     programs: t("dashboard.stats_total_programs", "Programmes"),
@@ -19,7 +22,7 @@ export default function ClubActivityTrend({ clients, programs, nutrition, sessio
     : period === "year" ? { year: "numeric" } : { month: "short", year: "2-digit" }).format(new Date(value));
   const hasData = data.some((row) => row.clients + row.programs + row.nutrition + row.sessions > 0);
   return (
-    <Box {...theme.tileProps} p={4} mt={4}>
+    <Box ref={chartRef} {...theme.tileProps} p={4} mt={4}>
       <Heading size="sm">{t("clubDashboard.trend.title")}</Heading>
       <Text color={theme.mutedText} fontSize="sm" mt={1}>{t(`clubDashboard.trend.${period}`)}</Text>
       {hasData ? (
@@ -32,7 +35,7 @@ export default function ClubActivityTrend({ clients, programs, nutrition, sessio
               <Tooltip labelFormatter={formatDate} contentStyle={{ background: "var(--chakra-colors-chakra-body-bg)", borderRadius: 12 }} />
               <Legend />
               {Object.entries({ clients: "#4299e1", programs: "#a78bfa", nutrition: "#38b2ac", sessions: "#ed8936" }).map(([key, color], index) => (
-                <Line key={key} dataKey={key} name={labels[key]} stroke={color} strokeWidth={2.5}
+                <Line key={period + key} className={visible ? "byl-trace" : undefined} dataKey={key} name={labels[key]} stroke={color} strokeWidth={2.5}
                   strokeDasharray={index ? `${index * 3} 3` : undefined} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
               ))}
             </LineChart>

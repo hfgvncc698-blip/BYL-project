@@ -1,3 +1,4 @@
+import { DashboardCount } from "./dashboard/DashboardMotion";
 import { NUTRITION_PDF_LANGUAGES, nutritionPdfLanguage, nutritionPdfLanguageLabel, nutritionPdfContext, nutritionPdfFood, nutritionPdfAdvice, nutritionPdfDate } from "../utils/nutritionPdfPresentation.js";
 import { loadCiqual as loadTranslatedCiqual } from "../utils/ciqualLoader";
 import { localSessionStorage } from "../utils/privateStorage.js";
@@ -1756,7 +1757,7 @@ export default function MenuJournalierFromRation() {
                     {i18n.t("auto.MenuJournalierFromRation.jours", "Jours")}
                   </Text>
                   <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
-                    {pdfDays.length || "—"}
+                    {pdfDays.length ? <DashboardCount key={pdfDays.length} value={pdfDays.length} /> : "—"}
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.dossier.muted}>
                     {i18n.t("auto.MenuJournalierFromRation.menu_a_relire", "Menu à relire")}
@@ -1768,7 +1769,7 @@ export default function MenuJournalierFromRation() {
                     {i18n.t("auto.MenuJournalierFromRation.repas_de_reference", "Repas de référence")}
                   </Text>
                   <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
-                    {coveredMealsCount}
+                    <DashboardCount key={coveredMealsCount} value={coveredMealsCount} />
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.nutrition.muted}>
                     {i18n.t("auto.MenuJournalierFromRation.a_respecter_depuis_la_ration", "À respecter depuis la ration")}
@@ -1790,7 +1791,7 @@ export default function MenuJournalierFromRation() {
                     {i18n.t("auto.MenuJournalierFromRation.sorties", "Sorties")}
                   </Text>
                   <Text mt={2} fontSize="2xl" fontWeight="600" lineHeight="1">
-                    {aiRecipes.length + aiShoppingSections.length}
+                    <DashboardCount key={aiRecipes.length + aiShoppingSections.length} value={aiRecipes.length + aiShoppingSections.length} />
                   </Text>
                   <Text mt={1} fontSize="sm" color={menuAccentCards.output.muted}>
                     {i18n.t("auto.MenuJournalierFromRation.recettes_et_courses", "recettes & courses")}
@@ -2120,15 +2121,15 @@ export default function MenuJournalierFromRation() {
       <Modal
         isOpen={shareModalOpen}
         onClose={() => setShareModalOpen(false)}
-        size={{ base: "full", md: "xl" }}
+        size="xl"
         scrollBehavior="inside"
         isCentered
       >
         <ModalOverlay />
-        <ModalContent borderRadius={{ base: 0, md: "lg" }} bg={panelBg}>
+        <ModalContent borderRadius="2xl" bg={panelBg}>
           <ModalHeader>{i18n.t("auto.MenuJournalierFromRation.validation_du_suivi_client", "Validation du suivi client")}</ModalHeader>
           <ModalCloseButton />
-          <ModalBody pb={{ base: 56, md: 6 }}>
+          <ModalBody pb={6}>
             <HStack align="start" justify="space-between" gap={3} flexWrap="wrap">
               <Text color={textMuted} fontSize="sm">{i18n.t("auto.MenuJournalierFromRation.choisis_ce_que_le_client_pourra_consulter_dans_son", "Choisis ce que le client pourra consulter dans son espace. Si tu sauvegardes sans partager, le dossier reste uniquement visible côté professionnel.")}</Text>
               <Select size="sm" maxW="180px" aria-label={nutritionPdfLanguageLabel(i18n.language)} title={nutritionPdfLanguageLabel(i18n.language)} value={pdfLanguage} onChange={(event) => setSelectedPdfLanguage(event.target.value)}>

@@ -1,3 +1,4 @@
+import AppLoading from "../components/ui/AppLoading";
 import {clubText} from '../i18n/clubText';
 // src/pages/PlanProfessionnel.jsx
 import React, { useMemo, useState } from "react";
@@ -580,12 +581,7 @@ export default function PlanProfessionnel() {
   };
 
   if (loading) {
-    return (
-      <Container maxW="container.sm" py={16}>
-        <Alert status="info" borderRadius="md">
-          <AlertIcon />{t("common.loading", "Chargement…")}</Alert>
-      </Container>
-    );
+    return <AppLoading />;
   }
 
   return (

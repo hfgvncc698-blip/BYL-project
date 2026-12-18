@@ -1,0 +1,90 @@
+// Run only against the three local emulators in firebase.spaces-test.json.
+const assert = require('node:assert/strict');
+const projectId = 'demo-byl-coach-spaces';
+assert.equal(process.env.GCLOUD_PROJECT, projectId);
+assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST, '127.0.0.1:9198');
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST, '127.0.0.1:8180');
+assert.equal(process.env.FIREBASE_STORAGE_EMULATOR_HOST, '127.0.0.1:9199');
+const admin = require('../backend/firebaseAdmin');
+const { createCoachSpaces } = require('../backend/utils/coachSpaces');
+const { spaceAccess } = require('../backend/utils/spaceAccess');
+const { initializeApp } = require('firebase/app');
+const { connectAuthEmulator, getAuth, signInWithEmailAndPassword, signInWithCustomToken, updateCurrentUser } = require('firebase/auth');
+const { getFirestore, connectFirestoreEmulator, doc, onSnapshot } = require('firebase/firestore');
+const { getStorage, connectStorageEmulator, ref, uploadBytes } = require('firebase/storage');
+
+async function run() {
+  admin.initializeApp({ projectId });
+  const db = admin.firestore();
+  const auth = admin.auth();
+  const config = { projectId, apiKey: 'demo', storageBucket: projectId + '.appspot.com' };
+  const app = initializeApp(config);
+  const primary = getAuth(initializeApp(config, 'identity'));
+  const login = getAuth(app);
+  for (const client of [login, primary]) connectAuthEmulator(client, 'http://127.0.0.1:9198', { disableWarnings: true });
+  const storage = getStorage(app);
+  connectStorageEmulator(storage, '127.0.0.1', 9199);
+  const service = createCoachSpaces(db, { auth, timestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    active: u => !!u && !u.disabledByClub, professional: () => true, notify: async () => {} });
+  const email = 'demo@byl.invalid';
+  const password = 'local-only-test';
+  const {uid} = await auth.createUser({ email, password, emailVerified: true });
+  await db.doc('users/' + uid).set({role:'coach', accountType:'pro', clubId:null});
+  await db.doc('users/owner').set({role:'coach', clubId:'club', clubRole:'owner', proLimit:1});
+  await db.doc('clubs/club').set({ownerUid:'owner'});
+  await signInWithEmailAndPassword(login, email, password);
+  await updateCurrentUser(primary, login.currentUser);
+  const original = await auth.verifyIdToken(await primary.currentUser.getIdToken(), true);
+  // Keep the root session open while another actor sends an invitation.
+  const signals = getFirestore(primary.app);
+  connectFirestoreEmulator(signals, '127.0.0.1', 8180);
+  const revisions = [];
+  let resolveChange, rejectChange;
+  const nextChange = () => new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(Error('missing invitation signal')), 8000);
+    resolveChange = () => { clearTimeout(timeout); resolve(); };
+    rejectChange = reject;
+  });
+  const ready = nextChange();
+  const stop = onSnapshot(doc(signals, 'coachSpaceSignals', uid), { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache) return;
+    if (snap.exists()) revisions.push(snap.data().revision);
+    resolveChange();
+  }, error => rejectChange(error));
+  await ready;
+  const arrival = nextChange();
+  await service.invite({clubId:'club',auth:{uid:'owner',assertMessagingSession:async()=>{}}},email,'sport','Sport');
+  await arrival;
+  assert.equal(revisions.length, 1);
+  const decision = nextChange();
+  const {invitations} = await service.list(original);
+  const responses = await Promise.allSettled([1,2].map(() => service.decide(original, invitations[0].id, 'accept')));
+  assert.equal(responses.filter(r => r.status === 'fulfilled').length, 1, JSON.stringify(responses));
+  await decision;
+  stop();
+  assert.equal(new Set(revisions).size, 2);
+  console.log('PASS one live listener, one invitation signal and one concurrent decision signal');
+  const space = (await service.list(original)).spaces.find(x => !x.primary);
+  const custom = await service.issue(original, space.uid);
+  await signInWithCustomToken(login, custom.token);
+  const token = await auth.verifyIdToken(await login.currentUser.getIdToken(true));
+  assert.equal(token.coachRootUid, uid);
+  assert.ok(await spaceAccess(admin, token));
+  console.log('PASS Auth root + isolated alias after token refresh, concurrent acceptance');
+  const upload = () => uploadBytes(ref(storage, 'logos/' + space.uid + '/demo.png'), new Uint8Array([0]), {contentType:'image/png'});
+  await upload();
+  await db.doc('messagingRevocations/' + uid).set({blocked:false, revokedAt:admin.firestore.Timestamp.fromMillis(1000)});
+  await upload();
+  await db.doc('messagingRevocations/' + uid).update({blocked:true});
+  await assert.rejects(upload(), {code:'storage/unauthorized'});
+  assert.equal(await spaceAccess(admin, token), null);
+  await db.doc('messagingRevocations/' + uid).update({blocked:false});
+  await db.doc('users/' + space.uid).update({spaceEpoch:'changed'});
+  await assert.rejects(upload(), {code:'storage/unauthorized'});
+  assert.equal(await spaceAccess(admin, token), null);
+  await updateCurrentUser(login, primary.currentUser);
+  assert.equal(login.currentUser.uid, uid);
+  await Promise.all([primary.signOut(), login.signOut()]);
+  console.log('PASS Storage + API revocation, reactivation marker, stale epoch, return to root');
+}
+run().then(()=>process.exit(0), e=>{console.error(e.code, e.message);process.exit(1);});

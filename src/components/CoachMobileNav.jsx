@@ -1,4 +1,4 @@
-import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK } from "../styles/mobileDock";
+import { MOBILE_NAV_BOTTOM, MOBILE_DOCK_DARK, dockSelection, newActionIcon } from "../styles/mobileDock";
 import PlanInclusionBadge from "./PlanInclusionBadge";
 import React from "react";
 import {
@@ -76,12 +76,9 @@ export default function CoachMobileNav() {
   const sportOnly = hasSportAccess && !hasNutritionAccess;
 
   const activeBg = useColorModeValue("#0F172A", MOBILE_DOCK_DARK.selected);
-  const activeHoverBg = useColorModeValue("#1E293B", MOBILE_DOCK_DARK.selectedHover);
   const actionGradient = "action";
-  const textColor = useColorModeValue("#0F172A", "white");
   const borderColor = useColorModeValue("rgba(15,23,42,0.12)", MOBILE_DOCK_DARK.border);
   const bg = useColorModeValue("rgba(255,255,255,0.94)", MOBILE_DOCK_DARK.surface);
-  const ghostHover = useColorModeValue("rgba(15,23,42,0.06)", "rgba(255,255,255,0.08)");
   const shadow = useColorModeValue(
     "0 18px 44px rgba(15,23,42,0.16)",
     "0 18px 44px rgba(0,0,0,0.44)"
@@ -120,6 +117,15 @@ export default function CoachMobileNav() {
       ? { label: t("auto.CoachMobileNav.planning", "Planning"), icon: MdOutlineCalendarMonth, path: "/coach-dashboard#planning" }
       : { label: t("auto.CoachMobileNav.programmes", "Programmes"), icon: MdOutlineFitnessCenter, path: "/programmes" },
   ];
+
+  const activeIndex = items.findIndex(item => {
+    const itemPath = item.path?.split("#")[0].split("?")[0];
+    const isPlanning = item.path?.includes("#planning");
+    const isAction = typeof item.action === "function";
+    return !isAction && (isPlanning
+      ? location.pathname === "/coach-dashboard" && location.hash === "#planning"
+      : location.pathname === itemPath && !(itemPath === "/coach-dashboard" && location.hash === "#planning"));
+  });
 
   const preloadPath = React.useCallback((path = "") => {
     const key = Object.keys(ROUTE_PRELOADS).find(
@@ -230,14 +236,10 @@ export default function CoachMobileNav() {
         py={2}
         data-testid="coach-mobile-nav"
       >
-        <SimpleGrid columns={5} spacing={1}>
-          {items.map((item) => {
-            const itemPath = item.path?.split("#")[0].split("?")[0];
-            const isPlanning = item.path?.includes("#planning");
+        <SimpleGrid columns={5} spacing={1} sx={dockSelection(items.length, activeIndex, activeBg)}>
+          {items.map((item, index) => {
             const isAction = typeof item.action === "function";
-            const isActive = !isAction && (isPlanning
-              ? location.pathname === "/coach-dashboard" && location.hash === "#planning"
-              : location.pathname === itemPath && !(itemPath === "/coach-dashboard" && location.hash === "#planning"));
+            const isActive = index === activeIndex;
             return (
             <Button
               as={isAction ? "button" : RouterLink}
@@ -247,20 +249,21 @@ export default function CoachMobileNav() {
               aria-expanded={isAction ? actionModal.isOpen : undefined}
               aria-label={item.label}
               key={item.path || item.label}
-              variant={isActive ? "solid" : "ghost"}
+              variant="ghost"
               size="sm"
               minH="60px" h="auto" py={2} minW={0}
               borderRadius={isAction ? "20px" : "18px"}
               px={1}
               flexDirection="column"
               gap={1}
-              bg={isAction ? actionGradient : isActive ? activeBg : "transparent"}
-              color={isActive || isAction ? "white" : textColor}
+              bg={isAction ? actionGradient : "transparent"}
+              color="white"
               boxShadow={isAction ? fabShadow : "none"}
               border={isAction ? "1px solid" : "0"}
               borderColor={isAction ? fabBorder : "transparent"}
               _hover={{
-                bg: isAction ? actionGradient : isActive ? activeHoverBg : ghostHover,
+                bg: isAction ? actionGradient : undefined,
+                color: "white",
                 filter: isAction ? "brightness(1.08)" : "none",
               }}
               onMouseEnter={() => !isAction && preloadPath(item.path)}
@@ -273,7 +276,7 @@ export default function CoachMobileNav() {
                 goTo(item.path);
               }}
             >
-              <Icon as={item.icon} boxSize={isAction ? "24px" : "18px"} />
+              <Icon as={item.icon} boxSize={isAction ? "24px" : "18px"} sx={isAction ? newActionIcon(actionModal.isOpen) : undefined} />
               <Text as="span" fontSize="clamp(0.6875rem, 3vw, 0.75rem)" fontWeight="600" lineHeight="1.2" noOfLines={1} textAlign="center">
                 {item.label}
               </Text>
