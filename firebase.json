@@ -23,10 +23,26 @@
         ".git",
         "firebase-debug.log",
         "firebase-debug.*.log",
-        "*.local"
+        "*.local",
+        "**/.env",
+        "**/.env.*",
+        "**/.npmrc",
+        "**/.netrc",
+        "**/*.pem",
+        "**/*.key",
+        "**/*.p8",
+        "**/*.p12",
+        "**/*.pfx",
+        "**/*firebase-adminsdk*.json",
+        "**/serviceAccount*.json",
+        "**/firebase-service-account*.json",
+        "**/credentials*.json",
+        "**/id_rsa",
+        "**/id_ed25519"
       ],
       "predeploy": [
-        "npm --prefix \"$RESOURCE_DIR\" test"
+        "npm --prefix \"$RESOURCE_DIR\" test",
+        "node \"$PROJECT_DIR/scripts/checkSecrets.mjs\" --functions"
       ]
     }
   ]

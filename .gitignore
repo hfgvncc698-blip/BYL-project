@@ -57,3 +57,21 @@ public/social-media/
 boost-your-life-f6b3e-firebase-adminsdk-fbsvc-f200c38fb3.json
 .xlsx
 *.xlsx
+
+# Local credentials at any level. Examples are checked like source files.
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+.netrc
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*firebase-adminsdk*.json
+serviceAccount*.json
+firebase-service-account*.json
+credentials*.json
+id_rsa
+id_ed25519

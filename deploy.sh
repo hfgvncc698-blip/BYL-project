@@ -303,10 +303,11 @@ firebase_deploy_if_requested() {
   fi
 }
 
-ts="$(date +%Y%m%d-%H%M%S)"
-ARCHIVE="byl-dist-${ts}.tgz"
-BACKEND_ARCHIVE="byl-backend-${ts}.tgz"
-BACKEND_STAGE="${TMPDIR:-/tmp}/byl-backend-stage-${ts}"
+LOCAL_STAGE="$(mktemp -d "${TMPDIR:-/tmp}/byl-deploy.XXXXXXXXXX")"
+ts="$(date +%Y%m%d-%H%M%S)-${LOCAL_STAGE##*.}"
+ARCHIVE="${LOCAL_STAGE}/byl-dist-${ts}.tgz"
+BACKEND_ARCHIVE="${LOCAL_STAGE}/byl-backend-${ts}.tgz"
+BACKEND_STAGE="${LOCAL_STAGE}/backend"
 # Le chemin doit rester court (macOS limite fortement la longueur des sockets Unix).
 # La connexion maitre evite de redemander le mot de passe SSH a chaque scp/ssh.
 SSH_CONTROL_PATH="/tmp/byl-ssh-${UID}-%C"
@@ -321,9 +322,9 @@ SSH_MASTER_STARTED=false
 REMOTE_SUDO_PASSWORD=""
 REMOTE_SUDO_REQUIRES_PASSWORD=false
 REMOTE_SCRIPT="/tmp/byl-deploy-${ts}.sh"
-REMOTE_SCRIPT_LOCAL="${TMPDIR:-/tmp}/byl-deploy-${ts}.sh"
+REMOTE_SCRIPT_LOCAL="${LOCAL_STAGE}/byl-deploy-${ts}.sh"
 REMOTE_STORAGE_SCRIPT="/tmp/byl-storage-cleanup-${ts}.sh"
-REMOTE_STORAGE_SCRIPT_LOCAL="${TMPDIR:-/tmp}/byl-storage-cleanup-${ts}.sh"
+REMOTE_STORAGE_SCRIPT_LOCAL="${LOCAL_STAGE}/byl-storage-cleanup-${ts}.sh"
 NGINX_SECURITY_HEADERS_LOCAL="nginx/boostyourlife-security-headers.conf"
 REMOTE_NGINX_SECURITY_HEADERS_UPLOAD="/tmp/byl-security-headers-${ts}.conf"
 REMOTE_NGINX_SECURITY_HEADERS="/etc/nginx/snippets/boostyourlife-security-headers.conf"
@@ -333,8 +334,7 @@ cleanup() {
     ssh "${SSH_OPTS[@]}" -O exit "${USER}@${HOST}" >/dev/null 2>&1 || true
   fi
   REMOTE_SUDO_PASSWORD=""
-  rm -f "${ARCHIVE}" "${BACKEND_ARCHIVE}" "${REMOTE_SCRIPT_LOCAL}" "${REMOTE_STORAGE_SCRIPT_LOCAL}"
-  rm -rf "${BACKEND_STAGE}"
+  rm -rf -- "${LOCAL_STAGE:?}"
 }
 trap cleanup EXIT
 
@@ -473,6 +473,9 @@ REMOTE_STORAGE_CLEANUP
   ssh -T "${SSH_OPTS[@]}" "${USER}@${HOST}" "rm -f '${REMOTE_STORAGE_SCRIPT}'"
 }
 
+need_command node
+# Obligatoire même avec --skip-preflight ou --allow-dirty.
+node scripts/checkSecrets.mjs --repo
 preflight
 
 if [ "$VERBOSE" = true ]; then
@@ -501,13 +504,8 @@ else
 fi
 confirm "Lancer le deploy maintenant ?" || exit 1
 
-open_remote_connection
-prepare_remote_sudo
-prepare_remote_storage
-firebase_deploy_if_requested
-
-if [ ! -d dist ]; then
-  echo "dist introuvable apres build."
+if [ ! -d dist ] || [ -L dist ] || [ ! -d backend ] || [ -L backend ]; then
+  echo "Dossier dist ou backend absent ou non autorisé."
   exit 1
 fi
 
@@ -521,13 +519,42 @@ COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar \
   --no-xattrs \
   --exclude "node_modules" \
   --exclude ".env" \
-  --exclude "serviceAccountKey.json" \
-  --exclude "firebase-service-account.json" \
+  --exclude ".env.*" \
+  --exclude ".npmrc" \
+  --exclude ".netrc" \
+  --exclude "*.pem" \
+  --exclude "*.key" \
+  --exclude "*.p8" \
+  --exclude "*.p12" \
+  --exclude "*.pfx" \
+  --exclude "*firebase-adminsdk*.json" \
+  --exclude "serviceAccount*.json" \
+  --exclude "firebase-service-account*.json" \
+  --exclude "credentials*.json" \
+  --exclude "id_rsa" \
+  --exclude "id_ed25519" \
   --exclude "*.log" \
   -C backend \
   -cf - . | tar --no-xattrs -C "${BACKEND_STAGE}" -xf -
 
 COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar --no-xattrs -C "${BACKEND_STAGE}" -czf "${BACKEND_ARCHIVE}" .
+chmod 600 "${ARCHIVE}" "${BACKEND_ARCHIVE}"
+
+# Contrôler aussi les octets réellement empaquetés avant toute connexion.
+mkdir "${LOCAL_STAGE}/front-check" "${LOCAL_STAGE}/backend-check"
+tar -C "${LOCAL_STAGE}/front-check" -xzf "${ARCHIVE}"
+tar -C "${LOCAL_STAGE}/backend-check" -xzf "${BACKEND_ARCHIVE}"
+cp -P "$NGINX_SECURITY_HEADERS_LOCAL" "${LOCAL_STAGE}/headers.conf"
+NGINX_SECURITY_HEADERS_LOCAL="${LOCAL_STAGE}/headers.conf"
+node scripts/checkSecrets.mjs "${LOCAL_STAGE}/front-check" "${LOCAL_STAGE}/backend-check" "$NGINX_SECURITY_HEADERS_LOCAL"
+if [ "$DEPLOY_FIREBASE_FUNCTIONS" = true ]; then
+  node scripts/checkSecrets.mjs --functions
+fi
+
+open_remote_connection
+prepare_remote_sudo
+prepare_remote_storage
+firebase_deploy_if_requested
 
 detail "Preparation du script distant -> ${REMOTE_SCRIPT_LOCAL}"
 cat > "${REMOTE_SCRIPT_LOCAL}" <<EOF
@@ -538,8 +565,8 @@ detail() {
   if [ "$VERBOSE" = true ]; then echo "\$@"; fi
 }
 
-ARCHIVE="/tmp/${ARCHIVE}"
-BACKEND_ARCHIVE="/tmp/${BACKEND_ARCHIVE}"
+ARCHIVE="/tmp/${ARCHIVE##*/}"
+BACKEND_ARCHIVE="/tmp/${BACKEND_ARCHIVE##*/}"
 REMOTE_SCRIPT="${REMOTE_SCRIPT}"
 REMOTE_WEBROOT="${REMOTE_WEBROOT}"
 REMOTE_BACKUPS="${REMOTE_BACKUPS}"
@@ -687,7 +714,18 @@ activate_remote_node() {
 activate_remote_node
 
 detail "Preparation dossiers..."
-sudo_run mkdir -p "\$REMOTE_BACKUPS" "\$REMOTE_FRONT_RELEASES" "\$REMOTE_BACKEND"
+sudo_run mkdir -p "\$REMOTE_FRONT_RELEASES" "\$REMOTE_BACKEND"
+# Le rollback nécessite une copie complète, y compris les secrets du serveur.
+if sudo_run test -L "\$REMOTE_BACKUPS"; then
+  echo "Répertoire de sauvegarde non autorisé."
+  exit 1
+fi
+sudo_run install -d -o root -g root -m 700 "\$REMOTE_BACKUPS"
+sudo_run find "\$REMOTE_BACKUPS" -maxdepth 1 -type f -name 'byl-*.tgz' \
+  -exec chown root:root {} + -exec chmod 600 {} +
+private_backup() {
+  sudo_run sh -c 'umask 077; exec tar "\$@"' sh "\$@"
+}
 BK=""
 BK_BACKEND=""
 PREVIOUS_FRONT_TARGET=""
@@ -714,9 +752,9 @@ sudo_run chown -R www-data:www-data "\$REMOTE_FRONT_RELEASE"
 sudo_run chmod -R 755 "\$REMOTE_FRONT_RELEASE"
 
 detail "Extraction backend dans release temporaire..."
-rm -rf "\$REMOTE_BACKEND_RELEASE"
-mkdir -p "\$REMOTE_BACKEND_RELEASE"
+mkdir -m 700 "\$REMOTE_BACKEND_RELEASE"
 tar -C "\$REMOTE_BACKEND_RELEASE" -xzf "\$BACKEND_ARCHIVE"
+chmod 700 "\$REMOTE_BACKEND_RELEASE"
 
 cd "\$REMOTE_BACKEND_RELEASE"
 detail "Installation dependances backend dans la release temporaire..."
@@ -728,16 +766,16 @@ fi
 
 prepare_canary_env() {
   if [ -f "\$REMOTE_BACKEND/.env" ]; then
-    cp "\$REMOTE_BACKEND/.env" "\$REMOTE_BACKEND_RELEASE/.env"
+    install -m 600 "\$REMOTE_BACKEND/.env" "\$REMOTE_BACKEND_RELEASE/.env"
   fi
   if [ -f "\$REMOTE_BACKEND/serviceAccountKey.json" ]; then
-    cp "\$REMOTE_BACKEND/serviceAccountKey.json" "\$REMOTE_BACKEND_RELEASE/serviceAccountKey.json"
+    install -m 600 "\$REMOTE_BACKEND/serviceAccountKey.json" "\$REMOTE_BACKEND_RELEASE/serviceAccountKey.json"
   fi
   if [ -f "\$REMOTE_BACKEND/firebase-service-account.json" ]; then
-    cp "\$REMOTE_BACKEND/firebase-service-account.json" "\$REMOTE_BACKEND_RELEASE/firebase-service-account.json"
+    install -m 600 "\$REMOTE_BACKEND/firebase-service-account.json" "\$REMOTE_BACKEND_RELEASE/firebase-service-account.json"
   fi
 
-  touch "\$REMOTE_BACKEND_RELEASE/.env"
+  (umask 077; touch "\$REMOTE_BACKEND_RELEASE/.env")
   if grep -q '^PORT=' "\$REMOTE_BACKEND_RELEASE/.env"; then
     sed -i "s/^PORT=.*/PORT=\$REMOTE_CANARY_PORT/" "\$REMOTE_BACKEND_RELEASE/.env"
   else
@@ -749,7 +787,8 @@ prepare_canary_env() {
 }
 
 run_backend_canary() {
-  local canary_log="/tmp/byl-backend-canary-${ts}.log"
+  local canary_log
+  canary_log="\$(mktemp "\$REMOTE_BACKEND_RELEASE/.canary.XXXXXXXX")"
   local canary_pid=""
 
   detail "Test canary backend sur le port \$REMOTE_CANARY_PORT..."
@@ -769,7 +808,6 @@ run_backend_canary() {
     fi
     if ! kill -0 "\$canary_pid" >/dev/null 2>&1; then
       echo "Le canary backend s'est arrete avant de repondre."
-      cat "\$canary_log" || true
       return 1
     fi
     echo "Canary backend pas encore disponible, tentative \$attempt/15..."
@@ -777,7 +815,6 @@ run_backend_canary() {
   done
 
   echo "Le canary backend ne repond pas."
-  cat "\$canary_log" || true
   kill "\$canary_pid" >/dev/null 2>&1 || true
   wait "\$canary_pid" >/dev/null 2>&1 || true
   return 1
@@ -827,7 +864,7 @@ rm -f \
 detail "Backup front actuel..."
 if [ -d "\$REMOTE_WEBROOT" ] && [ "\$(ls -A "\$REMOTE_WEBROOT" 2>/dev/null | wc -l)" -gt 0 ]; then
   BK="\$REMOTE_BACKUPS/byl-\$(date +%Y%m%d-%H%M%S).tgz"
-  sudo_run tar -C "\$REMOTE_WEBROOT" -czf "\$BK" .
+  private_backup -C "\$REMOTE_WEBROOT" -czf "\$BK" .
   detail "Backup front: \$BK"
 else
   detail "Pas de front existant a sauvegarder."
@@ -836,7 +873,7 @@ fi
 detail "Backup backend actuel..."
 if [ -f "\$REMOTE_BACKEND/app.js" ] && [ -f "\$REMOTE_BACKEND/package.json" ]; then
   BK_BACKEND="\$REMOTE_BACKUPS/byl-backend-\$(date +%Y%m%d-%H%M%S).tgz"
-  sudo_run tar \
+  private_backup \
     --exclude "./node_modules" \
     --exclude "./*.log" \
     -C "\$REMOTE_BACKEND" \
@@ -891,7 +928,7 @@ rollback_release() {
   echo
   echo "Rollback automatique en cours..."
 
-  if [ -n "\$BK_BACKEND" ] && [ -f "\$BK_BACKEND" ]; then
+  if [ -n "\$BK_BACKEND" ] && sudo_run test -f "\$BK_BACKEND"; then
     echo "Restauration backend: \$BK_BACKEND"
     sudo_run find "\$REMOTE_BACKEND" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
     sudo_run tar -C "\$REMOTE_BACKEND" -xzf "\$BK_BACKEND"
@@ -910,7 +947,7 @@ rollback_release() {
   if [ -n "\$PREVIOUS_FRONT_TARGET" ] && [ -d "\$PREVIOUS_FRONT_TARGET" ]; then
     echo "Restauration atomique du front: \$PREVIOUS_FRONT_TARGET"
     activate_front_release "\$PREVIOUS_FRONT_TARGET"
-  elif [ -n "\$BK" ] && [ -f "\$BK" ]; then
+  elif [ -n "\$BK" ] && sudo_run test -f "\$BK"; then
     local rollback_front="\${REMOTE_FRONT_RELEASES}/rollback-${ts}"
     echo "Restauration du backup front: \$BK"
     sudo_run rm -rf "\$rollback_front"
@@ -1025,8 +1062,7 @@ if [ "\$api_ready" != true ]; then
   echo "Statut PM2:"
   pm2 status || true
   echo
-  echo "Logs byl-api:"
-  pm2 logs byl-api --lines 80 --nostream || true
+  echo "Consulter les journaux de byl-api directement sur le serveur."
   echo
   echo "Ports en ecoute:"
   if command -v ss >/dev/null 2>&1; then
