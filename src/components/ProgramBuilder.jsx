@@ -1,3 +1,10 @@
+import { attachSwipe } from "./session/metricSwipe.js";
+import "./ProgramBuilderMotion.css";
+import { builderClientChoices, builderClientLabel } from "../utils/builderClientLabel";
+import { BuilderModalContent, GoalMenu, SlidingChoices } from "./BuilderSettingsMotion";
+import { startEdgeScroll } from "./builderEdgeScroll";
+import { movedIndex, useBuilderSessionMotion, useBuilderTabMotion } from "./useBuilderSessionMotion";
+import { captureOutgoing, createCardMotion } from "./builderCardMotion";
 import TempoInput from "./TempoInput";
 import { PROGRAM_GOALS } from "../utils/programGoals";
 import { builderControlsCopy } from "../i18n/builderControlsCopy";
@@ -24,7 +31,7 @@ import {
   Box,
   Button,
   Input,
-  Select,
+  usePrefersReducedMotion,
   VStack,
   Text,
   HStack,
@@ -37,7 +44,6 @@ import {
   FormLabel,
   Modal,
   ModalOverlay,
-  ModalContent,
   ModalHeader,
   ModalCloseButton,
   ModalBody,
@@ -100,7 +106,6 @@ import {
 } from "react-icons/md";
 import { FiMoreVertical, FiLink, FiCornerUpRight } from "react-icons/fi";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { RxDragHandleDots2 } from "react-icons/rx";
 import ClientCreation from "./ClientCreation";
 import { useAuth } from "../AuthContext";
 import { useTranslation } from "react-i18next";
@@ -127,17 +132,6 @@ import PageBackButton from "./ui/PageBackButton";
 /* ------------------ utils ------------------ */
 const PROGRAM_SAVE_TIMEOUT_MS = 5000;
 const PROGRAM_SYNC_TIMEOUT_MS = 12000;
-const MOBILE_EXERCISE_AUTO_SCROLLER_OPTIONS = {
-  startFromPercentage: 0.18,
-  maxScrollAtPercentage: 0.035,
-  maxPixelScroll: 10,
-  ease: (percentage) => percentage ** 2.4,
-  durationDampening: {
-    accelerateAt: 650,
-    stopDampeningAt: 1800,
-  },
-};
-
 function saveWithTimeout(request, timeoutMs = PROGRAM_SAVE_TIMEOUT_MS) {
   let timeoutId;
   const timeout = new Promise((_, reject) => {
@@ -171,37 +165,6 @@ function useRafCallback(fn) {
     },
     [fn]
   );
-}
-
-const BUILDER_SCROLL_SELECTOR = "[data-builder-scroll-container='true'], [data-builder-main-scroll='true']";
-
-function getDragClientY(event) {
-  const touch = event?.touches?.[0] || event?.changedTouches?.[0];
-  return typeof touch?.clientY === "number" ? touch.clientY : event?.clientY;
-}
-
-function getBuilderScrollTarget(pointerY) {
-  if (typeof document === "undefined") return null;
-
-  const candidates = Array.from(document.querySelectorAll(BUILDER_SCROLL_SELECTOR)).filter(
-    (el) => el.scrollHeight > el.clientHeight + 4
-  );
-
-  const containing = candidates.find((el) => {
-    const rect = el.getBoundingClientRect();
-    return pointerY >= rect.top && pointerY <= rect.bottom;
-  });
-
-  return containing || candidates[0] || document.scrollingElement || document.documentElement;
-}
-
-function scrollBuilderTargetBy(target, delta) {
-  if (!target || !delta) return;
-  if (target === document.scrollingElement || target === document.documentElement || target === document.body) {
-    window.scrollBy(0, delta);
-    return;
-  }
-  target.scrollTop += delta;
 }
 
 /** petites utils */
@@ -1826,6 +1789,7 @@ const StepperInput = memo(function StepperInput({
     [emptyWhenZero, precision]
   );
   const [txt, setTxt] = useState(displayText(value));
+  const [roll, setRoll] = useState(null);
   const stepperBtnBg = useColorModeValue("transparent", "transparent");
   const stepperBtnHoverBg = useColorModeValue("gray.100", "whiteAlpha.100");
   const stepperBtnBorder = useColorModeValue("gray.200", "whiteAlpha.200");
@@ -1849,6 +1813,24 @@ const StepperInput = memo(function StepperInput({
     [max, min, onChange, precision]
   );
 
+  const wheel = useRef(null);
+  const dial = useRef({ verticalOnly: true, onStart: () => setRoll(null) });
+  React.useLayoutEffect(() => {
+    dial.current.params = {
+      value: Number(value) > 0 ? Number(value) : Number(suggestedValue) || 0,
+      minimum: min ?? -Infinity,
+      maximum: max,
+      step,
+      format: n => toDisplayString(n, precision),
+      onChange: n => commit(String(n)),
+    };
+  });
+  useEffect(() => {
+    const controller = new AbortController();
+    attachSwipe(wheel.current, dial.current, controller.signal);
+    return () => controller.abort();
+  }, []);
+
   const bump = useCallback(
     (dir) => {
       const currentValue = Number(value) || 0;
@@ -1860,6 +1842,14 @@ const StepperInput = memo(function StepperInput({
         const p = 10 ** precision;
         v = Math.round(v * p) / p;
       }
+      if (v !== cur && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const slots = [cur - dir * step, cur, v, v + dir * step].map((number, index) => {
+          const n = Number(number.toFixed(8));
+          if ((min != null && n < min) || (max != null && n > max)) return null;
+          return { offset: index - 1, text: toDisplayString(n, precision) };
+        });
+        setRoll({ dir, slots, target: v });
+      }
       onChange(v);
     },
     [max, min, onChange, precision, step, suggestedValue, value]
@@ -1867,23 +1857,46 @@ const StepperInput = memo(function StepperInput({
 
   return (
     <HStack spacing={2} w={w}>
-      <Input
-        value={txt}
-        onChange={(e) => {
-          e.stopPropagation();
-          setTxt(e.target.value);
-          commit(e.target.value);
-        }}
-        onMouseDown={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-        onBlur={() => setTxt(displayText(value))}
-        bg={bg}
-        borderColor={borderColor}
-        isDisabled={disabled}
-        inputMode="decimal"
-        placeholder={placeholder}
-        _placeholder={{ color: "green.500", opacity: 0.9, fontWeight: "600" }}
-      />
+      <Box position="relative" minW={0} flex="1" className="builder-dial">
+        <Input
+          textAlign="center"
+          h="64px"
+          onFocus={() => setRoll(null)}
+          onKeyDown={event => {
+            if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+            event.preventDefault();
+            bump(event.key === "ArrowUp" ? 1 : -1);
+          }}
+          value={txt}
+          onChange={(e) => {
+            e.stopPropagation();
+            setRoll(null);
+            setTxt(e.target.value);
+            commit(e.target.value);
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onBlur={() => setTxt(displayText(value))}
+          bg={bg}
+          borderColor={borderColor}
+          isDisabled={disabled}
+          inputMode="decimal"
+          placeholder={placeholder}
+          _placeholder={{ color: "green.500", opacity: 0.9, fontWeight: "600" }}
+        />
+        <span className="builder-swipe" aria-hidden="true"><span ref={wheel} /></span>
+        {roll && (
+          <span key={roll.dir + ":" + roll.target} className="builder-dial-wheel" aria-hidden="true">
+            {roll.slots.map(slot => slot && (
+              <span
+                key={slot.offset}
+                onAnimationEnd={slot.offset === 1 ? () => setRoll(null) : undefined}
+                style={{ "--from": slot.offset * roll.dir, "--to": (slot.offset - 1) * roll.dir }}
+              >{slot.text}</span>
+            ))}
+          </span>
+        )}
+      </Box>
       <Flex
         direction="column"
         gap={1}
@@ -2064,7 +2077,7 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                       </Badge>
                     )}
                   </HStack>
-                  <Box overflowX="auto">
+                  <Box data-card-scroll="" overflowX="auto">
                     <Table size="sm" minW="320px" sx={{ "th, td": { fontSize: "xs", px: 3, py: 1.5 } }}>
                       <Thead>
                         <Tr>
@@ -2119,7 +2132,7 @@ function BuilderExerciseHistoryPanel({ items = [], loading = false, textMute, t,
                       </HStack>
 
                       {sets.length > 0 && columns.length > 0 && (
-                        <Box overflowX="auto">
+                        <Box data-card-scroll="" overflowX="auto">
                           <Table size="sm" minW="360px" sx={{ "th, td": { fontSize: "xs", px: 2, py: 1.5 } }}>
                             <Thead>
                               <Tr>
@@ -2236,6 +2249,8 @@ const ExerciseCardRow = memo(
 
     return (
       <Box
+        position="relative"
+        className="builder-exercise-card"
         bg={cardBg}
         p={{ base: 4, md: 5 }}
         borderRadius="22px"
@@ -2246,6 +2261,18 @@ const ExerciseCardRow = memo(
         borderColor={border}
         overflow="visible"
       >
+        <Box
+          {...dragHandleProps}
+          className="builder-card-handle"
+          aria-label={`${t("programBuilder.exercise.label", "Exercice")} ${displayLabel} · ${ex.nom}`}
+          position="absolute"
+          inset={0}
+          borderRadius="inherit"
+          _focusVisible={{ boxShadow: "outline" }}
+          cursor="grab"
+          userSelect="none"
+          _active={{ cursor: "grabbing" }}
+        />
         <Flex
           w="100%"
           align="center"
@@ -2254,20 +2281,6 @@ const ExerciseCardRow = memo(
           flexWrap="wrap"
         >
           <Flex flex="1 1 210px" minW={0} align="center" gap={2}>
-            <Box
-              {...dragHandleProps}
-              cursor="grab"
-              color={textMute}
-              flex="0 0 auto"
-              userSelect="none"
-              sx={{ touchAction: "none" }}
-              _active={{ cursor: "grabbing" }}
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-            >
-              <RxDragHandleDots2 size={22} />
-            </Box>
-
             <VStack align="start" spacing={0.5} minW={0}>
               <Text
                 fontSize="xs"
@@ -2278,7 +2291,7 @@ const ExerciseCardRow = memo(
               >
                 {t("programBuilder.exercise.label", "Exercice")} {displayLabel}
               </Text>
-              <Text fontSize="lg" fontWeight="600" overflowWrap="anywhere" lineHeight="short">
+              <Text data-motion-title="" fontSize="lg" fontWeight="600" overflowWrap="anywhere" lineHeight="short">
                 {ex.nom}
               </Text>
               {ex.cycleVariation?.proposed && <Badge colorScheme="blue">{({ fr: 'Nouvel exercice', en: 'New exercise', es: 'Nuevo ejercicio', it: 'Nuovo esercizio', de: 'Neue Übung', ru: 'Новое упражнение', ar: 'تمرين جديد' })[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || 'New exercise'}</Badge>}
@@ -2299,7 +2312,7 @@ const ExerciseCardRow = memo(
                   <MenuButton as={IconButton} icon={<FiCornerUpRight />} size="sm" minW="44px" minH="44px"
                     variant="ghost" aria-label={t("programBuilder.actions.moveTo")} />
                 </Tooltip>
-                <Portal><MenuList>
+                <Portal><MenuList className="builder-popup">
                   {sectionDefs.filter(({ key }) => key !== currentSection).map(({ key, labelKey }) => (
                     <MenuItem key={key} minH="44px" onClick={() => onMoveTo(currentSection, key, index)}>{t(labelKey)}</MenuItem>
                   ))}
@@ -2596,7 +2609,7 @@ const ExerciseCardRow = memo(
                 </Button>
               </HStack>
 
-              <Box overflowX="auto" w="100%" maxW="100%">
+              <Box data-card-scroll="" overflowX="auto" w="100%" maxW="100%">
                 <Table size="sm" variant="simple" minW="560px">
                   <Thead>
                     <Tr>
@@ -2865,6 +2878,7 @@ const ExerciseCardRow = memo(
 /* ===================== Component ===================== */
 
 export default function ProgramBuilder({
+  bankSource,
   selectedExercises = [],
   setSelectedExercises = () => {},
   replaceIndex,
@@ -2947,6 +2961,7 @@ export default function ProgramBuilder({
 
   const draftScope = `program-builder:${user?.uid || 'anonymous'}:${adminCoachId || ''}:new:`;
   const draftKey = field => isNewRoute && !programId ? draftScope + field : null;
+  const reduceSettingsMotion = usePrefersReducedMotion();
   const [programSettingsOpen, setProgramSettingsOpen] = useState(false);
   const [programName, setProgramName] = useSessionDraft(draftKey('name'), "");
   const [preparedClientId, setPreparedClientId] = useState(null);
@@ -3418,13 +3433,10 @@ export default function ProgramBuilder({
     loadAssignableClients();
   }, [loadAssignableClients]);
 
-  const filtered = useMemo(() => {
-    const q = deferredSearch.trim().toLowerCase();
-    if (!q) return clients;
-    return clients.filter((c) =>
-      [c.nom, c.prenom, c.fullName, c.name, c.firstName, c.lastName, c.email].some((f) => typeof f === "string" && f.toLowerCase().includes(q))
-    );
-  }, [clients, deferredSearch]);
+  const filtered = useMemo(
+    () => builderClientChoices(clients, deferredSearch),
+    [clients, deferredSearch]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -3496,11 +3508,22 @@ export default function ProgramBuilder({
     sessions,
   ]);
 
+  const [arrival, setArrival] = useState(null);
+  const cardMotion = useMemo(createCardMotion, []);
+  React.useLayoutEffect(() => cardMotion.cancel, [cardMotion, activeTab, currentSection]);
+  const exerciseListRef = useRef(null);
+
   /* --------- Ajout / Remplacement depuis la banque --------- */
   useEffect(() => {
     if (!selectedExercises.length) return;
 
+    const ids = selectedExercises.map(() => uid());
+    const source = bankSource?.current;
+    if (bankSource) bankSource.current = null;
+    const outgoing = replaceIndex !== null && ids.length === 1
+      ? captureOutgoing(exerciseListRef.current, replaceIndex) : null;
     startTransition(() => {
+      setArrival({ ids, source, outgoing });
       setSessions((prev) => {
         const next = [...prev];
         const s = { ...next[activeTab] };
@@ -3531,12 +3554,12 @@ export default function ProgramBuilder({
             Object.assign(incoming, ensureSetsLengthPure(incoming));
           }
 
-          incoming.id = uid();
+          incoming.id = ids[0];
           list[replaceIndex] = incoming;
         } else {
-          selectedExercises.forEach((ex) => {
+          selectedExercises.forEach((ex, index) => {
             const item = normalizeExercise(ex, programmeGoal);
-            item.id = uid();
+            item.id = ids[index];
             list.push(item);
           });
         }
@@ -3554,6 +3577,7 @@ export default function ProgramBuilder({
     });
   }, [
     selectedExercises,
+    bankSource,
     activeTab,
     currentSection,
     replaceIndex,
@@ -4007,9 +4031,37 @@ export default function ProgramBuilder({
   };
 
   /* --------- DnD --------- */
+  const { strip, panel, prepare, prepareRemoval, cancel, drop } = useBuilderSessionMotion(activeTab, sessions, exerciseListRef);
+  const [manualScroll, setManualScroll] = useState(false);
+  const dragY = useRef(null);
+  const sectionMotion = useBuilderTabMotion(
+    sectionDefs.findIndex(section => section.key === currentSection), exerciseListRef
+  );
+
+  function selectSession(index, { duplicate = false } = {}) {
+    if (activeTab === index) return;
+    sectionMotion.cancel();
+    if (duplicate) cancel();
+    else prepare(index);
+    setExpandedIndex(null);
+    setReplaceIndex?.(null);
+    setActiveTab(index);
+  }
+
+  function beforeDrag() {
+    sectionMotion.cancel();
+    cancel();
+    cardMotion.cancel();
+  }
+
   const onDragEndSessions = useCallback(
     (result) => {
-      if (!result.destination) return;
+      if (!result.destination || result.source.index === result.destination.index) return;
+      const from = result.source.index;
+      const to = result.destination.index;
+      drop.current = { session: true, index: to, keyboard: result.mode === "SNAP" };
+      setActiveTab(index => movedIndex(index, from, to));
+      setEditIndex(index => movedIndex(index, from, to));
       setSessions((prev) => {
         const copy = [...prev];
         const [m] = copy.splice(result.source.index, 1);
@@ -4018,7 +4070,7 @@ export default function ProgramBuilder({
       });
       markDirty();
     },
-    [t, markDirty]
+    [t, markDirty, setActiveTab, setSessions, drop]
   );
 
   const onDragEndExercises = useCallback(
@@ -4128,6 +4180,12 @@ export default function ProgramBuilder({
     },
     [activeTab, currentSection, markDirty]
   );
+
+  const deleteWithMotion = useCallback(index => {
+    const outgoing = captureOutgoing(exerciseListRef.current, index, true);
+    setArrival({ outgoing });
+    onDeleteExercise(index);
+  }, [onDeleteExercise]);
 
   const onToggleExpand = useCallback((eIdx) => {
     setExpandedIndex((prev) => (prev === eIdx ? null : eIdx));
@@ -4279,88 +4337,19 @@ export default function ProgramBuilder({
     currentSection,
   ]);
 
-  const exerciseDragAutoScrollRef = useRef({ active: false, pointerY: null, frame: 0 });
+  // Consume the event once. Sorting, restoring a draft or changing tabs must
+  // never replay an arrival, and DnD owns the transform of the outer node.
+  React.useLayoutEffect(() => {
+    if (!arrival) return;
+    setArrival(null);
+    cardMotion.show(exerciseListRef.current, arrival);
+  }, [arrival, cardMotion]);
 
-  const updateExerciseDragPointer = useCallback((event) => {
-    const clientY = getDragClientY(event);
-    if (typeof clientY === "number") {
-      exerciseDragAutoScrollRef.current.pointerY = clientY;
-    }
-  }, []);
-
-  const tickExerciseDragAutoScroll = useCallback(() => {
-    const state = exerciseDragAutoScrollRef.current;
-    if (!state.active) {
-      state.frame = 0;
-      return;
-    }
-
-    const pointerY = state.pointerY;
-    if (typeof pointerY === "number" && typeof window !== "undefined") {
-      const target = getBuilderScrollTarget(pointerY);
-      const rect =
-        target && target !== document.scrollingElement && target !== document.documentElement
-          ? target.getBoundingClientRect()
-          : { top: 0, bottom: window.innerHeight, height: window.innerHeight };
-
-      const compactViewport = window.matchMedia?.("(max-width: 767px)")?.matches;
-      const edge = compactViewport
-        ? Math.min(125, Math.max(76, rect.height * 0.16))
-        : Math.min(190, Math.max(90, rect.height * 0.24));
-      let direction = 0;
-      let intensity = 0;
-
-      if (pointerY < rect.top + edge) {
-        direction = -1;
-        intensity = (rect.top + edge - pointerY) / edge;
-      } else if (pointerY > rect.bottom - edge) {
-        direction = 1;
-        intensity = (pointerY - (rect.bottom - edge)) / edge;
-      }
-
-      if (direction) {
-        const minimumSpeed = compactViewport ? 5 : 12;
-        const maximumSpeed = compactViewport ? 28 : 58;
-        const speed =
-          direction *
-          Math.max(minimumSpeed, Math.round(Math.min(1, intensity) ** 1.45 * maximumSpeed));
-        scrollBuilderTargetBy(target, speed);
-      }
-    }
-
-    state.frame = requestAnimationFrame(tickExerciseDragAutoScroll);
-  }, []);
-
+  const stopScroll = useRef(null);
   const stopExerciseDragAutoScroll = useCallback(() => {
-    const state = exerciseDragAutoScrollRef.current;
-    state.active = false;
-    state.pointerY = null;
-    if (state.frame) {
-      cancelAnimationFrame(state.frame);
-      state.frame = 0;
-    }
-    if (typeof window !== "undefined") {
-      window.removeEventListener("pointermove", updateExerciseDragPointer);
-      window.removeEventListener("mousemove", updateExerciseDragPointer);
-      window.removeEventListener("touchmove", updateExerciseDragPointer);
-    }
-  }, [updateExerciseDragPointer]);
-
-  const startExerciseDragAutoScroll = useCallback(() => {
-    if (typeof window === "undefined") return;
-    // @hello-pangea/dnd possède déjà son propre auto-scroll tactile. En lancer
-    // un second sur mobile doublait la vitesse et rendait le dépôt imprécis.
-    if (window.matchMedia?.("(pointer: coarse), (max-width: 767px)")?.matches) return;
-    const state = exerciseDragAutoScrollRef.current;
-    state.active = true;
-    state.pointerY = null;
-    window.addEventListener("pointermove", updateExerciseDragPointer, { passive: true });
-    window.addEventListener("mousemove", updateExerciseDragPointer, { passive: true });
-    window.addEventListener("touchmove", updateExerciseDragPointer, { passive: true });
-    if (!state.frame) {
-      state.frame = requestAnimationFrame(tickExerciseDragAutoScroll);
-    }
-  }, [tickExerciseDragAutoScroll, updateExerciseDragPointer]);
+    stopScroll.current?.();
+    stopScroll.current = null;
+  }, []);
 
   useEffect(() => stopExerciseDragAutoScroll, [stopExerciseDragAutoScroll]);
 
@@ -4424,6 +4413,8 @@ export default function ProgramBuilder({
       return (
         <Box
           ref={drProv.innerRef}
+          data-builder-lift={isDragging ? "exercise" : undefined}
+          data-builder-row={isClone ? undefined : ex.id}
           data-tour={!isClone && eIdx === 0 ? "builder-demo-exercise" : undefined}
           {...drProv.draggableProps}
           style={style}
@@ -4452,7 +4443,7 @@ export default function ProgramBuilder({
             onMoveTo={moveExerciseTo}
             onReplaceToggle={onReplaceToggle}
             replaceIndex={replaceIndex}
-            onDelete={onDeleteExercise}
+            onDelete={deleteWithMotion}
             onDuplicate={onDuplicateExercise}
             onToggleExpand={onToggleExpand}
             expanded={expandedIndex === eIdx}
@@ -4499,7 +4490,7 @@ export default function ProgramBuilder({
       moveExerciseTo,
       onAddSet,
       onChangeNotes,
-      onDeleteExercise,
+      deleteWithMotion,
       onDuplicateExercise,
       onDeleteSet,
       onFillFromGlobals,
@@ -4529,16 +4520,20 @@ export default function ProgramBuilder({
   const handleDragEndExercises = useCallback(
     (res) => {
       stopExerciseDragAutoScroll();
-      if (!res.destination) return;
+      if (!res.destination || res.source.index === res.destination.index) return;
+      const from = res.source.index;
+      const to = res.destination.index;
+      drop.current = { index: to };
+      setExpandedIndex(index => movedIndex(index, from, to));
+      setReplaceIndex?.(index => movedIndex(index, from, to));
       const secKey = sessions[activeTab]?.useSections ? currentSection : null;
       onDragEndExercises(res, activeTab, secKey);
     },
-    [sessions, activeTab, currentSection, onDragEndExercises, stopExerciseDragAutoScroll]
+    [sessions, activeTab, currentSection, onDragEndExercises, stopExerciseDragAutoScroll, drop, setReplaceIndex]
   );
 
   const ctaSize = useBreakpointValue({ base: "sm", md: "md" });
   const ctaPx = useBreakpointValue({ base: 4, md: 6 });
-  const useMobileExerciseAutoScroller = useBreakpointValue({ base: true, md: false }) ?? false;
   const progressionDeloadBg = useColorModeValue("green.50", "rgba(34,197,94,0.12)");
   const progressionStrategyOptions = useMemo(
     () => [
@@ -4600,7 +4595,7 @@ export default function ProgramBuilder({
           maxWidth: "100%",
           gridColumn: "1 / -1",
           gridArea: "1 / 1 / -1 / -1",
-          overflowX: "hidden",
+          overflowX: "clip",
           overflowY: "visible",
         },
       }}
@@ -4675,16 +4670,24 @@ export default function ProgramBuilder({
             </Flex>
             <Flex gap={3} wrap="wrap" align="flex-end" mb={3}>
               <Box flex="2 1 230px" minW={0}>
-                <Text as="label" htmlFor="builder-program-goal" display="block" fontSize="sm" fontWeight="semibold" color={textMute} mb={1}>
+                <Text as="label" htmlFor="menu-button-builder-program-goal" display="block" fontSize="sm" fontWeight="semibold" color={textMute} mb={1}>
                   {t("programBuilder.header.goal")}
                 </Text>
-              <Select id="builder-program-goal" value={programmeGoal} placeholder={controlsCopy.chooseGoal}
-                onChange={event => { setProgrammeGoal(event.target.value); setObjectifUI(event.target.value); markDirty(); }}
-                bg={cardBg} borderRadius="full" borderColor={border} minW={0} w="100%" h="44px" isDisabled={!isCoach}>
-                {programmeGoal && !PROGRAM_GOALS.some(goal => goal.value === programmeGoal) && <option value={programmeGoal}>{programmeGoal}</option>}
-                {PROGRAM_GOALS.map(goal => <option key={goal.value} value={goal.value}>{t(`autoQ.goals.${goal.labelKey}`)}</option>)}
-              </Select>
-
+                <GoalMenu
+                  value={programmeGoal}
+                  options={[
+                    { value: "", label: controlsCopy.chooseGoal },
+                    ...(programmeGoal && !PROGRAM_GOALS.some(goal => goal.value === programmeGoal)
+                      ? [{ value: programmeGoal, label: programmeGoal }] : []),
+                    ...PROGRAM_GOALS.map(goal => ({ value: goal.value, label: t(`autoQ.goals.${goal.labelKey}`) })),
+                  ]}
+                  onChange={value => {
+                    setProgrammeGoal(value);
+                    setObjectifUI(value);
+                    markDirty();
+                  }}
+                  bg={cardBg} border={border} disabled={!isCoach || validatingCycle}
+                />
               </Box>
               <Box flex="1 1 170px" minW={0}>
                 <Text as="label" htmlFor="builder-active-weeks" display="block" fontSize="sm" fontWeight="semibold" color={textMute} mb={1}>
@@ -4731,7 +4734,10 @@ export default function ProgramBuilder({
             <Box display="grid" gridTemplateColumns="44px minmax(0, 1fr)" alignItems="center" columnGap={2}>
             <Tooltip label={t("programBuilder.header.settings")} hasArrow>
               <IconButton
-                icon={<MdSettings />}
+                icon={<MdSettings style={{
+                  transform: programSettingsOpen ? "rotate(90deg)" : "rotate(0deg)",
+                  transition: reduceSettingsMotion ? "none" : programSettingsOpen ? "transform 760ms ease-in-out" : "transform 420ms ease",
+                }} />}
                 aria-label={t("programBuilder.header.settings")}
                 aria-expanded={programSettingsOpen}
                 aria-controls="builder-program-settings"
@@ -4742,7 +4748,12 @@ export default function ProgramBuilder({
                 onClick={() => setProgramSettingsOpen(open => !open)}
               />
             </Tooltip>
-            <Collapse in={programSettingsOpen} style={{ gridColumn: "1 / -1", gridRow: 2 }}>
+            <Collapse in={programSettingsOpen} animateOpacity
+              transition={{
+                enter: { duration: reduceSettingsMotion ? 0 : .76, ease: [.38, .08, .28, 1] },
+                exit: { duration: reduceSettingsMotion ? 0 : .34 },
+              }}
+              style={{ gridColumn: "1 / -1", gridRow: 2 }}>
               <Box id="builder-program-settings" borderTop="1px solid" borderColor={border} mb={3}>
               <Box py={3}>
                 <Box display="grid" gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 180px), 1fr))" gap={2} mb={2}>
@@ -4753,17 +4764,10 @@ export default function ProgramBuilder({
                   ].map(group => (
                     <Flex key={group.key} minW={0} align="center" justify="space-between" gap={2}>
                       <Text id={`builder-unit-${group.key}`} fontSize="sm" fontWeight="semibold" color={textMute}>{group.label}</Text>
-                      <Flex role="group" aria-labelledby={`builder-unit-${group.key}`} gap={0} p={0.5} bg={subBg} border="1px solid" borderColor={border} borderRadius="full">
-                        {group.options.map(([value, label]) => (
-                          <Button key={value} flex={1} minW="44px" minH="44px" px={3} size="sm" borderRadius="full"
-                            variant={group.value === value ? "solid" : "ghost"}
-                            colorScheme={group.value === value ? "blue" : "gray"}
-                            aria-pressed={group.value === value}
-                            onClick={() => group.set(value)}>
-                            {label}
-                          </Button>
-                        ))}
-                      </Flex>
+                      <SlidingChoices role="group" aria-labelledby={`builder-unit-${group.key}`}
+                        p={0.5} bg={subBg} border="1px solid" borderColor={border} borderRadius="full"
+                        options={group.options.map(([key, label]) => ({ key, label }))}
+                        value={group.value} onChange={group.set} />
                     </Flex>
                   ))}
                 </Box>
@@ -4796,28 +4800,12 @@ export default function ProgramBuilder({
                 )}
 
                 {(autoProgressionEnabled || (canChooseMode && progressionMode === "assisted")) && (
-                  <>
-
-                    <HStack spacing={1} wrap="wrap" marginInlineStart="auto">
-
-                      {progressionStrategyOptions.map((option) => (
-                        <Tooltip key={option.key} label={option.detail}>
-                          <Button
-                            size="sm" minH="44px" px={3}
-                            aria-pressed={progressionStrategy === option.key}
-                            variant={progressionStrategy === option.key ? "solid" : "outline"}
-                            colorScheme={progressionStrategy === option.key ? "blue" : "gray"}
-                            borderRadius="full"
-                            onClick={() => {
-                              setProgressionStrategy(option.key);
-                              markDirty();
-                            }}
-                            isDisabled={!isCoach}
-                          >
-                            {option.label}
-                          </Button>
-                        </Tooltip>
-                      ))}
+                    <SlidingChoices gap={1} wrap="wrap" marginInlineStart="auto"
+                      options={progressionStrategyOptions} value={progressionStrategy} disabled={!isCoach}
+                      onChange={key => {
+                        setProgressionStrategy(key);
+                        markDirty();
+                      }}>
                       <Badge colorScheme="gray" borderRadius="full">
                         {isAssignedClientProgram
                           ? t("programBuilder.progression.assignedMode", "client")
@@ -4833,8 +4821,7 @@ export default function ProgramBuilder({
                           onClick={autoProgressionImpactModal.onOpen}
                         />
                       </Tooltip>
-                    </HStack>
-                  </>
+                    </SlidingChoices>
                 )}
                 </Flex>
               </Box>
@@ -4876,16 +4863,20 @@ export default function ProgramBuilder({
             </Box>
           </Box>
 
-          <Box data-tour="builder-sessions" borderBottom="1px solid" borderColor={border} pb={2} minW={0}>
-          <DragDropContext onDragEnd={onDragEndSessions}>
+          <Box data-tour="builder-sessions" position="relative" borderBottom="1px solid" borderColor={border} pb={2} minW={0}>
+          <DragDropContext onBeforeCapture={beforeDrag} onDragEnd={onDragEndSessions}>
             <Droppable droppableId="sessions" direction="horizontal">
               {(provided) => (
                 <HStack
-                  ref={provided.innerRef}
+                  ref={node => {
+                    provided.innerRef(node);
+                    strip.current = node;
+                  }}
                   {...provided.droppableProps}
                   spacing={2}
-                  wrap={{ base: "nowrap", md: "wrap" }}
-                  overflowX={{ base: "auto", md: "visible" }}
+                  wrap="nowrap"
+                  overflowX="auto"
+                  isolation="isolate"
                   sx={{ scrollbarWidth: "thin" }}
                   px={1}
                   py={2}
@@ -4893,8 +4884,12 @@ export default function ProgramBuilder({
                 >
                   {sessions.map((s, i) => (
                     <Draggable key={i} draggableId={`sess-${i}`} index={i}>
-                      {(prov) => (
+                      {(prov, snapshot) => (
                         <Tag
+                          data-session-tag=""
+                          data-builder-lift={snapshot.isDragging && !snapshot.isDropAnimating ? "session" : undefined}
+                          position="relative"
+                          aria-pressed={i === activeTab}
                           ref={prov.innerRef}
                           {...prov.draggableProps}
                           {...prov.dragHandleProps}
@@ -4903,8 +4898,15 @@ export default function ProgramBuilder({
                           colorScheme="gray"
                           flexShrink={0}
                           cursor="pointer"
-                          onClick={() => setActiveTab(i)}
-                          bg={i === activeTab ? subBg : cardBg}
+                          onClick={event => {
+                            if (!event.defaultPrevented) selectSession(i);
+                          }}
+                          onKeyDown={event => {
+                            if (event.key === "Enter" && event.target === event.currentTarget && !snapshot.isDragging) {
+                              selectSession(i);
+                            }
+                          }}
+                          bg={cardBg}
                           color="inherit"
                           overflow="visible"
                           maxW="100%"
@@ -4912,13 +4914,18 @@ export default function ProgramBuilder({
                           px={3}
                           borderRadius="full"
                           border="1px solid"
-                          borderColor={i === activeTab ? "blue.400" : border}
+                          borderColor={i === activeTab ? "transparent" : border}
                           boxShadow="none"
                           _hover={{
                             bg: i === activeTab ? subBg : hoverRow,
                           }}
                         >
-                          <HStack spacing={1} maxW="100%" minW={0}>
+                          {i === activeTab && (
+                            <Box as="span" data-session-pill="" aria-hidden="true" pointerEvents="none"
+                              position="absolute" inset="-1px" transformOrigin="left center" zIndex={1}
+                              borderRadius="full" border="1px solid" borderColor="blue.400" bg={subBg} />
+                          )}
+                          <HStack spacing={1} maxW="100%" minW={0} position="relative" zIndex={2}>
                             {editIndex === i ? (
                               <Input
                                 size="sm"
@@ -4999,13 +5006,18 @@ export default function ProgramBuilder({
                                 )}
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  prepareRemoval(i);
                                   setSessions((prev) =>
                                     applyAutoSessionNumbering(
                                       prev.filter((_, idx) => idx !== i),
                                       t
                                     )
                                   );
-                                  if (activeTab === i) setActiveTab(0);
+                                  if (activeTab === i) {
+                                    setExpandedIndex(null);
+                                    setReplaceIndex?.(null);
+                                    setActiveTab(0);
+                                  } else if (activeTab > i) setActiveTab(activeTab - 1);
                                   markDirty();
                                 }}
                               />
@@ -5018,6 +5030,7 @@ export default function ProgramBuilder({
                   {provided.placeholder}
                   {isCoach && (
                     <Button
+                      data-session-add=""
                       size="sm"
                       minH="44px"
                       flexShrink={0}
@@ -5054,7 +5067,7 @@ export default function ProgramBuilder({
           </Box>
 
           {sessions[activeTab] && (
-            <Box mt={3} minW={0}>
+            <Box ref={panel} mt={3} minW={0}>
               <HStack data-tour="builder-sections" justify="space-between" mb={2} wrap="wrap" gap={2}>
                 <Text fontWeight="semibold" color={textMute}>
                   {t("programBuilder.totalTime", "Temps total")} : {totalTime}
@@ -5064,7 +5077,8 @@ export default function ProgramBuilder({
                   <Button
                     size="sm"
                     leftIcon={<MdContentCopy />}
-                    onClick={() => {
+                    onClick={event => {
+                      const source = event.currentTarget.getBoundingClientRect();
                       const clone = structuredClone(sessions[activeTab]);
                       clone.name = "";
                       const regen = (arr = []) => arr.map((ex) => ({ ...ex, id: uid() }));
@@ -5076,6 +5090,8 @@ export default function ProgramBuilder({
                         clone.exercises = regen(clone.exercises || []);
                       }
                       setSessions((prev) => applyAutoSessionNumbering([...prev, clone], t));
+                      selectSession(sessions.length, { duplicate: true });
+                      drop.current = { session: true, index: sessions.length, source, label: t("programBuilder.sessionN", "Séance {{n}}", { n: sessions.length + 1 }) };
                       markDirty();
                     }}
                     variant="ghost"
@@ -5088,36 +5104,55 @@ export default function ProgramBuilder({
               </HStack>
 
               {sessions[activeTab].useSections && (
-                <HStack spacing={2} mb={4} wrap="wrap">
-                  {sectionDefs.map(({ key, labelKey }) => (
+                <HStack ref={sectionMotion.strip} spacing={2} mb={4} wrap="wrap" isolation="isolate">
+                  {sectionDefs.map(({ key, labelKey }, index) => (
                     <Button
                       key={key}
                       size="sm"
                       minH="44px"
-                      onClick={() => setCurrentSection(key)}
-                      variant={currentSection === key ? "outline" : "ghost"}
+                      onClick={() => {
+                        if (currentSection === key) return;
+                        cancel();
+                        sectionMotion.prepare(index);
+                        setExpandedIndex(null);
+                        setReplaceIndex?.(null);
+                        setCurrentSection(key);
+                      }}
+                      variant="ghost"
                       colorScheme="gray"
                       aria-pressed={currentSection === key}
-                      bg={currentSection === key ? subBg : "transparent"}
+                      bg="transparent"
                       borderRadius="full"
                       px={4}
                       _hover={{ bg: hoverRow }}
                     >
-                      {t(labelKey)} ({(sessions[activeTab][key] || []).length})
+                      {currentSection === key && (
+                        <Box as="span" data-session-pill="" aria-hidden="true" pointerEvents="none"
+                          position="absolute" inset={0} transformOrigin="left center" zIndex={1}
+                          borderRadius="full" border="1px solid" borderColor={border} bg={subBg} />
+                      )}
+                      <Box as="span" position="relative" zIndex={2}>
+                        {t(labelKey)} ({(sessions[activeTab][key] || []).length})
+                      </Box>
                     </Button>
                   ))}
                 </HStack>
               )}
 
-              <Box data-tour="builder-exercises">
+              <Box ref={exerciseListRef} data-tour="builder-exercises"
+                onPointerDownCapture={event => { dragY.current = event.clientY; }}
+              >
               <DragDropContext
-                onDragStart={startExerciseDragAutoScroll}
+                onBeforeCapture={({ mode }) => {
+                  beforeDrag();
+                  stopExerciseDragAutoScroll();
+                  setManualScroll(mode === "FLUID");
+                  if (mode === "FLUID" && exerciseListRef.current) {
+                    stopScroll.current = startEdgeScroll(exerciseListRef.current, dragY.current);
+                  }
+                }}
                 onDragEnd={handleDragEndExercises}
-                autoScrollerOptions={
-                  useMobileExerciseAutoScroller
-                    ? MOBILE_EXERCISE_AUTO_SCROLLER_OPTIONS
-                    : undefined
-                }
+                autoScrollerOptions={{ disabled: manualScroll }}
               >
                 <Droppable
                   droppableId={`ex-${activeTab}-${
@@ -5155,13 +5190,14 @@ export default function ProgramBuilder({
           )}
 
           <Modal
+            motionPreset="none"
             isOpen={autoProgressionImpactModal.isOpen}
             onClose={autoProgressionImpactModal.onClose}
             isCentered
             size="md"
           >
             <ModalOverlay />
-            <ModalContent borderRadius="xl" bg={cardBg} maxW={{ base: "calc(100vw - 24px)", md: "520px" }}>
+            <BuilderModalContent borderRadius="xl" bg={cardBg} maxW={{ base: "calc(100vw - 24px)", md: "520px" }}>
               <ModalHeader pb={2} fontSize="lg">
                 {t("programBuilder.progression.impactTitle", "Impact de la progression auto")}
               </ModalHeader>
@@ -5260,12 +5296,12 @@ export default function ProgramBuilder({
                   {t("common.close", "Fermer")}
                 </Button>
               </ModalFooter>
-            </ModalContent>
+            </BuilderModalContent>
           </Modal>
 
-          <Modal isOpen={assignModal.isOpen} onClose={closePublicationDialog} closeOnOverlayClick={!publishingProgram} closeOnEsc={!publishingProgram} isCentered size="lg" scrollBehavior="inside">
+          <Modal motionPreset="none" isOpen={assignModal.isOpen} onClose={closePublicationDialog} closeOnOverlayClick={!publishingProgram} closeOnEsc={!publishingProgram} isCentered size="lg" scrollBehavior="inside">
             <ModalOverlay />
-            <ModalContent borderRadius="xl" bg={cardBg} mx={3}>
+            <BuilderModalContent borderRadius="xl" bg={cardBg} mx={3}>
               <ModalHeader>{!programId || createdForPublication ? publicationText.title : publicationText.existingTitle}</ModalHeader>
               <ModalCloseButton isDisabled={publishingProgram} />
               <ModalBody>
@@ -5291,9 +5327,17 @@ export default function ProgramBuilder({
                   </FormControl>
                   {loadingClients ? <Spinner /> : clientsLoadError ? <Box role="alert"><Text>{publicationText.loadFailed}</Text><Button variant="outline" onClick={loadAssignableClients} isDisabled={publishingProgram}>{publicationText.reload}</Button></Box> : (
                     <List maxH="200px" overflowY="auto" aria-label={publicationText.client}>
-                      {filtered.map(c => <ListItem key={c.id}>
-                        <Button w="full" minH="44px" h="auto" py={2} justifyContent="flex-start" textAlign="start" whiteSpace="normal" variant="ghost" borderRadius="md" aria-pressed={selectedClient?.id === c.id} bg={selectedClient?.id === c.id ? 'actionTint' : undefined} isDisabled={publishingProgram} onClick={() => { pendingContextClientRef.current = null; if (selectedClient?.id !== c.id) setAssignmentPlacement('separate'); setSelectedClient(c); }}>
-                          {[c.prenom || c.firstName, c.nom || c.lastName].filter(Boolean).join(' ') || c.fullName || c.name || c.email}{c.email && (c.prenom || c.nom || c.firstName || c.lastName) ? ` (${c.email})` : ''}
+                      {filtered.map(({ client: c, label }) => <ListItem key={c.id}>
+                        <Button w="full" minH="44px" h="auto" py={2} justifyContent="flex-start"
+                          textAlign="start" whiteSpace="normal" variant="ghost" borderRadius="md"
+                          color="actionInk" _hover={{ bg: hoverRow }} aria-pressed={selectedClient?.id === c.id}
+                          bg={selectedClient?.id === c.id ? "actionTint" : undefined} isDisabled={publishingProgram}
+                          onClick={() => {
+                            pendingContextClientRef.current = null;
+                            if (selectedClient?.id !== c.id) setAssignmentPlacement('separate');
+                            setSelectedClient(c);
+                          }}>
+                          <Text as="span" minW={0} overflowWrap="anywhere" lineHeight="short">{label}</Text>
                         </Button>
                       </ListItem>)}
                       {!filtered.length && <Text>{t("programBuilder.modals.noClient", "Aucun client trouvé.")}</Text>}
@@ -5301,7 +5345,9 @@ export default function ProgramBuilder({
                   )}
                   <Button mt={2} leftIcon={<MdPersonAdd />} variant="ghost" onClick={addClientModal.onOpen} isDisabled={publishingProgram} minH="44px">{t("programBuilder.modals.addClient", "Ajouter un client")}</Button>
                   {selectedClient && <Box mt={3} p={3} borderRadius="lg" bg="actionTint">
-                    <Text fontWeight="600">{publicationText.selected} : {[selectedClient.prenom || selectedClient.firstName, selectedClient.nom || selectedClient.lastName].filter(Boolean).join(' ') || selectedClient.fullName || selectedClient.name || selectedClient.email}</Text>
+                    <Text fontWeight="600" overflowWrap="anywhere">
+                      {publicationText.selected} : {builderClientLabel(selectedClient) || t("coachNutritionJournal.notProvided")}
+                    </Text>
                     <AssignmentPlacement clientId={selectedClient.id} client={selectedClient} value={assignmentPlacement} onChange={setAssignmentPlacement} disabled={publishingProgram} />
                   </Box>}
                   {programId && (hasModifications || activeWeeksDirty) && <Text mt={3}>{publicationText.saveFirst}</Text>}
@@ -5314,12 +5360,12 @@ export default function ProgramBuilder({
                   {publicationMode === 'library' ? publicationText.saveLibrary : createdForPublication && !hasModifications && !activeWeeksDirty ? publicationText.retry : !programId || hasModifications || activeWeeksDirty ? publicationText.saveAssign : publicationText.assign}
                 </Button>
               </ModalFooter>
-            </ModalContent>
+            </BuilderModalContent>
           </Modal>
 
-          <Modal isOpen={draftDialog.isOpen} onClose={draftDialog.onClose} isCentered>
+          <Modal motionPreset="none" isOpen={draftDialog.isOpen} onClose={draftDialog.onClose} isCentered>
             <ModalOverlay />
-            <ModalContent mx={3} bg={cardBg} borderRadius="22px">
+            <BuilderModalContent mx={3} bg={cardBg} borderRadius="22px">
               <ModalHeader>{controlsCopy.draft}</ModalHeader>
               <ModalCloseButton aria-label={controlsCopy.close} />
               <ModalBody><Text>{controlsCopy.draftHelp}</Text></ModalBody>
@@ -5328,22 +5374,23 @@ export default function ProgramBuilder({
                 <Button minH="44px" bg="action" color="white" _hover={{bg:'actionHover'}} isDisabled={!serverDraft.remote}
                   onClick={() => { serverDraft.restore(); draftDialog.onClose(); }}>{controlsCopy.resume}</Button>
               </ModalFooter>
-            </ModalContent>
+            </BuilderModalContent>
           </Modal>
 
           <Modal
+            motionPreset="none"
             isOpen={addClientModal.isOpen}
             onClose={closeAddClientModal}
             isCentered
           >
             <ModalOverlay />
-            <ModalContent borderRadius="xl" bg={cardBg}>
+            <BuilderModalContent borderRadius="xl" bg={cardBg}>
               <ModalHeader>{t("programBuilder.modals.newClient", "Nouveau client")}</ModalHeader>
               <ModalCloseButton />
               <ModalBody>
                 <ClientCreation onClose={closeAddClientModal} />
               </ModalBody>
-            </ModalContent>
+            </BuilderModalContent>
           </Modal>
         </Box>
       </Flex>

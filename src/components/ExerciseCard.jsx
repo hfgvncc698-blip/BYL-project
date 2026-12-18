@@ -940,6 +940,7 @@ function ExerciseCardComponent({
 
               <Box flex="1" minW={0}>
                 <Text
+                  data-motion-title=""
                   fontWeight="600"
                   fontSize="md"
                   whiteSpace="normal"
@@ -999,6 +1000,7 @@ function ExerciseCardComponent({
               {(isProgramBuilder || showSelectionAction) && (
                 <Button
                   leftIcon={leftIcon}
+                  data-bank-pick=""
                   onClick={handleClick}
                   h="36px"
                   px={4}

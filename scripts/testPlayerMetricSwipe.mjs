@@ -12,6 +12,7 @@ for (const reduced of [true, false]) {
     const handlers = {};
     const input = {
       matches: () => false,
+      setPointerCapture(id) { assert.equal(id, 1); },
       addEventListener(type, handler) { handlers[type] = handler; },
     };
     const wheel = {
@@ -22,7 +23,8 @@ for (const reduced of [true, false]) {
     const updates = [];
     const params = { format: String, value, step, minimum, onChange: next => updates.push(next) };
     const controller = new AbortController();
-    attachSwipe(wheel, { params }, controller.signal);
+    const dial = { params };
+    attachSwipe(wheel, dial, controller.signal);
     const swipe = () => {
       handlers.touchstart({ touches: [{ clientX: 0, clientY: 0 }] });
       handlers.touchmove({ touches: [{ clientX: 112, clientY: 0 }], cancelable: true, preventDefault() {} });
@@ -36,7 +38,40 @@ for (const reduced of [true, false]) {
     assert.deepEqual(updates, []);
     handlers.touchend({ preventDefault() {} });
     assert.deepEqual(updates, [minimum]);
+    updates.length = 0;
+    const mouse = { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true,
+      clientX: 0, clientY: 100, preventDefault() {} };
+    for (const verticalOnly of [false, true]) {
+      dial.verticalOnly = verticalOnly;
+      params.maximum = value + step * 2;
+      handlers.pointerdown(mouse);
+      handlers.pointermove({ ...mouse, clientY: 45 });
+      assert.equal(wheel.dataset.dial, "vertical");
+      handlers.pointermove({ ...mouse, clientY: -140 });
+      assert.deepEqual(updates, []);
+      handlers.pointerup(mouse);
+      assert.deepEqual(updates.splice(0), [params.maximum]);
+
+      handlers.pointerdown(mouse);
+      handlers.pointermove({ ...mouse, clientY: 250 });
+      handlers.lostpointercapture(mouse);
+      handlers.pointerup(mouse);
+      assert.deepEqual(updates, []);
+
+      const touch = y => ({ touches: [{ clientX: 0, clientY: y }], cancelable: true, preventDefault() {} });
+      handlers.touchstart(touch(70));
+      handlers.touchmove(touch(22));
+      handlers.touchend(touch(22));
+      assert.deepEqual(updates.splice(0), [+(value + step).toFixed(8)]);
+      handlers.touchstart(touch(0));
+      handlers.touchmove(touch(200));
+      handlers.touchend(touch(200));
+      assert.deepEqual(updates.splice(0), [minimum]);
+    }
+    swipe();
+    handlers.touchend({ preventDefault() {} });
+    assert.deepEqual(updates, []);
     controller.abort();
   }
 }
-console.log("Metric swipe: minimum, cancellation and single commit verified in both motion modes.");
+console.log("Metric swipe: both axes, mouse, touch, bounds, cancellation and single commit verified in both motion modes.");

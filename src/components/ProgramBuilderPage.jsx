@@ -3,6 +3,7 @@ import React, { useCallback, useLayoutEffect, useState } from "react";
 import { Box, Flex, useColorModeValue } from "@chakra-ui/react";
 import ExerciseBank from "./ExerciseBank";
 import ProgramBuilder from "./ProgramBuilder";
+import { captureBankCard } from "./builderCardMotion";
 
 const MemoExerciseBank = React.memo(ExerciseBank);
 
@@ -35,6 +36,7 @@ export default function ProgramBuilderPage() {
   const headerH = useHeaderHeight();
 
   // passerelle banque -> builder
+  const bankSource = React.useRef(null);
   const [selectedExercises, setSelectedExercises] = useState([]);
   const [replaceIndex, setReplaceIndex] = useState(null);
 
@@ -52,6 +54,10 @@ export default function ProgramBuilderPage() {
       {/* Banque d'exercices, largeur fixe */}
       <Box
         as="aside"
+        onClickCapture={event => {
+          // React capture also reaches the bank drawer rendered in a portal.
+          bankSource.current = captureBankCard(event.target.closest?.("[data-bank-pick]"));
+        }}
         flex="0 0 auto"
         w={{ base: 0, lg: `${SIDEBAR_W}px` }}
         minW={{ base: 0, lg: `${SIDEBAR_MIN}px` }}
@@ -81,6 +87,7 @@ export default function ProgramBuilderPage() {
         overflowX="hidden"
       >
         <ProgramBuilder
+          bankSource={bankSource}
           selectedExercises={selectedExercises}
           setSelectedExercises={setSelectedExercises}
           replaceIndex={replaceIndex}

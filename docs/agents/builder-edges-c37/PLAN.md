@@ -1,0 +1,1 @@
+C37. Suite locale C36 sur codex/firebase-performance-audit b949986dde7ee70dbbfcd95ae686bf349e5c7980, worktree courant et pilote prunable 5719c9c. SHA1 avant modification ProgramBuilder.jsx 6d44fddfbe5b9b746bfbd1032ef3c00aac7f2ecb et useBuilderSessionMotion.js 8c0314734581b0f04a5aff42c1d1ede3f5d104bd. Nouveaux module et test absents.

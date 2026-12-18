@@ -1,0 +1,1 @@
+C39, ajustement local C38 sur codex/firebase-performance-audit b949986dde7ee70dbbfcd95ae686bf349e5c7980. Worktree courant et pilote prunable 5719c9c. SHA1 initial ProgramBuilder.jsx ed7bd918e81d9b51cc9502abba398b9319dc3430, useBuilderSessionMotion.js 8e35c87c781689921f6f09fc00e5c2b11962bb7a.

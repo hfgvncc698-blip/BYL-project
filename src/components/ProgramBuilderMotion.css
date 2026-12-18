@@ -1,0 +1,124 @@
+.builder-dial input {
+  font-variant-numeric: tabular-nums;
+}
+.builder-dial-wheel { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .builder-popup {
+    animation: bylDialogEnter 480ms cubic-bezier(.32,.18,.22,1);
+  }
+  .builder-dial:has(.builder-dial-wheel) input::placeholder {
+    visibility: hidden;
+  }
+  .builder-dial:has(.builder-dial-wheel) input {
+    -webkit-text-fill-color: transparent;
+    caret-color: transparent;
+  }
+  .builder-dial-wheel {
+    position: absolute;
+    inset: 1px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    perspective: 130px;
+    font-variant-numeric: tabular-nums;
+    mask-image: linear-gradient(transparent, black 27% 73%, transparent);
+  }
+  .builder-dial-wheel > span {
+    position: absolute;
+    transform-origin: center center -25px;
+    animation: builderDialStep 380ms cubic-bezier(.22,.62,.3,1) both;
+  }
+}
+@keyframes builderDialStep {
+  from {
+    transform: rotateX(calc(var(--from) * -44deg));
+    opacity: calc(1 - var(--from) * var(--from) * .55);
+  }
+  to {
+    transform: rotateX(calc(var(--to) * -44deg));
+    opacity: calc(1 - var(--to) * var(--to) * .55);
+  }
+}
+
+.builder-card-flight {
+  position: fixed;
+  z-index: 1900;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(120, 147, 190, .4);
+  box-shadow: 0 14px 36px rgba(14, 30, 60, .22);
+}
+.builder-card-flight canvas {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  background: white;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.builder-card-flight strong {
+  font-size: 17px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.builder-card-flight i {
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, currentColor 31%, transparent 31% 34.5%, currentColor 34.5% 65.5%, transparent 65.5% 69%, currentColor 69%);
+  opacity: .1;
+}
+
+[data-builder-lift="exercise"] > :first-child,
+[data-builder-lift="session"] {
+  outline: 2px solid var(--chakra-colors-blue-400);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .24) !important;
+}
+
+/* The full-size handle sits behind the content. Keep controls independent
+   from the drag sensor, including switch labels and scrollable tables. */
+[data-builder-row] .builder-exercise-card > :not(.builder-card-handle) {
+  position: relative;
+  pointer-events: none;
+}
+[data-builder-row] .builder-exercise-card :is(button, input, textarea, select, label, a, [data-card-scroll], [role="tab"]) {
+  pointer-events: auto;
+}
+
+.builder-dial input:not(:focus):enabled {
+  touch-action: pan-x pinch-zoom;
+  cursor: ns-resize;
+}
+.builder-swipe { display: none; }
+.builder-dial input:has(+ .builder-swipe [data-dial]) {
+  -webkit-text-fill-color: transparent;
+}
+.builder-dial input:has(+ .builder-swipe [data-dial])::placeholder { visibility: hidden; }
+.builder-swipe:has([data-dial]) {
+  display: block;
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 27% 73%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.builder-swipe > span { display: block; height: 100%; }
+.builder-swipe > span > span:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}

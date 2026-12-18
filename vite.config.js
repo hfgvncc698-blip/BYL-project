@@ -4,6 +4,8 @@ import process from "node:process";
 
 export default defineConfig({
   plugins: [react()],
+  // Pre-bundle drag and drop before the lazy program builder is opened.
+  optimizeDeps: { include: ["@hello-pangea/dnd"] },
   build: {
     rollupOptions: {
       output: {

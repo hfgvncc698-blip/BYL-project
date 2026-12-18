@@ -1,0 +1,1 @@
+Essai navigateur isolé sur données fictives avec la poignée et les styles extraits. Déplacement par titre de 1 à 3 et par zone libre de 2 à 1. Saisie, bouton et case à cocher opérationnels. Téléphone physique non testé.

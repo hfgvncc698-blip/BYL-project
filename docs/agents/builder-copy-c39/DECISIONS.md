@@ -1,0 +1,1 @@
+Revue ciblée, correction isolée. Garder la copie en fin de liste et la fermeture à 340 ms. Trajet visuel temporaire du bouton vers le nouvel onglet après défilement, sans copier de contrôle interactif. Respect du mouvement réduit.

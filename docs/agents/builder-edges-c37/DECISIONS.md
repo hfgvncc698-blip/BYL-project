@@ -1,0 +1,1 @@
+Correction isolée du constructeur et reprise de la transition C36, revue ciblée. Le geste FLUID utilise la position du doigt ou de la souris dans le conteneur visible, y compris si la carte dépasse la fenêtre. SNAP reste natif. Préserver les libellés, retours à la ligne et mouvement réduit.

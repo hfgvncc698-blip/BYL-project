@@ -1,0 +1,1 @@
+C42 correction isolée, codex/firebase-performance-audit b949986dde7ee70dbbfcd95ae686bf349e5c7980. Worktree courant et pilote prunable 5719c9c. SHA1 initial ProgramBuilder.jsx ec385faf44620370b1b19f86a11bf8f83d82b360 et useBuilderSessionMotion.js 1535ae94973b65f727d3ab72315f5b419d593a4e.

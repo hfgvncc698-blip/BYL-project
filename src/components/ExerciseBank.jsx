@@ -2107,6 +2107,8 @@ export default function ExerciseBank({
 
   const renderAddModal = () => (
     <Modal
+      motionPreset="none"
+      isCentered
       isOpen={isAddOpen}
       onClose={closeAddModal}
       size="lg"

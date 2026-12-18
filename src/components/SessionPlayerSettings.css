@@ -173,7 +173,7 @@
 }
 
 /* The input remains the only interactive and accessible value. */
-.metric-dial input:not(:focus) { touch-action: pan-y pinch-zoom; }
+.metric-dial input:not(:focus) { touch-action: pinch-zoom; cursor: grab; }
 .metric-dial input:not(:focus):has(+ .player-window [data-dial]) {
   -webkit-text-fill-color: transparent;
 }
@@ -254,4 +254,8 @@
   @keyframes playerTurnOut {
     to { opacity: 0; }
   }
+}
+
+.metric-dial input:not(:focus) + .player-window:has([data-dial="vertical"]) {
+  mask-image: linear-gradient(transparent, black 27% 73%, transparent);
 }

@@ -1,0 +1,4 @@
+- Navigateur local sur données fictives avec StepperInput extrait et structure simplifiée du player utilisant attachSwipe. Souris verticale 4 → 6 et 8 → 6, horizontale player 6 → 8, clic et flèche clavier constructeur 6 → 7.
+- node scripts/testPlayerMetricSwipe.mjs réussi avec événements simulés, deux axes, annulations, bornes, validation unique et réduction des animations. Aucun téléphone physique testé.
+- scripts/testBuilder*.mjs et scripts/testDuplicateBuilderExercise.mjs réussis. npm run build réussi, budgets respectés. git diff --check sans erreur. ESLint ciblé avec avertissement existant setActiveWeeksSaving.
+- Hors de ce lot, testProgramInteractionRecovery présente une attente de style obsolète sur la barre latérale. Aucun déploiement.

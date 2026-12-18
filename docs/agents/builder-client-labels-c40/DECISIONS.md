@@ -1,0 +1,1 @@
+Revue ciblée, correction isolée de présentation. Utiliser uniquement les champs du répertoire déjà chargé. Omettre les choix manuels sans identité affichable. Aucun changement de requête, stockage ou autorisation.

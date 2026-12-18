@@ -1,0 +1,1 @@
+Onze scripts builder et duplication réussis, build et budgets conformes, ESLint sans erreur avec avertissement antérieur. Liste JSX isolée en thème sombre à 320 px, aucune ligne vide, adresse longue repliée, sélection vérifiée sur données fictives.

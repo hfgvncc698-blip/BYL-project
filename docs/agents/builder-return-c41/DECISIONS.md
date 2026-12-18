@@ -1,0 +1,1 @@
+Revue ciblée C39. Vol seul à la duplication, ouverture sur place avant Ajouter. Retour des quatre fenêtres du constructeur vers leur origine CSS avec le cycle de fermeture Chakra. Respect du mouvement réduit, aucune modification du traitement des données.

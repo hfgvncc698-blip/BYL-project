@@ -1,0 +1,1 @@
+C40, constructeur, lisibilité du choix du client. codex/firebase-performance-audit b949986dde7ee70dbbfcd95ae686bf349e5c7980, worktree courant et pilote prunable 5719c9c. SHA1 initial ProgramBuilder.jsx ab0e9690a50b9a2afc6047d010014de3b97c34a4. Nouveaux utilitaire et test absents.

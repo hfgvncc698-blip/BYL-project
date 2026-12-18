@@ -1,0 +1,1 @@
+C39. npm run build et budgets, git diff --check, dix scripts node scripts/testBuilder*.mjs et testDuplicateBuilderExercise.mjs réussis. Vérification Node VM de flySession avec rectangles fictifs, libellé et nettoyage en fin et annulation réussis. ESLint ciblé sans erreur, avertissement préexistant setActiveWeeksSaving. Rendu visuel non vérifié sur appareil.

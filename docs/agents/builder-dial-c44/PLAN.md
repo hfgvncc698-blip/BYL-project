@@ -1,0 +1,6 @@
+C44. Extension locale des couronnes numériques. Branche codex/firebase-performance-audit b949986dde7ee70dbbfcd95ae686bf349e5c7980, travail courant et pilote prunable 5719c9c. SHA1 avant modification
+ccf2473837d5392b46fa610920b591b6abf1a13c  src/components/ProgramBuilder.jsx
+af0e2c1aeb421cb12eccdd7ff677d4fbb4139643  src/components/ProgramBuilderMotion.css
+c27c7ddc58f17a861391c4b9d624f17a2a257c4a  src/components/SessionPlayerSettings.css
+77c960c8e6f96a227122744ead2205c34a2aa8f5  src/components/session/metricSwipe.js
+27cc94245c45eedc3c738562d61f1033a5e7ae9c  scripts/testPlayerMetricSwipe.mjs

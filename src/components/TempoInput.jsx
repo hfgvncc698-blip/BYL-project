@@ -35,7 +35,7 @@ export default function TempoInput({ value, onChange, disabled, language, bg, bo
    </Box>
    <Popover placement="bottom-start" isLazy>
      <PopoverTrigger><Button variant="link" fontSize="xs" fontWeight="normal" minH="44px">{copy.tempoHelp}</Button></PopoverTrigger>
-     <Portal><PopoverContent maxW="calc(100vw - 32px)" w="280px">
+     <Portal><PopoverContent className="builder-popup" maxW="calc(100vw - 32px)" w="280px">
        <PopoverArrow />
        <PopoverBody>
          <Text fontSize="sm" mb={2}>{copy.seconds}</Text>

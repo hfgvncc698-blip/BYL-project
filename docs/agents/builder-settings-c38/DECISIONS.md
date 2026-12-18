@@ -1,0 +1,1 @@
+Revue ciblée pour ajustement local. Réutiliser Chakra et le glissement C36, conserver traductions, valeurs historiques, autorisations, ordre des séances et identifiants renouvelés. Sélectionner la copie ajoutée en fin de liste.
