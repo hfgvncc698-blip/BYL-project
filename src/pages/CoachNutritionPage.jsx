@@ -1,3 +1,4 @@
+import { useResultMotion } from "../hooks/useResultMotion";
 import { DashboardCount } from "../components/dashboard/DashboardMotion";
 import { useCallback, useMemo } from "react";
 import {
@@ -414,6 +415,8 @@ export default function CoachNutritionPage() {
   const currentPage = Math.min(nutritionPage, pageCount);
   const visibleRows = filteredRows.slice((currentPage - 1) * 25, currentPage * 25);
 
+  const resultsRef = useResultMotion(JSON.stringify(visibleRows.map(row => [row.clientId, row.id])));
+
   if (loading) return <AppLoading label={t("nutritionCoach.loading", "Chargement de l’espace nutrition...")} />;
 
   return (
@@ -441,7 +444,7 @@ export default function CoachNutritionPage() {
           </Flex>
         </AppSurface>
 
-        <SimpleGrid data-tour="nutrition-stats" columns={3} spacing={{ base: 1.5, md: 4 }} mb={4}>
+        <SimpleGrid className="byl-rise" data-tour="nutrition-stats" columns={3} spacing={{ base: 1.5, md: 4 }} mb={4}>
           <AppSurface variant="tile" p={{ base: 3, md: 4 }}>
             <Flex direction="column" align="flex-start" justify="space-between" gap={2} h="100%">
               <Text minW={0} textAlign="start" fontSize="sm" color={theme.subtleText} fontWeight="600" lineHeight="1.4">{t("nutritionCoach.stats.mobilePatients", "Patients")}</Text>
@@ -526,7 +529,7 @@ export default function CoachNutritionPage() {
             <Text color={theme.mutedText}>{t("nutritionCoach.noSearchResults", "Aucun suivi nutrition ne correspond à cette recherche.")}</Text>
           ) : (
             <>
-            {isMobile ? <Stack spacing={3}>
+            {isMobile ? <Stack ref={resultsRef} spacing={3}>
               {visibleRows.map((row) => {
                 const status = getStatus(row, t);
                 const clientName = getClientName(row, t);
@@ -583,7 +586,7 @@ export default function CoachNutritionPage() {
                     <Th isNumeric>{t("nutritionCoach.table.actions", "Actions")}</Th>
                   </Tr>
                 </Thead>
-                <Tbody>
+                <Tbody ref={resultsRef}>
                   {visibleRows.map((row) => {
                     const status = getStatus(row, t);
                     const clientName = getClientName(row, t);

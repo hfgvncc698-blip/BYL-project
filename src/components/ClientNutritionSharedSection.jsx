@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import { NUTRITION_PDF_LANGUAGES, nutritionPdfLanguage, nutritionPdfLanguageLabel, nutritionPdfContext, nutritionPdfDate } from "../utils/nutritionPdfPresentation.js";
 import { sortSharedNutrition } from "../utils/sharedNutritionSummary";
 import { hydrationReferenceText } from "../utils/nutritionHydration";
@@ -8,7 +9,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Badge,
   Box,
-  Select,
   Button,
   Heading,
   HStack,

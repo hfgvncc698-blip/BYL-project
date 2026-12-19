@@ -1,0 +1,5 @@
+Correction locale C54 sur codex/firebase-performance-audit b2180252f56956920b2f22098921febd8e9beeb1. Pilote prunable 5719c9c. Conserver C51 à C53. Empreintes initiales
+bf855bc9c5bf24f140f018b9f244ba751310a3a4  src/components/nutrition/NutritionSelect.jsx
+2aef09b42efdf51f9f74f3fa293f2fc9ebcc1961  src/components/nutrition/MealSelectionMenu.jsx
+859c205709622beb5b0cef506a7b8e26f52392c9  src/components/NutritionAssessmentEditor.jsx
+37234bd21fbdfb9f9a3b1b3c3bf2211fdd0ca46d  src/styles/nutritionMotion.css

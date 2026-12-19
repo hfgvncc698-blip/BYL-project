@@ -353,7 +353,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
                 : `— / ${kcal != null ? kcal : "—"} kcal`}
             </Text>
           </HStack>
-          <Progress
+          <Progress className="byl-progress"
             value={energyProgress}
             colorScheme={energyProgress > 110 ? "red" : energyProgress > 85 ? "green" : "blue"}
             borderRadius="full"
@@ -379,7 +379,7 @@ function UnifiedSurveyFooter({ needs, summary, mode, sticky = true, mt = 4, titl
                   {item.observedText} • {item.pctText}
                 </Text>
               </HStack>
-              <Progress
+              <Progress className="byl-progress"
                 value={item.progress}
                 colorScheme={item.scheme || "gray"}
                 borderRadius="full"
@@ -1111,7 +1111,7 @@ export default function FoodSurvey() {
                       {item.helper}
                     </Badge>
                   </HStack>
-                  <Progress
+                  <Progress className="byl-progress"
                     value={clampPercent(item.progress)}
                     colorScheme={statusColorScheme(item.status)}
                     borderRadius="full"

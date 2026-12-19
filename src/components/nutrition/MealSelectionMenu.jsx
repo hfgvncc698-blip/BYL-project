@@ -1,6 +1,6 @@
 import { RATION_MEALS } from "../../utils/rationMealSelection";
-import { useState } from 'react';
-import { Box, Button, HStack, Menu, MenuButton, MenuDivider, MenuItemOption, MenuList, MenuOptionGroup, Text, useColorModeValue, useDisclosure } from '@chakra-ui/react';
+import { useRef, useState } from 'react';
+import { Box, Button, HStack, Menu, MenuButton, MenuDivider, MenuItemOption, MenuList, MenuOptionGroup, Text, useColorModeValue, useDisclosure, usePrefersReducedMotion } from '@chakra-ui/react';
 import { ChevronDownIcon } from '@chakra-ui/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -29,16 +29,27 @@ export default function MealSelectionMenu({ value, onApply, disabled, manual = f
   const labels = copy[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || copy.fr;
   const [selected, setSelected] = useState(value);
   const menu = useDisclosure();
+  const trigger = useRef(null);
+  const reduced = usePrefersReducedMotion();
   const help = helpCopy[(i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0]] || helpCopy.fr;
   const muted = useColorModeValue('gray.600', 'gray.300');
   return <HStack mb={inline ? 0 : 4} ml={inline ? "auto" : undefined} maxW="100%" spacing={2} flexWrap="wrap">
-    <Menu closeOnSelect={false} placement="bottom-start" isOpen={menu.isOpen} onClose={menu.onClose} onOpen={() => { setSelected(value); menu.onOpen(); }}>
-      <MenuButton as={Button} size="sm" variant="outline" borderRadius="full"
+    <Menu closeOnSelect={false} placement="bottom-start" flip={false} isOpen={menu.isOpen} onClose={menu.onClose} onOpen={() => {
+      trigger.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      setSelected(value);
+      menu.onOpen();
+    }}>
+      <MenuButton ref={trigger} scrollMarginBottom="47dvh" as={Button} size="sm" variant="outline" borderRadius="full"
         isDisabled={disabled} rightIcon={<ChevronDownIcon />} maxW="100%" minH="40px" h="auto" py={2}
         whiteSpace="normal" textAlign="start">
         {labels[0]} · {value.length}
       </MenuButton>
-      <MenuList minW="0" w="300px" maxW="calc(100vw - 32px)" p={1} zIndex="popover">
+      <MenuList minW="0" w="300px" maxW="calc(100vw - 32px)" maxH="45dvh" overflowY="auto" p={1} zIndex="popover"
+        pointerEvents={menu.isOpen ? "auto" : "none"}
+        motionProps={{ variants: {
+          enter: { visibility: "visible", clipPath: "inset(0 0 0% 0 round 12px)", opacity: 1, transition: { duration: reduced ? 0 : .38 } },
+          exit: { clipPath: "inset(0 0 100% 0 round 12px)", opacity: 0, transition: { duration: reduced ? 0 : .26 }, transitionEnd: { visibility: "hidden" } },
+        } }}>
         <MenuOptionGroup type="checkbox" value={selected}
           onChange={values => setSelected(values)}>
           {labels.slice(3, 9).map((label, index) => (

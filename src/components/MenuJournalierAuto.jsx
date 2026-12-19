@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import AppLoading from "./ui/AppLoading";
 import NutritionMicroPanel from "./NutritionMicroPanel";
 import { balanceMenuChoices } from "../utils/balanceMenuChoices";
@@ -16,7 +17,6 @@ import {
   Heading,
   HStack,
   IconButton,
-  Select,
   SimpleGrid,
   Spacer,
   Tag,

@@ -1,0 +1,1 @@
+Revue ciblée de la correction locale C51. Conserver les champs natifs et les valeurs existantes. Respecter la réduction des mouvements. Ne pas recharger une route déjà atteinte ou quittée pendant le délai de secours.

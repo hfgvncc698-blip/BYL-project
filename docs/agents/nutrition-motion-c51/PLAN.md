@@ -1,0 +1,8 @@
+C51. Retouches visuelles du parcours nutrition sur codex/firebase-performance-audit b2180252f56956920b2f22098921febd8e9beeb1. Worktree propre, pilote prunable 5719c9c. SHA1 initiaux
+10b922b4dc330dbc73e14dcf1efd6074dc5e47d0  src/components/nutrition/NutritionWorkflowBar.jsx
+e07b73bcd7dcd274dc62c06aa0961b2d9cf7c559  src/components/ui/RouteEntrance.jsx
+96c021d14ddfb12b6a595e7dbd4c827cd00b96a1  src/components/ClientNutritionDailyJournal.jsx
+b0e77feda851afc0f4a368cbfc8a18a0c70d9b95  src/components/FoodSurvey.jsx
+0952013e35d96911c4f6b8cc34d1d9ad0f71d0da  src/components/NutritionRationPage.jsx
+2b78dacd0f43be7462eed8704a721034fd06aad6  src/pages/CoachNutritionJournalPage.jsx
+7de35e2b606bd1766ef0de08ae741d8ec8c09fba  src/pages/CoachNutritionPage.jsx

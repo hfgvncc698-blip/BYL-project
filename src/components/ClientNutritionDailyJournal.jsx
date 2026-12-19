@@ -1,3 +1,5 @@
+import Select from "./nutrition/NutritionSelect";
+import { DashboardCount } from "./dashboard/DashboardMotion";
 import AppLoading from "./ui/AppLoading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,7 +31,6 @@ import {
   ModalHeader,
   ModalOverlay,
   Progress,
-  Select,
   SimpleGrid,
   Stack,
   Text,
@@ -1345,7 +1346,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
           </HStack>
         </HStack>
 
-        {loading ? <Text mt={3} color={theme.mutedText}>{t("coachNutritionJournal.loading")}</Text> : latestLog ? (
+        {loading ? <AppLoading compact minH="80px" label={t("coachNutritionJournal.loading")} /> : latestLog ? (
           <Box mt={3} borderTopWidth="1px" borderColor={theme.borderColor} pt={3}>
             <HStack justify="space-between" align="center" gap={3}>
               <Box>
@@ -1364,7 +1365,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                       : t("coachNutritionJournal.consumedOnly", { consumed: formatRoundedNumber(latestSummary.kcal) })}
                   </Text>
                 </HStack>
-                {latestTargetKcal ? <Progress value={latestEnergyProgress} size="sm" borderRadius="full" colorScheme={latestEnergyProgress > 100 ? "orange" : "blue"} /> : null}
+                {latestTargetKcal ? <Progress className="byl-progress" value={latestEnergyProgress} size="sm" borderRadius="full" colorScheme={latestEnergyProgress > 100 ? "orange" : "blue"} /> : null}
               </Box>
               <SimpleGrid columns={3} spacing={3}>
                 {[
@@ -1379,7 +1380,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                         {target ? `${formatMacroValue(value)} / ${formatMacroValue(target)} g` : `${formatMacroValue(value)} g`}
                       </Text>
                     </HStack>
-                    {target ? <Progress value={progressFor(value, target)} size="xs" borderRadius="full" colorScheme="blue" /> : null}
+                    {target ? <Progress className="byl-progress" value={progressFor(value, target)} size="xs" borderRadius="full" colorScheme="blue" /> : null}
                   </Box>
                 ))}
               </SimpleGrid>
@@ -1423,18 +1424,20 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
         {[
           [t("clientNutritionJournal.loggedDays"), periodSummary.loggedDays],
           [t("clientNutritionJournal.completeDays"), periodSummary.completeDays],
-          [t("clientNutritionJournal.averageFollowUp"), `${periodSummary.averageAdherence}%`],
+          [t("clientNutritionJournal.averageFollowUp"), periodSummary.averageAdherence, "%"],
           [t("clientNutritionJournal.feedbackDays"), periodSummary.reflectionDays],
-        ].map(([label, value]) => (
+        ].map(([label, value, suffix]) => (
           <Box key={label} {...panelProps} p={3}>
             <Flex align="center" justify="space-between" gap={2} minH="38px">
               <Text minW={0} fontSize="xs" color={theme.mutedText}>{label}</Text>
-              <Text flexShrink={0} textAlign="right" fontSize="lg" fontWeight="600">{value}</Text>
+              <Text flexShrink={0} textAlign="right" fontSize="lg" fontWeight="600">
+                <DashboardCount key={value} value={value} />{suffix}
+              </Text>
             </Flex>
           </Box>
         ))}
       </SimpleGrid>
-      {loading ? <Text mt={3} color={theme.mutedText}>{t("coachNutritionJournal.loading")}</Text> : periodSummary.loggedDays ? (
+      {loading ? <AppLoading compact minH="80px" label={t("coachNutritionJournal.loading")} /> : periodSummary.loggedDays ? (
         <Accordion allowMultiple defaultIndex={[0]} mt={4} display="grid" gap={3}>
           {periodLogs.map((log) => {
             const summary = log?.entries?.length ? roundNutritionTotals(calculateNutritionLogTotals(log.entries)) : log?.summary || {};
@@ -1485,7 +1488,7 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
                         <Text fontWeight="600" fontSize={{ base: "md", md: "lg" }} mt={1} whiteSpace="nowrap">
                           {metric.key === "kcal" ? formatRoundedNumber(metric.value) : formatMacroValue(metric.value)}{metric.target ? ` / ${metric.key === "kcal" ? formatRoundedNumber(metric.target) : formatMacroValue(metric.target)}` : ""} {metric.unit}
                         </Text>
-                        {metric.target ? <Progress mt={2} value={metric.progress} size="xs" borderRadius="full" colorScheme="blue" /> : null}
+                        {metric.target ? <Progress className="byl-progress" mt={2} value={metric.progress} size="xs" borderRadius="full" colorScheme="blue" /> : null}
                       </Box>
                     ))}
                   </SimpleGrid>

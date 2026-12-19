@@ -1,20 +1,12 @@
-const nutritionStepReadyTestId = (path = "") => {
-  if (path.endsWith("/food-survey")) return "nutrition-survey-next";
-  if (path.endsWith("/ration")) return "nutrition-ration-next";
-  if (path.endsWith("/menu")) return "nutrition-menu-validate-share";
-  return "";
-};
-
+// A lazy nutrition page can still be loading after the URL has changed.
+// Only retry if the router never left the original history entry.
 export const navigateWithDomFallback = (navigate, path, delay = 650) => {
+  const start = window.location.href;
+  const key = window.history.state?.key;
   navigate(path);
+  if (decodeURI(window.location.pathname) === path) return;
   window.setTimeout(() => {
-    const currentPath = decodeURI(window.location.pathname);
-    const readyTestId = nutritionStepReadyTestId(path);
-    const routeReady = readyTestId
-      ? Boolean(document.querySelector(`[data-testid="${readyTestId}"]`))
-      : true;
-
-    if (currentPath !== path || !routeReady) {
+    if (window.location.href === start && window.history.state?.key === key) {
       window.location.assign(path);
     }
   }, delay);

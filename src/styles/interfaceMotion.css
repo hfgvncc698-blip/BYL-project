@@ -1,3 +1,4 @@
+@import "./nutritionMotion.css";
 /* Individual transforms preserve component positioning and existing hover effects. */
 @media (prefers-reduced-motion: no-preference) {
   .chakra-button:active:not(:disabled, [disabled], [aria-disabled="true"], [data-disabled], [data-loading], [aria-busy="true"]) {

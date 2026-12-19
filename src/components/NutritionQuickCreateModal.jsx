@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
  
 import { useMemo, useRef, useState } from "react";
 import {
@@ -16,7 +17,6 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
-  Select,
   SimpleGrid,
   Text,
   useDisclosure,

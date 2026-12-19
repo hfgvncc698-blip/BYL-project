@@ -1,0 +1,66 @@
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select.chakra-select.nutrition-select,
+  select.chakra-select.nutrition-select::picker(select) {
+    appearance: base-select;
+  }
+
+  select.chakra-select.nutrition-select {
+    display: flex;
+    align-items: center;
+    scroll-margin-bottom: min(42dvh, 340px);
+  }
+
+  select.chakra-select.nutrition-select::picker-icon {
+    display: none;
+  }
+
+  select.chakra-select.nutrition-select::picker(select) {
+    /* Keep the browser from flipping long lists above the control. */
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-inline;
+    inset: auto;
+    align-self: start;
+    justify-self: start;
+    min-width: anchor-size(width);
+    margin-block: 4px;
+    max-height: min(42dvh, 340px, calc(100% - 8px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--chakra-colors-chakra-border-color);
+    border-radius: 14px;
+    background: var(--chakra-colors-chakra-body-bg);
+    color: var(--chakra-colors-chakra-body-text);
+    box-shadow: var(--chakra-shadows-lg);
+  }
+
+  select.chakra-select.nutrition-select option {
+    padding: 10px 14px;
+    min-height: 44px;
+    white-space: normal;
+    background: transparent;
+    color: inherit;
+  }
+
+  select.chakra-select.nutrition-select option:is(:hover, :focus, :checked) {
+    background: rgba(49, 130, 246, .14);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    select.chakra-select.nutrition-select::picker(select) {
+      clip-path: inset(0 0 100% 0 round 14px);
+      opacity: 0;
+      transition: clip-path .26s ease-in, opacity .26s, display .26s allow-discrete, overlay .26s allow-discrete;
+    }
+
+    select.chakra-select.nutrition-select:open::picker(select) {
+      clip-path: inset(0 0 0% 0 round 14px);
+      opacity: 1;
+      transition-duration: .38s;
+      transition-timing-function: ease-out;
+      @starting-style {
+        clip-path: inset(0 0 100% 0 round 14px);
+        opacity: 0;
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import { useTranslation } from "react-i18next";
 import { localizedFoodName } from "../utils/nutritionFoodI18n";
 import { loadCiqual, searchCiqual } from "../utils/ciqualLoader";
@@ -25,7 +26,6 @@ import {
   Td,
   Collapse,
   useColorModeValue,
-  Select,
   Stack,
   Divider,
   useBreakpointValue,

@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
+// Only transitions inside the same assessment wait for the workflow bar.
+const nutritionStep = /^([/]clients[/][^/]+[/]nutrition[/][^/]+)(?:[/](food-survey|ration|menu))?[/]?$/;
+
 // Inside Suspense so the entrance starts when the lazy route is visible.
 // Never key or duplicate the route tree: search, hashes and edits keep their state.
 export default function RouteEntrance({ mainRef, skip }) {
@@ -14,6 +17,14 @@ export default function RouteEntrance({ mainRef, skip }) {
     previous.current = { pathname, index };
     const main = mainRef.current;
     if (skip || !from || from.pathname === pathname || !main?.animate || !main.firstElementChild) return;
+
+    delete main.dataset.nutritionFrom;
+    const target = pathname.match(nutritionStep);
+    const origin = target && from.pathname.match(nutritionStep);
+    if (origin && origin[1] === target[1]) {
+      main.dataset.nutritionFrom = origin[2] || "bilan";
+      return;
+    }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches) return;

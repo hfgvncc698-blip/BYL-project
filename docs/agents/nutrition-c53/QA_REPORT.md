@@ -1,0 +1,5 @@
+# Vérification C53
+
+44 sélecteurs recensés dans 11 composants, plus le menu des repas. Animation native conditionnée au support de base-select. À 576 × 775 sur montage fictif avec composants partagés, les événements tactiles simulés ont parcouru Bilan, Habitudes, Ration, Menu puis Ration. Les gestes aux extrémités, sur champ et avec forte composante verticale ont conservé l’étape. Ouverture et repli des sélecteurs aliment et portion, sélection et focus conservés, aucune erreur console. Pas de test sur téléphone physique ni de contrôle visuel individuel des 44 champs.
+
+Tests Node réussis pour testNutrition{DailyLog,JournalEditing,PageLoading,MeasurementInputs,MobileCalendar,Loading,Share}, testPendingNavigationSaves, testRation{MealSelection,Portions,Presentation,Reset,Save} et testCiqualSearch. PDF de test rétablis à leur état initial. ESLint et git diff --check sans diagnostic. Premier npm run build hors budget Clientdashboard, puis réussite après mutualisation du chargement CSS dans interfaceMotion.css sans modification des limites.

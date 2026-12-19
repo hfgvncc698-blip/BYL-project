@@ -1,0 +1,5 @@
+# Vérification C52
+
+Navigateur local 576 × 775 sur montage fictif avec barre réelle et sélecteur Chakra. Bilan vers Menu puis retour, départs mesurés à +552 et −552 px, largeur du document 576 px. Liste ouverte, choix Autre, fermeture et focus sur le champ. Centrage du texte et limitation du masquage horizontal à la durée du glissement affinés ensuite, sans nouvelle capture. Sélection multiple, téléphone physique, réduction des mouvements et dossier connecté non vérifiés en navigateur.
+
+Test Node en mémoire de navigateWithDomFallback réussi pour route atteinte, entrée remplacée et navigation bloquée. Premier passage de testNutritionMeasurementInputs en échec sur ordre des attributs JSX, ordre restauré sans modifier le test. Relance réussie des scripts Node testNutritionDailyLog, testNutritionJournalEditing, testNutritionPageLoading, testNutritionMeasurementInputs, testNutritionMobileCalendar, testNutritionLoading et testPendingNavigationSaves. git diff --check, ESLint des JS/JSX modifiés et npm run build réussis, budgets respectés.

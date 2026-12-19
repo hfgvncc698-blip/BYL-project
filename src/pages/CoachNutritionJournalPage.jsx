@@ -15,7 +15,7 @@ export default function CoachNutritionJournalPage() {
   return (
     <Box minH="100vh" bg={pageBg} color={theme.textColor} p={{ base: 3, md: 6 }} pb={{ base: 28, md: 6 }}>
       <Box maxW="6xl" mx="auto">
-        <AppSurface p={{ base: 4, md: 5 }} mb={{ base: 3, md: 5 }}>
+        <AppSurface className="byl-rise" p={{ base: 4, md: 5 }} mb={{ base: 3, md: 5 }}>
           <Flex align="flex-start" gap={3}>
             <PageBackButton fallbackTo={`/clients/${clientId}`} />
             <AppSectionHeader

@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import AppLoading from "./ui/AppLoading";
 import { nutritionVigilanceItems, nutritionDecimalDraft } from "../utils/nutritionInputPresentation";
 import { canonicalSharedClientFields, overlaySharedClientForm, sharedClientFieldsFromNutritionForm, NUTRITION_SHARED_PATHS } from "../utils/sharedClientFields";
@@ -15,7 +16,6 @@ import {
   FormControl,
   FormLabel,
   Input,
-  Select,
   HStack,
   Stack,
   Textarea,
@@ -38,6 +38,7 @@ import {
   IconButton,
   useOutsideClick,
   useColorModeValue,
+  usePrefersReducedMotion,
 } from "@chakra-ui/react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { useParams, useNavigate } from "react-router-dom";
@@ -263,10 +264,15 @@ function MultiSelectTags({
   exclusiveNoneValue, // ex: "Aucune"
   isDisabled = false,
 }) {
+  const reduced = usePrefersReducedMotion();
   const safeValue = Array.isArray(value) ? value : [];
   const [queryStr, setQueryStr] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) rootRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [isOpen]);
 
   useOutsideClick({
     ref: rootRef,
@@ -319,11 +325,12 @@ function MultiSelectTags({
   };
 
   return (
-    <Box ref={rootRef}>
+    <Box ref={rootRef} scrollMarginBottom="min(45dvh, 280px)">
       <Popover
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         placement="bottom-start"
+        flip={false}
         matchWidth
         autoFocus={false}
         closeOnBlur={false}
@@ -357,9 +364,13 @@ function MultiSelectTags({
           </InputGroup>
         </PopoverTrigger>
 
-        <PopoverContent w="100%" maxW="100%">
+        <PopoverContent w="100%" maxW="100%" pointerEvents={isOpen ? "auto" : "none"}
+          motionProps={{ variants: {
+            enter: { clipPath: "inset(0 0 0% 0)", opacity: 1, transition: { duration: reduced ? 0 : 0.38 } },
+            exit: { clipPath: "inset(0 0 100% 0)", opacity: 0, transition: { duration: reduced ? 0 : 0.26 } },
+          } }}>
           <PopoverBody p={2}>
-            <List maxH="240px" overflowY="auto" spacing={1}>
+            <List maxH="min(38dvh, 240px)" overflowY="auto" spacing={1}>
               {filtered.length === 0 ? (
                 <Text fontSize="sm" opacity={0.7} px={2} py={2}>{i18n.t("auto.NutritionAssessmentEditor.aucun_resultat", "Aucun résultat")}</Text>
               ) : (
@@ -1847,7 +1858,7 @@ export default function NutritionAssessmentEditor() {
             </Box>
 
             <FormControl>
-              <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.etes_vous_reglee", "Êtes-vous réglée ?")}</FormLabel>
+              <FormLabel>{i18n.t("auto.NutritionAssessmentEditor.etes_vous_reglee", "Avez-vous des menstruations ?")}</FormLabel>
               <Select
                 value={form?.medical?.reglee || ""}
                 onChange={(e) => setField("medical", { ...(form.medical || {}), reglee: e.target.value })}

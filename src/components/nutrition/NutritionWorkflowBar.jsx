@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
 import { useSavedNavigation } from "../../hooks/useNavigationSave";
+import { bindWorkflowSwipe } from "./workflowSwipe";
  
 import { ArrowBackIcon } from "@chakra-ui/icons";
 import { Badge, Box, HStack, IconButton, SimpleGrid, Text, useColorModeValue } from "@chakra-ui/react";
@@ -44,6 +46,52 @@ const STEPS = [
   },
 ];
 
+function useStepMotion(activeIndex) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    const selected = [...bar.querySelectorAll('[aria-current="step"]')].find(node => node.offsetWidth);
+    if (!selected) return;
+    const row = selected.parentElement;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const rect = selected.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (rect.left < bounds.left || rect.right > bounds.right) {
+      row.scrollBy({ left: rect.left + rect.width / 2 - bounds.left - bounds.width / 2,
+        behavior: reduced.matches ? "instant" : "smooth" });
+    }
+
+    const from = bar.closest("main")?.dataset.nutritionFrom;
+    const previous = STEPS.findIndex(step => step.key === (from === "food-survey" ? "habitudes" : from));
+    if (previous < 0 || previous === activeIndex || reduced.matches || !selected.animate) return;
+    const origin = row.children[previous].getBoundingClientRect();
+    const timing = { duration: 510, easing: "cubic-bezier(.27,.58,.22,1)" };
+    const animations = [
+      // Contain the slide only while it runs, leaving shadows and popovers intact afterwards.
+      bar.parentElement.animate([{ overflowX: "clip" }, { overflowX: "clip" }], timing),
+      selected.firstElementChild.animate([
+        { transform: `translateX(${origin.left - rect.left}px) scaleX(${origin.width / rect.width})` },
+        { transform: "none" },
+      ], timing),
+    ];
+    // Animate the existing panels only once the form has mounted, without cloning inputs.
+    const direction = Math.sign(activeIndex - previous) * (getComputedStyle(row).direction === "rtl" ? -1 : 1);
+    const distance = direction * bar.offsetWidth;
+    for (let panel = bar.nextElementSibling; panel; panel = panel.nextElementSibling) {
+      animations.push(panel.animate([
+        { translate: distance + "px", opacity: 0.65 }, { translate: "0px", opacity: 1 },
+      ], timing));
+    }
+    const cancel = () => animations.forEach(animation => animation.cancel());
+    reduced.addEventListener?.("change", cancel);
+    return () => {
+      reduced.removeEventListener?.("change", cancel);
+      cancel();
+    };
+  }, [activeIndex]);
+  return ref;
+}
+
 export default function NutritionWorkflowBar({
   activeStep,
   clientId,
@@ -61,6 +109,19 @@ export default function NutritionWorkflowBar({
     leave(() => navigate(target));
   };
   const activeIndex = Math.max(0, STEPS.findIndex((step) => step.key === activeStep));
+  const barRef = useStepMotion(activeIndex);
+  const swipe = useRef(null);
+  useLayoutEffect(() => {
+    swipe.current = (delta) => {
+      const step = STEPS[activeIndex + delta];
+      if (!step || !navigationEnabled || leaving || !navigate) return;
+      leave(() => navigate(step.path(clientId, assessmentId)));
+    };
+  });
+  useLayoutEffect(() => {
+    const page = barRef.current.parentElement;
+    return bindWorkflowSwipe(page, delta => swipe.current(delta));
+  }, [barRef, activeIndex, clientId, assessmentId]);
   const theme = useNutritionTheme();
   const containerBg = theme.surfaceBgStrong;
   const containerColor = useColorModeValue("#0F172A", "white");
@@ -84,8 +145,15 @@ export default function NutritionWorkflowBar({
   const idleDotColor = useColorModeValue("#475569", "rgba(255,255,255,0.62)");
   const hoverBorder = useColorModeValue("#0EA5E9", "#38BDF8");
 
+  const indicator = (
+    <Box as="span" aria-hidden="true" position="absolute" inset="-1px" pointerEvents="none"
+      transformOrigin="left center" borderRadius="inherit" borderWidth="1px" borderColor={activeBorder}
+      bg={activeBg} zIndex={1} />
+  );
+
   return (
     <Box
+      ref={barRef}
       bg={containerBg}
       color={containerColor}
       borderWidth="1px"
@@ -152,6 +220,9 @@ export default function NutritionWorkflowBar({
           return (
             <Box
               key={step.key}
+              position="relative"
+              data-workflow-step={step.key}
+              aria-current={isActive ? "step" : undefined}
               as={navigationEnabled ? "a" : "div"}
               href={navigationEnabled ? target : undefined}
               flex="0 0 auto"
@@ -159,9 +230,9 @@ export default function NutritionWorkflowBar({
               maxW={isActive ? "128px" : "82px"}
               textAlign="left"
               borderWidth="1px"
-              borderColor={isActive ? activeBorder : isDone ? doneBorder : idleBorder}
+              borderColor={isActive ? "transparent" : isDone ? doneBorder : idleBorder}
               borderRadius="16px"
-              bg={isActive ? activeBg : isDone ? doneBg : idleBg}
+              bg={isActive ? "transparent" : isDone ? doneBg : idleBg}
               color={isActive ? activeColor : idleText}
               px={2}
               py={1.5}
@@ -172,7 +243,8 @@ export default function NutritionWorkflowBar({
               _hover={navigationEnabled ? { borderColor: isActive ? activeBorder : hoverBorder } : undefined}
               _focusVisible={{ outline: "2px solid", outlineColor: activeBorder, outlineOffset: "2px" }}
             >
-              <HStack spacing={1.5} align="center">
+              {isActive && indicator}
+              <HStack position="relative" zIndex={1} spacing={1.5} align="center">
                 <Box
                   flexShrink={0}
                   w="24px"
@@ -212,13 +284,16 @@ export default function NutritionWorkflowBar({
           return (
             <Box
               key={step.key}
+              position="relative"
+              data-workflow-step={step.key}
+              aria-current={isActive ? "step" : undefined}
               as={navigationEnabled ? "a" : "div"}
               href={navigationEnabled ? target : undefined}
               textAlign="left"
               borderWidth="1px"
-              borderColor={isActive ? activeBorder : isDone ? doneBorder : idleBorder}
+              borderColor={isActive ? "transparent" : isDone ? doneBorder : idleBorder}
               borderRadius="18px"
-              bg={isActive ? activeBg : isDone ? doneBg : idleBg}
+              bg={isActive ? "transparent" : isDone ? doneBg : idleBg}
               color={isActive ? activeColor : idleText}
               p={3}
               cursor={navigationEnabled ? "pointer" : "default"}
@@ -228,7 +303,8 @@ export default function NutritionWorkflowBar({
               _hover={navigationEnabled ? { transform: "translateY(-1px)", borderColor: isActive ? activeBorder : hoverBorder } : undefined}
               _focusVisible={{ outline: "2px solid", outlineColor: activeBorder, outlineOffset: "2px" }}
             >
-              <HStack spacing={3} align="start">
+              {isActive && indicator}
+              <HStack position="relative" zIndex={1} spacing={3} align="start">
                 <Box
                   flexShrink={0}
                   w="32px"

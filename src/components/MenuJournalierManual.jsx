@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import AppLoading from "./ui/AppLoading";
 import NutritionMicroPanel from "./NutritionMicroPanel";
 import { computeMicronutrientTargets } from "../utils/nutritionContext";
@@ -17,7 +18,6 @@ import {
   Heading,
   HStack,
   Input,
-  Select,
   SimpleGrid,
   Spacer,
   Tag,

@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import { DashboardCount } from "./dashboard/DashboardMotion";
 import { NUTRITION_PDF_LANGUAGES, nutritionPdfLanguage, nutritionPdfLanguageLabel, nutritionPdfContext, nutritionPdfFood, nutritionPdfAdvice, nutritionPdfDate } from "../utils/nutritionPdfPresentation.js";
 import { loadCiqual as loadTranslatedCiqual } from "../utils/ciqualLoader";
@@ -10,7 +11,6 @@ import { useNavigationSave } from "../hooks/useNavigationSave";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
-  Select,
   Badge,
   Button,
   Heading,

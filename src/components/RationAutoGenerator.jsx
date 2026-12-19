@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import { LOCAL_MACROS_PER100_BY_LABEL } from "../utils/rationFoodNutrition.js";
 import MealSelectionMenu from "./nutrition/MealSelectionMenu";
 import { initialRationMeals, recommendedRationMeals, selectedMealDistribution } from "../utils/rationMealSelection";
@@ -16,7 +17,6 @@ import {
   HStack,
   Heading,
   SimpleGrid,
-  Select,
   Text,
   VStack,
   useColorModeValue,

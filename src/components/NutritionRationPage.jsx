@@ -1559,7 +1559,7 @@ export default function NutritionRationPage() {
                     {statusLabel(item.status)}
                   </Badge>
                 </HStack>
-                <Progress
+                <Progress className="byl-progress"
                   value={clampPercent(item.progress)}
                   colorScheme={statusColorScheme(item.status)}
                   bg={nutritionTheme.surfaceBgStrong}
@@ -1592,7 +1592,7 @@ export default function NutritionRationPage() {
                             : `• cible ${formatMicroSummaryValue(item.target, item.unit)} ${item.unit}`}
                         </Text>
                       </HStack>
-                      <Progress
+                      <Progress className="byl-progress"
                         mt={2}
                         value={clampPercent(item.percent)}
                         colorScheme={item.colorScheme}

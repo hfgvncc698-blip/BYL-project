@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import NutritionMicroPanel from "./NutritionMicroPanel";
 import { quickOptionsForFood, quickOptionLabel } from "../utils/rationPortions";
 import { MEALS, EXCEL_GROUPS, LOCAL_MACROS_PER100_BY_LABEL, ALCOHOL_KCAL_PER_ML, LOCAL_UNIT_GRAMS } from "../utils/foodSurveyCatalog";
@@ -13,7 +14,6 @@ import {
   HStack,
   IconButton,
   Input,
-  Select,
   SimpleGrid,
   Text,
   VStack,

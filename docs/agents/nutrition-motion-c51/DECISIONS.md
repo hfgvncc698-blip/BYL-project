@@ -1,0 +1,1 @@
+Revue ciblée de cet ajustement local au parcours nutrition. Éviter la double transition des quatre écrans du même bilan, respecter la réduction des mouvements et le sens de lecture. Aucun changement de sauvegarde, droit ou calcul.

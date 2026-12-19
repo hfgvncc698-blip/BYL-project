@@ -1,0 +1,1 @@
+Revue ciblée du parcours nutrition C52. Même sauvegarde que le clic, aucune modification métier. Ignorer le défilement vertical, les zones interactives, les bords système et le multitouch. Conserver les sélecteurs natifs et les choix existants.

@@ -1,3 +1,4 @@
+import Select from "./nutrition/NutritionSelect";
 import MealSelectionMenu from "./nutrition/MealSelectionMenu";
 import { initialRationMeals, canonicalRationMeal } from "../utils/rationMealSelection";
 import NutritionMicroPanel from "./NutritionMicroPanel";
@@ -16,7 +17,6 @@ import {
   Heading,
   IconButton,
   Input,
-  Select,
   SimpleGrid,
   Text,
   VStack,
