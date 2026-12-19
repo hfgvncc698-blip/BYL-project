@@ -169,15 +169,27 @@ export const summarizeNutritionWeek = (logs = [], anchorDate = new Date()) => {
   end.setDate(start.getDate() + 6);
   const startKey = nutritionDateKey(start);
   const endKey = nutritionDateKey(end);
-  const weekLogs = logs.filter((log) => log?.dateKey >= startKey && log?.dateKey <= endKey && hasNutritionLogActivity(log));
-  const adherenceValues = weekLogs.map((log) => safeNumber(log?.summary?.adherence)).filter((value) => value > 0);
+  return summarizeNutritionLogs(activeLogsBetween(logs, startKey, endKey));
+};
+
+const activeLogsBetween = (logs, startKey, endKey) =>
+  logs.filter((log) => log?.dateKey >= startKey && log.dateKey <= endKey && hasNutritionLogActivity(log));
+
+// The snapshot limit counts documents, even when journal days are far apart.
+const nutritionHistory = (logs, days, today = nutritionDateKey()) => {
+  const periodLogs = activeLogsBetween(logs, shiftDate(today, 1 - days), today);
+  return { periodLogs, periodSummary: summarizeNutritionLogs(periodLogs) };
+};
+
+const summarizeNutritionLogs = (logs) => {
+  const adherenceValues = logs.map((log) => safeNumber(log?.summary?.adherence)).filter((value) => value > 0);
   return {
-    loggedDays: weekLogs.length,
-    completeDays: weekLogs.filter((log) => nutritionLogStatus(log) === "complete").length,
+    loggedDays: logs.length,
+    completeDays: logs.filter((log) => nutritionLogStatus(log) === "complete").length,
     averageAdherence: adherenceValues.length
       ? Math.round(adherenceValues.reduce((sum, value) => sum + value, 0) / adherenceValues.length)
       : 0,
-    reflectionDays: weekLogs.filter((log) => {
+    reflectionDays: logs.filter((log) => {
       const reflection = log?.reflection || {};
       return Boolean(reflection.hunger || reflection.energy || reflection.digestion || reflection.note);
     }).length,
@@ -1385,14 +1397,14 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
     );
   }
 
-  const weeklySummary = summarizeNutritionWeek(logs);
+  const { periodLogs, periodSummary } = nutritionHistory(logs, historyRangeDays);
 
   return (
     <Box borderWidth="1px" borderColor={theme.borderColor} bg={theme.surfaceBgStrong} borderRadius="20px" p={{ base: 3.5, md: 4 }} mb={4}>
       <HStack justify="space-between" align={{ base: "stretch", sm: "start" }} gap={3} flexDirection={{ base: "column", sm: "row" }}>
         <HStack spacing={3}><Icon as={MdOutlineInsights} boxSize="22px" color="#257CFF" /><Box><Heading size="sm">{t("coachNutritionJournal.fullTitle")}</Heading><Text fontSize="sm" color={theme.mutedText}>{t("coachNutritionJournal.fullSubtitle")}</Text></Box></HStack>
         <HStack spacing={2} flexShrink={0}>
-          {logs.length ? <Badge colorScheme="blue" borderRadius="full" px={3} py={1}>{t("coachNutritionJournal.loggedDaysCount", { count: logs.length })}</Badge> : null}
+          {periodSummary.loggedDays ? <Badge colorScheme="blue" borderRadius="full" px={3} py={1}>{t("coachNutritionJournal.loggedDaysCount", { count: periodSummary.loggedDays })}</Badge> : null}
           <Select
             size="sm"
             w={{ base: "full", sm: "150px" }}
@@ -1409,10 +1421,10 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
       </HStack>
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={2.5} mt={4}>
         {[
-          [t("clientNutritionJournal.loggedDays"), weeklySummary.loggedDays],
-          [t("clientNutritionJournal.completeDays"), weeklySummary.completeDays],
-          [t("clientNutritionJournal.averageFollowUp"), `${weeklySummary.averageAdherence}%`],
-          [t("clientNutritionJournal.feedbackDays"), weeklySummary.reflectionDays],
+          [t("clientNutritionJournal.loggedDays"), periodSummary.loggedDays],
+          [t("clientNutritionJournal.completeDays"), periodSummary.completeDays],
+          [t("clientNutritionJournal.averageFollowUp"), `${periodSummary.averageAdherence}%`],
+          [t("clientNutritionJournal.feedbackDays"), periodSummary.reflectionDays],
         ].map(([label, value]) => (
           <Box key={label} {...panelProps} p={3}>
             <Flex align="center" justify="space-between" gap={2} minH="38px">
@@ -1422,9 +1434,9 @@ export function CoachNutritionDailySummary({ clientId, variant = "compact", onOp
           </Box>
         ))}
       </SimpleGrid>
-      {loading ? <Text mt={3} color={theme.mutedText}>{t("coachNutritionJournal.loading")}</Text> : logs.length ? (
+      {loading ? <Text mt={3} color={theme.mutedText}>{t("coachNutritionJournal.loading")}</Text> : periodSummary.loggedDays ? (
         <Accordion allowMultiple defaultIndex={[0]} mt={4} display="grid" gap={3}>
-          {logs.map((log) => {
+          {periodLogs.map((log) => {
             const summary = log?.entries?.length ? roundNutritionTotals(calculateNutritionLogTotals(log.entries)) : log?.summary || {};
             const targetKcal = safeNumber(log?.targetKcal);
             const energyProgress = targetKcal ? Math.min(100, Math.round((safeNumber(summary.kcal) / targetKcal) * 100)) : 0;

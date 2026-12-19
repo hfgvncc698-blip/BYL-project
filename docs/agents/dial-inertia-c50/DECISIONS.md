@@ -1,0 +1,1 @@
+Revue ciblée, évolution locale de la couronne existante. Inertie limitée pour les gestes rapides uniquement, une validation à l’arrêt. Réutilisation des préférences et du contexte audio sans interrompre les sons du chrono.

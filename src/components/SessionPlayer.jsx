@@ -97,7 +97,7 @@ import {
 } from "@chakra-ui/icons";
 import { MdSwapHoriz } from "react-icons/md";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
-import { ExerciseTransition, FinishMark, PlayerGauge } from "./session/PlayerMotion";
+import { ExerciseTransition, PlayerGauge } from "./session/PlayerMotion";
 import {
   getVibrationFeedbackAvailability,
   playFeedback,
@@ -3497,6 +3497,7 @@ function SessionPlayerBody({accessScope}) {
     } else {
       navigate(isCoachContext ? '/coach-dashboard' : '/user-dashboard', { replace: true });
     }
+    import("./session/workoutFireworks.js").then(m => m.celebrate()).catch(() => {});
   };
 
   const showCompletionSaveError = () => {
@@ -6538,10 +6539,9 @@ function SessionPlayerBody({accessScope}) {
         isCentered
       >
         <ModalOverlay />
-        <ModalContent maxW="lg" className="player-rating">
+        <ModalContent maxW="lg">
           <ModalHeader textAlign="center">
-            <FinishMark />
-            <span>{t("sessionPlayer.rateTitle", "Évaluez la difficulté")}</span>
+            {t("sessionPlayer.rateTitle", "Évaluez la difficulté")}
           </ModalHeader>
           <ModalCloseButton isDisabled={completionSubmitting} />
           <ModalBody>

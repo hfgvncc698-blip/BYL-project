@@ -96,13 +96,3 @@ function rollNumber(wheel, from, to) {
   });
   roll.onfinish = () => { delete wheel.dataset.top; delete wheel.dataset.bottom; };
 }
-
-export function FinishMark() {
-  return (
-    <svg aria-hidden="true" className="player-finish-mark" viewBox="0 0 52 52" width="52" height="52">
-      <circle cx="26" cy="26" r="25" fill="currentColor" fillOpacity=".14" />
-      <path d="M14 26l8 8 16-17" stroke="currentColor" strokeWidth="4" fill="none"
-        strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
-    </svg>
-  );
-}

@@ -1,0 +1,1 @@
+Vérification visuelle de l’animation isolée sur fonds clair et sombre en navigateur. ESLint ciblé, git diff --check, node scripts/testPlayerCompletionExit.mjs et npm run build réussis. Téléphone physique et séance réelle non testés.

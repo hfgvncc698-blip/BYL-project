@@ -1,0 +1,1 @@
+Build et budgets validés. git diff --check et ESLint ciblé réussis. testPlayerCompletionExit, testSessionFeedbackAtomic et testPlayerSettingsLayout réussis. Module isolé en navigateur, premier éclat observé. Simulation Node à 375 px, 72 étincelles, réduction des mouvements et nettoyage vérifiés. Pas de validation sur une séance réelle ni sur téléphone physique.

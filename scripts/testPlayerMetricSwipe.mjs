@@ -75,3 +75,85 @@ for (const reduced of [true, false]) {
   }
 }
 console.log("Metric swipe: both axes, mouse, touch, bounds, cancellation and single commit verified in both motion modes.");
+
+// Simulate timed flicks and inspect the preview before the single final commit.
+let frame, clicks = 0, pulses = 0, now = 0;
+const prefs = new Map();
+const motion = new EventTarget();
+globalThis.performance = { now: () => now };
+globalThis.requestAnimationFrame = fn => { frame = fn; return 1; };
+globalThis.cancelAnimationFrame = () => { frame = undefined; };
+globalThis.document = Object.assign(new EventTarget(), { createElement: () => ({ style: {} }) });
+const param = { setValueAtTime() {}, exponentialRampToValueAtTime() {} };
+globalThis.window = {
+  matchMedia: () => motion,
+  localStorage: { getItem: key => prefs.get(key) },
+  navigator: { userAgent: "Android", vibrate(ms) { assert.equal(ms, 7); pulses++; } },
+  AudioContext: class {
+    state = "running";
+    currentTime = 0;
+    createGain() { return { gain: param, connect() {} }; }
+    createOscillator() {
+      return { frequency: param, connect() {}, start() { clicks++; }, stop() {} };
+    }
+  },
+};
+const handlers = {}, changes = [];
+const input = {
+  matches: () => false,
+  addEventListener(type, fn) { handlers[type] = fn; },
+};
+const wheel = {
+  parentElement: { previousElementSibling: input }, style: {}, dataset: {},
+  clientHeight: 64, clientWidth: 200, replaceChildren() {},
+};
+const controller = new AbortController();
+const params = { format: String, value: 10, step: 1, minimum: 0, maximum: 15, onChange: n => changes.push(n) };
+attachSwipe(wheel, { params, verticalOnly: true }, controller.signal);
+const touch = y => ({ timeStamp: now, touches: [{ clientX: 0, clientY: y }], cancelable: true, preventDefault() {} });
+const flick = (hold = 0) => {
+  now += 1000;
+  handlers.touchstart(touch(96));
+  now += 40;
+  handlers.touchmove(touch(0));
+  now += hold;
+  handlers.touchend(touch(0));
+};
+flick();
+assert.deepEqual(changes, []);
+now += 95;
+frame(now);
+assert.deepEqual(changes, []);
+assert.equal(clicks, 2);
+assert.equal(pulses, 2);
+now += 900;
+frame(now);
+assert.deepEqual(changes.splice(0), [15]);
+assert.equal(frame, undefined);
+flick();
+now += 95;
+frame(now);
+handlers.touchstart(touch(30));
+assert.deepEqual(changes.splice(0), [13], "touch brakes at visible slot");
+assert.equal(frame, undefined);
+flick(120);
+assert.deepEqual(changes.splice(0), [12], "a held gesture does not coast");
+flick();
+params.value = 6;
+frame(now + 950);
+assert.deepEqual(changes, [], "a stale gesture cannot change a different value");
+motion.matches = true;
+clicks = pulses = 0;
+prefs.set("BYL_PLAYER_SOUND", "false");
+flick();
+assert.deepEqual(changes.splice(0), [8]);
+assert.deepEqual([clicks, pulses], [0, 1]);
+prefs.set("BYL_PLAYER_SOUND", "true");
+prefs.set("BYL_PLAYER_HAPTICS", "false");
+flick();
+assert.deepEqual([clicks, pulses], [1, 1]);
+motion.matches = false;
+flick();
+controller.abort();
+assert.equal(frame, undefined);
+console.log("Dial momentum, braking, stale values, unmount and independent cue preferences passed.");

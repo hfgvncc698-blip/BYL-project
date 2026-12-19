@@ -1,0 +1,1 @@
+Revue ciblée, animation locale uniquement. Effet au retour après la dernière fenêtre, aucun délai de navigation, aucune interaction interceptée, respect du mouvement réduit. Aucun changement de sauvegarde.

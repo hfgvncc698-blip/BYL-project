@@ -58,3 +58,29 @@ select('');select('2026-11-20');assert.equal(selected,'2026-11-18');
 assert.match(source,/loadedDayRef.current !== journalDayKey\) \{/);
 assert.match(source,/type="date"[^\n]+selectJournalDate/);
 console.log('PASS journal: past dates, late snapshots, long notes, day isolation and concurrent save/typing.');
+
+// Exercise the coach view's date selection and counters without mounting Firestore.
+const { nutritionDateKey } = await import('../src/utils/nutritionDailyLog.js');
+const history = new Function('nutritionDateKey', [
+  source.slice(source.indexOf('const shiftDate ='), source.indexOf('const formatDate =')),
+  source.match(/const safeNumber = [\s\S]*?\n};/)[0],
+  source.slice(source.indexOf('const hasNutritionLogActivity ='), source.indexOf('\n};', source.indexOf('const summarizeNutritionLogs =')) + 3).replaceAll('export const', 'const'),
+  'return nutritionHistory;',
+].join('\n'))(nutritionDateKey);
+const day = (dateKey, adherence = 100) => ({
+  dateKey, entries: [{eaten:true}, {eaten:adherence === 100}], summary:{adherence},
+});
+const rows = [
+  day('2026-03-31'), day('2026-03-30'), {dateKey:'2026-03-29', entries:[]},
+  {dateKey:'2026-03-24', reflection:{note:'test'}}, day('2026-03-23', 50),
+  day('2026-03-01'), day('2026-02-28'), day('2025-12-31'), day('2025-12-30'),
+];
+const range = days => history(rows, days, '2026-03-30');
+assert.deepEqual(range(7).periodLogs.map(log => log.dateKey), ['2026-03-30','2026-03-24']);
+assert.deepEqual(range(30).periodSummary, {loggedDays:4, completeDays:2, averageAdherence:83, reflectionDays:1});
+assert.equal(range(90).periodSummary.loggedDays, 6);
+assert.equal(history([day('2026-03-01')], 30, '2026-03-30').periodSummary.loggedDays, 1);
+assert.deepEqual(history(rows, 7, '2026-05-01').periodSummary,
+  {loggedDays:0, completeDays:0, averageAdherence:0, reflectionDays:0});
+assert.ok(source.includes('nutritionHistory(logs, historyRangeDays)') && source.includes('count: periodSummary.loggedDays') && source.includes('periodLogs.map('));
+console.log('PASS coach journal periods, sparse history, activity and counters');

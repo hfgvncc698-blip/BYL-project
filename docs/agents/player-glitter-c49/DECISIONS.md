@@ -1,0 +1,1 @@
+Revue ciblée. Les routes et boutons convergent sur SessionPlayer. Conserver le palmier en CSS pendant la transition vers la séance prête. Aucun changement de chargement, navigation ou sauvegarde. Éclats champagne sans fusée.

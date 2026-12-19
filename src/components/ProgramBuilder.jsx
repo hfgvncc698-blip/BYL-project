@@ -1,4 +1,4 @@
-import { attachSwipe } from "./session/metricSwipe.js";
+import { attachSwipe, dialTick } from "./session/metricSwipe.js";
 import "./ProgramBuilderMotion.css";
 import { builderClientChoices, builderClientLabel } from "../utils/builderClientLabel";
 import { BuilderModalContent, GoalMenu, SlidingChoices } from "./BuilderSettingsMotion";
@@ -1842,6 +1842,7 @@ const StepperInput = memo(function StepperInput({
         const p = 10 ** precision;
         v = Math.round(v * p) / p;
       }
+      if (v !== cur) dialTick();
       if (v !== cur && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const slots = [cur - dir * step, cur, v, v + dir * step].map((number, index) => {
           const n = Number(number.toFixed(8));

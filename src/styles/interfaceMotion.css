@@ -152,16 +152,15 @@
   place-items: center;
 }
 
-/* The main element persists when Suspense hands off to session restoration. */
-#main-content:has(> .byl-session-opening) {
-  position: relative;
-}
+/* Keep the same palm through Suspense, restoration and the first player frame.
+   The player may already be ready on a cached navigation. */
 #main-content:has(> .byl-session-opening) .byl-palm {
   display: none;
 }
-#main-content:has(> .byl-session-opening)::before {
-  position: absolute;
+#main-content:has(> :is(.byl-session-opening, .byl-session-ready))::before {
+  position: fixed;
   inset: 0;
+  z-index: 1;
   margin: auto;
 }
 .byl-session-ready { min-height: 100vh; padding-block: var(--chakra-space-2); }
@@ -169,10 +168,23 @@
   .byl-session-ready { padding-block: var(--chakra-space-6); }
 }
 @keyframes bylSessionReady {
-  from { opacity: 0.3; translate: 0 20px; }
+  from { opacity: 0.12; translate: 0 24px; }
+}
+@keyframes bylPalmExit {
+  to { opacity: 0; scale: 0.78; visibility: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .byl-session-ready { animation: bylSessionReady 420ms ease-out; }
+  #main-content:has(> .byl-session-opening)::before {
+    animation: palm-reveal 480ms ease-out forwards, palm-breathe 1.4s 480ms ease-in-out infinite alternate;
+  }
+  #main-content:has(> .byl-session-ready)::before {
+    animation: palm-reveal 480ms ease-out forwards, bylPalmExit 320ms 350ms ease-in forwards;
+  }
+  .byl-session-ready { animation: bylSessionReady 530ms 300ms ease-out backwards; }
+  .byl-session-ready:focus-within { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-content:has(> .byl-session-ready)::before { content: none; }
 }
 
 /* Chakra 2 renders Modal and AlertDialog as sections, and Drawer as a div

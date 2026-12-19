@@ -1,0 +1,5 @@
+C47. Animation de sortie du player, branche codex/firebase-performance-audit 611c7a03d79ab2df4f6e531e12459d44850384b0, pilote prunable 5719c9c. Modifications du journal C46 préservées. SHA1 initiaux
+1e51ba8e3093681d834e13b00cfef3b5954eca1c  src/components/SessionPlayer.jsx
+be2ca5598553cadf7377a22446c8ca4f47ed549c  src/components/SessionPlayerSettings.css
+0a09b0d5504208df29094f7b0d3a68bc767d8d4d  src/components/session/PlayerMotion.jsx
+fc4b8c78815da69d6fcf6b859f429fa87a6267e5  scripts/testPlayerCompletionExit.mjs

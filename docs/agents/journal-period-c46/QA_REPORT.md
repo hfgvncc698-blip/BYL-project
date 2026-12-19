@@ -1,0 +1,1 @@
+PASS ciblé par journalqa. Revue indépendante du diff, git diff --check, ESLint et testNutritionJournalEditing.mjs validés, tests dans trois fuseaux horaires. Orchestrateur, TZ=Europe/Paris node scripts/testNutritionJournalEditing.mjs, node scripts/testNutritionDailyLog.mjs et npm run build réussis. Aucun essai navigateur sur le dossier réel.
