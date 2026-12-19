@@ -788,7 +788,7 @@ function AppContent() {
 
       <Box as="a" href="#main-content" position="fixed" top="-100px" left={4} zIndex={2001}
         bg="surfaceStrong" color="textPrimary" px={4} py={3} borderRadius="control"
-        _focus={{ top: 3, outline: "2px solid", outlineColor: "focusRing" }}>
+        _focusVisible={{ top: "calc(76px + env(safe-area-inset-top, 0px))", outline: "2px solid", outlineColor: "focusRing" }}>
         {t("common.skip_to_content", "Aller au contenu")}
       </Box>
       {!isSessionPlayerRoute && !isAccountActivationRoute && <Suspense fallback={<Box h="68px" />}><Navbar /></Suspense>}
