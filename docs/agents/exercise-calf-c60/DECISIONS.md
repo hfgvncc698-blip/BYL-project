@@ -1,0 +1,1 @@
+Revue ciblée par l’orchestrateur pour cette correction isolée. T379 utilise la démonstration T031 uniquement au rendu. La banque possède déjà le média. Dans l’aperçu, une lecture mutualisée du document training/Extension_Mollets_Debout identifié dans le rapport de synchronisation évite de dupliquer des URL signées. Ne pas afficher la variante assise en attente.

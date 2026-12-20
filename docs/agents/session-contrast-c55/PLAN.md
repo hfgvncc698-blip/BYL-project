@@ -1,0 +1,1 @@
+C55. Contraste de la séance active. Branche codex/firebase-performance-audit, base bac084690da689c3e73f9768e37247805d8517be propre, pilote 5719c9c prunable. SHA1 initial de src/components/SessionTabs.jsx b6c3d18f47ca0245376a07364fa854274bdceba6.

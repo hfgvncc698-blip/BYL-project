@@ -1,0 +1,1 @@
+Contrôle navigateur du composant partagé sur cinq séances fictives, largeur 481 px. Séance 5 sur deuxième ligne en sombre, séance 3 en clair. Une seule sélection par groupe et contenu correspondant. git diff --check, ESLint ciblé et npm run build réussis, budgets respectés. Pages connectées non testées.

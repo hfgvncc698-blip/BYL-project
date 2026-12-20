@@ -41,37 +41,47 @@ for (const reduced of [true, false]) {
     updates.length = 0;
     const mouse = { pointerType: "mouse", button: 0, pointerId: 1, isPrimary: true,
       clientX: 0, clientY: 100, preventDefault() {} };
+    controller.abort();
     for (const verticalOnly of [false, true]) {
-      dial.verticalOnly = verticalOnly;
+      const axisController = new AbortController();
+      attachSwipe(wheel, { params, verticalOnly }, axisController.signal);
+      const along = delta => verticalOnly ? { clientY: 100 - delta } : { clientX: -delta };
+      const across = verticalOnly ? { clientX: 120 } : { clientY: -20 };
+      const touch = point => ({ touches: [{ clientX: 0, clientY: 100, ...point }], cancelable: true, preventDefault() {} });
+      handlers.touchstart(touch({}));
+      handlers.touchmove({ ...touch(across), preventDefault: () => assert.fail("cross-axis scroll blocked") });
+      handlers.touchmove(touch(along(96)));
+      handlers.touchend(touch({}));
+      handlers.pointerdown(mouse);
+      handlers.pointermove({ ...mouse, ...across });
+      handlers.pointerup(mouse);
+      assert.equal(wheel.dataset.dial, undefined);
+      assert.deepEqual(updates, []);
       params.maximum = value + step * 2;
       handlers.pointerdown(mouse);
-      handlers.pointermove({ ...mouse, clientY: 45 });
-      assert.equal(wheel.dataset.dial, "vertical");
-      handlers.pointermove({ ...mouse, clientY: -140 });
+      handlers.pointermove({ ...mouse, ...along(55) });
+      assert.equal(wheel.dataset.dial, verticalOnly ? "vertical" : "horizontal");
+      handlers.pointermove({ ...mouse, ...along(240) });
       assert.deepEqual(updates, []);
       handlers.pointerup(mouse);
       assert.deepEqual(updates.splice(0), [params.maximum]);
 
       handlers.pointerdown(mouse);
-      handlers.pointermove({ ...mouse, clientY: 250 });
+      handlers.pointermove({ ...mouse, ...along(-150) });
       handlers.lostpointercapture(mouse);
       handlers.pointerup(mouse);
       assert.deepEqual(updates, []);
 
-      const touch = y => ({ touches: [{ clientX: 0, clientY: y }], cancelable: true, preventDefault() {} });
-      handlers.touchstart(touch(70));
-      handlers.touchmove(touch(22));
-      handlers.touchend(touch(22));
+      handlers.touchstart(touch({}));
+      handlers.touchmove(touch(along(48)));
+      handlers.touchend(touch(along(48)));
       assert.deepEqual(updates.splice(0), [+(value + step).toFixed(8)]);
-      handlers.touchstart(touch(0));
-      handlers.touchmove(touch(200));
-      handlers.touchend(touch(200));
+      handlers.touchstart(touch({}));
+      handlers.touchmove(touch(along(-200)));
+      handlers.touchend(touch(along(-200)));
       assert.deepEqual(updates.splice(0), [minimum]);
+      axisController.abort();
     }
-    swipe();
-    handlers.touchend({ preventDefault() {} });
-    assert.deepEqual(updates, []);
-    controller.abort();
   }
 }
 console.log("Metric swipe: both axes, mouse, touch, bounds, cancellation and single commit verified in both motion modes.");

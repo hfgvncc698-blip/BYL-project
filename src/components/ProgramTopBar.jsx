@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge, Box, Button, Heading, HStack, Icon, IconButton, Select, Tooltip, useColorModeValue } from "@chakra-ui/react";
 import { DownloadIcon, EditIcon } from "@chakra-ui/icons";
-import { MdAutoAwesome } from "react-icons/md";
+import { MdAutoAwesome, MdPlayArrow } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { useProgramProgression } from "../hooks/useProgramProgression";
 import ProgressionModeSelect from "./ProgressionModeSelect";
@@ -227,6 +227,7 @@ export default function ProgramTopBar({
             w={{ base: "full", md: "auto" }}
             minH="44px" h="auto" py={2} whiteSpace={{ base: "normal", lg: "nowrap" }}
             px={{ base: 4, md: 3 }}
+            leftIcon={<Icon as={MdPlayArrow} boxSize="18px" aria-hidden="true" />}
             onClick={onPlay}
             borderRadius="full"
             variant="programPrimary"

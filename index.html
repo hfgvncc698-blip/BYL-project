@@ -81,15 +81,21 @@
           mask-image: linear-gradient(rgba(0,0,0,.18) 50%, black 50%);
           -webkit-mask-size: 100% 200%;
           mask-size: 100% 200%;
-          animation: palm-reveal 1.65s cubic-bezier(.36,.08,.23,1) forwards,
-                     palm-breathe 1.4s 1.65s ease-in-out infinite alternate;
+        }
+        :is(.byl-palm, #main-content:has(> .byl-session-opening))::before {
+          animation: palm-reveal 2.1s cubic-bezier(.36,.08,.23,1) infinite,
+                     palm-reset 2.1s ease-in-out infinite;
         }
       }
       @keyframes palm-reveal {
         from { -webkit-mask-position: top; mask-position: top; }
-        to { -webkit-mask-position: bottom; mask-position: bottom; }
+        78%, 100% { -webkit-mask-position: bottom; mask-position: bottom; }
       }
-      @keyframes palm-breathe { to { opacity: .65; } }
+      /* Match the empty silhouette before the next bottom-up pass. */
+      @keyframes palm-reset {
+        0%, 83% { opacity: 1; }
+        100% { opacity: .18; }
+      }
       #app-boot-shell.installed {
         position: fixed;
         inset: 0;

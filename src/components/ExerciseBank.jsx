@@ -1,3 +1,4 @@
+import { needsStandingCalfMedia, isStandingCalfSource } from "../utils/standingCalfMedia.js";
 import { useResultMotion } from "../hooks/useResultMotion";
 import { resolveCatalogVariants } from "../utils/exerciseVariantLabels";
 // src/components/ExerciseBank.jsx
@@ -1217,6 +1218,8 @@ export default function ExerciseBank({
     };
   }, [activeLang]);
 
+  const standingMedia = useMemo(() => exercises.find(isStandingCalfSource)?.media ?? null, [exercises]);
+
   const displayExercises = useMemo(
     () =>
       exercises.map((exercise) =>
@@ -2076,6 +2079,7 @@ export default function ExerciseBank({
                   <ExerciseCard
                     key={uidFor(ex)}
                     exercise={ex}
+                    mediaOverride={needsStandingCalfMedia(ex) ? standingMedia : undefined}
                     onAdd={safeAdd}
                     onReplace={safeReplace}
                     onCancelReplace={onCancelReplace}

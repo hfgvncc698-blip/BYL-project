@@ -175,9 +175,6 @@
   to { opacity: 0; scale: 0.78; visibility: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #main-content:has(> .byl-session-opening)::before {
-    animation: palm-reveal 480ms ease-out forwards, palm-breathe 1.4s 480ms ease-in-out infinite alternate;
-  }
   #main-content:has(> .byl-session-ready)::before {
     animation: palm-reveal 480ms ease-out forwards, bylPalmExit 320ms 350ms ease-in forwards;
   }

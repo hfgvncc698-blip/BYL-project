@@ -1,0 +1,1 @@
+Revue ciblée C60. node scripts/testStandingCalfMedia.mjs réussi sur catalogue fictif, variantes assises exclues, deux appels concurrents mutualisés et reprise après erreur simulée. git diff --check et ESLint ciblé réussis. npm run build réussi, budgets respectés. Aucune écriture Firebase. Fichier distant et rendu en compte connecté non vérifiés.

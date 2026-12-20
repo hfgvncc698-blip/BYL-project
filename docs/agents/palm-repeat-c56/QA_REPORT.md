@@ -1,0 +1,1 @@
+Sur page temporaire avec styles réels, les deux masques (page et lecteur) atteignent 99,94 % à 1,69 et 3,79 secondes, puis 2,39 % à 2,31 et 4,41 secondes. À 6,39 secondes le lecteur simulé est prêt et le palmier masqué. Mouvement réduit contrôlé en lecture uniquement. git diff --check sans erreur.

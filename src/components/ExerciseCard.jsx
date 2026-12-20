@@ -488,6 +488,7 @@ const muscleIconFromGroup = (groupRaw) => {
 
 function ExerciseCardComponent({
   exercise,
+  mediaOverride = exercise?.media,
   onAdd,
   onReplace,
   replaceMode = false,
@@ -609,8 +610,8 @@ function ExerciseCardComponent({
       t("exerciseCard.noConstraints", "Aucune contrainte spécifiée");
 
   const genderOrderedMedia = useMemo(
-    () => buildGenderOrderedMedia(displayExercise, resolvedPreferredGender),
-    [displayExercise, resolvedPreferredGender]
+    () => buildGenderOrderedMedia({ media: mediaOverride }, resolvedPreferredGender),
+    [mediaOverride, resolvedPreferredGender]
   );
 
   const MuscleIcon = useMemo(() => muscleIconFromGroup(groupe), [groupe]);
@@ -1328,6 +1329,7 @@ export default React.memo(
   ExerciseCardComponent,
   (prev, next) =>
     prev.exercise?.id === next.exercise?.id &&
+    prev.mediaOverride === next.mediaOverride &&
     prev.replaceMode === next.replaceMode &&
     prev.showSelectionAction === next.showSelectionAction &&
     prev.isTarget === next.isTarget &&

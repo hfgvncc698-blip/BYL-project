@@ -1,0 +1,1 @@
+Palette finale monochrome. Contraste calculé par luminance relative sous Node. Texte actif en clair 17,93 et en sombre 16,44. Fonds actif et inactif en clair 15,73 et en sombre 12,11. Texte inactif au survol 8,23. git diff --check, ESLint ciblé et npm run build réussis, budgets respectés. Pas de vérification visuelle sur appareil.

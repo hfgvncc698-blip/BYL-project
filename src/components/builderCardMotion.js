@@ -4,8 +4,9 @@ const rowSelector = "[data-builder-row]";
 const ease = "cubic-bezier(.27,.1,.22,1)";
 const shrinkMs = 620;
 const settleMs = 580;
+const arrivalDelay = () => window.matchMedia("(max-width: 61.99em)").matches ? 180 : 0;
 
-function describe(card) {
+export function describe(card) {
   if (!card || reduced()) return null;
   const rect = card.getBoundingClientRect();
   if (!rect.width || !rect.height) return null;
@@ -86,7 +87,9 @@ function compact(rect) {
 
 export function createCardMotion() {
   const running = new Set();
+  let stopWaiting;
   function cancel() {
+    stopWaiting?.();
     for (const animation of running) animation.cancel();
     running.clear();
   }
@@ -160,19 +163,59 @@ export function createCardMotion() {
         }
       }
       if (reduced()) return;
-      const delay = window.matchMedia("(max-width: 61.99em)").matches ? 180 : 0;
+      const delay = arrivalDelay();
       const transfer = source && index === 0;
-      if (transfer) {
-        const target = row.getBoundingClientRect();
-        if (outgoing) fly(outgoing, target, source.rect, true, delay);
-        fly(source, source.rect, target, false, delay);
-      }
-      play(card, [
-        { opacity: .12, transform: outgoing ? "scale(.94)" : "translateY(18px)" },
-        { opacity: 1, transform: "none", boxShadow: "0 0 0 3px rgba(49,130,246,.38)", offset: .68 },
-        { opacity: 1, transform: "none" },
-      ], 430, delay + (transfer ? 445 : Math.min(index, 4) * 65));
+      arrive(card, row.getBoundingClientRect(), transfer ? source : null, outgoing, delay, index);
     });
   }
-  return { cancel, show };
+
+  function exchange(card, source, outgoing, waitForMedia = false) {
+    cancel();
+    if (!card?.isConnected || !source || !outgoing || reduced()) return;
+    const delay = arrivalDelay();
+    arrive(card, card.getBoundingClientRect(), source, outgoing, delay, 0);
+    if (!waitForMedia) return;
+
+    // Keep the two cards apart until the incoming demonstration can be painted.
+    const animations = [...running];
+    const pulses = [];
+    const hold = setTimeout(() => {
+      for (const animation of animations) {
+        if (!running.has(animation)) continue;
+        animation.pause();
+        const node = animation.effect?.target;
+        if (node && node !== card) {
+          pulses.push(node.animate([{ scale: "1" }, { scale: ".94" }], {
+            duration: 540, iterations: Infinity, direction: "alternate", easing: "ease-in-out",
+          }));
+        }
+      }
+    }, delay + 340);
+    const release = () => {
+      if (stopWaiting !== release) return;
+      clearTimeout(hold);
+      clearTimeout(limit);
+      stopWaiting = null;
+      pulses.forEach(pulse => pulse.cancel());
+      animations.forEach(animation => {
+        if (running.has(animation) && animation.playState === "paused") animation.play();
+      });
+    };
+    const limit = setTimeout(release, 8000);
+    stopWaiting = release;
+    return release;
+  }
+
+  function arrive(card, target, transfer, outgoing, delay, index) {
+    if (transfer) {
+      if (outgoing) fly(outgoing, target, transfer.rect, true, delay);
+      fly(transfer, transfer.rect, target, false, delay);
+    }
+    play(card, [
+      { opacity: .12, transform: outgoing ? "scale(.94)" : "translateY(18px)" },
+      { opacity: 1, transform: "none", boxShadow: "0 0 0 3px rgba(49,130,246,.38)", offset: .68 },
+      { opacity: 1, transform: "none" },
+    ], 430, delay + (transfer ? 445 : Math.min(index, 4) * 65));
+  }
+  return { cancel, show, exchange };
 }

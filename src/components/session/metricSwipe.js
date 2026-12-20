@@ -43,7 +43,8 @@ export function attachSwipe(wheel, dial, signal) {
   let drag, frame, timeout, position, faces, spacing;
   let coasting, lastSlot;
   let direction = 1;
-  let anchor, firstStep, lastStep, vertical;
+  let anchor, firstStep, lastStep;
+  const vertical = Boolean(dial.verticalOnly);
 
   function stop() {
     cancelAnimationFrame(frame);
@@ -58,8 +59,7 @@ export function attachSwipe(wheel, dial, signal) {
     delete wheel.dataset.dial;
   }
 
-  function prepare(base, upright = false) {
-    vertical = upright;
+  function prepare(base) {
     stop();
     anchor = base;
     lastSlot = 0;
@@ -197,11 +197,13 @@ export function attachSwipe(wheel, dial, signal) {
     const dy = drag.y - point.clientY;
     if (!drag.active) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
-      const upright = Math.abs(dy) >= Math.abs(dx);
-      if ((!upright && dial.verticalOnly) || (event.touches && !event.cancelable)) return reset();
+      // Reject a cross-axis gesture before capturing it or starting inertia.
+      const along = Math.abs(vertical ? dy : dx);
+      const across = Math.abs(vertical ? dx : dy);
+      if (along <= across || (event.touches && !event.cancelable)) return reset();
       drag.active = true;
       dial.onStart?.();
-      prepare(Number(drag.value || 0), upright);
+      prepare(Number(drag.value || 0));
     }
     if (event.cancelable) event.preventDefault();
     const offset = (vertical ? dy : direction * dx) / pixelsPerStep;

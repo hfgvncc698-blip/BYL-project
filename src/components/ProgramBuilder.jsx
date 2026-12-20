@@ -1861,7 +1861,8 @@ const StepperInput = memo(function StepperInput({
       <Box position="relative" minW={0} flex="1" className="builder-dial">
         <Input
           textAlign="center"
-          h="64px"
+          h={{ base: "52px", md: "56px" }}
+          px={{ base: 2, md: 4 }}
           onFocus={() => setRoll(null)}
           onKeyDown={event => {
             if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
@@ -1906,6 +1907,8 @@ const StepperInput = memo(function StepperInput({
       >
         <IconButton
           size="sm"
+          h={{ base: "26px", md: "28px" }}
+          minW={{ base: "36px", md: "32px" }}
           aria-label={i18n.t("auto.ProgramBuilder.plus", "plus")}
           icon={<ChevronUpIcon />}
           onClick={() => bump(+1)}
@@ -1921,6 +1924,8 @@ const StepperInput = memo(function StepperInput({
         />
         <IconButton
           size="sm"
+          h={{ base: "26px", md: "28px" }}
+          minW={{ base: "36px", md: "32px" }}
           aria-label={i18n.t("auto.ProgramBuilder.minus", "minus")}
           icon={<ChevronDownIcon />}
           onClick={() => bump(-1)}
@@ -2253,7 +2258,7 @@ const ExerciseCardRow = memo(
         position="relative"
         className="builder-exercise-card"
         bg={cardBg}
-        p={{ base: 4, md: 5 }}
+        p={{ base: 3, md: 5 }}
         borderRadius="22px"
         boxShadow="sm"
         w="full"
@@ -2442,7 +2447,7 @@ const ExerciseCardRow = memo(
           </Box>
         </Collapse>
 
-        <Flex wrap="wrap" gap={6} mt={4} w="100%" minW={0}>
+        <Flex wrap="wrap" gap={{ base: 3, md: 6 }} mt={{ base: 3, md: 4 }} w="100%" minW={0}>
           {orderExerciseOptions(ex.optionsOrder || []).map((opt, oIdx) => {
             const isRestOrDur = ["Repos (min:sec)", "Durée (min:sec)"].includes(opt);
             const isWeight = opt === "Charge (kg)";
@@ -2478,7 +2483,8 @@ const ExerciseCardRow = memo(
               : null;
 
             return (
-              <Box key={`${opt}-${oIdx}`} minW={opt === "Tempo" ? "200px" : "180px"} flex={opt === "Tempo" ? "1 1 200px" : "1 1 180px"}>
+              <Box key={`${opt}-${oIdx}`} minW={0}
+                flex={opt === "Tempo" ? "1 1 200px" : { base: "1 1 144px", md: "1 1 180px" }}>
                 <Text fontSize="sm" color={textMute} mb={1}>
                   {label}
                 </Text>

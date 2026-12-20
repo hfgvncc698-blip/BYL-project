@@ -1,0 +1,1 @@
+Chrome fictif 592 × 775 via node /tmp/test-c62.mjs, réseau bloqué. Icône 18 px, opacité intermédiaire observée pendant les deux vols de 720 ms décalés de 180 ms. Focus corrigé après un premier échec, position 1284 inchangée et deuxième séance conservée. git diff --check, ESLint ciblé, node scripts/testPreviewReplacement.mjs et npm run build réussis. Safari non testé.

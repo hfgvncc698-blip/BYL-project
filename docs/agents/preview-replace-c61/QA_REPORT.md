@@ -1,0 +1,3 @@
+PASS ciblé. node scripts/testPreviewReplacement.mjs et node scripts/testStandingCalfMedia.mjs réussis. ESLint sur les fichiers JS/JSX C61 et git diff --check réussis. npm run build réussi, budgets respectés.
+Chrome local avec données fictives et réseau bloqué, scripts temporaires node /tmp/test-c61.mjs et node /tmp/test-c61-mobile.mjs. Après ajustement du focus et mesure du défilement hors effet de survol, séance 2 conservée, scrollY 1110 avant et après, focus sur la carte 5, consignes présentes dans la sauvegarde simulée. Deux calques à 592 × 775, aucun avec réduction des mouvements à 402 × 775. Écriture distante, média réel et Safari non testés.
+QA indépendant. Premier échec sur média vide puis validation de la correction et revue finale du focus.

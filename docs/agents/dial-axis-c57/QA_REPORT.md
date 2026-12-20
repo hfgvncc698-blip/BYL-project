@@ -1,0 +1,3 @@
+Tests Node réussis pour testPlayerMetricSwipe, testBuilderCardioOptions, testBuilderEdgeScroll, testBuilderResponsiveness, testBuilderTempo et testPlayerBuilderSync. Le test de geste couvre les axes autorisés et refusés, la souris, le tactile simulé et la réduction des mouvements. git diff --check et npm run build réussis, budgets respectés. ESLint sans erreur, avertissement existant sur setActiveWeeksSaving dans ProgramBuilder.
+
+Navigateur sur montage fictif avec StepperInput du builder. Deux colonnes à 402 px, une à 320 px. Glissement horizontal de 90 px sans changement, puis vertical de 49 px de 5 à 6 séries. Lecteur testé via le gestionnaire commun uniquement. Pas de téléphone physique.

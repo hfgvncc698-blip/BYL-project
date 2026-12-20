@@ -1,0 +1,1 @@
+Revue ciblée du défaut local, sans changement de schéma ni de permissions. QA en accord sous conditions. Résoudre la référence exacte en banque avant écriture, préserver les paramètres, cibler une position y compris exercises, garder la séance et le focus, partager le mouvement du builder après succès.

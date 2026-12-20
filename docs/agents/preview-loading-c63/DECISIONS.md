@@ -1,0 +1,1 @@
+Revue ciblée pour ajustement visuel mineur. Garder le rythme rapide du builder et prolonger le mouvement uniquement en attente. Observer le média déjà rendu. Aucune modification du contrat de sauvegarde.

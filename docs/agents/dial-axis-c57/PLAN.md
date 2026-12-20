@@ -1,0 +1,5 @@
+Correction locale C57 des couronnes et dimensions mobiles. Base bac084690da689c3e73f9768e37247805d8517be sur codex/firebase-performance-audit. Pilote prunable 5719c9c. Préserver C55 et C56. Empreintes avant intervention
+7c29c9ec45bda88fa31cf3081d87c4ad6639a719  src/components/session/metricSwipe.js
+66e349c53dcc9bd2a1a8b5fc82fb9dd773aa9576  src/components/ProgramBuilder.jsx
+1d7bfe7a97e413aa7ce3631a3a7305d95b41a2c5  src/components/SessionPlayerSettings.css
+182b345451fab853cd542fe99a8a7881f74f1efb  scripts/testPlayerMetricSwipe.mjs

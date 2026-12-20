@@ -1,3 +1,7 @@
+import { replaceAt, usableVariant } from "../utils/previewReplacement.js";
+import { createCardMotion, describe } from "./builderCardMotion";
+import "./builderCardFlight.css";
+import { needsStandingCalfMedia, createStandingMediaLoader } from "../utils/standingCalfMedia.js";
 import SessionTabs from "./SessionTabs";
 import { observeVisibleVideo } from "../utils/visibleVideoPlayback.js";
 import { tabSessionStorage } from "../utils/privateStorage.js";
@@ -17,6 +21,7 @@ import {
   Badge,
   Modal,
   ModalOverlay,
+  usePrefersReducedMotion,
   ModalContent,
   ModalHeader,
   ModalCloseButton,
@@ -731,38 +736,19 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
   const wanted = getVariantOptionLabel(variantLabel);
   if (!wanted) return null;
 
+  // Bank references carry a document ID distinct from the exercise code.
+  const bank = variantObject?.collection || variantObject?.__collection;
+  const documentId = variantObject?.docId || variantObject?.__docId;
+  if (EXERCISE_COLLECTIONS.includes(bank) && documentId) {
+    if (typeof documentId !== "string" || documentId.includes("/")) return null;
+    const snap = await getDoc(doc(db, bank, documentId));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    if (variantObject.id && data.id && variantObject.id !== data.id && variantObject.id !== snap.id) return null;
+    return { ...data, __collection: bank, __docId: snap.id };
+  }
+
   const normalizedWanted = norm(wanted);
-  const wantedTokens = normalizedWanted.split(/\s+/).filter((token) => token.length > 2);
-  const originalTokens = norm(originalExercise?.nom || originalExercise?.name || "")
-    .split(/\s+/)
-    .filter((token) => token.length > 2);
-
-  const scoreCandidate = (data = {}) => {
-    const rawLabels = [
-      data?.nom,
-      data?.name,
-      data?.title,
-      data?.label,
-      data?.id,
-      data?.exerciseId,
-      data?.slug,
-      ...Object.values(data?.translations || {}).flatMap((entry) => [entry?.nom, entry?.name]),
-      ...safeArray(data?.aliases),
-    ];
-    const label = norm(rawLabels.find(Boolean) || "");
-    if (!label || label === norm(originalExercise?.nom || originalExercise?.name || "")) return -1;
-    if (rawLabels.some((entry) => norm(entry) === normalizedWanted)) return 1000;
-
-    const labelTokens = label.split(/\s+/).filter((token) => token.length > 2);
-    const wantedMatches = wantedTokens.filter((token) => labelTokens.includes(token)).length;
-    const originalMatches = originalTokens.filter((token) => labelTokens.includes(token)).length;
-    let score = wantedMatches * 12 + originalMatches * 3;
-
-    if (wantedTokens.length && wantedTokens.every((token) => labelTokens.includes(token))) score += 70;
-    if (label.includes(normalizedWanted) || normalizedWanted.includes(label)) score += 35;
-    return score;
-  };
-
   const preferredCollections = [];
   const colHint = String(originalExercise?.__collection || "").toLowerCase();
   const usage = Array.isArray(originalExercise?.categorie_utilisation)
@@ -847,6 +833,7 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
           data?.title,
           data?.label,
           data?.id,
+          ...safeArray(data?.aliases),
         ]
           .concat(Object.values(data?.translations || {}).flatMap((entry) => [entry?.nom, entry?.name]))
           .filter(Boolean)
@@ -859,22 +846,12 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
         return { ...matched.data(), __collection: col, __docId: matched.id };
       }
 
-      const scored = snap.docs
-        .map((d) => ({ doc: d, score: scoreCandidate(d.data() || {}) }))
-        .filter((item) => item.score >= 75)
-        .sort((a, b) => b.score - a.score)[0];
-
-      if (scored) {
-        return { ...scored.doc.data(), __collection: col, __docId: scored.doc.id };
-      }
     } catch {
       // ignore fallback scan failure
     }
   }
 
-  return variantObject && (variantObject.nom || variantObject.name)
-    ? { ...variantObject, nom: variantObject.nom || variantObject.name, name: variantObject.name || variantObject.nom }
-    : null;
+  return null;
 }
 
 function getVariantOptionLabel(variant) {
@@ -890,94 +867,6 @@ function getVariantOptionLabel(variant) {
     variant.id ||
     ""
   ).trim();
-}
-
-function buildReplacementExercise(oldExercise, newExercise) {
-  const keepKeys = [
-    "series",
-    "Séries",
-    "séries",
-    "repetitions",
-    "Répétitions",
-    "répétitions",
-    "reps",
-    "repos",
-    "pause",
-    "Repos (min:sec)",
-    "Repos",
-    "rest",
-    "duree_repos",
-    "temps",
-    "temps_effort",
-    "duree",
-    "durée",
-    "duree_effort",
-    "Durée (min:sec)",
-    "time",
-    "charge",
-    "poids",
-    "weight",
-    "Charge (kg)",
-    "Charge (lbs)",
-    "Intensité",
-    "intensite",
-    "Watts",
-    "watts",
-    "Inclinaison (%)",
-    "inclinaison",
-    "incline",
-    "Objectif Calories",
-    "calories",
-    "Tempo",
-    "tempo",
-    "Vitesse",
-    "vitesse",
-    "speed",
-    "Vitesse (km/h)",
-    "Vitesse (mph)",
-    "Distance",
-    "distance",
-    "Distance (m)",
-    "Distance (miles)",
-    "optionsOrder",
-    "optionsEnabled",
-    "options",
-    "notes",
-    "notesEnabled",
-    "seriesDiff",
-    "useAdvancedSets",
-    "advancedSets",
-    "seriesDetails",
-    "sets",
-    "series_sets",
-    "series_differentes",
-    "seriesDifferentes",
-    "seriesDifferent",
-    "perSet",
-    "linkNext",
-    "chainNext",
-    "linkedNext",
-    "linkWithNext",
-    "link",
-    "suivantLie",
-    "chain",
-    "chainRestMode",
-  ];
-
-  const preserved = {};
-  keepKeys.forEach((key) => {
-    if (oldExercise?.[key] !== undefined) preserved[key] = oldExercise[key];
-  });
-
-  const merged = {
-    ...newExercise,
-    ...preserved,
-  };
-
-  if (!merged.nom && merged.name) merged.nom = merged.name;
-  if (!merged.name && merged.nom) merged.name = merged.nom;
-
-  return merged;
 }
 
 function getExerciseImageUrls(exercise, preferredSex = "") {
@@ -1946,6 +1835,34 @@ function MediaThumb({ media, active, onClick }) {
   );
 }
 
+// Wait for the actual preview element rather than starting a second media request.
+function waitForCardMedia(card, exercise, hasMedia, signal) {
+  const key = getExerciseCacheKey(exercise);
+  return new Promise(resolve => {
+    const observer = new MutationObserver(check);
+    const timer = setTimeout(done, 3500);
+    function done() {
+      clearTimeout(timer);
+      observer.disconnect();
+      signal.removeEventListener("abort", done);
+      for (const event of ["load", "loadeddata", "error"]) card.removeEventListener(event, check, true);
+      resolve();
+    }
+    function check(event) {
+      if (!card.isConnected) return done();
+      if (card.dataset.previewCard !== key) return;
+      const media = card.querySelector("video, img");
+      if (!media && !hasMedia) return done();
+      if (media && (media.complete || media.readyState >= 2 || media.error ||
+          (event?.type === "error" && event.target === media))) done();
+    }
+    signal.addEventListener("abort", done);
+    observer.observe(card, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-preview-card", "src"] });
+    for (const event of ["load", "loadeddata", "error"]) card.addEventListener(event, check, true);
+    check();
+  });
+}
+
 function GifLikeLoopVideo({ src }) {
   const ref = useRef(null);
 
@@ -1974,9 +1891,27 @@ function GifLikeLoopVideo({ src }) {
   );
 }
 
+const loadStandingMedia = createStandingMediaLoader(async id =>
+  (await getDoc(doc(db, "training", id))).data()
+);
+
 function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
   const { t } = useTranslation("common");
-  const mediaItems = useMemo(() => extractExerciseMedia(exercise, preferredSex), [exercise, preferredSex]);
+  const showStandingMedia = needsStandingCalfMedia(exercise);
+  const [standingMedia, setStandingMedia] = useState(null);
+  useEffect(() => {
+    if (!showStandingMedia) return;
+    let active = true;
+    loadStandingMedia().then(media => {
+      if (active) setStandingMedia(media);
+    });
+    return () => { active = false; };
+  }, [showStandingMedia]);
+
+  const mediaItems = useMemo(
+    () => extractExerciseMedia(showStandingMedia ? { media: standingMedia } : exercise, preferredSex),
+    [exercise, preferredSex, showStandingMedia, standingMedia]
+  );
   const displayItems = mediaItems;
 
   const border = useColorModeValue("gray.200", "gray.700");
@@ -2237,13 +2172,28 @@ function AutoProgramBody() {
   const [tabIndex, setTabIndex] = useState(0);
 
   const [selExo, setSelExo] = useState(null);
-  const [originalName, setOriginalName] = useState("");
+  const [savingReplacement, setSavingReplacement] = useState(false);
+  const pendingExchange = useRef(null);
+  const mediaWait = useRef(null);
+  const variantSelect = useRef(null);
+  const requestId = useRef(0);
+  const cardMotion = useMemo(createCardMotion, []);
+  useEffect(() => () => {
+    requestId.current++;
+    mediaWait.current?.abort();
+    pendingExchange.current = null;
+    cardMotion.cancel();
+  }, [cardMotion, programId, clientId, tabIndex]);
   const [replaceMode, setReplaceMode] = useState(false);
   const [selVariant, setSelVariant] = useState("");
   const [replaceTarget, setReplaceTarget] = useState(null);
   const [replacementVariants, setReplacementVariants] = useState([]);
   const [replacementVariantsLoading, setReplacementVariantsLoading] = useState(false);
   const detailsDlg = useDisclosure();
+  const reducedMotion = usePrefersReducedMotion();
+  const replacementFade = replaceMode && !reducedMotion
+    ? { exit: { opacity: 0, transition: { duration: 0.36, ease: "easeInOut" } } }
+    : undefined;
   const dialogTrigger = useRef(null);
   const panelRef = useRef(null);
 
@@ -2417,6 +2367,7 @@ function AutoProgramBody() {
     const fromState = location?.state?.sessionIndex;
     const fromQuery = searchParams.get("sessionIndex");
     const v = fromState ?? fromQuery;
+    if (v == null) return null;
     const n = Number(v);
     return Number.isFinite(n) && n >= 0 ? n : null;
   }, [location?.state, searchParams]);
@@ -2425,7 +2376,7 @@ function AutoProgramBody() {
     if (!Array.isArray(sessions) || sessions.length === 0) return;
     if (initialSessionIndex == null) return;
     setTabIndex(Math.max(0, Math.min(initialSessionIndex, sessions.length - 1)));
-  }, [initialSessionIndex, sessions]);
+  }, [initialSessionIndex, sessions.length, programId, clientId]);
 
   const objectifKeyDisplay = useMemo(() => {
     const directNav = (objectifUIFromNav || "").trim();
@@ -2628,11 +2579,12 @@ function AutoProgramBody() {
   };
 
   const openDetails = async (button, ex, replace = false, target = null) => {
+    if (savingReplacement) return;
     dialogTrigger.current = button;
     setReplaceMode(replace);
     setSelVariant("");
     setReplaceTarget(target);
-    setOriginalName(ex?.nom || ex?.name || "");
+    const request = ++requestId.current;
     setReplacementVariants([]);
     setReplacementVariantsLoading(Boolean(replace));
     const resolvedExercise = resolveExerciseForDisplay(ex, "modal", i18n.language || "fr");
@@ -2650,65 +2602,69 @@ function AutoProgramBody() {
         3500,
         null
       );
-      const replacementBase = freshSource
-        ? resolveExerciseForDisplay({ ...resolvedExercise, ...freshSource }, "modal-fresh", i18n.language || "fr")
-        : resolvedExercise;
-
-      if (freshSource) {
-        const freshCacheKey = getExerciseCacheKey(resolvedExercise, "modal");
-        if (freshCacheKey) {
-          setResolvedExerciseMap((prev) => ({
-            ...prev,
-            [freshCacheKey]: { ...resolvedExercise, ...freshSource },
-          }));
-        }
-        setSelExo(replacementBase);
-      }
-
+      if (request !== requestId.current) return;
+      const replacementBase = freshSource ? localizeExercise(freshSource, i18n.language || "fr") : resolvedExercise;
       const variants = safeArray(pickFirst(replacementBase, ["variantes"]));
       const resolvedVariants = variants
         .map((variant, index) => {
           const label = getVariantOptionLabel(variant);
           if (!label) return null;
-          const resolvedVariant = variant && typeof variant === "object" ? variant : null;
-          return { index, variant, label, resolvedVariant };
+          return { index, variant, label };
         })
         .filter(Boolean);
-      setReplacementVariants(resolvedVariants.filter(Boolean));
-    } catch (e) {
-      console.error(e);
-      setReplacementVariants([]);
+      setReplacementVariants(resolvedVariants);
+    } catch {
+      if (request === requestId.current) setReplacementVariants([]);
     } finally {
-      setReplacementVariantsLoading(false);
+      if (request === requestId.current) setReplacementVariantsLoading(false);
     }
   };
 
-  const stripUndefined = (v) => {
-    if (Array.isArray(v)) return v.map(stripUndefined);
-    if (v && typeof v === "object") {
-      const out = {};
-      for (const [k, val] of Object.entries(v)) {
-        if (val !== undefined) out[k] = stripUndefined(val);
+  const finishExchange = () => {
+    const exchange = pendingExchange.current;
+    if (!exchange) return;
+    // Wait until Chakra has released its focus trap and document scroll lock.
+    let framesLeft = 8;
+    const restoreFocus = () => {
+      if (pendingExchange.current !== exchange) return;
+      if (exchange.dialog?.isConnected && framesLeft-- > 0) {
+        requestAnimationFrame(restoreFocus);
+        return;
       }
-      return out;
-    }
-    return v;
+      pendingExchange.current = null;
+      const { card, scrollY, offset } = exchange;
+      if (!card.isConnected) return;
+      card.focus({ preventScroll: true });
+      window.scrollTo({ top: scrollY + card.offsetTop - offset, behavior: "instant" });
+    };
+    requestAnimationFrame(restoreFocus);
   };
 
   const doReplacePersist = async (variantIndexValue) => {
-    if (variantIndexValue === "" || variantIndexValue == null || !progRef || !prog) return;
-
+    const option = replacementVariants.find(item => String(item.index) === variantIndexValue);
+    const card = dialogTrigger.current?.closest("[data-preview-card]");
+    if (!option || !replaceTarget || !progRef || savingReplacement || !card) return;
+    const request = requestId.current;
+    setSavingReplacement(true);
+    const outgoing = describe(card);
+    const source = describe(variantSelect.current);
+    if (source && outgoing) Object.assign(source, {
+      title: option.label, backgroundColor: outgoing.backgroundColor, color: outgoing.color,
+    });
+    const exchange = {
+      card, scrollY: window.scrollY, offset: card.offsetTop,
+      dialog: variantSelect.current?.closest('[role="dialog"]'),
+    };
+    dialogTrigger.current = null;
+    pendingExchange.current = exchange;
+    const release = cardMotion.exchange(card, source, outgoing, true);
+    detailsDlg.onClose();
     try {
-      const option = replacementVariants.find((item) => String(item.index) === String(variantIndexValue));
-      const variants = safeArray(pickFirst(selExo, ["variantes"]));
-      const selectedVariant = option?.variant ?? variants[Number(variantIndexValue)] ?? variantIndexValue;
-      const selectedVariantLabel = getVariantOptionLabel(selectedVariant);
-      const replacementSource = option?.resolvedVariant ?? await settleWithTimeout(
-        findExerciseVariantDoc(selectedVariant, selExo),
-        6000,
-        null
-      );
-      if (!replacementSource) {
+      const replacementSource = await settleWithTimeout(findExerciseVariantDoc(option.variant, selExo), 6000, null);
+      if (request !== requestId.current) return;
+      const media = extractExerciseMedia(replacementSource, preferredSex);
+      if (!usableVariant(replacementSource, media)) {
+        cardMotion.cancel();
         notify(toast, "programMissing", {
           title: t("autoPreview.variantNotFound", "Variante introuvable"),
           description: "Choisissez une autre variante disponible dans la banque.",
@@ -2716,63 +2672,32 @@ function AutoProgramBody() {
         return;
       }
 
-      const keys = ["echauffement", "corps", "bonus", "retourCalme", "exercises"];
-
-      const nextSessions = (sessions ?? []).map((s, sessionIdx) => {
-        const block = { ...s };
-
-        for (const k of keys) {
-          if (!Array.isArray(block[k])) continue;
-
-          block[k] = block[k].map((ex, exerciseIdx) => {
-            const exName = ex?.nom || ex?.name || "";
-            const isTarget = replaceTarget
-              ? sessionIdx === replaceTarget.sessionIndex &&
-                k === replaceTarget.sectionKey &&
-                exerciseIdx === replaceTarget.exerciseIndex
-              : exName === originalName;
-
-            if (!isTarget) return ex;
-
-            return buildReplacementExercise(ex, replacementSource);
-          });
-        }
-
-        return block;
-      });
-
-      const cleaned = stripUndefined(nextSessions);
-      await updateDoc(progRef, { sessions: cleaned });
-
-      const nextResolved = { ...resolvedExerciseMap };
-      const oldCacheKey = getExerciseCacheKey(selExo, "modal-old");
-      const newResolvedEx = buildReplacementExercise(selExo || {}, replacementSource);
-      const newCacheKey = getExerciseCacheKey(newResolvedEx, `replaced-${Date.now()}`);
-
-      if (oldCacheKey) nextResolved[oldCacheKey] = newResolvedEx;
-      if (newCacheKey) nextResolved[newCacheKey] = newResolvedEx;
-      setResolvedExerciseMap(nextResolved);
-
-      exerciseMediaCacheRef.current.set(
-        getExerciseCacheKey(newResolvedEx, selectedVariantLabel),
-        replacementSource
-      );
-
-      setSelExo(newResolvedEx);
-      setOriginalName(newResolvedEx?.nom || newResolvedEx?.name || selectedVariantLabel);
+      const nextSessions = replaceAt(sessions, replaceTarget, replacementSource);
+      await updateDoc(progRef, { sessions: nextSessions });
+      if (request !== requestId.current) return;
+      if (release) {
+        mediaWait.current = new AbortController();
+        await waitForCardMedia(card, replacementSource, media.length || needsStandingCalfMedia(replacementSource), mediaWait.current.signal);
+        mediaWait.current = null;
+        if (request !== requestId.current) return;
+      }
       setSelVariant("");
       setReplaceTarget(null);
-      detailsDlg.onClose();
 
       notify(toast, "saveSuccess", {
         title: t("autoPreview.replace", "Remplacer"),
         description: "L'exercice a bien été remplacé dans le programme.",
       });
     } catch (e) {
+      if (request !== requestId.current) return;
+      cardMotion.cancel();
       console.error(e);
       notify(toast, "saveError", {
         title: t("settings.toasts.update_error", "Erreur de mise à jour."),
       });
+    } finally {
+      release?.();
+      setSavingReplacement(false);
     }
   };
 
@@ -3039,7 +2964,8 @@ function AutoProgramBody() {
 
                   return (
                     <Box
-                      key={`${nom}-${idx}`}
+                      key={`${tabIndex}-${key}-${idx}`}
+                      data-preview-card={getExerciseCacheKey(ex)} tabIndex={-1}
                       bg={cardBg}
                       border={cardBorder}
                       borderRadius="22px"
@@ -3056,7 +2982,7 @@ function AutoProgramBody() {
                       )}
 
                       <VStack align="stretch" spacing={2} flex="1">
-                        <Text fontWeight="600" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
+                        <Text data-motion-title="" fontWeight="600" fontSize="md" lineHeight="1.3">{`${idx + 1}. ${nom}`}</Text>
 
                         {infos.length ? (
                           <Box as="ul" pl={4} color={subText} flex="1">
@@ -3129,15 +3055,17 @@ function AutoProgramBody() {
                           size="sm"
                           variant="outline"
                           leftIcon={<InfoOutlineIcon />}
+                          isDisabled={savingReplacement}
                           onClick={event => openDetails(event.currentTarget, ex, false, { sessionIndex: tabIndex, sectionKey: key, exerciseIndex: idx })}
                         >
                           {t("autoPreview.details", "Détails")}
                         </Button>
-                        {safeArray(pickFirst(ex, ["variantes"])).length > 0 && (
+                        {safeArray(pickFirst(displayExercise, ["variantes"])).length > 0 && (
                           <Button
                             size="sm"
                             variant="outline"
                             leftIcon={<RepeatIcon />}
+                            isDisabled={savingReplacement}
                             onClick={event => openDetails(event.currentTarget, ex, true, { sessionIndex: tabIndex, sectionKey: key, exerciseIndex: idx })}
                           >
                             {t("autoPreview.replace", "Remplacer")}
@@ -3155,10 +3083,12 @@ function AutoProgramBody() {
         </Box>
 
         {selExo && (
-          <Modal motionPreset="none" finalFocusRef={dialogTrigger} isOpen={detailsDlg.isOpen} onClose={detailsDlg.onClose}
+          <Modal motionPreset="none" finalFocusRef={dialogTrigger} isOpen={detailsDlg.isOpen}
+            onCloseComplete={finishExchange}
+            onClose={() => { if (!savingReplacement) detailsDlg.onClose(); }}
             isCentered scrollBehavior="inside" size={replaceMode ? "lg" : "2xl"}>
-            <ModalOverlay />
-            <ModalContent bg={surface} borderRadius="2xl"
+            <ModalOverlay motionProps={replacementFade} />
+            <ModalContent motionProps={replacementFade} bg={surface} borderRadius="2xl"
               w="calc(100% - 2rem)" my={0} maxH="82dvh" overflow="hidden">
               <ModalHeader>
                 {replaceMode
@@ -3176,9 +3106,10 @@ function AutoProgramBody() {
                     </Text>
                     <Select
                       placeholder={t("autoPreview.chooseVariant", "Choisissez une variante")}
+                      ref={variantSelect}
                       value={selVariant}
                       onChange={(e) => setSelVariant(e.target.value)}
-                      isDisabled={replacementVariantsLoading || replacementVariants.length === 0}
+                      isDisabled={savingReplacement || replacementVariantsLoading || replacementVariants.length === 0}
                       mb={4}
                     >
                       {replacementVariants.map(({ index, label }) => {
@@ -3200,17 +3131,18 @@ function AutoProgramBody() {
                       </Text>
                     )}
                     <HStack align="center" spacing={2} wrap="wrap">
+                      <Button isDisabled={savingReplacement} variant="ghost" onClick={detailsDlg.onClose}>
+                        {t("autoPreview.close", "Fermer")}
+                      </Button>
+                      <Spacer />
                       <Button
                         onClick={() => doReplacePersist(selVariant)}
-                        isDisabled={!selVariant || replacementVariantsLoading}
+                        aria-busy={savingReplacement}
+                        isDisabled={savingReplacement || !selVariant || replacementVariantsLoading}
                         borderRadius="full"
                         variant="programPrimary"
                       >
                         {t("autoPreview.replace", "Remplacer")}
-                      </Button>
-                      <Spacer />
-                      <Button variant="ghost" onClick={detailsDlg.onClose}>
-                        {t("autoPreview.close", "Fermer")}
                       </Button>
                     </HStack>
                   </>
