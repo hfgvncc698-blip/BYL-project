@@ -1,3 +1,4 @@
+import { copyPlayerExercise, createResumeWriter } from "../utils/playerParameterDraft";
 import { exerciseTextItems, mergeExercisePresentation, resolveExerciseMediaReferences } from "../utils/exercisePresentation";
 import { resolveStorageUrl as resolveExerciseStorageUrl } from "../utils/storageUrls";
 import {
@@ -78,7 +79,6 @@ import {
   Tag,
   Textarea,
   Container,
-  Wrap,
   Kbd,
   Tooltip,
   VisuallyHidden,
@@ -95,7 +95,7 @@ import {
   ChevronDownIcon,
   DeleteIcon,
 } from "@chakra-ui/icons";
-import { MdSwapHoriz } from "react-icons/md";
+import { MdPlaylistAdd } from "react-icons/md";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
 import { ExerciseTransition, PlayerGauge } from "./session/PlayerMotion";
 import {
@@ -181,7 +181,6 @@ import {
   getSessionResumeUpdatedAt,
   readSessionResumeState,
   selectLatestSessionResumeState,
-  writeSessionResumeState,
 } from "../utils/sessionResume";
 
 const loadExerciseBankModule = () => import("./ExerciseBank.jsx");
@@ -1770,10 +1769,10 @@ function ExerciseMediaPanel({ exercise, preferredSex }) {
       if (!cancelled) setMediaExercise({ key: mediaKey, media: value.media });
     });
     return () => { cancelled = true; };
-  }, [exercise, preferredSex, mediaKey]);
+  }, [preferredSex, mediaKey]);
   const mediaItems = useMemo(() => extractExerciseMedia(
     mediaExercise?.key === mediaKey ? { ...exercise, media: mediaExercise.media } : exercise, preferredSex
-  ), [exercise, preferredSex, mediaExercise, mediaKey]);
+  ), [preferredSex, mediaExercise, mediaKey]);
   const border = useColorModeValue("gray.200", "gray.700");
   const cardBg = useColorModeValue("white", "gray.800");
   const mediaShadow = useColorModeValue(
@@ -2088,8 +2087,6 @@ function SessionPlayerBody({accessScope}) {
   const border = theme.borderColor;
   const textMute = theme.mutedText;
   const rowHighlight = useColorModeValue("purple.50", "whiteAlpha.100");
-  const exerciseActionHelpBg = useColorModeValue("blue.50", "whiteAlpha.100");
-  const exerciseActionHelpBorder = useColorModeValue("blue.100", "whiteAlpha.200");
 
   const isMobile = useBreakpointValue({ base: true, md: false });
   const progressSize = useBreakpointValue({ base: "88px", md: "160px" });
@@ -2144,14 +2141,8 @@ function SessionPlayerBody({accessScope}) {
     onOpen: openDeleteExerciseConfirm,
     onClose: closeDeleteExerciseConfirm,
   } = useDisclosure();
-  const [exerciseEditMode, setExerciseEditMode] = useState("replace");
   const [exerciseEditSaving, setExerciseEditSaving] = useState(false);
   const deleteExerciseCancelRef = useRef(null);
-  const handleOpenExerciseEditor = () => {
-    setExerciseEditMode("replace");
-    openExerciseEditor();
-  };
-
   const [rating, setRating] = useState(null);
   const [energyLevel, setEnergyLevel] = useState("normal");
   const [painFlag, setPainFlag] = useState(false);
@@ -2215,6 +2206,18 @@ function SessionPlayerBody({accessScope}) {
   const pendingTimerResumeRef = useRef(null);
   const resumeClearedRef = useRef(false);
   const checkpointQueue = useRef(null);
+  const localResume = useMemo(() => createResumeWriter(sessionResumeStorageKey), [sessionResumeStorageKey]);
+  const hasParameterEdits = useRef(false);
+  useEffect(() => {
+    const hide = () => { if (document.hidden) localResume.flush(); };
+    window.addEventListener("pagehide", localResume.flush);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("pagehide", localResume.flush);
+      document.removeEventListener("visibilitychange", hide);
+      localResume.flush();
+    };
+  }, [localResume]);
   const [resumeReady, setResumeReady] = useState(false);
   const [resumeError, setResumeError] = useState("");
 
@@ -2558,7 +2561,7 @@ function SessionPlayerBody({accessScope}) {
 
   }
 
-  async function handlePlayerExerciseSelection(selectedExercise) {
+  async function handlePlayerExerciseSelection(selectedExercise, exerciseEditMode = "replace") {
     if (
       !canEditPlayerExercises ||
       exerciseEditSaving ||
@@ -3793,15 +3796,16 @@ function SessionPlayerBody({accessScope}) {
     if (resumeClearedRef.current || resumeError) return;
     if (!resumeReady || pendingTimerResumeRef.current || isOpen || completionSubmitting) return;
     if (!sessionElapsedTimer.started && phase === "ready" && !exIndex && currentSet === 1 &&
-        !performanceDraftsRef.current.size && !performedSetsRef.current.size && !remoteResumeResult.state) return;
+        !hasParameterEdits.current && !performanceDraftsRef.current.size && !performedSetsRef.current.size && !remoteResumeResult.state) return;
     const snapshot = buildPlayerResumeSnapshot();
     if (!snapshot) return;
-    writeSessionResumeState(sessionResumeStorageKey, snapshot);
+    localResume.add(snapshot);
     checkpointQueue.current?.add(snapshot, { exIndex, currentSet, phase, isPaused, performanceDraftRevision, sessionObj });
   }
 
   function clearPlayerResumeSnapshot({ resetElapsedState = false } = {}) {
     resumeClearedRef.current = true;
+    localResume.cancel();
     checkpointQueue.current?.close();
     pendingTimerResumeRef.current = null;
     clearSessionResumeState(sessionResumeStorageKey);
@@ -3811,6 +3815,7 @@ function SessionPlayerBody({accessScope}) {
 
   function handleBackExit() {
     persistPlayerResumeSnapshot();
+    localResume.flush();
     checkpointQueue.current?.flush();
     sessionElapsedTimer.stop();
     performanceDraftsRef.current = new Map();
@@ -3976,6 +3981,10 @@ function SessionPlayerBody({accessScope}) {
         collection(db, "clients", clientId, "programmes", pid, "sessionsEffectuees"),
         (snap) => {
           if (cancelled) return;
+          // A checkpoint for the open attempt cannot change validated history.
+          if (pid === programId && rowsByProgram.has(pid) && snap.docChanges?.().every(({ type, doc }) =>
+            type !== "removed" && doc.id === completionDocIdRef.current && doc.data().isPartial === true
+          )) return;
           rowsByProgram.set(
             pid,
             snap.docs.map((docSnap) => ({
@@ -4173,11 +4182,6 @@ function SessionPlayerBody({accessScope}) {
           String(currentExercise?.nom || currentExercise?.name || "") ||
           `${sessionIndex}-${exIndex}`
         );
-
-      setResolvedExercise({
-        ...currentExercise,
-        __playerViewKey: exerciseViewKey,
-      });
 
       if (exerciseMediaCacheRef.current.has(cacheKey)) {
         const cached = exerciseMediaCacheRef.current.get(cacheKey);
@@ -4636,6 +4640,17 @@ function SessionPlayerBody({accessScope}) {
 
   /* ---------------------- Update values ---------------------- */
 
+  function applyParameterDraft(draft) {
+    hasParameterEdits.current = true;
+    const sessions = getProgramSessionList(programData).slice();
+    sessions[sessionIndex] = draft.session;
+    setProgramData(prev => ({ ...prev, sessions }));
+    setSessionObj(draft.session);
+    const updated = flattenSession(draft.session);
+    setFlat(updated.flat);
+    setMapIdx(updated.map);
+  }
+
   async function updateValue(field, newVal) {
     if (!sessionObj || !flat.length) return;
 
@@ -4696,50 +4711,12 @@ function SessionPlayerBody({accessScope}) {
 
     if (!programData) return;
 
-    const sessionsCopy = structuredClone(programData.sessions || []);
-    const sessCopy = sessionsCopy[sessionIndex] || {};
-    const mapping = mapIdx[exIndex];
-    if (!mapping) return;
-
-    const key = mapping.sectionKey === "exercises" ? "exercises" : mapping.sectionKey;
-    const list = Array.isArray(sessCopy[key]) ? sessCopy[key] : [];
-    if (!list[mapping.index]) return;
-
-    const ex = list[mapping.index];
-    const seriesDiff = getSeriesDiffFlag(ex);
-
-    if (seriesDiff && field !== "Séries") {
-      const baseForNew = {};
-      Object.values(OPTION_FLAG).forEach((lbl) => {
-        if (ex[lbl] != null) baseForNew[lbl] = ex[lbl];
-      });
-
-      const setsCount = Number(getFieldValue(ex, FIELD_MAP.series) ?? 1) || 1;
-      const det = ensureDetailsLength(getSeriesDetails(ex), setsCount, baseForNew);
-      const idx = Math.max(0, Math.min(currentSet - 1, det.length - 1));
-      det[idx] = { ...(det[idx] || {}), [field]: value };
-      ex.seriesDetails = det;
-
-    } else {
-      ex[field] = value;
-      if (field === "Séries") {
-        const setsCount = Number(value) || 1;
-        const baseForNew = mergeBaseFromDetail0(ex);
-        ex.seriesDetails = ensureDetailsLength(getSeriesDetails(ex), setsCount, baseForNew);
-      }
-    }
-
-    list[mapping.index] = ex;
-    sessCopy[key] = list;
-    sessionsCopy[sessionIndex] = sessCopy;
-
-    setProgramData((prev) => ({ ...(prev || {}), sessions: sessionsCopy }));
-    setSessionObj(sessCopy);
-
-    const updated = flattenSession(sessCopy);
-    setFlat(updated.flat);
-    setMapIdx(updated.map);
-    setResolvedExercise((prev) => ({ ...(prev || {}), ...ex }));
+    const draft = copyPlayerExercise(sessionObj, mapIdx[exIndex]);
+    if (!draft) return;
+    const ex = draft.exercise;
+    ex[field] = value;
+    ex.seriesDetails = ensureDetailsLength(getSeriesDetails(ex), Number(value) || 1, mergeBaseFromDetail0(ex));
+    applyParameterDraft(draft);
   }
 
   async function toggleExerciseParameter(keyToToggle, enabled) {
@@ -4747,16 +4724,9 @@ function SessionPlayerBody({accessScope}) {
     const label = OPTION_FLAG[keyToToggle];
     if (!label || label === "Séries") return;
 
-    const sessionsCopy = structuredClone(programData.sessions || []);
-    const sessCopy = sessionsCopy[sessionIndex] || {};
-    const mapping = mapIdx[exIndex];
-    if (!mapping) return;
-
-    const key = mapping.sectionKey === "exercises" ? "exercises" : mapping.sectionKey;
-    const list = Array.isArray(sessCopy[key]) ? sessCopy[key] : [];
-    if (!list[mapping.index]) return;
-
-    const ex = list[mapping.index];
+    const draft = copyPlayerExercise(sessionObj, mapIdx[exIndex]);
+    if (!draft) return;
+    const ex = draft.exercise;
     const currentOrder = Array.isArray(ex.optionsOrder) && ex.optionsOrder.length
       ? [...ex.optionsOrder]
       : metrics.map((metric) => metric.field).filter(Boolean);
@@ -4780,37 +4750,15 @@ function SessionPlayerBody({accessScope}) {
     }
 
     if (enabled) ex.optionsOrder = currentOrder;
-
-    list[mapping.index] = ex;
-    sessCopy[key] = list;
-    sessionsCopy[sessionIndex] = sessCopy;
-
-    setProgramData((prev) => ({ ...(prev || {}), sessions: sessionsCopy }));
-    setSessionObj(sessCopy);
-
-    const updated = flattenSession(sessCopy);
-    setFlat(updated.flat);
-    setMapIdx(updated.map);
-    setResolvedExercise((prev) => ({ ...(prev || {}), ...ex }));
+    applyParameterDraft(draft);
   }
 
   async function saveNotes(val) {
-    if (!programData || !sessionObj || !flat.length) return;
-    const sessionsCopy = structuredClone(programData.sessions || []);
-    const sessCopy = sessionsCopy[sessionIndex] || {};
-    const mapping = mapIdx[exIndex];
-    const key = mapping.sectionKey === "exercises" ? "exercises" : mapping.sectionKey;
-    const list = Array.isArray(sessCopy[key]) ? sessCopy[key] : [];
-    if (!list[mapping.index]) return;
-    list[mapping.index].notes = val;
-    sessCopy[key] = list;
-    sessionsCopy[sessionIndex] = sessCopy;
-    setProgramData((prev) => ({ ...(prev || {}), sessions: sessionsCopy }));
-    setSessionObj(sessCopy);
-    const updated = flattenSession(sessCopy);
-    setFlat(updated.flat);
-    setMapIdx(updated.map);
-    setResolvedExercise((prev) => ({ ...(prev || {}), ...list[mapping.index] }));
+    if (!programData) return;
+    const draft = copyPlayerExercise(sessionObj, mapIdx[exIndex]);
+    if (!draft) return;
+    draft.exercise.notes = val;
+    applyParameterDraft(draft);
   }
 
   function goNextSet() {
@@ -4977,6 +4925,7 @@ function SessionPlayerBody({accessScope}) {
     activeTimingExerciseIndexRef.current = -1;
     exerciseTimingStartedAtRef.current = Date.now();
     persistPlayerResumeSnapshot();
+    localResume.flush();
     checkpointQueue.current?.flush();
     if (!workoutCompletionFeedbackPlayedRef.current) {
       workoutCompletionFeedbackPlayedRef.current = true;
@@ -4990,6 +4939,7 @@ function SessionPlayerBody({accessScope}) {
   useEffect(() => {
     if (resumeClearedRef.current || !resumeReady || loading || resumeError || programLoadError || isOpen || completionSubmitting || !flat.length) return;
     const handler = (e) => {
+      if (e.target?.closest?.('[role="dialog"], [role="alertdialog"]')) return;
       const tag = (e.target && e.target.tagName) || "";
       const typing =
         ["INPUT", "TEXTAREA", "SELECT"].includes(tag) ||
@@ -5760,8 +5710,8 @@ function SessionPlayerBody({accessScope}) {
                   w="full"
                 >
                   <VStack align="stretch" spacing={{ base: 3, md: 4 }}>
-                    <HStack align="center" spacing={1.5} flexWrap="nowrap">
-                      <Heading size="sm" letterSpacing="0" flex="1" minW={0} overflowWrap="anywhere">
+                    <HStack align="center" spacing={1.5} flexWrap="wrap">
+                      <Heading size="sm" letterSpacing="0" flex="1 1 140px" minW={0} overflowWrap="anywhere">
                         {t("sessionPlayer.settings", "Paramètres de l’exercice")}
                       </Heading>
                       <Tooltip
@@ -5781,25 +5731,22 @@ function SessionPlayerBody({accessScope}) {
                         />
                       </Tooltip>
                       {canEditPlayerExercises && (
-                        <Tooltip
-                          label={t("programView.replaceExercise", "Remplacer l’exercice")}
-                          hasArrow
-                          placement="top"
-                        >
+                        <Tooltip label={t("sessionPlayer.adaptExercise", "Adapter l’exercice")} hasArrow placement="top">
                           <IconButton
                             data-testid="player-exercise-editor"
-                            aria-label={t("programView.replaceExercise", "Remplacer l’exercice")}
-                            icon={<MdSwapHoriz size={20} aria-hidden="true" />}
+                            aria-label={t("sessionPlayer.adaptExercise", "Adapter l’exercice")}
+                            aria-haspopup="dialog"
+                            icon={<MdPlaylistAdd size={22} aria-hidden="true" />}
                             variant="outline"
-                            size="xs"
                             boxSize="44px"
                             minW="44px"
+                            p={0}
                             borderRadius="full"
                             isDisabled={exerciseEditSaving}
                             onMouseEnter={warmExerciseBank}
                             onFocus={warmExerciseBank}
                             onTouchStart={warmExerciseBank}
-                            onClick={handleOpenExerciseEditor}
+                            onClick={openExerciseEditor}
                           />
                         </Tooltip>
                       )}
@@ -6108,28 +6055,10 @@ function SessionPlayerBody({accessScope}) {
             overflow="hidden"
           >
             <VStack align="stretch" spacing={2.5} mb={3} flexShrink={0}>
-              <Wrap spacing={2}>
-                <Button
-                  size="sm"
-                  borderRadius="full"
-                  variant={exerciseEditMode === "replace" ? "solid" : "outline"}
-                  colorScheme={exerciseEditMode === "replace" ? "blue" : "gray"}
-                  onClick={() => setExerciseEditMode("replace")}
-                  isDisabled={exerciseEditSaving}
-                >
-                  {t("sessionPlayer.replaceCurrent", "Remplacer l’actuel")}
-                </Button>
-                <Button
-                  size="sm"
-                  borderRadius="full"
-                  variant={exerciseEditMode === "addAfter" ? "solid" : "outline"}
-                  colorScheme={exerciseEditMode === "addAfter" ? "blue" : "gray"}
-                  leftIcon={<AddIcon />}
-                  onClick={() => setExerciseEditMode("addAfter")}
-                  isDisabled={exerciseEditSaving}
-                >
-                  {t("sessionPlayer.addAfterCurrent", "Ajouter après l’actuel")}
-                </Button>
+              <HStack justify="space-between" wrap="wrap">
+                <Text fontSize="xs" color={textMute} flex="1" minW="150px">
+                  {t("sessionPlayer.replaceKeepsSettings", "Les séries, répétitions, charges et notes actuelles seront conservées.")}
+                </Text>
                 <Button
                   size="sm"
                   borderRadius="full"
@@ -6146,39 +6075,7 @@ function SessionPlayerBody({accessScope}) {
                     {t("common.saving", "Enregistrement…")}
                   </Text>
                 )}
-              </Wrap>
-
-              <Box
-                px={3}
-                py={2.5}
-                borderRadius="xl"
-                bg={exerciseActionHelpBg}
-                border="1px solid"
-                borderColor={exerciseActionHelpBorder}
-              >
-                <Text fontSize="sm" fontWeight="600">
-                  {exerciseEditMode === "replace"
-                    ? t(
-                        "sessionPlayer.replaceInstruction",
-                        "Choisissez un exercice puis cliquez sur « Remplacer par cet exercice »."
-                      )
-                    : t(
-                        "sessionPlayer.addAfterInstruction",
-                        "Choisissez un exercice puis cliquez sur « Ajouter cet exercice après »."
-                      )}
-                </Text>
-                <Text fontSize="xs" color={textMute} mt={0.5}>
-                  {exerciseEditMode === "replace"
-                    ? t(
-                        "sessionPlayer.replaceKeepsSettings",
-                        "Les séries, répétitions, charges et notes actuelles seront conservées."
-                      )
-                    : t(
-                        "sessionPlayer.addAfterPosition",
-                        "Le nouvel exercice sera placé juste après l’exercice actuel."
-                      )}
-                </Text>
-              </Box>
+              </HStack>
             </VStack>
 
             <Box flex="1 1 auto" minH={0} overflow="hidden">
@@ -6192,22 +6089,9 @@ function SessionPlayerBody({accessScope}) {
               >
                 <ExerciseBank
                   showSelectionActions
-                  replaceMode={exerciseEditMode === "replace"}
                   onReplace={handlePlayerExerciseSelection}
-                  onAdd={handlePlayerExerciseSelection}
+                  onAdd={exercise => handlePlayerExerciseSelection(exercise, "addAfter")}
                   onCreated={handlePlayerExerciseSelection}
-                  onCancelReplace={() => setExerciseEditMode("addAfter")}
-                  selectionActionLabel={
-                    exerciseEditMode === "replace"
-                      ? t(
-                          "sessionPlayer.replaceWithExercise",
-                          "Remplacer par cet exercice"
-                        )
-                      : t(
-                          "sessionPlayer.addExerciseAfter",
-                          "Ajouter cet exercice après"
-                        )
-                  }
                 />
               </React.Suspense>
             </Box>

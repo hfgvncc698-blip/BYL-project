@@ -1688,6 +1688,37 @@ function getTotalTime(sess) {
   return formatDuration(estimateSessionDurationSeconds(sess));
 }
 
+// Measure immediately before React changes the header. Comparing actual screen
+// positions after the commit also accounts for native browser scroll anchoring.
+class StableExerciseList extends React.Component {
+  getSnapshotBeforeUpdate(previous) {
+    const { listRef, section, headerState } = this.props;
+    if (previous.section !== section || previous.headerState === headerState) return null;
+    const list = listRef.current;
+    const viewport = list?.closest("[data-builder-scroll-container]");
+    if (!viewport || (viewport.contains(document.activeElement) && !list.contains(document.activeElement))) return null;
+    const bounds = list.getBoundingClientRect();
+    const frame = viewport.getBoundingClientRect();
+    if (bounds.top >= frame.bottom || bounds.bottom <= frame.top) return null;
+    return { viewport, top: bounds.top };
+  }
+
+  componentDidUpdate(_props, _state, snapshot) {
+    if (!snapshot) return;
+    const delta = this.props.listRef.current.getBoundingClientRect().top - snapshot.top;
+    if (Math.abs(delta) >= 0.5) snapshot.viewport.scrollBy({ top: delta, behavior: "instant" });
+  }
+
+  render() {
+    const { listRef, onPointerDownCapture, children } = this.props;
+    return (
+      <Box ref={listRef} data-tour="builder-exercises" onPointerDownCapture={onPointerDownCapture}>
+        {children}
+      </Box>
+    );
+  }
+}
+
 function useProgramDocRef(programIdState) {
   const { clientId, programId, id } = useParams();
   return useMemo(() => {
@@ -4629,11 +4660,6 @@ export default function ProgramBuilder({
             borderColor={border}
             p={{ base: 3, md: 4 }}
           >
-            {(serverDraft.status === 'Échec de sauvegarde' || serverDraft.status === 'Conflit à résoudre') && <Box role="alert" mb={3}>
-              <Text>{serverDraft.status === 'Conflit à résoudre' ? controlsCopy.conflict : controlsCopy.saveError}</Text>
-              {serverDraft.status === 'Échec de sauvegarde' && <Button variant="outline" minH="44px" onClick={serverDraft.retry}>{controlsCopy.retry}</Button>}
-              {serverDraft.status === 'Conflit à résoudre' && <Text fontSize="sm">{controlsCopy.conflictHelp}</Text>}
-            </Box>}
             <Flex data-tour="builder-identity" gap={3} wrap="wrap" align="flex-end" mb={4}>
               <PageBackButton fallbackTo={HOME_PATH} />
               <Box flex="1 1 180px" minW={0}>
@@ -4675,6 +4701,11 @@ export default function ProgramBuilder({
                 </Text>
               </HStack>
             </Flex>
+            {(serverDraft.status === 'Échec de sauvegarde' || serverDraft.status === 'Conflit à résoudre') && <Box role="alert" mb={3}>
+              <Text>{serverDraft.status === 'Conflit à résoudre' ? controlsCopy.conflict : controlsCopy.saveError}</Text>
+              {serverDraft.status === 'Échec de sauvegarde' && <Button variant="outline" minH="44px" onClick={serverDraft.retry}>{controlsCopy.retry}</Button>}
+              {serverDraft.status === 'Conflit à résoudre' && <Text fontSize="sm">{controlsCopy.conflictHelp}</Text>}
+            </Box>}
             <Flex gap={3} wrap="wrap" align="flex-end" mb={3}>
               <Box flex="2 1 230px" minW={0}>
                 <Text as="label" htmlFor="menu-button-builder-program-goal" display="block" fontSize="sm" fontWeight="semibold" color={textMute} mb={1}>
@@ -5146,7 +5177,10 @@ export default function ProgramBuilder({
                 </HStack>
               )}
 
-              <Box ref={exerciseListRef} data-tour="builder-exercises"
+              <StableExerciseList
+                listRef={exerciseListRef}
+                section={`${activeTab}:${currentSection}`}
+                headerState={`${serverDraft.status}:${!!serverDraft.remote}:${isSaved && !activeWeeksDirty}:${saving || activeWeeksSaving}:${totalTime}`}
                 onPointerDownCapture={event => { dragY.current = event.clientY; }}
               >
               <DragDropContext
@@ -5192,7 +5226,7 @@ export default function ProgramBuilder({
                   )}
                 </Droppable>
               </DragDropContext>
-              </Box>
+              </StableExerciseList>
             </Box>
           )}
 

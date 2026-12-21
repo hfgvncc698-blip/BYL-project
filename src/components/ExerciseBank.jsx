@@ -12,6 +12,7 @@ import React, {
   useDeferredValue,
 } from "react";
 import {
+  useCallbackRef,
   Box,
   Heading,
   FormControl,
@@ -1077,7 +1078,6 @@ export default function ExerciseBank({
   onReplace = () => {},
   onCancelReplace = () => {},
   showSelectionActions = false,
-  selectionActionLabel = "",
 }) {
   const { t, i18n } = useTranslation();
   const L = i18n.language?.toLowerCase().startsWith("fr") ? "fr" : "en";
@@ -1831,6 +1831,9 @@ export default function ExerciseBank({
 
   const addingRef = useRef(false);
 
+  // Cards are memoized while the live player keeps advancing.
+  const playerAdd = useCallbackRef(onAdd);
+  const playerReplace = useCallbackRef(onReplace);
   const safeAdd = useCallback(
     (item) => {
       if (!onAdd || addingRef.current) return;
@@ -2080,13 +2083,12 @@ export default function ExerciseBank({
                     key={uidFor(ex)}
                     exercise={ex}
                     mediaOverride={needsStandingCalfMedia(ex) ? standingMedia : undefined}
-                    onAdd={safeAdd}
-                    onReplace={safeReplace}
+                    onAdd={showSelectionActions ? playerAdd : safeAdd}
+                    onReplace={showSelectionActions ? playerReplace : safeReplace}
                     onCancelReplace={onCancelReplace}
                     replaceMode={replaceMode}
                     isTarget={false}
                     showSelectionAction={showSelectionActions}
-                    selectionActionLabel={selectionActionLabel}
                   />
                 ))}
               </SimpleGrid>
@@ -2332,7 +2334,7 @@ export default function ExerciseBank({
 
   return (
     <>
-      {isBuilder ? renderBank() : (
+      {isBuilder || showSelectionActions ? renderBank() : (
         <Box w="full" maxW="1180px" mx="auto" px={{ base: 3, md: 5 }} py={{ base: 4, md: 6 }} pb={{ base: 28, md: 6 }}>
           <AppSurface p={{ base: 4, md: 5 }} mb={5}>
             <HStack spacing={3} align="center">

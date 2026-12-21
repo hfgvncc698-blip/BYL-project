@@ -2590,6 +2590,7 @@
     "exerciseDeleteError": "No se ha podido eliminar este ejercicio.",
     "adaptExercise": "Adaptar el ejercicio",
     "replaceCurrent": "Sustituir el actual",
+    "addAfterShort": "Añadir después",
     "addAfterCurrent": "Añadir después del actual",
     "deleteCurrent": "Eliminar el actual",
     "replaceInstruction": "Elige un ejercicio y pulsa «Sustituir por este ejercicio».",

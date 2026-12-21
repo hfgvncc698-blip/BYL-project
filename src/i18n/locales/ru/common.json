@@ -2593,6 +2593,7 @@
     "exerciseDeleteError": "Не удалось удалить это упражнение.",
     "adaptExercise": "Изменить упражнение",
     "replaceCurrent": "Заменить текущее",
+    "addAfterShort": "Добавить после",
     "addAfterCurrent": "Добавить после текущего",
     "deleteCurrent": "Удалить текущее",
     "replaceInstruction": "Выберите упражнение и нажмите «Заменить этим упражнением».",

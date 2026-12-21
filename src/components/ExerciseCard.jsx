@@ -496,7 +496,6 @@ function ExerciseCardComponent({
   onCancelReplace,
   preferredGender,
   showSelectionAction = false,
-  selectionActionLabel = "",
 }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
@@ -728,16 +727,13 @@ function ExerciseCardComponent({
       ? t("exerciseCard.cancel", "Annuler")
       : t("exerciseCard.replace", "Remplacer");
   }
-  if (showSelectionAction && selectionActionLabel) {
-    label = selectionActionLabel;
-  }
 
-  const fireAction = useCallback(() => {
+  const fireAction = useCallback((replace = replaceMode) => {
     if (addingRef.current) return;
     addingRef.current = true;
 
     try {
-      if (replaceMode) {
+      if (replace) {
         if (isTarget && onCancelReplace) onCancelReplace();
         else if (onReplace) onReplace(exercise);
       } else if (onAdd) {
@@ -998,7 +994,22 @@ function ExerciseCardComponent({
             )}
 
             <HStack spacing={2}>
-              {(isProgramBuilder || showSelectionAction) && (
+              {showSelectionAction ? (
+                <>
+                  <Button type="button" onClick={() => fireAction(true)}
+                    aria-label={`${t("exerciseCard.replace", "Remplacer")} · ${name}`}
+                    minH="44px" h="auto" flex="1" minW={0} py={1} px={1} whiteSpace="normal" size="sm" fontSize="13px" overflowWrap="anywhere"
+                    borderRadius="full" bg={primaryBtnBg} color={primaryBtnColor} _hover={{ bg: primaryBtnHover }}>
+                    {t("exerciseCard.replace", "Remplacer")}
+                  </Button>
+                  <Button type="button" onClick={() => fireAction(false)}
+                    aria-label={`${t("sessionPlayer.addAfterCurrent", "Ajouter après l’actuel")} · ${name}`}
+                    minH="44px" h="auto" flex="1" minW={0} py={1} px={1} whiteSpace="normal" size="sm" fontSize="13px" overflowWrap="anywhere"
+                    borderRadius="full" variant="outline">
+                    {t("sessionPlayer.addAfterShort", "Ajouter après")}
+                  </Button>
+                </>
+              ) : isProgramBuilder && (
                 <Button
                   leftIcon={leftIcon}
                   data-bank-pick=""
@@ -1009,7 +1020,7 @@ function ExerciseCardComponent({
                   bg={primaryBtnBg}
                   color={primaryBtnColor}
                   fontWeight="600"
-                  fontSize={showSelectionAction ? "xs" : "sm"}
+                  fontSize="sm"
                   _hover={{ bg: primaryBtnHover }}
                   _active={{ transform: "scale(0.99)" }}
                   type="button"
@@ -1024,8 +1035,8 @@ function ExerciseCardComponent({
                   aria-label={t("exerciseCard.details", "Détails")}
                   icon={<InfoOutlineIcon boxSize={4} />}
                   onClick={openDetails}
-                  boxSize="38px"
-                  minW="38px"
+                  boxSize="44px"
+                  minW="44px"
                   borderRadius="full"
                   bg={detailsBtnBg}
                   border="1px solid"
@@ -1332,6 +1343,7 @@ export default React.memo(
     prev.mediaOverride === next.mediaOverride &&
     prev.replaceMode === next.replaceMode &&
     prev.showSelectionAction === next.showSelectionAction &&
+    (!next.showSelectionAction || (prev.exercise === next.exercise && prev.onAdd === next.onAdd && prev.onReplace === next.onReplace)) &&
     prev.isTarget === next.isTarget &&
     prev.preferredGender === next.preferredGender
 );

@@ -2593,6 +2593,7 @@
     "exerciseDeleteError": "تعذّر حذف هذا التمرين.",
     "adaptExercise": "تعديل التمرين",
     "replaceCurrent": "استبدال التمرين الحالي",
+    "addAfterShort": "إضافة بعده",
     "addAfterCurrent": "إضافة بعد التمرين الحالي",
     "deleteCurrent": "حذف التمرين الحالي",
     "replaceInstruction": "اختر تمرينًا ثم اضغط على «استخدام هذا التمرين بدلًا من الحالي».",

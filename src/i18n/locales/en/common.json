@@ -2596,6 +2596,7 @@
     "exerciseDeleteError": "Could not remove this exercise.",
     "adaptExercise": "Edit exercise",
     "replaceCurrent": "Replace current exercise",
+    "addAfterShort": "Add after",
     "addAfterCurrent": "Add after current exercise",
     "deleteCurrent": "Remove current exercise",
     "replaceInstruction": "Choose an exercise, then select “Replace with this exercise”.",

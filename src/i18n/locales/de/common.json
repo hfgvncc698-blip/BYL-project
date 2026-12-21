@@ -2590,6 +2590,7 @@
     "exerciseDeleteError": "Diese Übung konnte nicht entfernt werden.",
     "adaptExercise": "Übung anpassen",
     "replaceCurrent": "Aktuelle Übung ersetzen",
+    "addAfterShort": "Danach einfügen",
     "addAfterCurrent": "Danach hinzufügen",
     "deleteCurrent": "Aktuelle Übung entfernen",
     "replaceInstruction": "Wähle eine Übung und dann „Durch diese Übung ersetzen“.",
