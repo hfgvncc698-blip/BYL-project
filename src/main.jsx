@@ -10,6 +10,11 @@ import PullToRefresh from "./components/ui/PullToRefresh.jsx";
 import AppResume from "./components/ui/AppResume.jsx";
 import theme from "./theme.js";
 import AppErrorBoundary from "./components/ui/AppErrorBoundary.jsx";
+import { publicIndexTarget } from "./seo/seoConfig.js";
+
+// Resolve static aliases before the router's catch-all sends them to home.
+const publicTarget = publicIndexTarget(window.location);
+if (publicTarget) window.history.replaceState(window.history.state, "", publicTarget);
 
 const app = (
   <>

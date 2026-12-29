@@ -23,7 +23,7 @@ import {
 } from "react-icons/md";
 import { useAppTheme } from "../styles/appTheme";
 import PageBackButton from "../components/ui/PageBackButton";
-import { SEO_PUBLIC_LINKS, SEO_ROUTES, seoHrefForPath } from "../seo/seoConfig";
+import { seoRelatedLinks, SEO_ROUTES, seoHrefForPath } from "../seo/seoConfig";
 
 const PAGE_COPY = {
   "logiciel-coach-sportif": {
@@ -31,9 +31,7 @@ const PAGE_COPY = {
     accent: "#3B82F6",
     fr: {
       eyebrow: "Coachs sportifs",
-      title: "Logiciel coach sportif pour créer et suivre vos programmes",
-      intro:
-        "BoostYourLife.coach centralise vos clients, programmes, séances, validations et exports dans un espace clair pour gagner du temps au quotidien.",
+      ...SEO_ROUTES["/logiciel-coach-sportif"].preview,
       bullets: [
         "Création de programmes sportifs personnalisés",
         "Suivi des séances, progression et retours clients",
@@ -69,9 +67,7 @@ const PAGE_COPY = {
     accent: "#2563EB",
     fr: {
       eyebrow: "Application coach sportif",
-      title: "Application coach sportif pour suivre vos clients au quotidien",
-      intro:
-        "BoostYourLife.coach aide les coachs à créer des programmes, partager les séances, suivre la progression et garder un espace client simple.",
+      ...SEO_ROUTES["/application-coach-sportif"].preview,
       bullets: [
         "Programmes consultables depuis l'espace client",
         "Séances structurées avec exercices, séries et repos",
@@ -107,9 +103,7 @@ const PAGE_COPY = {
     accent: "#0EA5E9",
     fr: {
       eyebrow: "Suivi client coach",
-      title: "Logiciel de suivi client coach pour centraliser progression et programmes",
-      intro:
-        "BoostYourLife.coach regroupe les données clients, programmes, séances, bilans, documents et historiques pour mieux piloter chaque accompagnement.",
+      ...SEO_ROUTES["/logiciel-suivi-client-coach"].preview,
       bullets: [
         "Vue globale sur les clients actifs",
         "Historique des programmes et validations",
@@ -145,9 +139,7 @@ const PAGE_COPY = {
     accent: "#10B981",
     fr: {
       eyebrow: "Nutrition",
-      title: "Application de coaching nutrition pour bilans, menus et suivi patient",
-      intro:
-        "BoostYourLife.coach accompagne les pros nutrition avec des bilans, rations, menus, recettes, listes de courses et partages client.",
+      ...SEO_ROUTES["/application-coaching-nutrition"].preview,
       bullets: [
         "Bilans nutrition et dossiers patients",
         "Rations, menus journaliers et recettes",
@@ -183,9 +175,7 @@ const PAGE_COPY = {
     accent: "#059669",
     fr: {
       eyebrow: "Nutritionnistes",
-      title: "Logiciel nutritionniste pour bilans, rations et menus clients",
-      intro:
-        "BoostYourLife.coach permet de structurer les bilans nutrition, objectifs, rations, menus, recettes et listes de courses dans un espace partageable.",
+      ...SEO_ROUTES["/logiciel-nutritionniste"].preview,
       bullets: [
         "Bilans nutrition et dossiers patients",
         "Objectifs, habitudes et données de suivi",
@@ -221,9 +211,7 @@ const PAGE_COPY = {
     accent: "#8B5CF6",
     fr: {
       eyebrow: "Sport + nutrition",
-      title: "Logiciel coach sportif et nutrition pour un suivi complet",
-      intro:
-        "BoostYourLife.coach regroupe coaching sportif, nutrition, suivi client, programmes et documents pour les profils hybrides.",
+      ...SEO_ROUTES["/logiciel-coach-sportif-nutrition"].preview,
       bullets: [
         "Modules sport et nutrition dans un même espace",
         "Dashboard client selon les services activés",
@@ -259,9 +247,7 @@ const PAGE_COPY = {
     accent: "#F59E0B",
     fr: {
       eyebrow: "Clubs et salles",
-      title: "Logiciel club de sport pour gérer coachs, clients et programmes",
-      intro:
-        "BoostYourLife.coach propose une licence Club pour studios, salles, structures et équipes avec plusieurs intervenants.",
+      ...SEO_ROUTES["/logiciel-club-sport"].preview,
       bullets: [
         "Comptes pros rattachés au club",
         "Vue responsable sur coachs, clients et activité",
@@ -297,9 +283,7 @@ const PAGE_COPY = {
     accent: "#F97316",
     fr: {
       eyebrow: "Salles et studios",
-      title: "Logiciel salle de sport pour organiser coachs, clients et programmes",
-      intro:
-        "BoostYourLife.coach aide les salles, studios et structures sportives à centraliser les coachs, clients, programmes et documents de suivi.",
+      ...SEO_ROUTES["/logiciel-salle-de-sport"].preview,
       bullets: [
         "Comptes coachs rattachés à la structure",
         "Vue responsable sur l'activité globale",
@@ -459,20 +443,7 @@ export default function SeoLandingPage() {
   const IconComponent = page.icon;
   const currentPath = `/${slug}`;
   const seoRoute = SEO_ROUTES[currentPath];
-  const relatedLinks = SEO_PUBLIC_LINKS.filter((link) =>
-    link.href !== currentPath &&
-    [
-      "/plans/professionnel",
-      "/logiciel-coach-sportif",
-      "/application-coach-sportif",
-      "/logiciel-suivi-client-coach",
-      "/application-coaching-nutrition",
-      "/logiciel-nutritionniste",
-      "/logiciel-coach-sportif-nutrition",
-      "/logiciel-club-sport",
-      "/logiciel-salle-de-sport",
-    ].includes(link.href)
-  ).slice(0, 5);
+  const relatedLinks = seoRelatedLinks(currentPath);
   const goBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       navigate(-1);

@@ -1,0 +1,25 @@
+C77 v1 — Optimiser les deux sites publics sans publication. Contrôler build, HTML, canonicals, liens et isolation.
+1460a9b878bbb4342e83947259a2eb1846e63f22
+codex/firebase-performance-audit
+/Users/tommarie/Projects/BYL-project  1460a9b [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+f5dfdc1382c5eb8e82cbe998cb54265c5e6fa40e  src/components/Footer.jsx
+9b90efd78ceff26cd12bd982a8114952651b9adf  src/main.jsx
+20b2ea01ea7b8c48d91a9dcdb80e01c69aef910c  src/seo/seoConfig.js
+00bb5f88fcaf08d628610fb23ceea8f05787daa0  src/pages/SeoLandingPage.jsx
+5785823c5a9981cc1e755cc200a79989b6070ac4  scripts/generateSeoArtifacts.mjs
+ce4b677541142990f0a772bdced6833f880aa388  scripts/testSeoCanonical.mjs
+13fd3ff4aa229e21939da15b4ad55a49288f2f96  public/sitemap.xml
+b79eb42ac0b63fd0b80739a25b8727574886b2d7  accompagnements.html
+26af2f2cdb8c24deecedcfecefb403250fbcdadb  coach.html
+6b9b62475b7e99ca7c337eff65e7a92ea1299478  confidentialite.html
+b55efdd84f59f7e830213f0c83d8f43c753d4248  contact.html
+ca38317766f434b076c876443c120f5ec81151ac  index.html
+b69fbaa33d505a8ea3fb8de94551e6bec98349ce  mentions-legales.html
+32647f6c4ce33c2218b78f145472ef437f09d3f0  en/accompagnements.html
+fdbb3d7b107380799a8c28ac2861a05833212b0e  en/coach.html
+c3743441667fddcc63d54e5a94e11b780f2e8d2d  en/confidentialite.html
+08c505d9d43129ff4ef3c51c6f0986c21d63d539  en/contact.html
+2151c8d33bac057afb2b106873e6e44a2bf832a4  en/index.html
+6a27a2c02270d7e4a348fe17286336d30e2c3707  en/mentions-legales.html
+95ab581607aae0dc84bd033107fc0aee7a80b074  sitemap.xml

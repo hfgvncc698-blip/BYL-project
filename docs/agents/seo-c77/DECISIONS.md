@@ -1,0 +1,1 @@
+C77 v1. Préaffichage dans root limité aux huit pages métier, liens par thème et footer. Conserver le shell installé et le repli SPA, contrôler deux générations et noindex. Coaching sur HTML public v14 vérifié car v13 local diffère (logo et favicon), delta FR/EN séparé sans changement serveur ni tarifs inventés.

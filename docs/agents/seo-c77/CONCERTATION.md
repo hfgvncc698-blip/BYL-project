@@ -1,0 +1,1 @@
+T1 architecture et QA recommandent huit routes explicites sans le repli SPA. Design demande les mêmes textes avant et après React. Développement root propose des modules communs et un delta bilingue. T2 architecture et design ACCORD, QA ACCORD SOUS CONDITIONS de stabilité, isolation et vérification de la base. Root accepte.

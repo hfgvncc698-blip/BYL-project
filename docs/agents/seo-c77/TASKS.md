@@ -1,0 +1,2 @@
+Root réalise scripts SEO, pages et footer sur la base de PLAN, coaching dans /Users/tommarie/.codex/visualizations/2026/12/14/01a27497-0af9-7420-a86f-4347891c0563/seo-c77. QA indépendant après build. Aucun déploiement.
+Lots locaux terminés. Recette statique indépendante PASS. Livrable coaching limité aux huit fichiers HTML modifiés, à superposer au site v14 existant après comparaison des empreintes. Validation humaine et publication en attente.

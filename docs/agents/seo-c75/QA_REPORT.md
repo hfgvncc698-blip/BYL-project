@@ -1,0 +1,2 @@
+Lecture HTTP publique via curl, 15/15 pages du sitemap en 200, index,follow et une canonique identique. /about et www redirigent en 301. Les variantes /index.html, /about/index.html et /plans/professionnel/index.html répondent 200. Sans session Google, exemples de l'alerte inconnus.
+node scripts/testSeoCanonical.mjs, ESLint ciblé, git diff --check et npm run build réussis. Vérification des 15 canoniques et robots dans dist réussie. Pas de déploiement ni de validation Search Console.

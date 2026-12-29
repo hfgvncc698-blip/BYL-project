@@ -20,9 +20,10 @@ export function seoHrefForPath(pathname = "/") {
 
 export const SEO_ROUTES = {
   "/": {
-    title: "Logiciel coach sportif et nutrition | BoostYourLife.coach",
+    title: "Logiciel de coaching sportif et nutritionnel | BoostYourLife",
     description:
-      "Logiciel tout-en-un pour coachs sportifs, nutritionnistes et clubs : programmes, suivi client, bilans nutrition, agenda, exports et facturation.",
+      "Créez vos programmes sportifs, préparez vos menus et suivez vos clients avec BoostYourLife.coach, le logiciel des coachs, diététiciens et clubs.",
+    lastmod: "2026-12-29",
     priority: "1.0",
     changefreq: "weekly",
     keywords: "logiciel coach sportif, logiciel nutrition, application coaching sportif, suivi client coach, programme entraînement",
@@ -60,13 +61,24 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-coach-sportif": {
-    title: "Logiciel coach sportif - Programmes et suivi client | BYL",
+    preview: {
+      title: "Un logiciel pour préparer vos séances et suivre vos clients",
+      intro: "Créez un programme de coaching sportif, réglez les séries et les temps de repos, puis planifiez les séances. Vos clients retrouvent leur programme dans leur espace ou sur un PDF.",
+    },
+    related: ["/application-coach-sportif", "/logiciel-suivi-client-coach", "/logiciel-coach-sportif-nutrition"],
+    title: "Logiciel pour coach sportif | Programmes et suivi client",
     description:
-      "Logiciel pour coach sportif indépendant : créez des programmes personnalisés, suivez vos clients, planifiez les séances et exportez vos documents.",
+      "Créez un programme personnalisé à partir de la banque d’exercices, planifiez les séances et partagez le programme avec votre client en ligne ou en PDF.",
+    lastmod: "2026-12-29",
     priority: "0.88",
     changefreq: "monthly",
     keywords: "logiciel coach sportif, outil coach sportif, suivi client coach sportif, programme musculation client",
     faqs: [
+      {
+        question: "Comment créer un programme de musculation pour un client ?",
+        answer:
+          "Choisissez les exercices dans la banque, puis indiquez les séries, les répétitions, les charges et les temps de repos. Organisez les séances de la semaine et partagez le programme dans l’espace client ou en PDF.",
+      },
       {
         question: "Que permet le logiciel pour un coach sportif ?",
         answer:
@@ -75,14 +87,20 @@ export const SEO_ROUTES = {
       {
         question: "Puis-je gérer plusieurs clients depuis le même espace ?",
         answer:
-          "Oui. Le dashboard pro regroupe les clients, programmes, statistiques, documents et actions récentes pour travailler plus vite.",
+          "Oui. Le tableau de bord regroupe vos clients, leurs programmes, leurs statistiques et leurs documents.",
       },
     ],
   },
   "/application-coach-sportif": {
-    title: "Application coach sportif - Suivi client et entraînement | BYL",
+    preview: {
+      title: "Une application de coaching sportif pour guider chaque séance",
+      intro: "Depuis votre mobile, ouvrez la séance de votre client, consultez la démonstration et adaptez la charge ou le temps de repos entre deux séries.",
+    },
+    related: ["/logiciel-coach-sportif", "/logiciel-suivi-client-coach", "/logiciel-salle-de-sport"],
+    title: "Application de coaching sportif | Séances sur mobile",
     description:
-      "Application web pour coach sportif : espace client, programmes d'entraînement, suivi des séances, progression, notes et exports professionnels.",
+      "Guidez vos clients pendant leurs séances sur mobile avec les démonstrations vidéo, les consignes de chaque série et le chronomètre de repos.",
+    lastmod: "2026-12-29",
     priority: "0.86",
     changefreq: "monthly",
     keywords: "application coach sportif, app coaching sportif, application suivi entraînement client",
@@ -100,13 +118,24 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-suivi-client-coach": {
-    title: "Logiciel suivi client coach - Sport, nutrition et progression",
+    preview: {
+      title: "Suivi client pour coach sportif en salle et à distance",
+      intro: "Après chaque séance, retrouvez les séries, les charges et les répétitions de votre client. Comparez deux séances et ajustez la suivante selon sa progression, en salle ou à distance.",
+    },
+    related: ["/logiciel-coach-sportif", "/application-coach-sportif", "/logiciel-coach-sportif-nutrition"],
+    title: "Logiciel de suivi client pour coach sportif | Progression",
     description:
-      "Centralisez le suivi client coach : programmes, séances, bilans nutrition, progression, historique, documents partagés et espace client.",
+      "Retrouvez les séances réalisées, les charges et les retours de chaque client. Comparez ses progrès avant de préparer la prochaine séance.",
+    lastmod: "2026-12-29",
     priority: "0.85",
     changefreq: "monthly",
     keywords: "logiciel suivi client coach, suivi client coaching, CRM coach sportif",
     faqs: [
+      {
+        question: "Comment comparer deux séances d’un même client ?",
+        answer:
+          "Dans sa fiche, reprenez le même exercice sur deux séances. Comparez les charges, les répétitions et la difficulté ressentie avant de préparer la séance suivante.",
+      },
       {
         question: "Pourquoi centraliser le suivi client ?",
         answer:
@@ -120,9 +149,15 @@ export const SEO_ROUTES = {
     ],
   },
   "/application-coaching-nutrition": {
-    title: "Application coaching nutrition - Bilans, menus et suivi patient",
+    preview: {
+      title: "Du bilan au journal alimentaire avec votre application de coaching nutritionnel",
+      intro: "Préparez les menus à partir du bilan nutritionnel. Votre client renseigne ses repas et ses ressentis dans son journal alimentaire. Vous pouvez ensuite comparer les quantités prévues et consommées.",
+    },
+    related: ["/logiciel-nutritionniste", "/logiciel-coach-sportif-nutrition", "/logiciel-suivi-client-coach"],
+    title: "Application de coaching nutritionnel | Menus et journal",
     description:
-      "Application de coaching nutrition pour gérer bilans, rations, menus, recettes, listes de courses, partage patient et historique de suivi.",
+      "Passez du bilan nutritionnel aux menus de la semaine. Partagez les recettes et la liste de courses, puis consultez le journal alimentaire de votre client.",
+    lastmod: "2026-12-29",
     priority: "0.86",
     changefreq: "monthly",
     keywords: "application coaching nutrition, logiciel nutrition, bilan nutrition, menu nutrition client",
@@ -140,9 +175,15 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-nutritionniste": {
-    title: "Logiciel nutritionniste - Bilans, rations et menus clients",
+    preview: {
+      title: "Du bilan nutritionnel aux menus de vos clients",
+      intro: "Rassemblez les habitudes alimentaires et les objectifs de votre client. Préparez sa ration, composez ses menus et partagez les recettes et la liste de courses depuis votre logiciel de nutrition.",
+    },
+    related: ["/application-coaching-nutrition", "/logiciel-coach-sportif-nutrition", "/logiciel-suivi-client-coach"],
+    lastmod: "2026-12-29",
+    title: "Logiciel pour diététiciens et nutritionnistes | Bilans et menus",
     description:
-      "Logiciel nutritionniste pour structurer bilans, objectifs, rations, menus, recettes, listes de courses et partage avec le patient.",
+      "Préparez vos consultations de nutrition, du bilan alimentaire au calcul de la ration. Partagez les menus, les recettes et la liste de courses avec vos clients.",
     priority: "0.85",
     changefreq: "monthly",
     keywords: "logiciel nutritionniste, logiciel diététicien, bilan nutrition logiciel, ration alimentaire",
@@ -160,13 +201,24 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-coach-sportif-nutrition": {
-    title: "Logiciel coach sportif et nutrition - Suivi complet client",
+    preview: {
+      title: "Un logiciel pour le coaching sportif et le suivi nutritionnel",
+      intro: "Retrouvez le programme sportif et le journal alimentaire dans la fiche d’un même client. Pour préparer son prochain rendez-vous, consultez ses séances et les repas qu’il a renseignés.",
+    },
+    related: ["/logiciel-coach-sportif", "/application-coaching-nutrition", "/logiciel-nutritionniste"],
+    lastmod: "2026-12-29",
+    title: "Logiciel de coaching sport et nutrition | Suivi client",
     description:
-      "Une plateforme sport et nutrition pour coachs hybrides : programmes, bilans, menus, documents et suivi client dans un seul outil.",
+      "Consultez les séances et le journal alimentaire de chaque client dans un même dossier. Préparez son prochain bilan avec ses résultats et ses ressentis.",
     priority: "0.87",
     changefreq: "monthly",
     keywords: "logiciel coach sportif nutrition, coaching sport nutrition, suivi sportif et nutrition",
     faqs: [
+      {
+        question: "Comment préparer un bilan sport et nutrition ?",
+        answer:
+          "Commencez par les séances réalisées et les retours du client. Consultez ensuite son journal alimentaire pour comparer les repas renseignés au menu prévu et préparer les points à discuter au rendez-vous.",
+      },
       {
         question: "Peut-on suivre le sport et la nutrition dans le même dossier ?",
         answer:
@@ -180,9 +232,15 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-club-sport": {
-    title: "Logiciel club de sport - Gestion coachs, clients et programmes",
+    preview: {
+      title: "Un logiciel de gestion pour votre club de sport",
+      intro: "Rattachez les coachs au club et suivez leur activité. Le responsable retrouve les professionnels, les clients et les programmes du club, tandis que chaque coach prépare ses séances.",
+    },
+    related: ["/logiciel-salle-de-sport", "/logiciel-suivi-client-coach", "/logiciel-coach-sportif"],
+    lastmod: "2026-12-29",
+    title: "Logiciel de gestion de club sportif | Équipe et programmes",
     description:
-      "Logiciel club de sport pour salles, studios et structures : comptes coachs, suivi clients, programmes, activité globale et documents club.",
+      "Rattachez vos coachs au club, retrouvez les programmes créés par votre équipe et suivez l’activité de vos professionnels depuis un espace commun.",
     priority: "0.84",
     changefreq: "monthly",
     keywords: "logiciel club sport, logiciel salle de sport, gestion coachs club, suivi clients salle sport",
@@ -200,9 +258,15 @@ export const SEO_ROUTES = {
     ],
   },
   "/logiciel-salle-de-sport": {
-    title: "Logiciel salle de sport - Coachs, clients et programmes",
+    preview: {
+      title: "Organisez le suivi des adhérents de votre salle de sport",
+      intro: "Réunissez vos coachs et leurs programmes dans un même espace. En salle, le coach retrouve la séance de son client et ajuste les exercices et les charges au fil de sa progression.",
+    },
+    related: ["/logiciel-club-sport", "/application-coach-sportif", "/logiciel-suivi-client-coach"],
+    lastmod: "2026-12-29",
+    title: "Logiciel pour salle de sport | Suivi des adhérents",
     description:
-      "Solution pour salle de sport, studio ou club : organisez les coachs, les clients, les programmes, les exports et le suivi global de l'activité.",
+      "Organisez les séances de vos adhérents en salle de sport. Vos coachs retrouvent les programmes et ajustent les exercices, les séries et les charges.",
     priority: "0.83",
     changefreq: "monthly",
     keywords: "logiciel salle de sport, logiciel studio sport, gestion salle coaching",
@@ -325,6 +389,15 @@ export const SEO_PUBLIC_LINKS = [
   { href: "/sales-policy", label: "Mentions légales et CGV" },
 ];
 
+// Only static public documents have a matching directory in the sitemap.
+export function publicIndexTarget({ pathname, search, hash }) {
+  if (!pathname.endsWith("/index.html")) return null;
+  const directory = pathname.slice(0, -"index.html".length);
+  const route = directory.slice(0, -1) || "/";
+  if (!Object.hasOwn(SEO_ROUTES, route) || directory !== seoHrefForPath(route)) return null;
+  return directory + search + hash;
+}
+
 export function getSeoForPath(pathname = "/") {
   const path = normalizeSeoPath(pathname);
   const route = SEO_ROUTES[path];
@@ -346,4 +419,9 @@ export function getSeoForPath(pathname = "/") {
     canonicalPath: "/",
     robots: noindex ? "noindex,nofollow" : "noindex,follow",
   };
+}
+
+export function seoRelatedLinks(route) {
+  const paths = SEO_ROUTES[route]?.related || [];
+  return SEO_PUBLIC_LINKS.filter(({ href }) => paths.includes(href));
 }

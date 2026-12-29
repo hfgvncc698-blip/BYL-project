@@ -7,6 +7,8 @@ import {
   SEO_PUBLIC_LINKS,
   SEO_ROUTES,
   SITE_URL,
+  seoRelatedLinks,
+  seoHrefForPath,
   seoUrlForPath,
 } from "../src/seo/seoConfig.js";
 
@@ -33,7 +35,7 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routeEntries.map((entry) => `  <url>
     <loc>${entry.url}</loc>
-    <lastmod>${SEO_LASTMOD}</lastmod>
+    <lastmod>${entry.lastmod || SEO_LASTMOD}</lastmod>
     <changefreq>${entry.changefreq || "monthly"}</changefreq>
     <priority>${entry.priority || "0.5"}</priority>
   </url>`).join("\n")}
@@ -71,6 +73,28 @@ const removeStaticJsonLd = (html) =>
 
 const staticJsonLd = (id, data) =>
   `<script id="byl-static-${id}" type="application/ld+json">${JSON.stringify(data)}</script>`;
+
+// React replaces the preview at mount. Keep the SPA fallback and private shells untouched.
+function withPreview(html, route, preview) {
+  if (!preview) return html;
+  const links = [...seoRelatedLinks(route), ...SEO_PUBLIC_LINKS.filter(
+    ({ href }) => href === "/plans/professionnel" || href === "/contact"
+  )].map(({ href, label }) => `<a href="${seoHrefForPath(href)}">${escapeHtml(label)}</a>`);
+  const root = '<div id="root">';
+  if (!html.includes(root)) throw new Error("Missing React root");
+  return html.replace("</head>", `<style>
+    #root > #app-boot-shell:not(.installed) { display:none }
+    #seo-preview { max-width:44rem; margin:auto; padding:2rem 1rem; font:1rem/1.6 system-ui; overflow-wrap:anywhere; color:#162035; background:white }
+    #seo-preview h1 { font-size:clamp(1.7rem,5vw,3rem); line-height:1.12 }
+    #seo-preview a { display:inline-block; padding:.65rem .8rem .65rem 0; color:#174895 }
+  </style></head>`).replace(root, () => `${root}
+    <main id="seo-preview">
+      <strong>BoostYourLife.coach</strong>
+      <h1>${escapeHtml(preview.title)}</h1>
+      <p>${escapeHtml(preview.intro)}</p>
+      <nav aria-label="Ressources professionnelles">${links.join(" ")}</nav>
+    </main>`);
+}
 
 const buildRouteHtml = (baseHtml, route, seo) => {
   const canonical = seoUrlForPath(route);
@@ -153,7 +177,7 @@ const buildRouteHtml = (baseHtml, route, seo) => {
     }),
   ].join("\n    ");
 
-  return html.replace("</head>", `    ${jsonLd}\n  </head>`);
+  return withPreview(html.replace("</head>", `    ${jsonLd}\n  </head>`), route, seo.preview);
 };
 
 const buildNoindexHtml = (baseHtml, route) => {
@@ -187,6 +211,9 @@ await fs.writeFile(path.join(publicDir, "robots.txt"), robotsTxt, "utf8");
 try {
   const baseHtmlPath = path.join(distDir, "index.html");
   const baseHtml = await fs.readFile(baseHtmlPath, "utf8");
+  // Vite copies public/ before this post-build step generates the new files.
+  await fs.writeFile(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+  await fs.writeFile(path.join(distDir, "robots.txt"), robotsTxt, "utf8");
   for (const [route, seo] of Object.entries(SEO_ROUTES)) {
     const routeHtml = buildRouteHtml(baseHtml, route, seo);
     const targetDir = route === "/" ? distDir : path.join(distDir, route.replace(/^\//, ""));
