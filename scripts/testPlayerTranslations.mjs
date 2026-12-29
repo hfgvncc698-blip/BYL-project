@@ -8,6 +8,7 @@ const keys = new Set(["mode", "manual", "manualHint", "assisted", "assistedHint"
 for (const file of [
   "components/SessionPlayer.jsx",
   "components/session/UpcomingExercises.jsx",
+  "components/session/ExerciseHistoryPanel.jsx",
   "components/session/ExerciseHistoryDetails.jsx",
   "components/session/SessionScheduleSuggestionModal.jsx",
   "components/ProgressionModeSelect.jsx",

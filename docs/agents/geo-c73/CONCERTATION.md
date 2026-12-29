@@ -1,0 +1,1 @@
+Revue ciblée, sans changement de contrat serveur. QA73 identifie la suppression du marqueur au succès et le test exigeant une nouvelle demande. Accord sous conditions de relance explicite, isolation des sessions, révocation, accès confirmé et première demande préservés.

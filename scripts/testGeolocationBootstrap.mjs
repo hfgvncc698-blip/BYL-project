@@ -41,6 +41,7 @@ assert.equal(first.options.enabled, true);
 assert.equal(first.options.watch, false);
 first.data.status = 'granted'; first.data.requestSessionKey = 'synthetic:login-1';
 first.render(); first.render();
+assert.equal(first.options.rememberedConsent, true);
 assert.deepEqual(first.saves, [true], 'native success remembers consent once');
 for (const overrides of [{ analytics: false }, { loaded: false }, { loading: true }, { preference: false }, { user: null }]) {
   const h = harness(overrides); assert.equal(h.render(), null); assert.equal(h.options.enabled, false);

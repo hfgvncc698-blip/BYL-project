@@ -2349,6 +2349,7 @@
     "allLevels": "Alle Ebenen",
     "images": {
       "start": "Ausgangsposition",
+      "middle": "Zwischenposition",
       "end": "Endposition",
       "badge": "Bilder",
       "button": "Fotos"

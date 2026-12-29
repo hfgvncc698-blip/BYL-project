@@ -1,4 +1,3 @@
-import { needsStandingCalfMedia, isStandingCalfSource } from "../utils/standingCalfMedia.js";
 import { useResultMotion } from "../hooks/useResultMotion";
 import { resolveCatalogVariants } from "../utils/exerciseVariantLabels";
 // src/components/ExerciseBank.jsx
@@ -110,7 +109,7 @@ const sanitizeArrayValues = (arr = []) =>
   ];
 
 const uidFor = (ex) =>
-  `${ex.__collection || "unknown"}:${ex.id || slug(ex.nom)}`;
+  `${ex.__collection || "unknown"}:${ex.docId || ex.__docId || ex.id || slug(ex.nom)}`;
 
 const dedupeByUid = (arr) => {
   const m = new Map();
@@ -130,8 +129,8 @@ const normalizeExerciseSnapshots = (snaps) =>
     snaps
       .flatMap((snap, idx) =>
         snap.docs.map((d) => ({
-          docId: d.id,
           ...d.data(),
+          docId: d.id,
           __collection: EXERCISE_COLLECTIONS[idx],
         }))
       )
@@ -222,6 +221,18 @@ const enrichExerciseWithTranslation = (exercise, maps, lng = "fr") => {
 
   const collectionName = exercise.__collection;
   const byCollection = collectionName ? maps?.[collectionName] : null;
+  // T384 is shared by two different exercises. Never borrow the other's translation.
+  if (collectionName === "training" && exercise.id === "T384") {
+    const exact = byCollection?.[exercise.docId];
+    if (!exact || exercise.docId === exercise.id) return exercise;
+    return {
+      ...exercise,
+      translations: {
+        ...exercise.translations,
+        [lang]: { ...exact, ...exercise.translations?.[lang] },
+      },
+    };
+  }
   const normalizedName = normalize(exercise.nom || exercise.name || "");
   const aliasId = collectionName
     ? EXERCISE_TRANSLATION_ALIASES?.[collectionName]?.[normalizedName]
@@ -1218,8 +1229,6 @@ export default function ExerciseBank({
     };
   }, [activeLang]);
 
-  const standingMedia = useMemo(() => exercises.find(isStandingCalfSource)?.media ?? null, [exercises]);
-
   const displayExercises = useMemo(
     () =>
       exercises.map((exercise) =>
@@ -2082,7 +2091,6 @@ export default function ExerciseBank({
                   <ExerciseCard
                     key={uidFor(ex)}
                     exercise={ex}
-                    mediaOverride={needsStandingCalfMedia(ex) ? standingMedia : undefined}
                     onAdd={showSelectionActions ? playerAdd : safeAdd}
                     onReplace={showSelectionActions ? playerReplace : safeReplace}
                     onCancelReplace={onCancelReplace}

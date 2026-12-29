@@ -1,0 +1,1 @@
+La préférence du compte et la dernière décision native empêchent une nouvelle sollicitation automatique si le navigateur ne confirme plus son autorisation. Ne réutiliser aucune position antérieure. Le choix utilisateur de retirer les pointillés prime sur la règle générale des liens.

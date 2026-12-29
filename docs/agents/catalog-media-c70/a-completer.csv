@@ -1,0 +1,69 @@
+﻿Collection;Identifiant;Exercice;Motif
+cooldown;C040;Stretching mollets sur step ou marche pied;Liens d’exemple
+cooldown;C042;Stretching mollets au sol – jambe fléchie (soléaire);Liens d’exemple
+cooldown;C128;Stretching avant-bras fléchisseurs – doigts vers le sol, bras tendu;Liens d’exemple
+cooldown;C131;Stretching avant-bras au sol – mains vers l’arrière;Photos écartées volontairement
+cooldown;C132;Stretching avant-bras avec TRX ou élastique;Liens d’exemple
+cooldown;C139;Mobilité cheville – Cercle unilatéral en appui;Liens d’exemple
+cooldown;C140;Mobilité cheville – Cercle en appui mural;Liens d’exemple
+cooldown;C141;Mobilité cheville – Flexion dorsale active contre un mur;Liens d’exemple
+cooldown;C142;Mobilité cheville – Flexion dorsale avec charge sur le genou;Liens d’exemple
+cooldown;C143;Mobilité cheville – Flexion dorsale avec élastique;Liens d’exemple
+cooldown;C144;Mobilité cheville – Flexion dorsale à genoux contre support;Liens d’exemple
+cooldown;C145;Mobilité cheville – Flexion dorsale sans mur avec repère au sol;Liens d’exemple
+cooldown;C146;Mobilité cheville – Inclinaisons latérales contrôlées;Liens d’exemple
+cooldown;C147;Mobilité cheville – Inclinaisons latérales avec mini-bande;Liens d’exemple
+cooldown;C148;Mobilité cheville – Inclinaisons latérales sur plan instable;Liens d’exemple
+cooldown;C176;Mobilité poignets – Cercles en appui au sol;Liens d’exemple
+cooldown;C177;Mobilité poignets – Extensions actives au sol;Liens d’exemple
+cooldown;C178;Mobilité poignets – Flexions actives poids arrière;Liens d’exemple
+cooldown;C179;Mobilité poignets – Appui dos de main au sol;Liens d’exemple
+cooldown;C180;Mobilité poignets – Pulses avant-arrière en quadrupédie;Liens d’exemple
+ergometre;ER038;Escaliers unilatéral;Liens d’exemple
+training;T021;Leg Curl Élastique;Liens d’exemple
+training;T039;Développé Décliné Barre;Liens d’exemple
+training;T040;Développé Décliné Haltères;Liens d’exemple
+training;T057;Renforcement des adducteurs au sol;Liens d’exemple
+training;T078;Fire Hydrant au TRX;Liens d’exemple
+training;T099;Kickback triceps à la poulie;Liens d’exemple
+training;T114;Extension des poignets avec haltères (assise);Liens d’exemple
+training;T115;Flexion des poignets avec haltères (assise);Liens d’exemple
+training;T116;Rotation des poignets avec haltères;Liens d’exemple
+training;T117;Extension des poignets à la barre (assise);Liens d’exemple
+training;T118;Extension des poignets avec élastique;Liens d’exemple
+training;T119;Extension des poignets à la poulie;Liens d’exemple
+training;T120;Flexion des poignets à la barre (assise);Liens d’exemple
+training;T121;Flexion des poignets avec élastique;Liens d’exemple
+training;T122;Flexion des poignets à la poulie;Liens d’exemple
+training;T123;Rotation des poignets avec barre;Liens d’exemple
+training;T124;Rotation des poignets avec élastique;Liens d’exemple
+training;T125;Flexion des poignets en suspension (TRX - Anneaux);Liens d’exemple
+training;T126;Extension des poignets en suspension (TRX - Anneaux);Liens d’exemple
+training;T131;Rotation des poignets en suspension (TRX - Anneaux);Liens d’exemple
+training;T159;Rotation externe en suspension (TRX - Anneaux);Liens d’exemple
+training;T182;Face pulls TRX - anneaux;Liens d’exemple
+training;T236;Twists obliques sur banc incliné;Liens d’exemple
+training;T237;Twists obliques avec élastique;Liens d’exemple
+training;T250;Gainage latéral dynamique;Liens d’exemple
+training;T282;Sled Chest Press (poussée avant aux sangles);Liens d’exemple
+training;T283;Sled Overhead Press (poussée verticale aux sangles);Liens d’exemple
+training;T324;Shuttle Run;Liens d’exemple
+training;T341;Développé couché à la Smith machine;Liens d’exemple
+training;T344;Développé décliné à la machine guidée;Liens d’exemple
+training;T370;Triceps extension machine unilatéral;Liens d’exemple
+training;T371;Flexion poignets machine;Liens d’exemple
+training;T372;Extension poignets machine;Liens d’exemple
+training;T375;Reverse Hyper machine;Liens d’exemple
+training;T378;Leg Curl unilatéral machine;Deux fichiers absents
+training;T384;Crunch machine unilatéral;Le visuel représente un gainage lesté
+training;T395;Développé couché haltères prise neutre;Liens d’exemple
+training;T397;Développé incliné haltères prise neutre;Liens d’exemple
+training;T398;Développé décliné machine;Liens d’exemple
+warmup;E010;Rotation des poignets;Liens d’exemple
+warmup;E011;Flexion-Extension des poignets;Liens d’exemple
+warmup;E013;Rotation des poignets avec un élastique;Liens d’exemple
+warmup;E014;Flexion-Extension des poignets avec élastique;Liens d’exemple
+warmup;E016;Rotation du cou;Liens d’exemple
+warmup;E017;Inclinaison latérale du cou;Liens d’exemple
+warmup;E019;Flexion-extension du tronc;Liens d’exemple
+warmup;E021;Flexion-extension avec un bâton;Liens d’exemple

@@ -1,0 +1,1 @@
+D1. La permission actuelle prime. Renouvellement à la prochaine ouverture si prompt. En cas de blocage, aide navigateur. Sans API de vérification, conserver le choix positif sauf refus ultérieur. Aucun changement de consentement BYL.

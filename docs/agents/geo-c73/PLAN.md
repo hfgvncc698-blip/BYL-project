@@ -1,0 +1,10 @@
+47a872737a1273ce9be4f59a73e370004b8b1b77
+/Users/tommarie/Projects/BYL-project  47a8727 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+204b72eb76b852e41d712c8238b6e9236c8e4929  src/components/SessionPlayerSettings.css
+f6b79bff9d80df4c21621043bb564ef2a62ca3d5  src/components/GeolocationBootstrap.jsx
+103fb598deb5068d4044381a27a1394dd5187e2d  src/hooks/useGeolocation.js
+627f6f1b5b664968d5389ab80aa86f77a335c7d3  src/hooks/useLocationPreference.js
+060e5f97716b065679086a81e927fcf53f0b7552  scripts/testGeolocationBootstrap.mjs
+e1235cdd58df78747b0ed2d8a7d51b839f53837a  scripts/testGeolocationSessionLifecycle.mjs
+03156ff7b9dce64fdb971f7b7b663fcebc74d4ec  scripts/testLocationPreference.mjs

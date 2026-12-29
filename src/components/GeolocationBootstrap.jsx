@@ -30,6 +30,7 @@ export default function GeolocationBootstrap() {
   const locationOn = !loading && !!sessionKey && analyticsOn && locationPreference !== false;
   const { status, requestSessionKey, permissionBlocked } = useGeolocation({
     enabled: locationOn,
+    rememberedConsent: locationPreference === true,
     sessionKey,
     disabledReason: !analyticsOn ? "analytics_disabled" : locationPreference === false ? "disabled" : "location_consent_missing",
     watch: false,

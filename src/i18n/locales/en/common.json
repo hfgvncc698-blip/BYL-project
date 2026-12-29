@@ -2349,6 +2349,7 @@
     "allLevels": "All levels",
     "images": {
       "start": "Starting position",
+      "middle": "Intermediate position",
       "end": "Finishing position",
       "badge": "Pictures",
       "button": "Photos"

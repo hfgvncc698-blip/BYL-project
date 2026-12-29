@@ -39,12 +39,12 @@ const _promiseCache = new Map();   // key -> Promise<string|null>
  * Options:
  *  - quiet: ne pas loguer les erreurs (par défaut true)
  */
-export async function getPublicUrl(pathOrUrl, { quiet = true } = {}) {
+export async function getPublicUrl(pathOrUrl, { quiet = true, retryMissing = false } = {}) {
   if (!pathOrUrl) return null;
   const key = String(pathOrUrl);
 
   // Déjà en cache (y compris cache négatif)
-  if (_valueCache.has(key)) return _valueCache.get(key);
+  if (_valueCache.has(key) && (!retryMissing || _valueCache.get(key))) return _valueCache.get(key);
 
   // URL absolue (http/https) ou asset local → tel quel
   if (/^https?:\/\//i.test(key) || isLocalAsset(key)) {

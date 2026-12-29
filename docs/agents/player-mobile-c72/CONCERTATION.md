@@ -1,0 +1,3 @@
+Tour 1. Design72 recommande une démo de 26svh, une jauge latérale et des miniatures de 44 px. Dev72 recommande de réutiliser les métriques calculées et de garder la vidéo montée. QA72 demande de préserver les actions conditionnelles et la lecture à petite hauteur avec repli naturel.
+Tour 2. Accord explicite des trois spécialistes. Arbitrage D1 pour une hauteur stable par écran afin de ne pas décaler les commandes au démarrage. Aucun changement architectural.
+Recette design favorable sur trois captures fictives, réserve 320 px traitée par une hauteur minimale de 144 px. Utilisateur favorable à la présentation. Dev72 et QA72 en accord sur D2 sous réserve des imports, du chargement des détails et des tests. QA72 PASS local D1–D3.

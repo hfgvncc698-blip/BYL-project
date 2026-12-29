@@ -4,7 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import { GEO_PAGE_LOAD_ID, GEO_PAGE_LOAD_STORAGE_KEY } from "../utils/geolocationSession";
 
 export const GEO_PERMISSION_DECISION_KEY = "BYL_GEO_PERMISSION_DECISION_V1";
-const GEO_REFUSED_SESSION_KEY = "BYL_GEO_REFUSED_SESSION_V1";
+// Scoped to this document. Reloading the app must recheck the native permission
+// even when Firebase restores the very same sign-in.
+const handledSessions = new Set();
 const GEO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const GEO_MOVEMENT_THRESHOLD_METERS = 250;
 
@@ -43,6 +45,7 @@ const writeStoredGeoDecision = (decision) => {
  */
 export default function useGeolocation({
   enabled = true,
+  rememberedConsent = false,
   sessionKey = "anonymous",
   disabledReason = "disabled",
   watch = false,
@@ -59,23 +62,20 @@ export default function useGeolocation({
   const autoRequestAttemptedRef = useRef(false);
   const lastPublishedGeoRef = useRef(null);
   const [retryAttempt, setRetryAttempt] = useState(0);
-  const [browserPermission, setBrowserPermission] = useState(() =>
-    typeof navigator !== "undefined" && navigator.permissions?.query ? "checking" : "unsupported"
-  );
+  // Resolve even the unsupported case after mount, so React's initial
+  // effect replay cannot start and then immediately invalidate a GPS request.
+  const [browserPermission, setBrowserPermission] = useState("checking");
+  const manualRequest = useRef(null);
+  const retryPermission = () => {
+    if (!enabled || browserPermission === "denied") return;
+    manualRequest.current = sessionKey;
+    setRetryAttempt(value => value + 1);
+  };
   useEffect(() => {
-    const request = () => {
-      if (!enabled || browserPermission === 'denied') return;
-      try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); window.sessionStorage?.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
-      setRetryAttempt(value => value + 1);
-    };
-    window.addEventListener?.('BYL_GEO_REQUEST', request);
-    return () => window.removeEventListener?.('BYL_GEO_REQUEST', request);
-  }, [enabled, browserPermission]);
-  // A remembered grant is not the browser's current permission state. WebKit
-  // can report "prompt" until Geolocation has actually been used on this page.
-  // Let the native API reuse its grant; only a confirmed denial blocks access.
-  let storedDecision = null;
-  try { storedDecision = localSessionStorage.getItem(GEO_PERMISSION_DECISION_KEY); } catch { /* optional storage */ }
+    window.addEventListener?.("BYL_GEO_REQUEST", retryPermission);
+    return () => window.removeEventListener?.("BYL_GEO_REQUEST", retryPermission);
+  }, [enabled, browserPermission, sessionKey]);
+
   const permissionAccess = browserPermission === "checking" ? "checking" :
     browserPermission === "denied" ? "denied" :
     "available";
@@ -85,6 +85,7 @@ export default function useGeolocation({
     const status = !enabled ? disabledReason
       : permissionAccess === 'checking' ? 'checking'
       : browserPermission === 'denied' ? 'browser_denied'
+      : state.permissionRenewalRequired ? (state.status === 'denied' ? 'remembered_denied' : 'prompt')
       : state.requestFailed ? 'permission_error'
       : permissionAccess === 'denied' ? 'remembered_denied'
       : state.error?.message === 'Timeout' ? 'timeout'
@@ -96,7 +97,7 @@ export default function useGeolocation({
       tabSessionStorage.setItem('BYL_GEO_STATUS', status);
       window.dispatchEvent(new Event('BYL_GEO_STATUS_CHANGED'));
     } catch { /* optional storage */ }
-  }, [enabled, disabledReason, state.status, state.error, state.requestFailed, browserPermission, permissionAccess]);
+  }, [enabled, disabledReason, state.status, state.error, state.requestFailed, state.permissionRenewalRequired, browserPermission, permissionAccess]);
 
   const isUsablePosition = (lat, lng) =>
     Number.isFinite(lat) &&
@@ -170,7 +171,11 @@ export default function useGeolocation({
   };
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled) {
+      manualRequest.current = null;
+      setBrowserPermission("checking");
+      return undefined;
+    }
     if (!navigator.permissions?.query) {
       setBrowserPermission("unsupported");
       return undefined;
@@ -183,10 +188,19 @@ export default function useGeolocation({
       .then((status) => {
         if (cancelled) return;
         permissionStatus = status;
+        let previous;
         const syncPermission = () => {
           if (cancelled) return;
           if (status.state === "granted") writeStoredGeoDecision("granted");
-          setBrowserPermission(status.state || "prompt");
+          const next = status.state || "prompt";
+          // Preserve the initial GPS callback when the user accepts. Re-evaluate
+          // only a revoked grant or a grant received while waiting for a retry.
+          if ((previous === "granted" && next === "prompt") ||
+              (previous === "prompt" && next === "granted" && !autoRequestAttemptedRef.current)) {
+            setRetryAttempt(value => value + 1);
+          }
+          previous = next;
+          setBrowserPermission(next);
         };
         syncPermission();
         status.onchange = syncPermission;
@@ -226,9 +240,11 @@ export default function useGeolocation({
     if (saveAnalytics) publishGeoStatus("pending", false);
 
     if (permissionAccess === "checking") return;
+    const manual = manualRequest.current === sessionKey;
+    manualRequest.current = null;
     if (permissionAccess === "denied") {
+      handledSessions.add(sessionKey);
       writeStoredGeoDecision("denied");
-      try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
       clearCachedGeo();
       publishGeoStatus("browser_denied");
       setState({
@@ -239,21 +255,25 @@ export default function useGeolocation({
       return;
     }
 
-    // A reload or route remount is not a new login. Only an explicit retry
-    // or a new authentication session may ask again after a refusal.
-    let refusedThisSession = false;
-    try { refusedThisSession = window.sessionStorage?.getItem(GEO_REFUSED_SESSION_KEY) === sessionKey; } catch { /* optional storage */ }
-    if (browserPermission !== "granted" && (refusedThisSession || (sessionKey === "anonymous" && storedDecision === "denied"))) {
-      clearCachedGeo();
-      publishGeoStatus("remembered_denied");
-      setState({ status: "denied", position: null, error: null });
-      return;
+    // "prompt" means the browser can ask again, even after a past grant.
+    // Without Permissions API we cannot detect expiry. Preserve a known grant
+    // unless a more recent native refusal superseded it.
+    if (!manual && browserPermission !== "granted") {
+      const decision = localSessionStorage.getItem(GEO_PERMISSION_DECISION_KEY);
+      const refused = decision === "denied";
+      const unknownGrant = browserPermission === "unsupported" && !refused &&
+        (rememberedConsent || decision === "granted");
+      if (handledSessions.has(sessionKey) || unknownGrant || (sessionKey === "anonymous" && refused)) {
+        clearCachedGeo();
+        publishGeoStatus(refused ? "remembered_denied" : "prompt");
+        setState({ status: refused ? "denied" : "idle", position: null, error: null, permissionRenewalRequired: true });
+        return;
+      }
     }
 
     if (autoRequestAttemptedRef.current && !watch) return;
     autoRequestAttemptedRef.current = true;
-    // Chaque montage correspond à une nouvelle ouverture du site : le
-    // navigateur doit fournir une position fraîche ou refuser explicitement.
+    handledSessions.add(sessionKey);
 
     let active = true;
     let requestDenied = false;
@@ -312,7 +332,6 @@ export default function useGeolocation({
       if (err?.code === 1) {
         requestDenied = true;
         writeStoredGeoDecision("denied");
-        try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
         clearCachedGeo();
       }
       publishGeoStatus(err?.code === 1 ? "permission_error" : err?.code === 2 ? "unavailable" : err?.code === 3 ? "timeout" : "error");
@@ -326,7 +345,7 @@ export default function useGeolocation({
       ...(options || {}),
     };
 
-    setState((s) => ({ ...s, status: "requesting" }));
+    setState({ status: "requesting", position: null, error: null });
 
     if (watch) {
       watchIdRef.current = navigator.geolocation.watchPosition(
@@ -347,14 +366,6 @@ export default function useGeolocation({
       }
     };
   }, [enabled, sessionKey, watch, saveAnalytics, permissionAccess, retryAttempt, JSON.stringify(options ?? {})]);
-
-  // A manual retry can restart a stalled request. A browser-level block must
-  // be changed in the browser's site settings before it can succeed.
-  const retryPermission = () => {
-    if (!enabled || browserPermission === "denied") return;
-    try { localSessionStorage.removeItem(GEO_PERMISSION_DECISION_KEY); window.sessionStorage?.removeItem(GEO_REFUSED_SESSION_KEY); } catch { /* optional storage */ }
-    setRetryAttempt((attempt) => attempt + 1);
-  };
 
   const refresh = async () => {
     if (!enabled || permissionAccess !== "available" || !("geolocation" in navigator)) return;
@@ -386,7 +397,6 @@ export default function useGeolocation({
       (err) => {
         if (err?.code === 1) {
           writeStoredGeoDecision("denied");
-          try { window.sessionStorage?.setItem(GEO_REFUSED_SESSION_KEY, sessionKey); } catch { /* optional storage */ }
         }
         setState({ status: "denied", position: null, error: err });
       },
@@ -394,5 +404,5 @@ export default function useGeolocation({
     );
   };
 
-  return { ...state, refresh, retryPermission, permissionBlocked: browserPermission === "denied", permissionRenewalRequired: false };
+  return { ...state, refresh, retryPermission, permissionBlocked: browserPermission === "denied", permissionRenewalRequired: !!state.permissionRenewalRequired };
 }

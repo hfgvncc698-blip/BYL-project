@@ -1,0 +1,1 @@
+Root — preuve des correspondances, adaptateur partagé, player et viewers, tests, registre. Développeur — intégration banque et cartes. Architecte — contrats. Designer — présentation. QA — recette indépendante.

@@ -109,9 +109,10 @@ async function test(name, run) {
   console.log(`PASS ${name}`);
 }
 
-await test("a previous refusal is requested again on a new login", async () => {
+await test("a previous refusal is retried once when prompting is allowed", async () => {
   const h = createHarness({ permission: "prompt", stored: { [DECISION_KEY]: "denied" } });
   await h.start();
+  h.render();
   assert.equal(h.watches.length, 1);
   await h.publish();
   h.changePermission("granted");
@@ -132,14 +133,34 @@ await test("retry cannot bypass a browser-level denial", async () => {
 });
 
 await test("retry supports browsers without Permissions API and respects consent", async () => {
-  const h = createHarness({ permissionsSupported: false, stored: { [DECISION_KEY]: "denied" } });
+  const h = createHarness({ permissionsSupported: false, stored: { [DECISION_KEY]: "granted" } });
   await h.start();
   h.render({ enabled: false }).retryPermission();
+  h.render({ enabled: true });
+  assert.equal(h.watches.length, 0);
+  h.render().retryPermission();
   h.render();
   assert.equal(h.watches.length, 1);
-  h.render({ enabled: true });
-  h.render();
-  assert.equal(h.watches.length, 2);
+  h.render({ sessionKey: "other:login" });
+  assert.equal(h.watches.length, 1, "retry does not carry over to another login");
+});
+
+await test("remounting while a native prompt is pending never asks twice", async () => {
+  for (const permissionsSupported of [true, false]) {
+    const h = createHarness({ permission: "prompt", permissionsSupported });
+    h.render({ watch: false });
+    await h.start();
+    assert.equal(h.watches.length, 1);
+    h.render({ enabled: false });
+    h.render({ enabled: true });
+    await h.start();
+    assert.equal(h.watches.length, 1);
+    await h.publish();
+    assert.equal(h.storage.has("BYL_LAT"), false, "expired callback stays invalid");
+    h.render().retryPermission();
+    h.render();
+    assert.equal(h.watches.length, 2);
+  }
 });
 
 await test("a new page immediately discards coordinates from an older opening", async () => {
@@ -202,12 +223,15 @@ await test("remembering a grant still requests fresh coordinates at each opening
   }
 });
 
-await test("an ambiguous Safari permission does not suppress a remembered grant", async () => {
+await test("expired grants renew once, unknown permissions wait for manual retry", async () => {
   for (const permissionsSupported of [true, false]) {
     const h = createHarness({ permission: 'prompt', permissionsSupported, stored: { [DECISION_KEY]: 'granted' } });
     await h.start();
-    assert.equal(h.watches.length, 1, 'native geolocation must be consulted even after a remembered acceptance');
-    assert.equal(h.render().permissionRenewalRequired, false);
+    assert.equal(h.watches.length, permissionsSupported ? 1 : 0);
+    assert.equal(h.render().permissionRenewalRequired, !permissionsSupported);
+    if (!permissionsSupported) h.render().retryPermission();
+    h.render();
+    assert.equal(h.watches.length, 1);
     await h.publish();
     h.render();
     assert.equal(h.storage.get('BYL_LAT'), '43.552');
@@ -215,15 +239,34 @@ await test("an ambiguous Safari permission does not suppress a remembered grant"
   }
 });
 
-await test("an actual refusal after a remembered grant is not retried on reload", async () => {
+await test("account preference cannot override native expiry or trigger a mid-page prompt", async () => {
+  for (const permissionsSupported of [true, false]) {
+    const h = createHarness({ permission: "prompt", permissionsSupported });
+    h.render({ rememberedConsent: true, watch: false });
+    await h.start();
+    assert.equal(h.watches.length, permissionsSupported ? 1 : 0);
+    if (!permissionsSupported) continue;
+    h.changePermission("granted");
+    assert.equal(h.watches.length, 1);
+    await h.publish();
+    h.changePermission("prompt");
+    assert.equal(h.watches.length, 1);
+    assert.equal(h.storage.has("BYL_LAT"), false);
+    await h.publish();
+    assert.equal(h.storage.has("BYL_LAT"), false);
+  }
+});
+
+await test("renewal after refusal waits for reopening even with the same login", async () => {
   const first = createHarness({ permission: 'prompt', stored: { [DECISION_KEY]: 'granted' } });
   await first.start();
   first.fail(1);
-  first.render();
+  first.render({ enabled: false });
+  first.render({ enabled: true });
+  await first.start();
+  assert.equal(first.watches.length, 1);
   const reload = createHarness({ permission: 'prompt', stored: Object.fromEntries(first.storage) });
   await reload.start();
-  assert.equal(reload.watches.length, 0);
-  reload.render({ sessionKey: 'user:login-2' });
   assert.equal(reload.watches.length, 1);
 });
 
@@ -248,11 +291,12 @@ await test("permission revocation clears coordinates and invalidates old callbac
   h.changePermission("prompt");
   assert.equal(h.watches.length, 1, "permission changes must not retry a refusal in the same login");
   h.render({ sessionKey: "user:next-login" });
-  assert.equal(h.watches.length, 2, "a new login can retry when the browser permits prompting");
+  assert.equal(h.watches.length, 2, "a new login can renew permission");
 });
 
-await test("remembered refusal retries on opening without Permissions API", async () => {
+await test("a native refusal takes priority over an old grant without Permissions API", async () => {
   const h = createHarness({ permissionsSupported: false, stored: { [DECISION_KEY]: "denied" } });
+  h.render({ rememberedConsent: true });
   await h.start();
   assert.equal(h.watches.length, 1);
 });
@@ -305,7 +349,7 @@ for (const option of ["saveAnalytics", "enabled"]) {
 }
 
 
-await test("diagnostics distinguish blocked permission from a renewed request", async () => {
+await test("diagnostics distinguish blocked permission from a renewal", async () => {
   const blocked = createHarness({ permission: 'denied' });
   await blocked.start();
   assert.equal(blocked.storage.get('BYL_GEO_STATUS'), 'browser_denied');
@@ -315,7 +359,7 @@ await test("diagnostics distinguish blocked permission from a renewed request", 
   assert.equal(remembered.watches.length, 1);
 });
 
-await test("a refusal survives reloads and retries only at a new login", async () => {
+await test("a refusal can be renewed once per opening and login", async () => {
   for (const permissionsSupported of [true, false]) {
     const first = createHarness({ permission: "prompt", permissionsSupported });
     first.render({ sessionKey: "user:login-1" });
@@ -325,9 +369,9 @@ await test("a refusal survives reloads and retries only at a new login", async (
     const reload = createHarness({ permission: "prompt", permissionsSupported, stored: Object.fromEntries(first.storage) });
     reload.render({ sessionKey: "user:login-1" });
     await reload.start();
-    assert.equal(reload.watches.length, 0, "reload must not reopen the native prompt");
+    assert.equal(reload.watches.length, 1, "new opening can ask again");
     reload.render({ sessionKey: "user:login-2" });
-    assert.equal(reload.watches.length, 1, "new authentication retries once");
+    assert.equal(reload.watches.length, 2, "new login can ask again");
   }
 });
 

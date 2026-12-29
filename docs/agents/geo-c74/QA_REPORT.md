@@ -1,0 +1,1 @@
+C74 PASS local. node scripts/testGeolocationSessionLifecycle.mjs 28/28, node sur testGeolocationBootstrap, testLocationPreference et testGeoVisitTracking réussis. ESLint ciblé, git diff --check et npm run build réussis, budgets respectés. QA73 a revérifié la garde avant réponse sans API Permissions, 28 tests réussis. Permissions simulées, sans iPhone physique ni données réelles.

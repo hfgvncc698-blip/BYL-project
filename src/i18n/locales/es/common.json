@@ -2349,6 +2349,7 @@
     "allLevels": "Todos los niveles",
     "images": {
       "start": "Posición inicial",
+      "middle": "Posición intermedia",
       "end": "Posición final",
       "badge": "Fotos",
       "button": "Fotos"

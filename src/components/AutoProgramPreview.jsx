@@ -1,7 +1,9 @@
+import { catalogPresentation, splitCatalogId } from "../utils/catalogPresentation.js";
 import { replaceAt, usableVariant } from "../utils/previewReplacement.js";
+import { resolveExerciseMediaReferences } from "../utils/exercisePresentation.js";
 import { createCardMotion, describe } from "./builderCardMotion";
 import "./builderCardFlight.css";
-import { needsStandingCalfMedia, createStandingMediaLoader } from "../utils/standingCalfMedia.js";
+import { needsStandingCalfMedia } from "../utils/standingCalfMedia.js";
 import SessionTabs from "./SessionTabs";
 import { observeVisibleVideo } from "../utils/visibleVideoPlayback.js";
 import { tabSessionStorage } from "../utils/privateStorage.js";
@@ -287,9 +289,13 @@ async function resolveStorageUrl(raw) {
       storagesToTry.push(getStorage(undefined, STORAGE_BUCKET_URL));
     } catch {}
 
+    const tried = new Set();
     for (const st of storagesToTry) {
       try {
-        const url = await getDownloadURL(storageRef(st, cleanedPath));
+        const ref = storageRef(st, cleanedPath);
+        if (tried.has(ref.bucket)) continue;
+        tried.add(ref.bucket);
+        const url = await getDownloadURL(ref);
         if (url) return url;
       } catch {}
     }
@@ -299,7 +305,8 @@ async function resolveStorageUrl(raw) {
 
   resolvedStorageUrlCache.set(cleanedPath, pending);
   const finalUrl = await pending;
-  resolvedStorageUrlCache.set(cleanedPath, finalUrl || "");
+  if (finalUrl) resolvedStorageUrlCache.set(cleanedPath, finalUrl);
+  else resolvedStorageUrlCache.delete(cleanedPath);
   return finalUrl || "";
 }
 
@@ -604,7 +611,7 @@ function extractExerciseMedia(exercise, preferredSex = "") {
   const ordered = buildGenderOrderedMedia(exercise, preferredSex || "homme");
   const selected = getSexMediaBucket(exercise, preferredSex);
   const bucketImages = Array.isArray(selected?.images) ? selected.images : [];
-  const rawImages = bucketImages.filter((img) => ["depart", "arrivee"].includes(String(img?.key || "").toLowerCase()));
+  const rawImages = bucketImages.filter((img) => /^(depart|arrivee|milieu(?:-\d+)?)$/i.test(img?.key || ""));
 
   const images = dedupeMediaItems(rawImages.map((img) => (typeof img === "string" ? { url: img, key: "" } : img)))
     .map((img) => (typeof img === "string" ? { url: img, key: "" } : img))
@@ -636,6 +643,8 @@ function extractExerciseMedia(exercise, preferredSex = "") {
 }
 
 function getExerciseCacheKey(exercise, fallback = "") {
+  const split = splitCatalogId(exercise);
+  if (split !== null) return split ? "training__" + split : fallback;
   return (
     String(exercise?.id || "").trim() ||
     String(exercise?.exerciseId || "").trim() ||
@@ -647,10 +656,11 @@ function getExerciseCacheKey(exercise, fallback = "") {
 }
 
 async function findExerciseDocFromFirestore(exercise) {
-  const exId =
+  if (splitCatalogId(exercise) === "") return null;
+  const exId = splitCatalogId(exercise) ?? (
     String(exercise?.id || "").trim() ||
     String(exercise?.exerciseId || "").trim() ||
-    String(exercise?.exercise_id || "").trim();
+    String(exercise?.exercise_id || "").trim());
 
   const exName =
     String(exercise?.nom || "").trim() ||
@@ -788,6 +798,7 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
     for (const directCol of directCollections) {
       if (!EXERCISE_COLLECTIONS.includes(directCol)) continue;
       for (const id of directIds) {
+        if (id === "T384") continue;
         try {
           const directSnap = await getDoc(doc(db, directCol, id));
           if (directSnap.exists()) {
@@ -813,6 +824,7 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
       }
 
       for (const id of directIds) {
+        if (id === "T384") continue;
         const byFieldId = await getDocs(query(collection(db, col), where("id", "==", id), limit(1)));
         if (!byFieldId.empty) {
           const d = byFieldId.docs[0];
@@ -870,8 +882,11 @@ function getVariantOptionLabel(variant) {
 }
 
 function getExerciseImageUrls(exercise, preferredSex = "") {
-  const mediaItems = extractExerciseMedia(exercise, preferredSex);
-  return uniqStrings(mediaItems.filter((m) => m.type === "image").map((m) => m.url));
+  const selected = getSexMediaBucket(catalogPresentation(exercise), preferredSex);
+  const frames = Array.isArray(selected.images) ? selected.images : [];
+  return uniqStrings(frames.filter(frame => /^(depart|arrivee)$/i.test(frame?.key))
+    .sort((a, b) => rankMediaKey(a.key) - rankMediaKey(b.key))
+    .map(frame => frame.url || frame.path));
 }
 
 /* ---------------- Units ---------------- */
@@ -1891,28 +1906,28 @@ function GifLikeLoopVideo({ src }) {
   );
 }
 
-const loadStandingMedia = createStandingMediaLoader(async id =>
-  (await getDoc(doc(db, "training", id))).data()
-);
+async function resolvePreviewMedia(exercise, preferredSex) {
+  if (!exercise) return [];
+  const resolved = await resolveExerciseMediaReferences(exercise, preferredSex, resolveStorageUrl);
+  return extractExerciseMedia(resolved, preferredSex).filter(({ url }) =>
+    !url.includes("/mon-projet.appspot.com/") && !url.includes("/.../")
+  );
+}
 
 function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
   const { t } = useTranslation("common");
-  const showStandingMedia = needsStandingCalfMedia(exercise);
-  const [standingMedia, setStandingMedia] = useState(null);
+  const source = useMemo(() => catalogPresentation(exercise), [exercise]);
+  const mediaKey = JSON.stringify([preferredSex, source?.__collection, source?.docId, source?.__docId,
+    source?.id, source?.nom, source?.media, source?.image_homme, source?.image_femme, source?.image]);
+  const [resolved, setResolved] = useState(null);
   useEffect(() => {
-    if (!showStandingMedia) return;
     let active = true;
-    loadStandingMedia().then(media => {
-      if (active) setStandingMedia(media);
+    resolvePreviewMedia(source, preferredSex).then(items => {
+      if (active) setResolved({ key: mediaKey, items });
     });
     return () => { active = false; };
-  }, [showStandingMedia]);
-
-  const mediaItems = useMemo(
-    () => extractExerciseMedia(showStandingMedia ? { media: standingMedia } : exercise, preferredSex),
-    [exercise, preferredSex, showStandingMedia, standingMedia]
-  );
-  const displayItems = mediaItems;
+  }, [mediaKey, preferredSex]);
+  const displayItems = resolved?.key === mediaKey ? resolved.items : extractExerciseMedia(source, preferredSex);
 
   const border = useColorModeValue("gray.200", "gray.700");
   const cardBg = useColorModeValue("white", "gray.800");
@@ -2277,6 +2292,7 @@ function AutoProgramBody() {
             {
               ...cached,
               ...exercise,
+              ...(cached.__docId && cached.__docId === splitCatalogId(exercise) ? { __docId: cached.__docId } : {}),
               nom: cached?.nom || exercise?.nom,
               name: cached?.name || exercise?.name,
               translations: cached?.translations || exercise?.translations,
@@ -2294,6 +2310,7 @@ function AutoProgramBody() {
               {
                 ...source,
                 ...exercise,
+                ...(source.__docId && source.__docId === splitCatalogId(exercise) ? { __docId: source.__docId } : {}),
                 nom: source?.nom || exercise?.nom,
                 name: source?.name || exercise?.name,
                 translations: source?.translations || exercise?.translations,
@@ -2532,7 +2549,7 @@ function AutoProgramBody() {
           3000,
           []
         );
-        const allCandidates = uniqStrings([...rawCandidates, ...resolvedCandidates]).slice(0, 4);
+        const allCandidates = uniqStrings([...rawCandidates.filter(isAbsoluteUrl), ...resolvedCandidates]).slice(0, 4);
 
         const candidateResults = await Promise.all(
           allCandidates.map(async (candidate) => {
@@ -2662,7 +2679,8 @@ function AutoProgramBody() {
     try {
       const replacementSource = await settleWithTimeout(findExerciseVariantDoc(option.variant, selExo), 6000, null);
       if (request !== requestId.current) return;
-      const media = extractExerciseMedia(replacementSource, preferredSex);
+      const media = await settleWithTimeout(resolvePreviewMedia(catalogPresentation(replacementSource), preferredSex), 6000, []);
+      if (request !== requestId.current) return;
       if (!usableVariant(replacementSource, media)) {
         cardMotion.cancel();
         notify(toast, "programMissing", {

@@ -1,3 +1,4 @@
+import { catalogPresentation } from "../utils/catalogPresentation.js";
 import { observeVideoPlayback } from "../utils/videoPlayback";
 import { localSessionStorage } from "../utils/privateStorage.js";
 // src/components/ExerciseCard.jsx
@@ -318,25 +319,23 @@ const buildGenderOrderedMedia = (exercise, preferredGender = "homme") => {
   const hommeImages = safeArr(exercise?.media?.homme?.images);
   const femmeImages = safeArr(exercise?.media?.femme?.images);
 
-  const female = {
-    depart: [findMediaByKey(femmeImages, "depart"), findMediaByKey(hommeImages, "depart")],
-    arrivee: [findMediaByKey(femmeImages, "arrivee"), findMediaByKey(hommeImages, "arrivee")],
-    video: [
-      mediaValueToPath(exercise?.media?.femme?.video),
-      mediaValueToPath(exercise?.media?.homme?.video),
-    ],
+  // Keep the entire sequence on the same model, even for single-frame exercises.
+  const female = preferredGender === "femme";
+  const preferred = female ? femmeImages : hommeImages;
+  const frames = preferred.some(mediaValueToPath) ? preferred : female ? hommeImages : femmeImages;
+  const middle = frames
+    .filter((item) => /^milieu(?:-\d+)?$/i.test(item?.key))
+    .sort((a, b) => a.key.localeCompare(b.key, "fr", { numeric: true }))
+    .map(mediaValueToPath)
+    .filter(Boolean);
+  return {
+    depart: [findMediaByKey(frames, "depart")],
+    arrivee: [findMediaByKey(frames, "arrivee")],
+    middle,
+    video: [preferredGender, female ? "homme" : "femme"].map(
+      sex => mediaValueToPath(exercise?.media?.[sex]?.video)
+    ),
   };
-
-  const male = {
-    depart: [findMediaByKey(hommeImages, "depart"), findMediaByKey(femmeImages, "depart")],
-    arrivee: [findMediaByKey(hommeImages, "arrivee"), findMediaByKey(femmeImages, "arrivee")],
-    video: [
-      mediaValueToPath(exercise?.media?.homme?.video),
-      mediaValueToPath(exercise?.media?.femme?.video),
-    ],
-  };
-
-  return preferredGender === "femme" ? female : male;
 };
 
 /* ================= visual subcomponents ================= */
@@ -488,7 +487,6 @@ const muscleIconFromGroup = (groupRaw) => {
 
 function ExerciseCardComponent({
   exercise,
-  mediaOverride = exercise?.media,
   onAdd,
   onReplace,
   replaceMode = false,
@@ -523,11 +521,8 @@ function ExerciseCardComponent({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const [resolvedDepartImage, setResolvedDepartImage] = useState("");
-  const [resolvedArriveeImage, setResolvedArriveeImage] = useState("");
-  const [resolvedVideo, setResolvedVideo] = useState("");
-
-  const [mediaResolved, setMediaResolved] = useState(false);
+  const [resolved, setResolved] = useState(null);
+  const [middleFrames, setMiddleFrames] = useState(null);
 
   const [departLoaded, setDepartLoaded] = useState(false);
   const [arriveeLoaded, setArriveeLoaded] = useState(false);
@@ -609,8 +604,8 @@ function ExerciseCardComponent({
       t("exerciseCard.noConstraints", "Aucune contrainte spécifiée");
 
   const genderOrderedMedia = useMemo(
-    () => buildGenderOrderedMedia({ media: mediaOverride }, resolvedPreferredGender),
-    [mediaOverride, resolvedPreferredGender]
+    () => buildGenderOrderedMedia(catalogPresentation(exercise), resolvedPreferredGender),
+    [exercise, resolvedPreferredGender]
   );
 
   const MuscleIcon = useMemo(() => muscleIconFromGroup(groupe), [groupe]);
@@ -619,8 +614,6 @@ function ExerciseCardComponent({
     let cancelled = false;
 
     const run = async () => {
-      setMediaResolved(false);
-
       setDepartLoaded(false);
       setArriveeLoaded(false);
       setVideoLoaded(false);
@@ -636,10 +629,7 @@ function ExerciseCardComponent({
       ]);
 
       if (!cancelled) {
-        setResolvedDepartImage(depart || "");
-        setResolvedArriveeImage(arrivee || "");
-        setResolvedVideo(video || "");
-        setMediaResolved(true);
+        setResolved({ source: genderOrderedMedia, depart, arrivee, video });
       }
     };
 
@@ -650,11 +640,18 @@ function ExerciseCardComponent({
     };
   }, [genderOrderedMedia]);
 
+  // Hide the previous source immediately, before the next effect resolves.
+  const mediaResolved = resolved?.source === genderOrderedMedia;
+  const resolvedDepartImage = mediaResolved ? resolved.depart : "";
+  const resolvedArriveeImage = mediaResolved ? resolved.arrivee : "";
+  const resolvedVideo = mediaResolved ? resolved.video : "";
+
   const canShowDepart =
     Boolean(resolvedDepartImage) && departLoaded && !departFailed;
   const canShowArrivee =
     Boolean(resolvedArriveeImage) && arriveeLoaded && !arriveeFailed;
-  const canShowImages = canShowDepart || canShowArrivee;
+  const middlePreview = middleFrames?.source === genderOrderedMedia ? middleFrames.urls[0] : "";
+  const canShowImages = canShowDepart || canShowArrivee || Boolean(middlePreview);
 
   const canShowVideo = Boolean(resolvedVideo) && !videoFailed;
   const canShowAnyMedia = canShowVideo || canShowImages;
@@ -669,7 +666,19 @@ function ExerciseCardComponent({
     ? resolvedDepartImage
     : canShowArrivee
     ? resolvedArriveeImage
-    : "";
+    : middlePreview || "";
+
+  // Do not download intermediate poses for every card in the search results.
+  useEffect(() => {
+    const { middle, depart, arrivee } = genderOrderedMedia;
+    if (!middle.length) return;
+    if ((depart[0] || arrivee[0]) && (!isOpen || modalMediaView !== "images")) return;
+    let active = true;
+    Promise.all(genderOrderedMedia.middle.map(resolveStorageUrl)).then((urls) => {
+      if (active) setMiddleFrames({ source: genderOrderedMedia, urls: urls.filter(Boolean) });
+    });
+    return () => { active = false; };
+  }, [isOpen, modalMediaView, genderOrderedMedia]);
 
   const mediaBlocks = useMemo(() => {
     const blocks = [];
@@ -680,6 +689,13 @@ function ExerciseCardComponent({
         title: t("exerciseCard.images.start", "Position de départ"),
         src: resolvedDepartImage,
         alt: `${name} - départ`,
+      });
+    }
+
+    if (middleFrames?.source === genderOrderedMedia) {
+      middleFrames.urls.forEach((src, index) => {
+        const title = t("exerciseCard.images.middle", "Position intermédiaire") + " " + (index + 1);
+        blocks.push({ key: "middle-" + index, title, src, alt: name + " - " + title });
       });
     }
 
@@ -698,6 +714,8 @@ function ExerciseCardComponent({
     canShowArrivee,
     resolvedDepartImage,
     resolvedArriveeImage,
+    middleFrames,
+    genderOrderedMedia,
     t,
     name,
   ]);
@@ -1339,11 +1357,10 @@ function ExerciseCardComponent({
 export default React.memo(
   ExerciseCardComponent,
   (prev, next) =>
-    prev.exercise?.id === next.exercise?.id &&
-    prev.mediaOverride === next.mediaOverride &&
+    prev.exercise === next.exercise &&
     prev.replaceMode === next.replaceMode &&
     prev.showSelectionAction === next.showSelectionAction &&
-    (!next.showSelectionAction || (prev.exercise === next.exercise && prev.onAdd === next.onAdd && prev.onReplace === next.onReplace)) &&
+    (!next.showSelectionAction || (prev.onAdd === next.onAdd && prev.onReplace === next.onReplace)) &&
     prev.isTarget === next.isTarget &&
     prev.preferredGender === next.preferredGender
 );

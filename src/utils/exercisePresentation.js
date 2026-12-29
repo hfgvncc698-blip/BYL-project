@@ -1,3 +1,5 @@
+import { usableCatalogMedia } from './catalogPresentation.js';
+
 // Presentation enrichment never changes an assigned exercise's prescription or identity.
 const DESCRIPTIVE_FIELDS = [
   'nom', 'name', 'title', 'groupe_musculaire', 'groupeMusculaire', 'muscle_group',
@@ -30,8 +32,15 @@ export function needsExerciseDetailsEnrichment(exercise = {}) {
 
 export function mergeExercisePresentation(assigned = {}, source = {}) {
   const result = { ...assigned };
+  if (source.id === 'T384' && source.__collection === 'training' && source.__docId &&
+      (!assigned.__docId || assigned.__docId === 'T384') &&
+      (!assigned.nom || assigned.nom === source.nom)) {
+    result.__docId = source.__docId;
+  }
   for (const key of DESCRIPTIVE_FIELDS) {
-    if (!hasContent(assigned[key]) && hasContent(source[key])) result[key] = source[key];
+    const present = ['image', 'image_homme', 'image_femme'].includes(key)
+      ? hasUsableReference(assigned[key]) : hasContent(assigned[key]);
+    if (!present && hasContent(source[key])) result[key] = source[key];
   }
   // Empty buckets (or old URL-less entries) must not hide a populated catalogue bucket.
   result.media = { ...(source.media || {}), ...(assigned.media || {}) };
@@ -39,8 +48,8 @@ export function mergeExercisePresentation(assigned = {}, source = {}) {
     const old = assigned.media?.[sex] || {}, fresh = source.media?.[sex] || {};
     result.media[sex] = {
       ...fresh, ...old,
-      images: Array.isArray(old.images) && old.images.some(item => Boolean(mediaReference(item))) ? old.images : fresh.images || [],
-      video: mediaReference(old.video) ? old.video : fresh.video || null,
+      images: Array.isArray(old.images) && old.images.some(isDisplayFrame) ? old.images : fresh.images || [],
+      video: hasUsableReference(old.video) ? old.video : fresh.video || null,
     };
   }
   for (const container of ['translations', 'i18n', 'localized', 'locales']) {
@@ -58,15 +67,32 @@ export function mergeExercisePresentation(assigned = {}, source = {}) {
   return result;
 }
 
+// Keep the viewer's lookup decision and both presentation merges in sync with
+// the frames the panel can display. Old generated plans contain sample URLs.
+function hasUsableReference(item) {
+  const raw = mediaReference(usableCatalogMedia(item));
+  return Boolean(raw) && !/^(?:javascript|data|blob):/i.test(raw);
+}
+
+function supportedPhase(item) {
+  return !item?.key || /^(depart|arrivee|milieu(?:-\d+)?)$/i.test(item.key);
+}
+
+function isDisplayFrame(item) {
+  return supportedPhase(item) && hasUsableReference(item);
+}
+
 export function hasExerciseMediaReferences(exercise = {}) {
   return ['homme', 'femme'].some(sex => {
     const bucket = exercise.media?.[sex];
-    return (bucket?.images || []).some(item => Boolean(mediaReference(item))) || Boolean(mediaReference(bucket?.video));
-  }) || Boolean(exercise.image_homme || exercise.image_femme || exercise.image);
+    return (Array.isArray(bucket?.images) && bucket.images.some(isDisplayFrame)) ||
+      hasUsableReference(bucket?.video) || hasUsableReference(exercise['image_' + sex]);
+  }) || hasUsableReference(exercise.image);
 }
 
 function mediaReference(value) {
-  return typeof value === 'string' ? value.trim() : value?.url || value?.path || value?.src || '';
+  const values = typeof value === 'string' ? [value] : [value?.url, value?.path, value?.src, value?.downloadURL];
+  return values.find(item => typeof item === 'string' && item.trim())?.trim() || '';
 }
 
 // resolveUrl is the application's cached Storage resolver. No Firestore reads.
@@ -74,11 +100,6 @@ export async function resolveExerciseMediaReferences(exercise = {}, preferredSex
   const media = exercise.media || {};
   const preferred = preferredSex === 'femme' ? 'femme' : 'homme';
   const other = preferred === 'femme' ? 'homme' : 'femme';
-  const populated = sex => (media[sex]?.images || []).some(item => Boolean(mediaReference(item))) || Boolean(mediaReference(media[sex]?.video));
-  const sex = populated(preferred) ? preferred : populated(other) ? other : preferred;
-  const bucket = media[sex] || {};
-  const legacyImage = exercise[`image_${sex}`] || exercise.image;
-  const images = bucket.images?.length ? bucket.images : legacyImage ? [{ key: 'depart', path: legacyImage }] : [];
   const resolveItem = async item => {
     if (!item) return null;
     const base = typeof item === 'string' ? { path: item } : item;
@@ -89,8 +110,32 @@ export async function resolveExerciseMediaReferences(exercise = {}, preferredSex
       return { ...base, url: /^https?:\/\//i.test(url || '') ? url : '' };
     } catch { return { ...base, url: '' }; }
   };
-  const [resolvedImages, video] = await Promise.all([
-    Promise.all(images.map(resolveItem)), resolveItem(bucket.video),
-  ]);
-  return { ...exercise, media: { ...media, [sex]: { ...bucket, images: resolvedImages.filter(Boolean), video } } };
+  // The card extractors require a departure/arrival key, including for old
+  // programmes that only stored image paths. Only fall back within this exercise.
+  const resolved = { ...media };
+  for (const sex of [preferred, other]) {
+    const bucket = media[sex] || {};
+    const entries = Array.isArray(bucket.images) ? bucket.images : [];
+    const images = entries.filter(item => mediaReference(item) &&
+      supportedPhase(item));
+    const [photos, video] = await Promise.all([
+      Promise.all(images.map(resolveItem)), resolveItem(bucket.video),
+    ]);
+    const frames = photos.map((photo, i) => ({
+      ...photo, key: photo.key || (i === 0 ? 'depart' : 'arrivee'),
+    }));
+    if (!frames.some(photo => photo.url) && !video?.url) {
+      const legacy = mediaReference(exercise[`image_${sex}`]) || (sex === preferred && mediaReference(exercise.image));
+      if (legacy && !images.some(item => mediaReference(item) === legacy)) {
+        frames.push(await resolveItem({ key: 'depart', path: legacy }));
+      }
+    }
+    resolved[sex] = { ...bucket, images: frames, video };
+    if (video?.url || frames.some(photo => photo.url)) {
+      // A failed preferred bucket must not mask the alternate in getSexMediaBucket.
+      if (sex !== preferred) resolved[preferred] = { images: [], video: null };
+      break;
+    }
+  }
+  return { ...exercise, media: resolved };
 }

@@ -2348,6 +2348,7 @@
     "allLevels": "Tous niveaux",
     "images": {
       "start": "Position de départ",
+      "middle": "Position intermédiaire",
       "end": "Position d’arrivée",
       "badge": "Images",
       "button": "Photos"

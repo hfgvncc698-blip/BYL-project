@@ -1,8 +1,9 @@
+import { catalogPresentation, splitCatalogId } from "../utils/catalogPresentation.js";
 import { copyPlayerExercise, createResumeWriter } from "../utils/playerParameterDraft";
 import { exerciseTextItems, mergeExercisePresentation, resolveExerciseMediaReferences } from "../utils/exercisePresentation";
 import { resolveStorageUrl as resolveExerciseStorageUrl } from "../utils/storageUrls";
 import {
-  formatHistoryNumber, getBestStrengthSet, getHistoryMainLine, localizeHistorySessionTitle, toClockMMSS,
+  formatHistoryNumber, getBestStrengthSet, localizeHistorySessionTitle, toClockMMSS,
 } from "../utils/playerHistoryFormat";
 import TempoInput from "./TempoInput";
 import { localSessionStorage } from "../utils/privateStorage.js";
@@ -92,7 +93,6 @@ import {
   InfoOutlineIcon,
   CheckCircleIcon,
   SettingsIcon,
-  ChevronDownIcon,
   DeleteIcon,
 } from "@chakra-ui/icons";
 import { MdPlaylistAdd } from "react-icons/md";
@@ -800,7 +800,7 @@ const estimateExercisePlannedSeconds = (exercise) => {
 
 /* ---------------------- Editable metric ---------------------- */
 
-const EditableMetric = ({ label, delta, isTime = false, value, onChange, step = 1, setNumber, minimum = 0 }) => {
+const EditableMetric = ({ metricKey, label, delta, isTime = false, value, onChange, step = 1, setNumber, minimum = 0 }) => {
   const metricBg = useColorModeValue("gray.50", "gray.800");
   const border = useColorModeValue("gray.200", "gray.600");
   const textMute = useColorModeValue("gray.600", "gray.300");
@@ -871,6 +871,7 @@ const EditableMetric = ({ label, delta, isTime = false, value, onChange, step = 
     <Box
       bg={metricBg} border="1px solid" borderColor={border}
       className="player-metric"
+      id={`player-setting-${metricKey}`} tabIndex={-1} role="group" aria-label={label}
     >
       <div className="metric-header">
         <Text color={textMute}>{label}</Text>
@@ -1542,7 +1543,7 @@ function dedupeMediaItems(items) {
 function extractExerciseMedia(exercise, preferredSex = "") {
   const selected = getSexMediaBucket(exercise, preferredSex);
   const bucketImages = Array.isArray(selected?.images) ? selected.images : [];
-  const rawImages = bucketImages.filter((img) => ["depart", "arrivee"].includes(String(img?.key || "").toLowerCase()));
+  const rawImages = bucketImages.filter((img) => /^(depart|arrivee|milieu(?:-\d+)?)$/i.test(img?.key || ""));
 
   const images = dedupeMediaItems(rawImages)
     .map((img) => (typeof img === "string" ? { url: img, key: "" } : img))
@@ -1574,7 +1575,8 @@ function extractExerciseMedia(exercise, preferredSex = "") {
 }
 
 async function findExerciseDocFromFirestore(exercise) {
-  const exId = getPlayerExerciseSourceId(exercise);
+  if (splitCatalogId(exercise) === "") return null;
+  const exId = splitCatalogId(exercise) ?? getPlayerExerciseSourceId(exercise);
 
   const exName =
     String(exercise?.nom || "").trim() ||
@@ -1639,70 +1641,61 @@ async function findExerciseDocFromFirestore(exercise) {
   return null;
 }
 
-function MediaThumb({ media, active, onClick }) {
-  const border = useColorModeValue("gray.200", "gray.700");
-  const activeBorder = useColorModeValue("blue.400", "blue.300");
-  const thumbBg = "white";
+function jumpToSetting(key) {
+  const setting = document.getElementById(`player-setting-${key}`);
+  if (!setting) return;
+  setting.focus({ preventScroll: true });
+  setting.scrollIntoView({
+    block: "center",
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
+function MobileSetTargets({ metrics, units, t, muted }) {
+  // The editor already applies the active set, draft values and unit conversions.
+  const targets = metrics.filter(({ key, value }) =>
+    key !== "series" && value != null && value !== "" && value !== 0
+  );
+  if (!targets.length) return null;
+  return (
+    <div className="player-targets" onKeyDown={event => event.stopPropagation()}>
+      {targets.map(({ key, field, value, isTime }) => (
+        <button key={key} type="button" onClick={() => jumpToSetting(key)}
+          aria-controls={`player-setting-${key}`}>
+          <Text as="span" color={muted} fontSize="xs">
+            {isTime ? (key === "repos" ? t("labels.rest", "Repos") : t("labels.duration", "Durée"))
+              : labelWithUnit(units, field, t)}
+          </Text>
+          <strong>{isTime ? toClockMMSS(value) : String(value)}</strong>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function MediaThumb({ media, active, onClick, label }) {
+  const border = useColorModeValue("var(--chakra-colors-gray-200)", "var(--chakra-colors-gray-700)");
+  const activeBorder = useColorModeValue("var(--chakra-colors-blue-400)", "var(--chakra-colors-blue-300)");
 
   return (
-    <Box
+    <button
+      type="button"
+      className="player-thumb"
+      style={{ borderColor: active ? activeBorder : border }}
+      aria-label={label}
+      aria-pressed={active}
+      onKeyDown={event => event.stopPropagation()}
       onClick={onClick}
-      cursor="pointer"
-      borderRadius="lg"
-      overflow="hidden"
-      border="2px solid"
-      borderColor={active ? activeBorder : border}
-      w={{ base: "74px", md: "84px" }}
-      h={{ base: "74px", md: "84px" }}
-      flexShrink={0}
-      bg={media.type === "video" ? "black" : thumbBg}
-      position="relative"
-      transition="all .2s ease"
-      _hover={{ transform: "translateY(-1px)" }}
     >
       {media.type === "video" ? (
         <>
-          <Box
-            as="video"
-            src={media.url}
-            muted
-            playsInline
-            preload="metadata"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
-          />
-          <Flex
-            position="absolute"
-            inset="0"
-            align="center"
-            justify="center"
-            bg="blackAlpha.300"
-            pointerEvents="none"
-          >
-            <Box
-              w="28px"
-              h="28px"
-              borderRadius="full"
-              bg="whiteAlpha.900"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              color="black"
-              fontSize="10px"
-              fontWeight="600"
-            >
-              ▶
-            </Box>
-          </Flex>
+          <video src={media.url} muted playsInline preload="metadata" />
+          <span aria-hidden="true">▶</span>
         </>
       ) : (
-        <Image src={media.url} alt={media.key || "thumb"} w="100%" h="100%" objectFit="contain" bg={thumbBg} />
+        <img src={media.url} alt="" />
       )}
-    </Box>
+    </button>
   );
 }
 
@@ -1759,19 +1752,21 @@ function GifLikeLoopVideo({ src }) {
   );
 }
 
-function ExerciseMediaPanel({ exercise, preferredSex }) {
+function ExerciseMediaPanel({ exercise, preferredSex, inChain }) {
   const { t } = useTranslation("common");
+  const source = useMemo(() => catalogPresentation(exercise), [exercise]);
   const [mediaExercise, setMediaExercise] = useState(null);
-  const mediaKey = JSON.stringify([preferredSex, exercise?.media, exercise?.image_homme, exercise?.image_femme, exercise?.image]);
+  const mediaKey = JSON.stringify([preferredSex, source?.__collection, source?.docId, source?.__docId,
+    source?.id, source?.nom, source?.media, source?.image_homme, source?.image_femme, source?.image]);
   useEffect(() => {
     let cancelled = false;
-    resolveExerciseMediaReferences(exercise, preferredSex, resolveExerciseStorageUrl).then(value => {
+    resolveExerciseMediaReferences(source, preferredSex, path => resolveExerciseStorageUrl(path, { retryMissing: true })).then(value => {
       if (!cancelled) setMediaExercise({ key: mediaKey, media: value.media });
     });
     return () => { cancelled = true; };
   }, [preferredSex, mediaKey]);
   const mediaItems = useMemo(() => extractExerciseMedia(
-    mediaExercise?.key === mediaKey ? { ...exercise, media: mediaExercise.media } : exercise, preferredSex
+    mediaExercise?.key === mediaKey ? { ...source, media: mediaExercise.media } : source, preferredSex
   ), [preferredSex, mediaExercise, mediaKey]);
   const border = useColorModeValue("gray.200", "gray.700");
   const cardBg = useColorModeValue("white", "gray.800");
@@ -1792,9 +1787,11 @@ function ExerciseMediaPanel({ exercise, preferredSex }) {
   if (!mediaItems.length) return null;
 
   const selected = mediaItems[selectedIndex] || mediaItems[0];
-  const panelHeight = selected?.type === "video"
-    ? { base: "220px", sm: "260px", md: "420px", lg: "500px" }
-    : { base: "260px", sm: "330px", md: "500px", lg: "620px" };
+  const panelHeight = {
+    base: "var(--demo-height)",
+    md: selected.type === "video" ? "420px" : "500px",
+    lg: selected.type === "video" ? "500px" : "620px",
+  };
 
   return (
     <Box
@@ -1804,17 +1801,18 @@ function ExerciseMediaPanel({ exercise, preferredSex }) {
       borderRadius={{ base: "24px", md: "2xl" }}
       p={{ base: 2, md: 4 }}
       boxShadow={{ base: mediaShadow, md: "xl" }}
-      mb={{ base: 2, md: 5 }}
+      mb={{ base: 0, md: 5 }}
       w="full"
       minW={0}
     >
-      <VStack align="stretch" spacing={{ base: 2, md: 3 }}>
+      <VStack align="stretch" spacing={{ base: 2, md: 3 }} className="player-demo" data-chain={inChain || undefined}>
         <Heading size="sm" display={{ base: "none", md: "block" }}>
           {t("exerciseCard.media.title", "Démonstration")}
         </Heading>
 
         <Box
           w="full"
+          minW={0}
           h={panelHeight}
           borderRadius="xl"
           overflow="hidden"
@@ -1840,12 +1838,17 @@ function ExerciseMediaPanel({ exercise, preferredSex }) {
         </Box>
 
         {mediaItems.length > 1 && (
-          <Box overflowX="auto" pb={1}>
-            <HStack spacing={isMobile ? 1.5 : 2}>
+          <Box overflowX="auto" pb={{ base: 0, md: 1 }}
+            className="player-thumbs">
+            <HStack spacing={isMobile ? 1.5 : 2} w="max-content" mx={{ base: "auto", md: 0 }}>
               {mediaItems.map((media, idx) => (
                 <MediaThumb
                   key={media.id || `${media.type}-${idx}`}
                   media={media}
+                  label={media.type === "video" ? t("exerciseCard.video.button", "Vidéo")
+                    : media.key === "depart" ? t("exerciseCard.images.start", "Position de départ")
+                    : media.key === "arrivee" ? t("exerciseCard.images.end", "Position d’arrivée")
+                    : t("exerciseCard.images.middle", "Position intermédiaire") + " " + (media.key.split("-")[1] || 1)}
                   active={idx === selectedIndex}
                   onClick={() => setSelectedIndex(idx)}
                 />
@@ -1908,100 +1911,7 @@ function getConfirmedPersonalRecordCount(currentSnapshots = [], completionRecord
   }, 0);
 }
 
-function ExerciseHistoryPanel({
-  historyItems,
-  currentSessionSets = [],
-  loading,
-  language,
-  textMute,
-}) {
-  const { t } = useTranslation("common");
-  const panelBg = useColorModeValue("white", "gray.800");
-  const border = useColorModeValue("gray.200", "gray.700");
-  const [Details, setDetails] = useState(null);
-  const [trackingOpen, setTrackingOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const toggleTracking = async () => {
-    setTrackingOpen(!trackingOpen);
-    if (trackingOpen || Details) return;
-    setFailed(false);
-    try {
-      const module = await import("./session/ExerciseHistoryDetails.jsx");
-      setDetails(() => module.default);
-    } catch {
-      setTrackingOpen(false);
-      setFailed(true);
-    }
-  };
-  const prItem = historyItems.find((item) => item.rank === 1) || null;
-  const prSnapshot = prItem?.snapshot || null;
-  const prMainLine = prSnapshot ? getHistoryMainLine(prSnapshot, t) : "";
-  const trackingSummary = loading
-    ? t("common.loading", "Chargement...")
-    : historyItems.length === 0
-      ? t("sessionPlayer.noExerciseHistory", "Aucun historique pour cet exercice.")
-      : prMainLine
-        ? t("sessionPlayer.trackingSummaryPr", "PR : {{value}}", { value: prMainLine })
-        : t("sessionPlayer.historyCount", "{{count}} entrée(s)", { count: historyItems.length });
-
-  return (
-    <Box
-      bg={panelBg}
-      border="1px solid"
-      borderColor={border}
-      borderRadius={{ base: "20px", md: "2xl" }}
-      p={{ base: 3, md: 4 }}
-      w="full"
-      minW={0}
-    >
-      <HStack justify="space-between" align="center" spacing={3}>
-        <VStack align="start" spacing={0} minW={0}>
-          <HStack spacing={2}>
-            <Heading size="sm" letterSpacing="0">
-              {t("sessionPlayer.exerciseTracking", "Suivi")}
-            </Heading>
-            <Badge borderRadius="full" px={2}>
-              {historyItems.length}
-            </Badge>
-          </HStack>
-          <Text fontSize="xs" color={textMute} fontWeight="600" noOfLines={1}>
-            {trackingSummary}
-          </Text>
-        </VStack>
-        <Tooltip
-          label={trackingOpen
-            ? t("sessionPlayer.closeTracking", "Fermer")
-            : t("sessionPlayer.openTracking", "Ouvrir")}
-          hasArrow
-        >
-          <IconButton
-            size="sm"
-            variant="ghost"
-            borderRadius="full"
-            minH="44px" minW="44px"
-            aria-label={trackingOpen
-              ? t("sessionPlayer.closeTracking", "Fermer")
-              : t("sessionPlayer.openTracking", "Ouvrir")}
-            icon={<ChevronDownIcon boxSize={5} transform={trackingOpen ? "rotate(180deg)" : "none"} transition="transform .18s ease" />}
-            aria-expanded={trackingOpen}
-            onClick={toggleTracking}
-          />
-        </Tooltip>
-      </HStack>
-
-      {failed && (
-        <Button size="sm" variant="outline" mt={2} onClick={toggleTracking}>
-          {t("common.retry", "Réessayer")}
-        </Button>
-      )}
-      {trackingOpen && !Details && <Text role="status">{t("common.loading", "Chargement...")}</Text>}
-      {Details && (
-        <Details open={trackingOpen} historyItems={historyItems} currentSessionSets={currentSessionSets}
-          loading={loading} language={language} textMute={textMute} prSnapshot={prSnapshot} prMainLine={prMainLine} />
-      )}
-    </Box>
-  );
-}
+const ExerciseHistoryPanel = resilientLazy(() => import("./session/ExerciseHistoryPanel.jsx"));
 
 /* ---------------------- Component ---------------------- */
 
@@ -4174,7 +4084,7 @@ function SessionPlayerBody({accessScope}) {
         sessionIndex,
         exerciseIndex: exIndex,
       });
-      const sourceId = getPlayerExerciseSourceId(currentExercise);
+      const sourceId = splitCatalogId(currentExercise) ?? getPlayerExerciseSourceId(currentExercise);
       const cacheKey =
         `${preferredSex}::` +
         (
@@ -5334,9 +5244,9 @@ function SessionPlayerBody({accessScope}) {
   return (
     <Box ref={topAnchorRef} className="byl-session-ready" bg={pageBg}>
       <Container maxW="container.xl" px={{ base: 3, md: 8 }}>
-        <VStack align="stretch" spacing={{ base: 2, md: 3 }} mb={{ base: 3, md: 4 }} bg={cardBg} border="1px solid" borderColor={border} borderRadius="22px" p={{ base: 3, md: 4 }}>
-          <HStack justify="space-between" align="center" wrap="wrap" gap={3}>
-            <HStack minW={0}>
+        <VStack align="stretch" spacing={{ base: 0, md: 3 }} mb={{ base: 1, md: 4 }} bg={cardBg} border="1px solid" borderColor={border} borderRadius="22px" px={{ base: 2, md: 4 }} py={{ base: 1, md: 4 }}>
+          <HStack justify="space-between" align="center" wrap={{ base: "nowrap", md: "wrap" }} gap={{ base: 1, md: 3 }}>
+            <HStack minW={0} flexShrink={{ base: 0, md: 1 }} spacing={{ base: 1, md: 2 }}>
               <PageBackButton
                 label={t("common.back", "Retour")}
                 onClick={handleBackExit}
@@ -5357,10 +5267,10 @@ function SessionPlayerBody({accessScope}) {
                 px={2.5}
                 py={1}
                 flexShrink={0}
-                fontSize={isMobile ? "0.68em" : "0.75em"}
+                fontSize="0.75em" aria-label={t("labels.duration", "Durée") + " " + toClockDuration(sessionElapsedTimer.seconds)}
                 letterSpacing="0"
               >
-                {t("labels.duration", "Durée")} {toClockDuration(sessionElapsedTimer.seconds)}
+                <Box as="span" display={{ base: "none", md: "inline" }}>{t("labels.duration", "Durée")} </Box>{toClockDuration(sessionElapsedTimer.seconds)}
               </Badge>
               <Heading size={isMobile ? "sm" : "md"} minW={0} overflowWrap="anywhere">
                 {localizeHistorySessionTitle(sessionObj?.title || sessionObj?.name, t) ||
@@ -5389,10 +5299,10 @@ function SessionPlayerBody({accessScope}) {
               border="1px solid"
               borderColor={chainBorderColor}
               bg={chainBg}
-              px={4}
-              py={2}
+              px={{ base: 2, md: 4 }}
+              py={{ base: 1, md: 2 }}
               borderRadius="xl"
-              mb={3}
+              mb={{ base: 0, md: 3 }}
             >
               <HStack justify="space-between" align="center" wrap="wrap" gap={2}>
                 <HStack>
@@ -5421,7 +5331,7 @@ function SessionPlayerBody({accessScope}) {
                         ? t("sessionPlayer.restEach", "entre")
                         : t("sessionPlayer.restLast", "fin")}
                   </Text>
-                  <Text fontSize="xs">
+                  <Text display={{ base: "none", md: "block" }} fontSize="xs">
                     {t("sessionPlayer.shortcuts", "Raccourcis")} : <Kbd>{t("auto.SessionPlayer.space", "Space")}</Kbd> / <Kbd>←</Kbd> <Kbd>→</Kbd>
                   </Text>
                 </HStack>
@@ -5430,7 +5340,7 @@ function SessionPlayerBody({accessScope}) {
           )}
         </VStack>
 
-        <HStack align="center" mb={{ base: 3, md: 4 }} spacing={{ base: 2, md: 3 }}>
+        <HStack align="center" mb={{ base: 1, md: 4 }} spacing={{ base: 2, md: 3 }}>
           <Progress
             flex="1"
             size={isMobile ? "xs" : "sm"}
@@ -5464,7 +5374,7 @@ function SessionPlayerBody({accessScope}) {
                 lg: "280px minmax(0, 1fr) 280px",
                 xl: "320px minmax(0, 1fr) 340px",
               }}
-              gap={{ base: 4, lg: 3, xl: 6 }}
+              gap={{ base: 2, md: 4, lg: 3, xl: 6 }}
               alignItems="start"
             >
               <Box
@@ -5476,134 +5386,150 @@ function SessionPlayerBody({accessScope}) {
               >
                 <Box
                   bg={cardBg}
-                  p={{ base: 3, md: 5 }}
+                  p={{ base: 2, md: 5 }}
                   borderRadius="22px"
                   boxShadow={mobileCardShadow}
                   border="1px solid"
                   borderColor={border}
                   w="full"
                 >
-                  <VStack spacing={{ base: 2.5, md: 4 }} w="full">
-                    <Heading size={isMobile ? "sm" : "md"} textAlign="center" overflowWrap="anywhere" display={{ base: "block", xl: "none" }} letterSpacing="0">
-                      {displayExercise?.nom || displayExercise?.name}
-                    </Heading>
+                  <VStack spacing={{ base: 2, md: 4 }} w="full">
+                    <Grid display={{ base: "grid", md: "contents" }} w="full" alignItems="center"
+                      templateColumns="auto minmax(0, 1fr)" columnGap={3} rowGap={1} px={1}>
+                      <Box display={{ base: "block", md: "contents" }} gridColumn={2} gridRow={1}>
+                        <Heading size={isMobile ? "sm" : "md"} textAlign={{ base: "start", md: "center" }} overflowWrap="anywhere" display={{ base: "block", xl: "none" }} letterSpacing="0">
+                          {displayExercise?.nom || displayExercise?.name}
+                        </Heading>
 
-                    {chain.inChain && (
-                      <Tag colorScheme="purple" variant="subtle" alignSelf="center">
-                        {String.fromCharCode(65 + chain.pos)} / {String.fromCharCode(65 + chain.size - 1)}
-                      </Tag>
-                    )}
+                        {chain.inChain && (
+                          <Tag colorScheme="purple" variant="subtle" alignSelf="center">
+                            {String.fromCharCode(65 + chain.pos)} / {String.fromCharCode(65 + chain.size - 1)}
+                          </Tag>
+                        )}
 
-                    <Box position="relative" lineHeight="0">
-                      <PlayerGauge
-                        currentSet={activeSetNumber}
-                        target={isPaused ? 0 : countdownTarget}
-                        duration={phase === "rest" ? activeRestTimerDuration : durSecRef.current}
-                        value={
-                          phase === "effort"
-                            ? durSecRef.current > 0
-                              ? ((durSecRef.current - effortTimer.seconds) / Math.max(1, durSecRef.current)) * 100
-                              : 0
-                            : phase === "rest"
-                              ? ((activeRestTimerDuration - restTimer.seconds) /
-                                  Math.max(1, activeRestTimerDuration)) * 100
-                              : (Math.max(1, activeSetNumber) / Math.max(1, setCount)) * 100
-                        }
-                        size={progressSize}
-                        thickness={progressThickness}
-                        color={activeGaugeColor}
-                        trackColor={progressTrackColor}
+                        {isMobile && <MobileSetTargets metrics={metrics} units={units} t={t} muted={textMute} />}
+                      </Box>
+                      <Box position="relative" lineHeight="0" gridColumn={1} gridRow={1}>
+                        {isMobile && metrics.some(m => m.key === "series") && (
+                          <button type="button" className="player-series-link" aria-label={labelWithUnit(units, "Séries", t)}
+                            aria-controls="player-setting-series" onKeyDown={event => event.stopPropagation()}
+                            onClick={() => jumpToSetting("series")} />
+                        )}
+                        <PlayerGauge
+                          currentSet={activeSetNumber}
+                          target={isPaused ? 0 : countdownTarget}
+                          duration={phase === "rest" ? activeRestTimerDuration : durSecRef.current}
+                          value={
+                            phase === "effort"
+                              ? durSecRef.current > 0
+                                ? ((durSecRef.current - effortTimer.seconds) / Math.max(1, durSecRef.current)) * 100
+                                : 0
+                              : phase === "rest"
+                                ? ((activeRestTimerDuration - restTimer.seconds) /
+                                    Math.max(1, activeRestTimerDuration)) * 100
+                                : (Math.max(1, activeSetNumber) / Math.max(1, setCount)) * 100
+                          }
+                          size={progressSize}
+                          thickness={progressThickness}
+                          color={activeGaugeColor}
+                          trackColor={progressTrackColor}
+                        >
+                          <CircularProgressLabel>
+                            <div className="player-readout" data-wide={setCount >= 10 || undefined}>
+                              {phase !== "ready" && (
+                                <Heading size={timeFontSize} lineHeight="1" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                                  {toClockMMSS(
+                                    phase === "effort"
+                                      ? durSecRef.current > 0
+                                        ? effortTimer.seconds
+                                        : effortElapsedTimer.seconds
+                                      : restTimer.seconds
+                                  )}
+                                </Heading>
+                              )}
+                              {/* Keep the rolling digit mounted through an automatic ready → effort transition. */}
+                              {setFractionLabel}
+                            </div>
+                          </CircularProgressLabel>
+                        </PlayerGauge>
+                      </Box>
+                    </Grid>
+
+                    <Grid display={{ base: "grid", md: "contents" }} w="full" gap={2}
+                      templateColumns={isTimedEffort || (timerOnlyChain && phase !== "ready") ? "repeat(2, minmax(0, 1fr))" : "1fr"}
+                      className="player-controls">
+                      <Button
+                        bg={activeGaugeColor}
+                        borderColor={activeGaugeColor}
+                        color={phase === "rest" ? "gray.900" : primaryButtonColor}
+                        w="full"
+                        size="lg"
+                        minH="48px"
+                        onClick={nextPhase}
+                        borderRadius="full"
+                        _hover={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.95)" }}
+                        _active={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.9)" }}
+                        whiteSpace="normal" h="auto" py={3}
                       >
-                        <CircularProgressLabel>
-                          <div className="player-readout" data-wide={setCount >= 10 || undefined}>
-                            {phase !== "ready" && (
-                              <Heading size={timeFontSize} lineHeight="1" sx={{ fontVariantNumeric: "tabular-nums" }}>
-                                {toClockMMSS(
-                                  phase === "effort"
-                                    ? durSecRef.current > 0
-                                      ? effortTimer.seconds
-                                      : effortElapsedTimer.seconds
-                                    : restTimer.seconds
-                                )}
-                              </Heading>
-                            )}
-                            {/* Keep the rolling digit mounted through an automatic ready → effort transition. */}
-                            {setFractionLabel}
-                          </div>
-                        </CircularProgressLabel>
-                      </PlayerGauge>
-                    </Box>
+                        {isPaused
+                          ? t("sessionPlayer.resume", "Reprendre")
+                          : canPauseCurrentPhase
+                            ? t("sessionPlayer.pause", "Pause")
+                            : phase === "ready"
+                              ? t("sessionPlayer.start", "Démarrer")
+                              : phase === "effort"
+                                ? t("sessionPlayer.finishSet", "Terminer")
+                                : chain.inChain
+                                  ? !chain.isLast
+                                    ? t("sessionPlayer.nextExercise", "Exercice suivant")
+                                    : currentSet < totalSetsRef.current
+                                      ? autoFlowEnabled
+                                        ? t("sessionPlayer.startNow", "Démarrer maintenant")
+                                        : t("sessionPlayer.nextRound", "Tour suivant")
+                                      : t("sessionPlayer.nextExercise", "Exercice suivant")
+                                  : currentSet < totalSetsRef.current
+                                    ? autoFlowEnabled
+                                      ? t("sessionPlayer.startNow", "Démarrer maintenant")
+                                      : t("sessionPlayer.nextSet", "Série suivante")
+                                    : exIndex < flat.length - 1
+                                      ? t("sessionPlayer.nextExercise", "Exercice suivant")
+                                      : t("sessionPlayer.done", "Terminé")}
+                      </Button>
 
-                    <Button
-                      bg={activeGaugeColor}
-                      borderColor={activeGaugeColor}
-                      color={phase === "rest" ? "gray.900" : primaryButtonColor}
-                      w="full"
-                      size="lg"
-                      minH={{ base: "48px", md: "48px" }}
-                      onClick={nextPhase}
-                      borderRadius="full"
-                      _hover={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.95)" }}
-                      _active={{ bg: activeGaugeColor, borderColor: activeGaugeColor, filter: "brightness(0.9)" }}
-                      whiteSpace="normal" h="auto" py={3}
-                    >
-	                      {isPaused
-	                        ? t("sessionPlayer.resume", "Reprendre")
-	                        : canPauseCurrentPhase
-	                          ? t("sessionPlayer.pause", "Pause")
-	                          : phase === "ready"
-	                            ? t("sessionPlayer.start", "Démarrer")
-	                            : phase === "effort"
-	                              ? t("sessionPlayer.finishSet", "Terminer")
-	                              : chain.inChain
-	                                ? !chain.isLast
-	                                  ? t("sessionPlayer.nextExercise", "Exercice suivant")
-	                                  : currentSet < totalSetsRef.current
-	                                    ? autoFlowEnabled
-	                                      ? t("sessionPlayer.startNow", "Démarrer maintenant")
-	                                      : t("sessionPlayer.nextRound", "Tour suivant")
-	                                    : t("sessionPlayer.nextExercise", "Exercice suivant")
-	                                : currentSet < totalSetsRef.current
-	                                  ? autoFlowEnabled
-	                                    ? t("sessionPlayer.startNow", "Démarrer maintenant")
-	                                    : t("sessionPlayer.nextSet", "Série suivante")
-	                                  : exIndex < flat.length - 1
-	                                    ? t("sessionPlayer.nextExercise", "Exercice suivant")
-	                                    : t("sessionPlayer.done", "Terminé")}
-	                    </Button>
-
-	                    {isTimedEffort && (
-	                      <Button
-	                        variant="outline"
-	                        w="full"
-	                        size={isMobile ? "md" : "md"}
+                      {isTimedEffort && (
+                        <Button
+                          variant="outline"
+                          w="full"
+                          size="md"
                           minH="44px" whiteSpace="normal" h="auto" py={2}
-	                        borderRadius="full"
-	                        onClick={finishCurrentEffortNow}
-	                      >
-	                        {t("sessionPlayer.finishSet", "Terminer")}
-	                      </Button>
-	                    )}
+                          borderRadius="full"
+                          onClick={finishCurrentEffortNow}
+                        >
+                          {t("sessionPlayer.finishSet", "Terminer")}
+                        </Button>
+                      )}
 
-	                    {timerOnlyChain && phase !== "ready" && (
-	                      <Button
-	                        variant="outline"
-	                        w="full"
-	                        size={isMobile ? "md" : "md"}
+                      {timerOnlyChain && phase !== "ready" && (
+                        <Button
+                          variant="outline"
+                          w="full"
+                          size="md"
                           minH="44px" whiteSpace="normal" h="auto" py={2}
-	                        borderRadius="full"
-	                        onClick={restartCurrentChain}
-	                      >
-	                        {t("sessionPlayer.restart", "Recommencer")}
-	                      </Button>
-	                    )}
+                          borderRadius="full"
+                          gridColumn={isTimedEffort ? "1 / -1" : undefined}
+                          onClick={restartCurrentChain}
+                        >
+                          {t("sessionPlayer.restart", "Recommencer")}
+                        </Button>
+                      )}
+                    </Grid>
 
-                    <HStack w="full" spacing={3}>
+                    <HStack w="full" spacing={{ base: 2, md: 3 }}>
                       <Button
                         onClick={prevExercise}
                         isDisabled={exIndex === 0}
                         w="50%"
-                        size={isMobile ? "md" : "md"}
+                        size="md"
                         minH="44px" whiteSpace="normal" h="auto" py={2}
                         borderRadius="full"
                         variant="outline"
@@ -5614,7 +5540,7 @@ function SessionPlayerBody({accessScope}) {
                         variant="outline"
                         onClick={nextExercise}
                         w="50%"
-                        size={isMobile ? "md" : "md"}
+                        size="md"
                         minH="44px" whiteSpace="normal" h="auto" py={2}
                         borderRadius="full"
                       >
@@ -5644,7 +5570,7 @@ function SessionPlayerBody({accessScope}) {
                       colorScheme="red"
                       onClick={awaitCompletionAndOpenModal}
                       w="full"
-                      size={isMobile ? "md" : "md"}
+                      size="md"
                       minH="44px" whiteSpace="normal" h="auto" py={2}
                       borderRadius="full"
                     >
@@ -5667,6 +5593,7 @@ function SessionPlayerBody({accessScope}) {
                 </HStack>
 
                 <ExerciseMediaPanel
+                  inChain={chain.inChain}
                   key={`${currentExerciseViewKey}-${preferredSex}`}
                   exercise={displayExercise}
                   preferredSex={preferredSex}
@@ -5845,13 +5772,15 @@ function SessionPlayerBody({accessScope}) {
                       alignItems="stretch"
                       w="full"
                     >
-                      {metrics.map(({ field, step, isTime, value, delta }) => field === "Tempo" ? (
-                        <Box key={`${currentExerciseViewKey}-${performanceSetNumber}-tempo`} minW={0}>
+                      {metrics.map(({ key, field, step, isTime, value, delta }) => field === "Tempo" ? (
+                        <Box id={`player-setting-${key}`} tabIndex={-1} role="group" aria-label={field}
+                          key={`${currentExerciseViewKey}-${performanceSetNumber}-tempo`} minW={0}>
                           <Text fontSize="sm" color={textMute} mb={2}>{labelWithUnit(units, field, t)}</Text>
                           <TempoInput value={value} onChange={(next) => updateValue(field, next)} language={i18n.language} bg={cardBg} borderColor={border} />
                         </Box>
                       ) : (
                         <EditableMetric
+                          metricKey={key}
                           key={field}
                           delta={delta}
                           label={
@@ -5990,14 +5919,16 @@ function SessionPlayerBody({accessScope}) {
                       </Box>
                     )}
 
-                    <ExerciseHistoryPanel
-                      key={`${clientId || "self"}-${exIndex}`}
-                      historyItems={exerciseHistoryItems}
-                      currentSessionSets={currentExerciseSessionSets}
-                      loading={historyLoading}
-                      language={i18n.language || i18n.resolvedLanguage || "fr"}
-                      textMute={textMute}
-                    />
+                    <React.Suspense fallback={<Box minH="76px" w="full" />}>
+                      <ExerciseHistoryPanel
+                        key={`${clientId || "self"}-${exIndex}`}
+                        historyItems={exerciseHistoryItems}
+                        currentSessionSets={currentExerciseSessionSets}
+                        loading={historyLoading}
+                        language={i18n.language || i18n.resolvedLanguage || "fr"}
+                        textMute={textMute}
+                      />
+                    </React.Suspense>
                   </VStack>
                 </Box>
               </Box>

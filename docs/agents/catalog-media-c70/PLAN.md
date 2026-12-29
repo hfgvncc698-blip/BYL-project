@@ -1,0 +1,25 @@
+# C70 — Parité des médias, sans mutation cloud
+47a872737a1273ce9be4f59a73e370004b8b1b77
+/Users/tommarie/Projects/BYL-project  47a8727 [codex/firebase-performance-audit]
+/private/tmp/byl-coach-pilot-20261127 5719c9c [codex/coach-visual-pilot] prunable
+888c574bb75c9fa80610549b2fea0b5f72047af4  src/components/ExerciseCard.jsx
+bb1cbea9b197f5ce588c8351c23d89c0c6bcf647  src/components/ExerciseBank.jsx
+112c49c8b7d6a7833c07512dd444ab8022f8fe95  src/components/ProgramView.jsx
+ace7dc2273515ad1aa84870e839615bfddfd56d2  src/components/SessionPlayer.jsx
+e22a5bf6d9c0ad4ef07e1fa0f23b3495e4084738  src/components/AutoProgramPreview.jsx
+0b725624fd1d4bf8278ddbf684cada8e7691678b  src/utils/exercisePresentation.js
+3af022e7bc946f2cdf4f88ce8d3f9a5b3c22195f  src/utils/standingCalfMedia.js
+10e3366cfd9298ab92e6d09886af908b540078d4  src/utils/playerExerciseEditing.js
+67d89ce18c886104098bbbe2e48d266674e8ba6f  src/utils/storageUrls.js
+0e259e9dfd3c3a9239524c38c6c6b218cd7470b2  scripts/testPreviewMedia.mjs
+12b283f973cbd22278c5998dc35121cec822065f  scripts/testExercisePresentation.mjs
+42fd182015dcac7fff6fa3d26805c3126d6759a6  scripts/testPlayerExerciseEditing.mjs
+06b6f841131edb08801ebac976724dd224c15b8d  scripts/testStandingCalfMedia.mjs
+eb351bf9e46ccce798d8fa7612364d9b6596340b  scripts/measureProgramMedia.mjs
+9d0ce220069ca647f485966edc4ef2898ad8985f  src/i18n/locales/ar/common.json
+15fb0a01d9fb00a39bf359562408fb9a58da9b71  src/i18n/locales/de/common.json
+6b79961cea1f4ddab14e8fa7b2ccec31c9e223bc  src/i18n/locales/en/common.json
+f295cef7476e9c2aedeb53cf298523d3386d5e06  src/i18n/locales/es/common.json
+7998c9b32f63f9946edb02393deb78f9089ff9a8  src/i18n/locales/fr/common.json
+112a38c14cfc6228273a9724d330c1d6c3702368  src/i18n/locales/it/common.json
+51aaf9cb7380e3f9ed1ca5630d86d4801a70bcac  src/i18n/locales/ru/common.json

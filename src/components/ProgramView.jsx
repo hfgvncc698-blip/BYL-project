@@ -1,3 +1,4 @@
+import { catalogPresentation, splitCatalogId } from "../utils/catalogPresentation.js";
 import SessionTabs from "./SessionTabs";
 import { observeVisibleVideo } from "../utils/visibleVideoPlayback.js";
 import { tabSessionStorage } from "../utils/privateStorage.js";
@@ -286,7 +287,7 @@ async function resolveStorageUrl(raw) {
       storagesToTry.push(getStorage(undefined, STORAGE_BUCKET_URL));
     } catch {}
 
-    for (const st of storagesToTry) {
+    for (const st of new Set(storagesToTry)) {
       try {
         const url = await getDownloadURL(storageRef(st, cleanedPath));
         if (url) return url;
@@ -298,7 +299,8 @@ async function resolveStorageUrl(raw) {
 
   resolvedStorageUrlCache.set(cleanedPath, pending);
   const finalUrl = await pending;
-  resolvedStorageUrlCache.set(cleanedPath, finalUrl || "");
+  if (finalUrl) resolvedStorageUrlCache.set(cleanedPath, finalUrl);
+  else resolvedStorageUrlCache.delete(cleanedPath);
   return finalUrl || "";
 }
 
@@ -472,7 +474,7 @@ async function anyImageSourceToDataUrl(raw) {
 /* ---------------- media helpers ---------------- */
 
 const EXERCISE_COLLECTIONS = ["training", "warmup", "cooldown", "ergometre"];
-const KNOWN_UNSAFE_EXERCISE_MEDIA = new Set(["crunch machine unilateral", "leg curl debout"]);
+const KNOWN_UNSAFE_EXERCISE_MEDIA = new Set(["crunch machine unilateral"]);
 
 function hasKnownUnsafeExerciseMedia(exercise) {
   const name = norm(exercise?.nom || exercise?.name || exercise?.title || "");
@@ -611,7 +613,7 @@ function extractExerciseMedia(exercise, preferredSex = "") {
   const ordered = buildGenderOrderedMedia(exercise, preferredSex || "homme");
   const selected = getSexMediaBucket(exercise, preferredSex);
   const bucketImages = Array.isArray(selected?.images) ? selected.images : [];
-  const rawImages = bucketImages.filter((img) => ["depart", "arrivee"].includes(String(img?.key || "").toLowerCase()));
+  const rawImages = bucketImages.filter((img) => /^(depart|arrivee|milieu(?:-\d+)?)$/i.test(img?.key || ""));
 
   const images = dedupeMediaItems(rawImages.map((img) => (typeof img === "string" ? { url: img, key: "" } : img)))
     .map((img) => (typeof img === "string" ? { url: img, key: "" } : img))
@@ -643,7 +645,9 @@ function extractExerciseMedia(exercise, preferredSex = "") {
 }
 
 function getExerciseCacheKey(exercise, fallback = "") {
-  const exId = getPlayerExerciseSourceId(exercise);
+  const split = splitCatalogId(exercise);
+  if (split !== null) return split ? "training__" + split : fallback;
+  const exId = splitCatalogId(exercise) ?? getPlayerExerciseSourceId(exercise);
   const exName =
     String(exercise?.nom || "").trim() ||
     String(exercise?.name || "").trim() ||
@@ -654,7 +658,8 @@ function getExerciseCacheKey(exercise, fallback = "") {
 }
 
 async function findExerciseDocFromFirestore(exercise) {
-  const exId = getPlayerExerciseSourceId(exercise);
+  if (splitCatalogId(exercise) === "") return null;
+  const exId = splitCatalogId(exercise) ?? getPlayerExerciseSourceId(exercise);
 
   const exName =
     String(exercise?.nom || "").trim() ||
@@ -670,6 +675,17 @@ async function findExerciseDocFromFirestore(exercise) {
   }
 
   const pending = (async () => {
+    // Generated warm-ups can carry an ergometer code instead of a document ID.
+    // Look up that exact code before probing unrelated collections and translations.
+    const lookupErgometerFirst = /^ER[0-9]+$/.test(exId) && (!exercise.__collection || exercise.__collection === "ergometre");
+    if (lookupErgometerFirst) {
+      const match = await getDocs(query(collection(db, "ergometre"), where("id", "==", exId), limit(1)));
+      if (!match.empty) {
+        const d = match.docs[0];
+        return { ...d.data(), __collection: "ergometre", __docId: d.id };
+      }
+    }
+
     const preferredCollections = [];
     const colHint = String(exercise?.__collection || "").toLowerCase();
     const usage = Array.isArray(exercise?.categorie_utilisation)
@@ -718,7 +734,7 @@ async function findExerciseDocFromFirestore(exercise) {
         }
       }
 
-      if (exId) {
+      if (exId && !(lookupErgometerFirst && col === "ergometre")) {
         const byFieldId = await getDocs(query(collection(db, col), where("id", "==", exId), limit(1)));
         if (!byFieldId.empty) {
           const d = byFieldId.docs[0];
@@ -731,10 +747,13 @@ async function findExerciseDocFromFirestore(exercise) {
   })();
 
   firestoreExercisePromiseCache.set(cacheKey, pending);
-  const result = await pending;
-  firestoreExercisePromiseCache.delete(cacheKey);
-  firestoreExerciseCache.set(cacheKey, result);
-  return result;
+  try {
+    const result = await pending;
+    if (result) firestoreExerciseCache.set(cacheKey, result);
+    return result;
+  } finally {
+    firestoreExercisePromiseCache.delete(cacheKey);
+  }
 }
 
 async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
@@ -813,6 +832,7 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
     for (const directCol of directCollections) {
       if (!EXERCISE_COLLECTIONS.includes(directCol)) continue;
       for (const id of directIds) {
+        if (id === "T384") continue;
         try {
           const directSnap = await getDoc(doc(db, directCol, id));
           if (directSnap.exists()) {
@@ -838,6 +858,7 @@ async function findExerciseVariantDoc(variantLabel, originalExercise = null) {
       }
 
       for (const id of directIds) {
+        if (id === "T384") continue;
         const byFieldId = await getDocs(query(collection(db, col), where("id", "==", id), limit(1)));
         if (!byFieldId.empty) {
           const d = byFieldId.docs[0];
@@ -985,8 +1006,11 @@ function buildReplacementExercise(oldExercise, newExercise) {
 }
 
 function getExerciseImageUrls(exercise, preferredSex = "") {
-  const mediaItems = extractExerciseMedia(exercise, preferredSex);
-  return uniqStrings(mediaItems.filter((m) => m.type === "image").map((m) => m.url));
+  const selected = getSexMediaBucket(catalogPresentation(exercise), preferredSex);
+  const frames = Array.isArray(selected.images) ? selected.images : [];
+  return uniqStrings(frames.filter(frame => /^(depart|arrivee)$/i.test(frame?.key))
+    .sort((a, b) => rankMediaKey(a.key) - rankMediaKey(b.key))
+    .map(frame => frame.url || frame.path));
 }
 
 /* ---------------- Units ---------------- */
@@ -2110,17 +2134,19 @@ function GifLikeLoopVideo({ src }) {
 
 function ExerciseMediaPanel({ exercise, preferredSex, mini = false }) {
   const { t } = useTranslation("common");
+  const source = useMemo(() => catalogPresentation(exercise), [exercise]);
   const [mediaExercise, setMediaExercise] = useState(null);
-  const mediaKey = JSON.stringify([preferredSex, exercise?.media, exercise?.image_homme, exercise?.image_femme, exercise?.image]);
+  const mediaKey = JSON.stringify([preferredSex, source?.__collection, source?.docId, source?.__docId,
+    source?.id, source?.nom, source?.media, source?.image_homme, source?.image_femme, source?.image]);
   useEffect(() => {
     let cancelled = false;
-    resolveExerciseMediaReferences(exercise, preferredSex, resolveStorageUrl).then(value => {
+    resolveExerciseMediaReferences(source, preferredSex, resolveStorageUrl).then(value => {
       if (!cancelled) setMediaExercise({ key: mediaKey, media: value.media });
     });
     return () => { cancelled = true; };
-  }, [exercise, preferredSex, mediaKey]);
+  }, [preferredSex, mediaKey]);
   const mediaItems = useMemo(() => extractExerciseMedia(
-    mediaExercise?.key === mediaKey ? { ...exercise, media: mediaExercise.media } : exercise, preferredSex
+    mediaExercise?.key === mediaKey ? { ...source, media: mediaExercise.media } : source, preferredSex
   ), [exercise, preferredSex, mediaExercise, mediaKey]);
   const displayItems = mediaItems;
 
@@ -2520,7 +2546,7 @@ function ProgramViewBody({accessScope}) {
 
         // Assigned programmes already contain their media in the common case.
         // Avoid a cascade of Firestore lookups when nothing needs enriching.
-        if (hasExerciseMediaReferences(exercise)) {
+        if (splitCatalogId(exercise) === null && hasExerciseMediaReferences(catalogPresentation(exercise))) {
           exerciseMediaCacheRef.current.set(cacheKey, exercise);
           return [cacheKey, exercise];
         }
@@ -2814,7 +2840,7 @@ function ProgramViewBody({accessScope}) {
           3000,
           []
         );
-        const allCandidates = uniqStrings([...rawCandidates, ...resolvedCandidates]).slice(0, 4);
+        const allCandidates = uniqStrings([...rawCandidates.filter(isAbsoluteUrl), ...resolvedCandidates]).slice(0, 4);
 
         const candidateResults = await Promise.all(
           allCandidates.map(async (candidate) => {

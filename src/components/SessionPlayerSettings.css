@@ -228,3 +228,85 @@
     to { opacity: 0; }
   }
 }
+
+[id^="player-setting-"]:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.player-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 4px;
+  font-size: .875rem;
+  line-height: 1.375;
+  font-variant-numeric: tabular-nums;
+}
+.player-targets button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.player-targets strong {
+  display: block;
+}
+.player-series-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+}
+.player-demo {
+  --demo-height: 26vh;
+  --demo-height: clamp(144px, min(26svh, 100svh - 440px), 225px);
+}
+@media (max-width: 47.99em) {
+  .player-controls > button { min-width: 0; overflow-wrap: anywhere; }
+  .player-demo[data-chain] { flex-direction: row; }
+  .player-demo[data-chain] .player-thumbs { flex-shrink: 0; max-height: var(--demo-height); align-self: center; }
+  .player-demo[data-chain] .player-thumbs > div { flex-direction: column; }
+}
+@media (max-width: 47.99em) and (max-height: 720px) {
+  .byl-session-ready .player-demo { flex-direction: row; }
+  .player-demo .player-thumbs { flex-shrink: 0; max-height: var(--demo-height); align-self: center; }
+  .player-demo .player-thumbs > div { flex-direction: column; }
+}
+
+.player-thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid;
+  border-radius: var(--chakra-radii-lg);
+  background: white;
+}
+.player-thumb:focus-visible { outline: 2px solid black; outline-offset: -4px; }
+.player-thumb :is(img, video) { width: 100%; height: 100%; object-fit: contain; }
+.player-thumb video { object-fit: cover; background: black; }
+.player-thumb span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: black;
+  background: var(--chakra-colors-whiteAlpha-900);
+  box-shadow: 0 0 0 64px var(--chakra-colors-blackAlpha-300);
+  font: 600 10px/28px sans-serif;
+}
+@media (min-width: 48em) {
+  .player-thumb { width: 84px; height: 84px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-thumb { transition: transform .2s ease; }
+  .player-thumb:hover { transform: translateY(-1px); }
+}
+@media (max-width: 22em) {
+  .player-targets { column-gap: 4px; }
+}

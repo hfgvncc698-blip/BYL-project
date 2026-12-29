@@ -23,6 +23,7 @@ for(const page of ['ProgramView','AutoProgramPreview'])for(const version of ['be
 import {Box,Flex,Image as ChakraImage,VStack,HStack,Heading,Text,useColorModeValue} from '@chakra-ui/react';
 import {observeVisibleVideo} from './visibleVideoPlayback.js';
 const useTranslation=()=>({t:(key,fallback)=>fallback||key});
+const catalogPresentation=exercise=>exercise;
 const extractExerciseMedia=exercise=>exercise.testMedia;
 const resolveExerciseMediaReferences=async exercise=>exercise;
 const resolveStorageUrl=async x=>x;
