@@ -1,3 +1,4 @@
+import MobileWeekCaption from "./MobileWeekCaption";
 import { DashboardWeek } from "./DashboardMotion";
 import {sameCalendarDay as sameDay} from '../../utils/calendarWindow.mjs';
 import LastPackSessionBadge from "../calendar/LastPackSessionBadge";
@@ -40,12 +41,11 @@ export default function ClubMobileCalendar({ events, colors, onSelectEvent, sele
   return <Box display={{ base: 'block', md: 'none' }}>
     <HStack justify="space-between" mb={3} spacing={2}>
       <Button size="sm" minH="44px" minW="44px" variant="outline" onClick={() => moveWeek(-1)}>{t('calendar.previous', 'Précédent')}</Button>
-      <Box textAlign="center" minW={0}>
-        <Text fontSize="xs" color={theme.mutedText} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
-          {days.some(day => sameDay(day, today)) ? t('calendar.this_week', 'Cette semaine') : t('calendar.week', 'Semaine')}
-        </Text>
-        <Text fontSize="xs" fontWeight="600">{format(days[0], { day: '2-digit', month: 'short' })} – {format(days[6], { day: '2-digit', month: 'short' })}</Text>
-      </Box>
+      <MobileWeekCaption
+        current={days.some(day => sameDay(day, today))}
+        start={days[0]} end={days[6]} muted={theme.mutedText}
+        onToday={() => setSelected(new Date())}
+      />
       <Button size="sm" minH="44px" minW="44px" variant="outline" onClick={() => moveWeek(1)}>{t('calendar.next', 'Suivant')}</Button>
     </HStack>
     <DashboardWeek week={days[0].getTime()} selected={days.findIndex(day => sameDay(day, selected))} color={theme.accentBlue}>
@@ -65,7 +65,6 @@ export default function ClubMobileCalendar({ events, colors, onSelectEvent, sele
         </Box>;
       })}
     </DashboardWeek>
-    <Button size="sm" minH="44px" variant="ghost" mb={3} onClick={() => setSelected(new Date())}>{t('calendar.today', 'Aujourd’hui')}</Button>
     <Text fontWeight="600" mb={3}>{format(selected, { weekday: 'long', day: '2-digit', month: 'long' })}</Text>
     <Stack spacing={3}>
       {appointments.map(event => <Box as="button" type="button" key={event.id} textAlign="start" {...theme.tileProps} position="relative" borderLeftWidth="4px" borderLeftColor={event.lastSessionPacks?.length && !calendarEventAppearance(event).cancelled ? "orange.400" : calendarEventAppearance(event).backgroundColor} bg={`${calendarEventAppearance(event).backgroundColor}18`} p={3} pr={7} onClick={() => onSelectEvent(event)}>

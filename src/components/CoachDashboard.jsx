@@ -1,3 +1,4 @@
+import MobileWeekCaption from "./dashboard/MobileWeekCaption";
 import { clientDisplayName, projectCalendarClientNames } from "../utils/clientIdentityDisplay";
 import { useAppTheme } from "../styles/appTheme";
 import { resilientLazy } from "../utils/resilientLazy.jsx";
@@ -10084,18 +10085,16 @@ alignItems="stretch">
                   >
                     {t("calendar.previous", "Précédent")}
                   </Button>
-                  <Box textAlign="center" minW={0}>
-                    <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" overflowWrap="anywhere">
-                      {mobileCalendarWeekOffset === 0
-                        ? t("calendar.this_week", "Cette semaine")
-                        : t("calendar.week", "Semaine")}
-                    </Text>
-                    <Text fontSize="sm" fontWeight="600" overflowWrap="anywhere">
-                      {mobileCalendarDays[0]?.date.toLocaleDateString(i18n.language || "fr", { day: "2-digit", month: "short" })}
-                      {" - "}
-                      {mobileCalendarDays[6]?.date.toLocaleDateString(i18n.language || "fr", { day: "2-digit", month: "short" })}
-                    </Text>
-                  </Box>
+                  <MobileWeekCaption
+                    current={mobileCalendarWeekOffset === 0}
+                    start={mobileCalendarDays[0].date} end={mobileCalendarDays[6].date}
+                    muted={subtleText}
+                    onToday={() => {
+                      setMobileCalendarWeekOffset(0);
+                      setMobileCalendarSelectedDayKey(formatLocalDateKey(new Date()));
+                      setMobileCalendarDayExpanded(false);
+                    }}
+                  />
                   <Button
                     size="sm" minH="44px" minW="44px"
                     borderRadius="14px"

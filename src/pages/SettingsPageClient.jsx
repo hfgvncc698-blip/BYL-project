@@ -34,6 +34,7 @@ import { useTranslation } from "react-i18next";
 import { apiFetch } from "../utils/api";
 import {
   MdLanguage,
+  MdOutlineCalendarMonth,
   MdOutlineCreditCard,
   MdOutlineLock,
   MdOutlineWarningAmber,
@@ -41,6 +42,7 @@ import {
 import AppLoading from "../components/ui/AppLoading";
 import PageBackButton from "../components/ui/PageBackButton";
 import { AppSectionHeader, AppSurface } from "../components/ui/AppPrimitives";
+import ClientCalendarDialog from "../components/dashboard/ClientCalendarDialog";
 import TutorialSettingsPanel from "../components/TutorialSettingsPanel";
 import EmailNotificationPreferenceCard from "../components/EmailNotificationPreferenceCard";
 import LocationPreferenceCard from "../components/LocationPreferenceCard";
@@ -54,6 +56,7 @@ const normalizeLang = (lng) => (lng || "fr").split("-")[0].toLowerCase();
 export default function SettingsPageClient() {
   const { user, resetPassword } = useAuth();
   const toast = useToast();
+  const calendar = useDisclosure();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { t, i18n } = useTranslation("common");
   const theme = useAppTheme();
@@ -279,6 +282,19 @@ export default function SettingsPageClient() {
               </Select>
             </FormControl>
           </SurfaceCard>
+
+          <SurfaceCard p={{ base: 5, md: 6 }}>
+            <Heading as="h2" size="md" color={textColor}>
+              {t("auto.Clientdashboard.calendrier_personnel", "Calendrier personnel")}
+            </Heading>
+            <Text mt={2} mb={4} color={mutedText}>{t("dashboard.calendar_link_modal.description")}</Text>
+            <Button variant="outline" leftIcon={<MdOutlineCalendarMonth />} onClick={calendar.onOpen}>
+              {user?.settings?.calendarLinkReady
+                ? t("auto.Clientdashboard.voir_le_lien_calendrier", "Voir le lien calendrier")
+                : t("dashboard.connect_calendar", "Connecter le calendrier")}
+            </Button>
+          </SurfaceCard>
+          {calendar.isOpen && <ClientCalendarDialog key={user.uid} onClose={calendar.onClose} />}
 
           <LocationPreferenceCard surfaceProps={{ bg: cardBg, borderWidth: "1px", borderColor: borderStrong, borderRadius: "22px", p: { base: 5, md: 7 }, boxShadow: glassShadow }} mutedText={mutedText} />
 

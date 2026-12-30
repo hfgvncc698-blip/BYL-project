@@ -1,3 +1,4 @@
+import MobileWeekCaption from "./dashboard/MobileWeekCaption";
 import "./dashboard/clientMetrics.css";
 import { DashboardCount, DashboardWeek } from "./dashboard/DashboardMotion";
 import { localSessionStorage } from "../utils/privateStorage.js";
@@ -27,11 +28,10 @@ import {
 } from '@chakra-ui/react';
 import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
 import { dashboardWeek } from '../utils/dashboardWeek';
-import { dashboardWeekLabels } from '../i18n/dashboardWeek';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   collection, getDocs, query, where, onSnapshot, orderBy, limit,
-  doc, addDoc, updateDoc, Timestamp, getDoc, getDocFromServer
+  doc, addDoc, updateDoc, Timestamp, getDoc
 } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 import {programAccessScope,watchDashboardPrograms} from '../utils/clientProgramFeed';
@@ -43,7 +43,8 @@ import { useTranslation } from 'react-i18next';
 import { getCalendarCulture, getCalendarFormats } from '../utils/calendarLocale';
 import { FaStar, FaRegStar } from "react-icons/fa";
 import { resolveStorageUrl } from "../utils/storageUrls";
-import { resolveClientSnapshotForUser } from "../utils/clientResolver";
+import ClientCalendarDialog from "./dashboard/ClientCalendarDialog";
+import { resolveVerifiedClient } from "../utils/clientResolver";
 import { estimateSessionDurationSeconds } from "../utils/trainingEngine";
 import {
   formatProgramActiveWeeks,
@@ -380,10 +381,6 @@ const formatDateTimeLocalValue = (value) => {
   if (Number.isNaN(date.getTime())) return '';
   return `${formatLocalDateKey(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 };
-
-function getBrowserTimezone() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
-}
 
 const isLikelyEmail = (value) =>
   typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -848,8 +845,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
   );
   const { firstName, logoUrl, primaryColor } = user || {};
   const [resolvedLogoUrl, setResolvedLogoUrl] = useState(null);
-  const calendarModalHelpColor = modeValue('gray.600', 'gray.300');
-
   useEffect(() => {
     if (!previewMode) {
       setPreviewUser(null);
@@ -1008,10 +1003,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
   const [eventStatus, setEventStatus] = useState('à venir');
 
   const [isCalendarModalOpen, setCalendarModalOpen] = useState(false);
-  const [calendarSubscriptionUrl, setCalendarSubscriptionUrl] = useState('');
-  const [calendarLinkLoading, setCalendarLinkLoading] = useState(false);
-  const [calendarConnectedOnce, setCalendarConnectedOnce] = useState(false);
-
   const freeAvailable = useMemo(() => {
     const alreadyClaimed =
       user?.premiumFirstClaimed === true ||
@@ -1031,94 +1022,11 @@ function ClientDashboardBody({adminPreview, accessScope}) {
     premiumEligibility,
   ]);
 
-  /* ---------- Résolution robuste du client ---------- */
-  async function resolveClientRef(u) {
-    // Le tableau de bord doit toujours repartir de l'identité liée actuelle :
-    // une ancienne résolution en cache ne doit jamais masquer les programmes
-    // ni leur progression après l'activation ou la liaison du compte.
-    const dossier=await resolveClientSnapshotForUser(u, {
-      disableCache: true,
-      logPrefix: "ClientDashboard",
-    });
-    if (!dossier?.metadata?.fromCache && !dossier?.metadata?.hasPendingWrites) return dossier;
-    const verified=await getDocFromServer(dossier.ref);
-    return verified.exists() ? verified : null;
-  }
-
-  useEffect(() => {
-    if (!user?.uid && !clientId) return;
-    const key = `byl:calendar-connected:client:${clientId || user.uid}`;
-    setCalendarConnectedOnce(localSessionStorage.getItem(key) === "1");
-  }, [clientId, user?.uid]);
-
   useEffect(() => {
     const refreshDayClock = () => setDayClock(new Date());
     const timer = window.setInterval(refreshDayClock, 60 * 1000);
     return () => window.clearInterval(timer);
   }, []);
-
-  const markCalendarConnectedOnce = useCallback(() => {
-    if (!user?.uid && !clientId) return;
-    const key = `byl:calendar-connected:client:${clientId || user.uid}`;
-    localSessionStorage.setItem(key, "1");
-    setCalendarConnectedOnce(true);
-  }, [clientId, user?.uid]);
-
-  const handleOpenCalendarLinkModal = () => {
-    setCalendarSubscriptionUrl('');
-    setCalendarModalOpen(true);
-  };
-
-  const handleGenerateCalendarLink = async () => {
-    if (previewMode) {
-      notifyPreviewReadOnly();
-      return;
-    }
-    if (!user?.uid || !clientId) {
-      toast({ status: 'error', title: t("auto.Clientdashboard.client_introuvable", "Client introuvable"), description: t("auto.Clientdashboard.impossible_de_generer_le_lien_sans_compte_client", "Impossible de générer le lien sans compte client.") });
-      return;
-    }
-
-    try {
-      setCalendarLinkLoading(true);
-      const { getFunctions, httpsCallable } = await import("firebase/functions");
-      const functions = getFunctions(undefined, 'europe-west1');
-      const callable = httpsCallable(functions, 'ensureCalendarSubscription');
-      const result = await callable({ clientId, timezone: getBrowserTimezone() });
-      const url = result?.data?.url || '';
-      setCalendarSubscriptionUrl(url);
-      if (url) {
-        markCalendarConnectedOnce();
-      }
-      toast({ status: 'success', title: t("auto.Clientdashboard.lien_calendrier_pret", "Lien calendrier prêt"), description: url ? 'Le lien est prêt et peut être copié.' : 'Le lien du calendrier a été généré.' });
-      if (url && navigator?.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(url);
-          toast({ status: 'success', title: t("dashboard.toasts.link_copied_title", "Lien copié"), description: t("auto.Clientdashboard.le_lien_d_abonnement_a_ete_copie_dans_le_presse_pa", "Le lien d’abonnement a été copié dans le presse-papier.") });
-        } catch (copyError) {
-          console.warn('[calendar] clipboard copy failed', copyError);
-          toast({ status: 'info', title: t("auto.Clientdashboard.lien_genere", "Lien généré"), description: t("auto.Clientdashboard.le_lien_est_pret_mais_la_copie_automatique_a_echou", "Le lien est prêt, mais la copie automatique a échoué.") });
-        }
-      }
-    } catch (err) {
-      console.error(err);
-      toast({ status: 'error', title: t("auto.Clientdashboard.erreur_calendrier", "Erreur calendrier"), description: t("dashboard.toasts.calendar_link_generate_error_desc", "Impossible de générer le lien du calendrier.") });
-    } finally {
-      setCalendarLinkLoading(false);
-    }
-  };
-
-  const handleCopyCalendarUrl = async () => {
-    if (!calendarSubscriptionUrl) return;
-    try {
-      await navigator.clipboard.writeText(calendarSubscriptionUrl);
-      markCalendarConnectedOnce();
-      toast({ status: 'success', title: t("dashboard.toasts.link_copied_title", "Lien copié"), description: t("auto.Clientdashboard.le_lien_d_abonnement_a_bien_ete_copie", "Le lien d’abonnement a bien été copié.") });
-    } catch (err) {
-      console.error(err);
-      toast({ status: 'error', title: t("auto.Clientdashboard.impossible_de_copier", "Impossible de copier"), description: t("auto.Clientdashboard.copiez_le_lien_manuellement_depuis_la_fenetre", "Copiez le lien manuellement depuis la fenêtre.") });
-    }
-  };
 
   /* -------- Notes (rating) : sous-collection difficulté_notes -------- */
   function difficultyBySession(docs) {
@@ -1236,7 +1144,7 @@ function ClientDashboardBody({adminPreview, accessScope}) {
       setDashboardNutritionMealKeys(null);
       setNutritionMealHabits({});
 
-      const [clientDoc,{watchClientCalendar,mapClientCalendarRows}]=await Promise.all([resolveClientRef(user),import('../utils/clientCalendarFeed')]);
+      const [clientDoc,{watchClientCalendar,mapClientCalendarRows}]=await Promise.all([resolveVerifiedClient(user, "ClientDashboard"),import('../utils/clientCalendarFeed')]);
       if (!active) return;
       if (!clientDoc) {
         setClientId(null);
@@ -2034,6 +1942,21 @@ function ClientDashboardBody({adminPreview, accessScope}) {
   const cycleMessage = subscriptionCycleMessage(clientProfile,i18n.language) || (cycleHome?.state === 'waiting' ? cycleCopy[1] : cycleHome?.state === 'transition' ? cycleCopy[2] : cycleCopy[3]);
   const hasSportPrograms = programmes.length > 0 || sportDataPending || Boolean(cycleHome);
   const showSportSections = programmes.length > 0;
+  const calendarInvite = !previewMode && clientId && user?.settings?.calendarLinkReady !== true ? (
+    <Button
+      mb={{ base: 4, md: showSportSections ? 0 : 4 }}
+      w={{ base: "full", md: "auto" }}
+      maxW="full"
+      whiteSpace="normal"
+      size={!isMobileDashboard && showSportSections ? "sm" : "md"}
+      variant="outline"
+      leftIcon={<MdOutlineCalendarMonth />}
+      onClick={() => setCalendarModalOpen(true)}
+    >
+      {t("dashboard.connect_calendar", "Connecter le calendrier")}
+    </Button>
+  ) : null;
+
   const hasNutritionFollowUp = Boolean(
     nutritionSummary ||
     clientProfile?.hasNutritionFollowUp ||
@@ -2168,7 +2091,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
       .sort((a, b) => a._start.getTime() - b._start.getTime());
   }, [sessions]);
 
-  const weekLabels = dashboardWeekLabels(i18n.language);
   const selectedWeek = useMemo(() => dashboardWeek(dayClock,calendarWeekOffset),[dayClock,calendarWeekOffset]);
   const weekSessions = useMemo(() => planningSessions.map(session=>({...session,_start:new Date(session.start)}))
     .filter(session=>session._start>=selectedWeek.start && session._start<selectedWeek.end)
@@ -3203,6 +3125,8 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           </Box>
       </Box>
 
+      {(!showSportSections || isMobileDashboard) && calendarInvite}
+
       {!previewMode && <Suspense fallback={null}><ClientCancellationUpdates key={`cancellations:${authenticatedUser?.uid}`}/></Suspense>}
       {!previewMode && <ClientSessionPacks compact showLink={false} key={`packs:${authenticatedUser?.uid}`} onGroups={setSessionPackGroups} />}
       {user && hasNutritionFollowUp ? (
@@ -3255,17 +3179,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
                 onClick={() => navigate('/nutrition')}
               >{t("auto.Clientdashboard.ouvrir_la_nutrition", "Ouvrir la nutrition")}</Button>
             ) : null}
-            <Button
-              justifyContent="flex-start"
-              variant="outline"
-              leftIcon={<Icon as={MdOutlineCalendarMonth} />}
-              onClick={handleOpenCalendarLinkModal}
-              isLoading={calendarLinkLoading}
-            >
-              {calendarConnectedOnce
-                ? t("auto.Clientdashboard.voir_le_lien_calendrier", "Voir le lien calendrier")
-                : t("auto.Clientdashboard.synchroniser_le_calendrier", "Synchroniser le calendrier")}
-            </Button>
             {showSportSections ? (
               <Button
                 justifyContent="flex-start"
@@ -3278,53 +3191,14 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         </ClientCardShell>
       </Box>
 
-      {!showSportSections && !calendarConnectedOnce ? (
-        <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} mb={5}>
-          <ClientStatTile
-            label={t("calendar.title", "Calendrier")}
-            value={calendarConnectedOnce
-              ? t("auto.Clientdashboard.synchronise", "Synchronisé")
-              : t("auto.Clientdashboard.a_connecter", "À connecter")}
-            helper={t("auto.Clientdashboard.retrouver_les_rendez_vous_nutrition_dans_ton_agend", "Retrouver les rendez-vous nutrition dans ton agenda personnel")}
-            icon={MdOutlineCalendarMonth}
-            accent={warmAccent}
-            action={
-              <Button
-                size="sm"
-                borderRadius="14px"
-                variant={calendarConnectedOnce ? "outline" : "solid"}
-                leftIcon={<MdOutlineCalendarMonth />}
-                onClick={handleOpenCalendarLinkModal}
-                isLoading={calendarLinkLoading}
-              >
-                {calendarConnectedOnce
-                  ? t("auto.Clientdashboard.voir_le_lien", "Voir le lien")
-                  : t("auto.Clientdashboard.synchroniser", "Synchroniser")}
-              </Button>
-            }
-          />
-        </SimpleGrid>
-      ) : null}
-
       <SimpleGrid className="byl-rise byl-step-2" display={{ base: "none", md: showSportSections ? "grid" : "none" }} columns={{ md: 3 }} spacing={4} mb={5}>
         <ClientStatTile
           label={t("dashboard.cards.upcoming_title", "Séances à venir")}
+          action={showSportSections && !isMobileDashboard ? calendarInvite : null}
           value={upcomingSessions.length}
           helper={clubText(upcomingSessions.length ? 'déjà planifiées dans ton calendrier' : 'aucune séance planifiée')}
           icon={MdOutlineCalendarMonth}
           accent={warmAccent}
-          action={
-            !calendarConnectedOnce ? (
-              <Button
-                size="sm"
-                borderRadius="14px"
-                variant="outline"
-                leftIcon={<MdOutlineCalendarMonth />}
-                onClick={handleOpenCalendarLinkModal}
-                isLoading={calendarLinkLoading}
-              >{t("auto.Clientdashboard.connecter", "Connecter")}</Button>
-            ) : null
-          }
         />
         <ClientStatTile
           label={t("auto.Clientdashboard.ce_mois_ci", "Ce mois-ci")}
@@ -3582,10 +3456,16 @@ function ClientDashboardBody({adminPreview, accessScope}) {
           {clubClassFilterButtons}
           <HStack justify="space-between" mb={3} spacing={2}>
             <Button size="sm" variant="outline" borderRadius="14px" borderColor={borderColor} onClick={()=>{setCalendarWeekOffset(v=>v-1);setCalendarSelectedDayKey(null);}}>{t('calendar.previous','Précédent')}</Button>
-            <Box textAlign="center" minW={0} aria-live="polite">
-              <Text fontSize="xs" color={subtleText} fontWeight="600" textTransform="uppercase" noOfLines={1}>{calendarWeekOffset===0?t('calendar.this_week','Cette semaine'):t('calendar.week','Semaine')}</Text>
-              <Text fontSize="sm" fontWeight="600">{mobileCalendarDays[0]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})} – {mobileCalendarDays[6]?.date.toLocaleDateString(i18n.language||'fr',{day:'2-digit',month:'short'})}</Text>
-            </Box>
+            <MobileWeekCaption
+              current={calendarWeekOffset === 0}
+              start={mobileCalendarDays[0].date} end={mobileCalendarDays[6].date}
+              muted={subtleText}
+              onToday={() => {
+                setDayClock(new Date());
+                setCalendarWeekOffset(0);
+                setCalendarSelectedDayKey(null);
+              }}
+            />
             <Button size="sm" variant="outline" borderRadius="14px" borderColor={borderColor} onClick={()=>{setCalendarWeekOffset(v=>v+1);setCalendarSelectedDayKey(null);}}>{t('calendar.next','Suivant')}</Button>
           </HStack>
           <DashboardWeek week={calendarWeekOffset} selected={mobileCalendarDays.indexOf(mobileSelectedDay)} color={activeBlue}>
@@ -3634,7 +3514,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
             </Box>
             <Badge borderRadius="full" px={2.5} py={1} colorScheme={mobileDaySessions.length?'blue':'gray'}>{t('dashboard.calendar_events_count',{count:mobileDaySessions.length})}</Badge>
           </HStack>
-          {calendarWeekOffset!==0&&<Button size="sm" variant="outline" borderRadius="14px" mb={3} onClick={()=>{setCalendarWeekOffset(0);setCalendarSelectedDayKey(null);}}>{weekLabels[2]}</Button>}
           <VStack align="stretch" spacing={2.5}>
             {mobileDaySessions.map((session) => (
               <Box
@@ -4212,18 +4091,6 @@ function ClientDashboardBody({adminPreview, accessScope}) {
         icon={MdOutlineCalendarMonth}
         action={
           <HStack spacing={2}>
-            {calendarConnectedOnce ? (
-              <Button
-                leftIcon={<MdOutlineCalendarMonth />}
-                size="sm"
-                borderRadius="14px"
-                variant="outline"
-                onClick={handleOpenCalendarLinkModal}
-                isLoading={calendarLinkLoading}
-              >
-                {t("auto.Clientdashboard.voir_le_lien", "Voir le lien")}
-              </Button>
-            ) : null}
             {showSportSections ? (
               <Button
                 leftIcon={<AddIcon/>}
@@ -4373,28 +4240,9 @@ function ClientDashboardBody({adminPreview, accessScope}) {
       </Modal>
 
       {/* CALENDAR SUBSCRIPTION */}
-      <Modal isOpen={isCalendarModalOpen} onClose={()=>setCalendarModalOpen(false)} isCentered>
-        <ModalOverlay/>
-        <ModalContent>
-          <ModalHeader>{t("auto.Clientdashboard.calendrier_personnel", "Calendrier personnel")}</ModalHeader>
-          <ModalCloseButton/>
-          <ModalBody>
-            <VStack spacing={4} align="stretch">
-              <Text>{t("auto.Clientdashboard.genere_un_lien_prive_pour_synchroniser_tes_seances", "Génère un lien privé pour synchroniser tes séances dans ton application de calendrier.")}</Text>
-              {calendarSubscriptionUrl ? (
-                <Input readOnly value={calendarSubscriptionUrl} />
-              ) : (
-                <Text color={calendarModalHelpColor}>{t("auto.Clientdashboard.clique_sur_generer_pour_obtenir_ton_lien_d_abonnem", "Clique sur « Générer » pour obtenir ton lien d’abonnement.")}</Text>
-              )}
-            </VStack>
-          </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} onClick={()=>setCalendarModalOpen(false)}>{t('actions.close')}</Button>
-            <Button variant="outline" mr={3} onClick={handleCopyCalendarUrl} isDisabled={!calendarSubscriptionUrl}>{t("common.copy", "Copier")}</Button>
-            <Button colorScheme="blue" onClick={handleGenerateCalendarLink} isLoading={calendarLinkLoading}>{t("auto.Clientdashboard.generer", "Générer")}</Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      {isCalendarModalOpen && !previewMode && clientId && (
+        <ClientCalendarDialog key={clientId} clientId={clientId} onClose={() => setCalendarModalOpen(false)} />
+      )}
 
       {/* PREMIUM DETAILS MODAL */}
       <PremiumDetailsModal

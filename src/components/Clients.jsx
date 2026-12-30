@@ -310,10 +310,12 @@ const ClientsView = ({scope,user,isAdmin}) => {
   const { begin: beginPageLoad, state: pageLoadState, fresh: forceFresh } = usePageLoading();
   const { t, i18n } = useTranslation();
 
-  const isMobileClientsLayout = useBreakpointValue(
-    { base: true, lg: false },
+  const clientsLayout = useBreakpointValue(
+    { base: "mobile", md: "tablet", lg: "desktop" },
     { ssr: false }
-  ) ?? true;
+  ) ?? "mobile";
+  const isMobileClientsLayout = clientsLayout !== "desktop";
+  const compactStats = clientsLayout === "mobile";
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
@@ -913,6 +915,31 @@ const ClientsView = ({scope,user,isAdmin}) => {
 
   if (loading) return <AppLoading />;
 
+  const stats = [
+    {
+      id: "total",
+      label: t("auto.Clients.total", "Total"),
+      hint: nutritionMode ? t("clientsList.stats.patients", "Patients suivis") : t("clientsList.stats.clients", "Clients"),
+      value: clients.length,
+    },
+    {
+      id: "active",
+      label: nutritionMode ? t("clientsList.stats.recentFollows", "Suivis récents") : t("clientsList.stats.active", "Actifs"),
+      hint: nutritionMode
+        ? t("clientsList.stats.nutritionInteraction", "Interaction nutrition sur {{days}} jours", { days: DAYS_ACTIVE_CUTOFF })
+        : t("clientsList.stats.sportInteraction", "Interaction sur les {{days}} derniers jours", { days: DAYS_ACTIVE_CUTOFF }),
+      value: clients.filter((c) => isActiveByInteraction(c.id)).length,
+    },
+    {
+      id: "shown",
+      label: nutritionMode ? t("clientsList.stats.filteredPatients", "Patients filtrés") : t("clientsList.stats.shown", "Affichés"),
+      hint: nutritionMode
+        ? t("clientsList.stats.nutritionFilteredHint", "Selon le suivi et la recherche")
+        : t("clientsList.stats.shownHint", "Résultats selon vos filtres et votre recherche"),
+      value: filteredClients.length,
+    },
+  ];
+
   return (
     <Box data-tour-page="coach-clients" bg={bg} minH="100vh" pb={{ base: 28, md: 0 }}>
       <PageLoadingStatus state={pageLoadState} stale={viewStale} />
@@ -934,6 +961,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
               action={(
                 <Button
                   data-tour="clients-new-client"
+                  marginInlineStart={compactStats ? "auto" : undefined}
                   minH="44px" h="auto" py={2} whiteSpace="normal"
                   {...theme.primaryButtonProps}
                   leftIcon={<AddIcon boxSize="14px" />}
@@ -960,53 +988,21 @@ const ClientsView = ({scope,user,isAdmin}) => {
           <Button variant={clientScope === "club" ? "solid" : "outline"} onClick={() => setClientScope("club")}>{user?.clubName?.trim() ? clubText(nutritionMode ? 'Annuaire des patients · {{clubName}}' : 'Annuaire des clients · {{clubName}}', { clubName: user.clubName.trim() }) : clubText(nutritionMode ? 'Annuaire des patients du club' : 'Annuaire des clients du club')}</Button>
         </HStack>}
         {user?.clubId && clientScope === "club" ? <Suspense fallback={null}><ClubReferents onAssigned={() => fetchData()} /></Suspense> : <>
-        <SimpleGrid
-          columns={{ base: 1, md: 3 }}
-          spacing={{ base: 2, md: 4 }}
-          mb={6}
-        >
-          <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
-            <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
-              <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">{t("auto.Clients.total", "Total")}</Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
-                  {nutritionMode ? t("clientsList.stats.patients", "Patients suivis") : t("clientsList.stats.clients", "Clients")}
-                </Text>
-              </Stack>
-              <ClientCount filter={filter} value={clients.length} />
-            </Flex>
-          </AppSurface>
-          <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
-            <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
-              <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">
-                  {nutritionMode ? t("clientsList.stats.recentFollows", "Suivis récents") : t("clientsList.stats.active", "Actifs")}
-                </Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
-                  {nutritionMode
-                    ? t("clientsList.stats.nutritionInteraction", "Interaction nutrition sur {{days}} jours", { days: DAYS_ACTIVE_CUTOFF })
-                    : t("clientsList.stats.sportInteraction", "Interaction sur les {{days}} derniers jours", { days: DAYS_ACTIVE_CUTOFF })}
-                </Text>
-              </Stack>
-              <ClientCount filter={filter} value={clients.filter((c) => isActiveByInteraction(c.id)).length} />
-            </Flex>
-          </AppSurface>
-          <AppSurface variant="tile" bg={theme.surfaceBgStrong} p={{ base: 3, md: 4 }}>
-            <Flex align="center" justify="space-between" gap={{ base: 2, md: 4 }} h="100%">
-              <Stack spacing={1} minW={0} justify="center">
-                <Heading as="h2" size="md" color={theme.textColor}  lineHeight="1.15" overflowWrap="anywhere">
-                  {nutritionMode ? t("clientsList.stats.filteredPatients", "Patients filtrés") : t("clientsList.stats.shown", "Affichés")}
-                </Heading>
-                <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">
-                  {nutritionMode
-                    ? t("clientsList.stats.nutritionFilteredHint", "Selon le suivi et la recherche")
-                    : t("clientsList.stats.shownHint", "Résultats selon vos filtres et votre recherche")}
-                </Text>
-              </Stack>
-              <ClientCount filter={filter} value={filteredClients.length} />
-            </Flex>
-          </AppSurface>
-        </SimpleGrid>
+        {!compactStats && (
+          <SimpleGrid columns={3} spacing={4} mb={6}>
+            {stats.map(({ id, label, hint, value }) => (
+              <AppSurface key={id} variant="tile" bg={theme.surfaceBgStrong} p={4}>
+                <Flex align="center" justify="space-between" gap={4} h="100%">
+                  <Stack spacing={1} minW={0} justify="center">
+                    <Heading as="h2" size="md" color={theme.textColor} lineHeight="1.15" overflowWrap="anywhere">{label}</Heading>
+                    <Text fontSize="xs" color={theme.subtleText} fontWeight="400" lineHeight="1.25" overflowWrap="anywhere">{hint}</Text>
+                  </Stack>
+                  <ClientCount filter={filter} value={value} />
+                </Flex>
+              </AppSurface>
+            ))}
+          </SimpleGrid>
+        )}
 
         <AppSurface id="clients-results" minW={0} p={{ base: 3, md: 6 }} mb={8} scrollMarginTop={{ base: "150px", md: "24px" }}>
           <Flex gap={3} mb={{ base: 4, md: 5 }} direction={{ base: "column", xl: "row" }} align={{ base: "stretch", xl: "center" }} justify="space-between">
@@ -1072,6 +1068,18 @@ const ClientsView = ({scope,user,isAdmin}) => {
               </HStack>
             )}
           </Flex>
+
+          {compactStats && (
+            <SimpleGrid columns={3} bg={theme.surfaceSoft} borderRadius="16px" py={2} mb={3} textAlign="center">
+              {stats.map(({ id, label, value }, index) => (
+                <Flex key={id} direction="column" justify="space-between" minW={0} px={1}
+                  borderInlineStartWidth={index ? "1px" : 0} borderColor={theme.borderColor}>
+                  <Text fontSize="xs" fontWeight="600" color={theme.subtleText} overflowWrap="anywhere">{label}</Text>
+                  <ClientCount filter={filter} value={value} />
+                </Flex>
+              ))}
+            </SimpleGrid>
+          )}
 
           {!isMobileClientsLayout && (
           <Box overflowX="auto">
@@ -1231,6 +1239,34 @@ const ClientsView = ({scope,user,isAdmin}) => {
                 const nutritionCount = Number(nutritionAssessmentCountMap[c.id] || 0) || 0;
                 const clientPath = c.__tourDemo ? undefined : `/clients/${c.id}`;
 
+                const viewLast = clientsLayout === "mobile";
+                const viewButton = (
+                  <Button
+                    gridColumn={viewLast && rowNutrition ? "1 / -1" : undefined}
+                    size="sm"
+                    borderRadius="full"
+                    flex="1"
+                    isDisabled={c.__tourDemo}
+                    onPointerEnter={() => !c.__tourDemo && warmClientRoute(c.id)}
+                    onFocus={() => !c.__tourDemo && warmClientRoute(c.id)}
+                    onClick={() => clientPath && navigate(clientPath, { state: { prefetchedClient: clientForNavigation(c) } })}
+                  >
+                    {t("common.view", "Voir")}
+                  </Button>
+                );
+                const assignButton = !rowNutrition && (
+                  <Button
+                    data-tour={c.__tourDemo ? "clients-demo-assign" : undefined}
+                    size="sm"
+                    variant={clientsLayout === "mobile" ? "outline" : "solid"}
+                    borderRadius="full"
+                    flex="1"
+                    onClick={() => !c.__tourDemo && openAssignModal(c.id)}
+                  >
+                    {t("clientsList.actions.assign")}
+                  </Button>
+                );
+
                 return (
                   <Box
                     key={c.id}
@@ -1324,17 +1360,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                         isDisabled={c.__tourDemo}
                         onClick={() => !c.__tourDemo && openDeleteModal(c.id)}
                       />
-                      <Button
-                        size="sm"
-                        borderRadius="full"
-                        flex="1"
-                        isDisabled={c.__tourDemo}
-                        onPointerEnter={() => !c.__tourDemo && warmClientRoute(c.id)}
-                        onFocus={() => !c.__tourDemo && warmClientRoute(c.id)}
-                        onClick={() => clientPath && navigate(clientPath, { state: { prefetchedClient: clientForNavigation(c) } })}
-                      >
-                        {t("common.view", "Voir")}
-                      </Button>
+                      {viewLast ? assignButton : viewButton}
                       <Button
                         data-tour={c.__tourDemo ? "clients-demo-edit" : undefined}
                         size="sm"
@@ -1344,17 +1370,7 @@ const ClientsView = ({scope,user,isAdmin}) => {
                       >
                         {t("common.edit", "Edit")}
                       </Button>
-                      {!rowNutrition && (
-                        <Button
-                          data-tour={c.__tourDemo ? "clients-demo-assign" : undefined}
-                          size="sm"
-                          borderRadius="full"
-                          flex="1"
-                          onClick={() => !c.__tourDemo && openAssignModal(c.id)}
-                        >
-                          {t("clientsList.actions.assign")}
-                        </Button>
-                      )}
+                      {viewLast ? viewButton : assignButton}
                     </SimpleGrid>
                   </Box>
                 );

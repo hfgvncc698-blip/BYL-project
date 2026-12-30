@@ -1,15 +1,19 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Box,
+  Accordion,
+  AccordionButton,
+  AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Button,
   Circle,
   Heading,
-  HStack,
   Icon,
   SimpleGrid,
   Text,
   useColorModeValue,
+  usePrefersReducedMotion,
 } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { MdOutlineAutoAwesome } from "react-icons/md";
@@ -31,6 +35,7 @@ export default function TutorialSettingsPanel({
   shortcutLabelOverrides = {},
 }) {
   const navigate = useNavigate();
+  const reduceMotion = usePrefersReducedMotion();
   const { t } = useTranslation();
   const hidden = new Set(hiddenShortcutIds);
   const source =
@@ -59,40 +64,58 @@ export default function TutorialSettingsPanel({
   };
 
   return (
-    <Box
+    <Accordion
+      key={role}
+      allowToggle
+      reduceMotion={reduceMotion}
+      alignSelf="start"
       data-tour="tutorial-settings"
       bg={cardBg || fallbackBg}
       borderRadius="22px"
       border="1px solid"
       borderColor={borderColor || fallbackBorder}
-      p={{ base: 5, md: 6 }}
-      position="relative"
       overflow="hidden"
     >
-      <HStack spacing={3} align="flex-start" mb={4}>
-        <Circle size="42px" bg={softBg} color="#3B82F6" flexShrink={0}>
-          <Icon as={MdOutlineAutoAwesome} boxSize="20px" />
-        </Circle>
-        <Box minW={0}>
-          <Heading as="h2" size="md" color={textColor}>{t("auto.TutorialSettingsPanel.didacticiel", "Didacticiel")}</Heading>
-          <Text mt={1} color={mutedText}>{t("auto.TutorialSettingsPanel.relancez_uniquement_la_partie_dont_vous_avez_besoi", "Relancez uniquement la partie dont vous avez besoin. Le guide vous emmène sur la bonne page et met l'élément concerné en surbrillance.")}</Text>
-        </Box>
-      </HStack>
-
-      <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
-        {shortcuts.map((shortcut) => (
-          <Button
-            key={shortcut.id}
-            borderRadius="full"
-            variant="outline"
-            justifyContent="flex-start"
-            h="44px"
-            onClick={() => openShortcut(shortcut.id)}
+      <AccordionItem border="none">
+        <Heading as="h2" size="md" color={textColor}>
+          <AccordionButton
+            px={{ base: 5, md: 6 }}
+            py={4}
+            gap={3}
+            fontSize="inherit"
+            fontWeight="inherit"
+            textAlign="start"
+            _focusVisible={{ boxShadow: "inset 0 0 0 2px currentColor", borderRadius: "22px" }}
           >
-            {shortcut.label}
-          </Button>
-        ))}
-      </SimpleGrid>
-    </Box>
+            <Circle as="span" size="42px" bg={softBg} color="#3B82F6" flexShrink={0}>
+              <Icon as={MdOutlineAutoAwesome} boxSize="20px" />
+            </Circle>
+            <Text as="span" flex="1">{t("auto.TutorialSettingsPanel.didacticiel", "Didacticiel")}</Text>
+            <AccordionIcon />
+          </AccordionButton>
+        </Heading>
+        <AccordionPanel px={{ base: 5, md: 6 }} pt={0} pb={5}>
+          <Text mb={4} color={mutedText}>{t("auto.TutorialSettingsPanel.relancez_uniquement_la_partie_dont_vous_avez_besoi", "Relancez uniquement la partie dont vous avez besoin. Le guide vous emmène sur la bonne page et met l'élément concerné en surbrillance.")}</Text>
+          <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
+            {shortcuts.map((shortcut) => (
+              <Button
+                key={shortcut.id}
+                borderRadius="full"
+                variant="outline"
+                justifyContent="flex-start"
+                minH="44px"
+                h="auto"
+                py={2}
+                whiteSpace="normal"
+                textAlign="start"
+                onClick={() => openShortcut(shortcut.id)}
+              >
+                {shortcut.label}
+              </Button>
+            ))}
+          </SimpleGrid>
+        </AccordionPanel>
+      </AccordionItem>
+    </Accordion>
   );
 }

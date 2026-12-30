@@ -1,5 +1,5 @@
 import { localSessionStorage } from "./privateStorage.js";
-import { collection, doc, getDoc, getDocs, limit, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocFromServer, getDocs, limit, query, where } from "firebase/firestore";
 import { db } from "../firebaseConfig";
 import { apiFetch } from "./api";
 
@@ -322,4 +322,17 @@ export async function resolveClientSnapshotFromIdentifier(identifier) {
   );
   scored.sort((a, b) => b.score - a.score);
   return scored[0]?.snap || null;
+}
+
+export async function resolveVerifiedClient(u, logPrefix) {
+  // Le tableau de bord doit toujours repartir de l'identité liée actuelle :
+  // une ancienne résolution en cache ne doit jamais masquer les programmes
+  // ni leur progression après l'activation ou la liaison du compte.
+  const dossier=await resolveClientSnapshotForUser(u, {
+    disableCache: true,
+    logPrefix,
+  });
+  if (!dossier?.metadata?.fromCache && !dossier?.metadata?.hasPendingWrites) return dossier;
+  const verified=await getDocFromServer(dossier.ref);
+  return verified.exists() ? verified : null;
 }

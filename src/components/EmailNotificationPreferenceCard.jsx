@@ -192,24 +192,36 @@ export default function EmailNotificationPreferenceCard({
 
   if (coachView || clientView) return (
     <AppSurface {...surfaceProps} px={{ base: 5, md: 6 }} py={4} alignSelf="start">
-      <HStack spacing={3} align="start">
-        <Circle size="42px" bg="rgba(37,99,235,0.10)" color={accentColor} flexShrink={0}><Icon as={MdOutlineEmail} boxSize="20px" /></Circle>
+      <HStack display={{ base: "none", md: "flex" }} spacing={3} align="start" minW={0}>
+        <Circle size="42px" bg="rgba(37,99,235,0.10)" color={accentColor} flexShrink={0}>
+          <Icon as={MdOutlineEmail} boxSize="20px" />
+        </Circle>
         <Box>
-          <Heading as="h2" size="md" color={textColor}>{t("settings.email.coachTitle")}</Heading>
-          <Text mt={1} fontSize="sm" color={mutedText}>{t(`settings.email.${audience}Description`)}</Text>
+          <Heading as="h2" size="md" color={textColor}>
+            {t("settings.email.coachTitle")}
+          </Heading>
+          <Text mt={1} fontSize="sm" color={mutedText}>
+            {t(`settings.email.${audience}Description`)}
+          </Text>
         </Box>
       </HStack>
-      <Flex mt={3} align="center" justify="space-between" gap={3} flexWrap="wrap">
-        <Box>
-          <Text id="coach-email-master" fontWeight="600" color={textColor}>{t("settings.email.coachToggle")}</Text>
-          <Text fontSize="sm" color={mutedText} aria-live="polite">{saving ? t("settings.email.saving") : enabled ? t("settings.email.status_enabled") : t("settings.email.status_disabled")}</Text>
-        </Box>
-        <HStack spacing={4} ml="auto">
-        <Switch size="lg" colorScheme="blue" aria-labelledby="coach-email-master" isChecked={enabled} isDisabled={saving || loading} onChange={handleChange} />
-      <Button display="flex" variant="outline" color={textColor} bg={softBg} borderColor={borderColor} borderRadius="full" h="40px" px={5} fontWeight="600" aria-expanded={expanded} aria-controls="coach-email-choices" onClick={() => setExpanded(value => !value)}>
-        {t("settings.email.chooseEmails")} {expanded ? "▴" : "▾"}
-      </Button>
-        </HStack>
+      <Flex mt={{ base: 0, md: 3 }} align="center" justify="space-between" gap={3} flexWrap="wrap">
+        <Flex flex={{ base: "1 0 100%", md: "1 1 240px" }} minW={0} align="center" justify="space-between" gap={4}>
+          <Box minW={0}>
+            <Text id="coach-email-master" fontWeight="600" color={textColor}>{t("settings.email.coachToggle")}</Text>
+            <Text fontSize="sm" color={mutedText} aria-live="polite" display={{ base: saving ? "block" : "none", md: "block" }}>
+              {saving ? t("settings.email.saving") : enabled ? t("settings.email.status_enabled") : t("settings.email.status_disabled")}
+            </Text>
+          </Box>
+          <Switch size="lg" flexShrink={0} colorScheme="blue" aria-labelledby="coach-email-master"
+            isChecked={enabled} isDisabled={saving || loading} onChange={handleChange} />
+        </Flex>
+        <Button w={{ base: "full", md: "auto" }} variant="outline" color={textColor} bg={softBg}
+          borderColor={borderColor} borderRadius="full" minH="44px" h="auto" py={2} whiteSpace="normal"
+          px={5} fontWeight="600" aria-expanded={expanded} aria-controls="coach-email-choices"
+          onClick={() => setExpanded(value => !value)}>
+          {t("settings.email.chooseEmails")} {expanded ? "▴" : "▾"}
+        </Button>
       </Flex>
       <Collapse in={expanded}>
         <VStack id="coach-email-choices" align="stretch" spacing={4} mt={4} p={4} border="1px solid" borderColor={borderColor} borderRadius="18px" opacity={enabled ? 1 : 0.6}>
