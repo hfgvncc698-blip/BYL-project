@@ -1176,11 +1176,17 @@ check("client account creation and identity resolution are fail-safe", () => {
   execFileSync(process.execPath, [path.join(root, "scripts/testSelfClientProfileWrites.mjs")], {
     cwd: root, stdio: "pipe",
   });
+  assert.match(clientDashboard, /import\s*\{\s*resolveVerifiedClient\s*\}\s*from\s*["']\.\.\/utils\/clientResolver["']/);
+  assert.match(clientDashboard, /resolveVerifiedClient\(user,\s*["']ClientDashboard["']\)/);
+  const verifiedClient = clientResolver.match(/export async function resolveVerifiedClient\b[\s\S]*?^\}/m)?.[0] ?? "";
+  assert.match(verifiedClient, /resolveClientSnapshotForUser\(u,\s*\{[^}]*disableCache:\s*true\b/,
+    "Client dashboard must bypass cached account-to-client resolution");
+  assert.match(verifiedClient, /!dossier\?\.metadata\?\.fromCache && !dossier\?\.metadata\?\.hasPendingWrites\) return dossier;\s*const verified\s*=\s*await getDocFromServer\(dossier\.ref\);\s*return verified\.exists\(\) \? verified : null;/,
+    "Cached or pending client snapshots must be verified on the server before loading progress");
   assert.ok(
     clientResolver.includes("export async function resolveClientSnapshotFromIdentifier") &&
       clientView.includes("resolveClientSnapshotFromIdentifier(clientId)") &&
       clientView.includes("replace: true") &&
-      clientDashboard.includes("disableCache: true") &&
       clientDashboard.includes("adminPreview = false") &&
       clientDashboard.includes("notifyPreviewReadOnly") &&
       clientDashboard.includes('aria-readonly={previewMode ? "true" : undefined}') &&
